@@ -1,21 +1,23 @@
 import type { ProgressionMatch } from '../progression';
 import supabase from '../supabaseClient';
 
-const FIELDS = 'id,date,season,year,team,opponent,competition,result_score,minutes,goals,assists,take_ons_successful,rating';
+export type MatchLogRow = ProgressionMatch & { type: 'Club' | 'International' | null };
+
+const FIELDS = 'id,date,season,year,team,type,opponent,competition,result_score,minutes,goals,assists,take_ons_successful,rating';
 const PAGE_SIZE = 500;
 
-export async function getProgressionMatches(): Promise<ProgressionMatch[] | null> {
-  const matches: ProgressionMatch[] = [];
+export async function getMatchLog(): Promise<MatchLogRow[] | null> {
+  const matches: MatchLogRow[] = [];
   for (let start = 0; ; start += PAGE_SIZE) {
     const { data, error } = await supabase.from('yamal_matches')
       .select(FIELDS)
       .order('date')
       .order('id')
       .range(start, start + PAGE_SIZE - 1)
-      .returns<ProgressionMatch[]>();
+      .returns<MatchLogRow[]>();
 
     if (error) {
-      console.error('Error loading progression:', error.message);
+      console.error('Error loading match log:', error.message);
       return null;
     }
     matches.push(...data);

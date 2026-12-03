@@ -1,0 +1,80 @@
+import type { MatchLogRow } from './queries/getMatchLog';
+
+type MatchType = NonNullable<MatchLogRow['type']>;
+export type OpponentScope = 'all' | MatchType;
+export type OpponentSort = 'contributions' | 'appearances';
+export type OpponentPeriod = 'all' | `season:${string}` | `year:${number}`;
+export type OpponentMatch = Omit<MatchLogRow, 'take_ons_successful'>;
+
+export type OpponentRecord = {
+  key: string;
+  name: string;
+  type: MatchLogRow['type'];
+  names: readonly string[];
+  matches: OpponentMatch[];
+  goals: number;
+  assists: number;
+  contributions: number;
+  complete: boolean;
+};
+
+const ALIASES = [
+  { name: 'Betis', names: ['betis', 'real betis'] },
+  { name: 'Levante', names: ['levante', 'levante ud'] },
+];
+
+function normalize(name: string) {
+  return name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
+}
+
+export function getOpponentPeriods(matches: readonly OpponentMatch[], scope: OpponentScope) {
+  const seasons = new Set<string>();
+  const years = new Set<number>();
+  for (const match of matches) {
+    if (scope !== 'International' && match.type === 'Club' && match.season) seasons.add(match.season);
+    if (scope !== 'Club' && match.type === 'International' && match.year !== null) years.add(match.year);
+  }
+  return {
+    seasons: [...seasons].sort((a, b) => b.localeCompare(a)),
+    years: [...years].sort((a, b) => b - a),
+  };
+}
+
+export function buildOpponentRecords(matches: readonly OpponentMatch[], scope: OpponentScope, period: OpponentPeriod) {
+  const byOpponent = new Map<string, OpponentRecord>();
+
+  for (const match of matches) {
+    if (scope !== 'all' && match.type !== scope) continue;
+    if (period.startsWith('season:') && (match.type !== 'Club' || match.season !== period.slice(7))) continue;
+    if (period.startsWith('year:') && (match.type !== 'International' || String(match.year) !== period.slice(5))) continue;
+    const original = match.opponent?.trim();
+    if (!original) continue;
+    const normalized = normalize(original);
+    const alias = match.type === 'Club' ? ALIASES.find(({ names }) => names.includes(normalized)) : undefined;
+    const name = alias?.name ?? original;
+    const key = `${match.type ?? 'unknown'}:${normalize(name)}`;
+    let record = byOpponent.get(key);
+    if (!record) {
+      record = { key, name, type: match.type, names: alias?.names ?? [normalized], matches: [], goals: 0, assists: 0, contributions: 0, complete: true };
+      byOpponent.set(key, record);
+    }
+    record.matches.push(match);
+    record.goals += match.goals ?? 0;
+    record.assists += match.assists ?? 0;
+    record.contributions = record.goals + record.assists;
+    record.complete &&= match.goals !== null && match.assists !== null;
+  }
+
+  const records = [...byOpponent.values()];
+  for (const { matches: meetings } of records) {
+    meetings.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  }
+  return records;
+}
+
+export function rankOpponents(records: readonly OpponentRecord[], query: string, sort: OpponentSort) {
+  const search = normalize(query);
+  return records.filter(({ names }) => names.some((name) => name.includes(search)))
+    .sort((a, b) => (sort === 'appearances' ? b.matches.length - a.matches.length : 0)
+      || b.contributions - a.contributions || b.goals - a.goals || a.name.localeCompare(b.name));
+}

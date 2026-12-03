@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { buildOpponentRecords, getOpponentPeriods, rankOpponents, type OpponentMatch } from './opponents.ts';
+
+function match(id: number, opponent: string, overrides: Partial<OpponentMatch> = {}): OpponentMatch {
+  return {
+    id, opponent, date: `2026-02-${String(id).padStart(2, '0')}`, team: 'Barcelona',
+    type: 'Club', competition: 'La Liga', year: 2026, season: '2025/26',
+    goals: 0, assists: 0, minutes: 90, rating: 7, result_score: '2-0', ...overrides,
+  };
+}
+
+test('combines confirmed aliases while keeping distinct opponents and scoreless matches', () => {
+  const records = buildOpponentRecords([
+    match(1, 'Betis', { assists: 1 }), match(2, 'Real Betis', { goals: 2 }),
+    match(3, 'Levante UD', { goals: 1 }), match(4, 'Levante'),
+    match(5, 'Deportivo'), match(6, 'Deportivo Alaves'),
+  ], 'all', 'all');
+  const ranked = rankOpponents(records, '', 'contributions');
+  assert.deepEqual(ranked.map(({ name, goals, assists, matches }) => [name, goals, assists, matches.map(({ id }) => id)]), [
+    ['Betis', 2, 1, [2, 1]], ['Levante', 1, 0, [4, 3]], ['Deportivo', 0, 0, [5]], ['Deportivo Alaves', 0, 0, [6]],
+  ]);
+  assert.deepEqual(rankOpponents(records, 'ALAVÉS', 'contributions').map(({ name }) => name), ['Deportivo Alaves']);
+});
+
+test('finds the canonical database name through either alias', () => {
+  const records = buildOpponentRecords([match(1, 'Betis'), match(2, 'Levante')], 'Club', 'all');
+  assert.deepEqual(rankOpponents(records, 'Real Betis', 'contributions').map(({ name }) => name), ['Betis']);
+  assert.deepEqual(rankOpponents(records, 'Levante UD', 'contributions').map(({ name }) => name), ['Levante']);
+});
+
+test('filters club seasons and international years without mixing scopes', () => {
+  const matches = [
+    match(1, 'Betis'), match(2, 'Betis', { season: '2026/27' }),
+    match(3, 'France', { team: 'Spain', type: 'International' }),
+    match(4, 'France', { team: 'Spain', type: 'International', year: 2025 }),
+  ];
+  assert.deepEqual(getOpponentPeriods(matches, 'all'), { seasons: ['2026/27', '2025/26'], years: [2026, 2025] });
+  assert.deepEqual(buildOpponentRecords(matches, 'all', 'season:2025/26').flatMap(({ matches }) => matches.map(({ id }) => id)), [1]);
+  assert.deepEqual(buildOpponentRecords(matches, 'International', 'year:2026').flatMap(({ matches }) => matches.map(({ id }) => id)), [3]);
+});
+
+test('sorts by appearances and marks partial totals', () => {
+  const records = buildOpponentRecords([
+    match(1, 'Villarreal', { goals: 2 }), match(2, 'Getafe'), match(3, 'Getafe', { assists: null }),
+  ], 'all', 'all');
+  const ranked = rankOpponents(records, '', 'appearances');
+  assert.deepEqual(ranked.map(({ name, contributions, complete }) => [name, contributions, complete]), [
+    ['Getafe', 0, false], ['Villarreal', 2, true],
+  ]);
+});
