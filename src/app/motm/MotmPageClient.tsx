@@ -7,8 +7,6 @@ import { getMotmStats } from '../lib/queries/getMotmStats';
 import { MotmCompetitionStats } from '../types/stats';
 
 // Hoist static constants outside component (rendering-hoist-jsx)
-const seasons = ['2022/23', '2023/24', '2024/25', '2025/26'];
-const years = [2023, 2024, 2025, 2026];
 const noteText = '! We use WhoScored MOTM data as a standard source.';
 
 const COMPETITION_TITLES: Record<string, string> = {
@@ -89,8 +87,6 @@ export default function MotmPageClient() {
       <StatsFilterBar
         selectedFilter={selectedFilter}
         onChange={setSelectedFilter}
-        availableSeasons={seasons}
-        availableYears={years}
       />
 
       {loading && (

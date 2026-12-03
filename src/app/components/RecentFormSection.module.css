@@ -1,0 +1,38 @@
+.ratingShine {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ratingShine[data-reflected]::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(
+      112deg,
+      transparent 28%,
+      rgb(255 255 255 / 5%) 42%,
+      rgb(255 255 255 / 12%) 50%,
+      rgb(255 255 255 / 4%) 56%,
+      transparent 70%
+    );
+    transform: translateX(-110%);
+    animation: rating-reflection 780ms ease-in-out 70ms both;
+  }
+
+  .matchCard:nth-child(2n) .ratingShine[data-reflected]::after {
+    animation-delay: 190ms;
+  }
+
+  .matchCard:nth-child(3n) .ratingShine[data-reflected]::after {
+    animation-delay: 310ms;
+  }
+
+  @keyframes rating-reflection {
+    to {
+      transform: translateX(110%);
+    }
+  }
+}

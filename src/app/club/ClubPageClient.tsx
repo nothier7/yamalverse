@@ -7,8 +7,6 @@ import StatsCard from '../components/StatsCard';
 import StatsFilterBar from '../components/StatsFilterBar';
 
 // Hoist static constants outside component (rendering-hoist-jsx)
-const seasons = ['2022/23', '2023/24', '2024/25', '2025/26'];
-const years = [2023, 2024, 2025, 2026];
 
 export default function ClubPageClient() {
   const [selectedFilter, setSelectedFilter] = useState<{
@@ -74,8 +72,6 @@ export default function ClubPageClient() {
       <StatsFilterBar
         selectedFilter={selectedFilter}
         onChange={setSelectedFilter}
-        availableSeasons={seasons}
-        availableYears={years}
       />
 
       {loading && (

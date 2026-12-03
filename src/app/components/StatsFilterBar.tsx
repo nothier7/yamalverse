@@ -1,21 +1,29 @@
 'use client';
 
-import React from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { getStatsPeriods } from '../lib/queries/getStatsPeriods';
+import { fallbackStatsPeriods } from '../lib/statsPeriods';
 
 type StatsFilterBarProps = {
   selectedFilter: { type: 'season' | 'year'; value: string | number } | null;
   onChange: (filter: { type: 'season' | 'year'; value: string | number } | null) => void;
-  availableSeasons: string[];
-  availableYears: number[];
 };
 
 export default function StatsFilterBar({
   selectedFilter,
   onChange,
-  availableSeasons,
-  availableYears
 }: StatsFilterBarProps) {
-  const optionStyle: React.CSSProperties = {
+  const [periods, setPeriods] = useState(fallbackStatsPeriods);
+
+  useEffect(() => {
+    let active = true;
+    void getStatsPeriods().then((nextPeriods) => {
+      if (active && nextPeriods) setPeriods(nextPeriods);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const optionStyle: CSSProperties = {
     backgroundColor: '#0b1040',
     color: '#ffffff',
   };
@@ -34,7 +42,7 @@ export default function StatsFilterBar({
         disabled={selectedFilter?.type === 'year'}
       >
         <option value="">Select Season</option>
-        {availableSeasons.map((season) => (
+        {periods.seasons.map((season) => (
           <option key={season} value={season} style={optionStyle}>{season}</option>
         ))}
       </select>
@@ -51,7 +59,7 @@ export default function StatsFilterBar({
         disabled={selectedFilter?.type === 'season'}
       >
         <option value="">Select Year</option>
-        {availableYears.map((year) => (
+        {periods.years.map((year) => (
           <option key={year} value={year} style={optionStyle}>{year}</option>
         ))}
       </select>

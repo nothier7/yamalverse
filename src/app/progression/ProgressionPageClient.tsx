@@ -236,7 +236,7 @@ export default function ProgressionPageClient() {
     try {
       const { data, error } = await supabase
         .from('yamal_matches')
-        .select('competition, season, year');
+        .select('competition');
       
       if (error) {
         console.error('Error loading metadata:', error);
@@ -244,13 +244,7 @@ export default function ProgressionPageClient() {
       }
 
       const comps = Array.from(new Set((data || []).map((r) => r.competition).filter(Boolean))) as string[];
-      // seasons / years for dropdowns (fallbacks if empty)
-      const seasons = Array.from(new Set((data || []).map((r) => r.season).filter(Boolean))) as string[];
-      const years = Array.from(new Set((data || []).map((r) => r.year).filter(Boolean))) as number[];
       setCompetitions(comps.sort());
-      // If StatsFilterBar needs available lists, we compute below
-      setAvailableSeasons(seasons.length ? seasons.sort() : ['2023/24', '2024/25']);
-      setAvailableYears(years.length ? years.sort() : [2023, 2024, 2025]);
     } catch (err) {
       console.error('Unexpected error loading metadata:', err);
     }
@@ -291,9 +285,6 @@ export default function ProgressionPageClient() {
   useEffect(() => {
     loadRows();
   }, [loadRows]);
-
-  const [availableSeasons, setAvailableSeasons] = useState<string[]>(['2023/24', '2024/25']);
-  const [availableYears, setAvailableYears] = useState<number[]>([2023, 2024, 2025]);
 
   const points = useMemo<Point[]>(() => {
     let cumGoals = 0;
@@ -355,8 +346,6 @@ export default function ProgressionPageClient() {
           onChange={(f) => {
             setSelectedFilter(f);
           }}
-          availableSeasons={availableSeasons}
-          availableYears={availableYears}
         />
 
         {/* Competition multi-select chips */}

@@ -14,8 +14,6 @@ import { getFilteredStats } from '../lib/queries/getFilteredStats';
 import { getRecentMatches, RecentMatchRow } from '../lib/queries/getRecentMatches';
 
 // Hoist static constants outside component (rendering-hoist-jsx)
-const seasons = ['2022/23', '2023/24', '2024/25', '2025/26'];
-const years = [2023, 2024, 2025, 2026];
 
 type HomeClientProps = {
   initialRecentMatches?: RecentMatchRow[] | null;
@@ -202,8 +200,6 @@ export default function HomeClient({
           <StatsFilterBar
             selectedFilter={selectedFilter}
             onChange={setSelectedFilter}
-            availableSeasons={seasons}
-            availableYears={years}
           />
         </div>
 

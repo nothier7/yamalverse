@@ -1,6 +1,8 @@
-import { RecentMatchRow } from '../lib/queries/getRecentMatches';
+import { useEffect, useRef } from 'react';
+import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
 import { getCompetitionInitials, getCompetitionLogo } from './competitionLogos';
 import { getTeamCrest, getTeamInitials } from './teamCrests';
+import styles from './RecentFormSection.module.css';
 
 type RecentFormSectionProps = {
   matches: RecentMatchRow[];
@@ -210,6 +212,46 @@ function CompetitionBadge({ competition }: { competition: string | null }) {
   );
 }
 
+function RatingBadge({ rating }: Pick<RecentMatchRow, 'rating'>) {
+  const numericRating = typeof rating === 'string' && rating.trim() ? Number(rating) : rating;
+  const ratingValue = typeof numericRating === 'number' && Number.isFinite(numericRating)
+    ? numericRating
+    : null;
+  const shouldShine = ratingValue !== null && ratingValue >= 9;
+  const badge = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = badge.current;
+    if (!shouldShine || !element || 'reflected' in element.dataset) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      element.dataset.reflected = '';
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry && entry.intersectionRatio >= 0.5) {
+        element.dataset.reflected = '';
+        observer.disconnect();
+      }
+    }, { threshold: 0.5 });
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [shouldShine]);
+
+  return (
+    <div
+      ref={badge}
+      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-base font-semibold text-white ${getRatingClass(ratingValue)}${shouldShine ? ` ${styles.ratingShine}` : ''}`}
+    >
+      <span className="sr-only">Player rating: </span>
+      <span className="relative z-10">{getRatingDisplay(ratingValue)}</span>
+    </div>
+  );
+}
+
 function MatchCard({ match }: { match: RecentMatchRow }) {
   const rawTeam = match.team ?? '';
   const rawOpponent = match.opponent ?? '';
@@ -223,9 +265,6 @@ function MatchCard({ match }: { match: RecentMatchRow }) {
   const homeScore = teamScore;
   const awayScore = opponentScore;
 
-  const ratingRaw = typeof match.rating === 'string' ? Number(match.rating) : match.rating;
-  const ratingValue = Number.isFinite(ratingRaw) ? (ratingRaw as number) : null;
-
   const outcome = match.result_outcome ? match.result_outcome.toUpperCase() : null;
   const status = outcome && !['W', 'L', 'D'].includes(outcome) ? outcome : 'FT';
 
@@ -237,7 +276,7 @@ function MatchCard({ match }: { match: RecentMatchRow }) {
   };
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
+    <div className={`${styles.matchCard} flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur`}>
       <div className="w-16 text-xs text-neutral-400 flex flex-col items-center">
         <CompetitionBadge competition={match.competition ?? null} />
         <div>{formatShortDate(match.date)}</div>
@@ -257,14 +296,7 @@ function MatchCard({ match }: { match: RecentMatchRow }) {
           events={events}
         />
       </div>
-      <div
-        className={`flex h-12 w-12 items-center justify-center rounded-lg text-base font-semibold text-white ${getRatingClass(
-          ratingValue
-        )}`}
-        aria-label="Player rating"
-      >
-        {getRatingDisplay(ratingValue)}
-      </div>
+      <RatingBadge rating={match.rating} />
     </div>
   );
 }

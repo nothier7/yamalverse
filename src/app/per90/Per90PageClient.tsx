@@ -7,8 +7,6 @@ import StatsCard from '../components/StatsCard';
 import StatsFilterBar from '../components/StatsFilterBar';
 
 // Hoist static constants outside component (rendering-hoist-jsx)
-const seasons = ['2022/23', '2023/24', '2024/25', '2025/26'];
-const years = [2023, 2024, 2025, 2026];
 
 // Extract Per90StatsCard to avoid IIFE pattern (rendering-hoist-jsx)
 function Per90StatsCard({ title, stats }: { title: string; stats: Per90Stats }) {
@@ -73,8 +71,6 @@ export default function Per90PageClient() {
       <StatsFilterBar
         selectedFilter={selectedFilter}
         onChange={setSelectedFilter}
-        availableSeasons={seasons}
-        availableYears={years}
       />
 
       {/* Use explicit ternary for conditional rendering (rendering-conditional-render) */}
