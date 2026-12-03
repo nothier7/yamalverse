@@ -8,6 +8,8 @@ export type ProgressionMatch = Pick<RecentMatchRow,
   take_ons_successful: number | null;
 };
 
+type MatchPeriodRow = Pick<ProgressionMatch, 'season' | 'year' | 'competition'>;
+
 export const PROGRESSION_METRICS = {
   ga: { label: 'Goals + assists', short: 'G+A', color: '#a5b4fc' },
   goals: { label: 'Goals', short: 'Goals', color: '#5eead4' },
@@ -48,7 +50,7 @@ export function competitionLabel(value: string) {
   return COMPETITION_LABELS[value] ?? value;
 }
 
-export function getProgressionOptions(rows: readonly ProgressionMatch[]) {
+export function getProgressionOptions(rows: readonly MatchPeriodRow[]) {
   const seasons = new Set<string>();
   const years = new Set<number>();
   const competitions = new Set<string>();
@@ -91,7 +93,7 @@ export function readProgressionFilters(
   return { view, metric: isMetric(metric) ? metric : 'ga', period, competitions };
 }
 
-export function selectProgressionMatches<T extends ProgressionMatch>(
+export function selectProgressionMatches<T extends MatchPeriodRow>(
   rows: readonly T[],
   { period, competitions }: Pick<ProgressionFilters, 'period' | 'competitions'>,
 ) {

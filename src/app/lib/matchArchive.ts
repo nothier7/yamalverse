@@ -17,7 +17,10 @@ export function matchScope(value: string | null): MatchScope {
   return value === 'club' ? 'Club' : value === 'international' ? 'International' : 'all';
 }
 
-export function getArchiveOptions(rows: readonly MatchLogRow[], scope: MatchScope) {
+export function getArchiveOptions(
+  rows: readonly Pick<MatchLogRow, 'type' | 'season' | 'year' | 'competition'>[],
+  scope: MatchScope,
+) {
   return getProgressionOptions(scope === 'all' ? rows : rows.filter(({ type }) => type === scope));
 }
 

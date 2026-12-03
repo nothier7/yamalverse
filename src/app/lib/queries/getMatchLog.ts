@@ -6,9 +6,10 @@ export type MatchLogRow = RecentMatchRow & {
   season: string | null;
   year: number | null;
   take_ons_successful: number | null;
+  take_ons_attempted: number | null;
 };
 
-const FIELDS = `${RECENT_MATCH_FIELDS},type,season,year,take_ons_successful`;
+const FIELDS = `${RECENT_MATCH_FIELDS},type,season,year,take_ons_successful,take_ons_attempted`;
 const PAGE_SIZE = 500;
 
 export async function getMatchLog(): Promise<MatchLogRow[] | null> {

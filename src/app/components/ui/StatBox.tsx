@@ -6,7 +6,7 @@ type StatBoxProps = {
 };
 
 /**
- * Shared StatBox component - extracted to deduplicate code from StatsCard and DribblesCard
+ * Label and value for a stat.
  * (code organization best practice)
  */
 export default function StatBox({ label, value }: StatBoxProps) {
