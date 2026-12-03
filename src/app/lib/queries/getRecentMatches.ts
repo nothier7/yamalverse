@@ -17,7 +17,7 @@ export type RecentMatchRow = {
   rating: number | string | null;
 };
 
-const RECENT_MATCH_FIELDS = [
+export const RECENT_MATCH_FIELDS = [
   'id',
   'date',
   'competition',

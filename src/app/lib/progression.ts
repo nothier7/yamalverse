@@ -91,8 +91,8 @@ export function readProgressionFilters(
   return { view, metric: isMetric(metric) ? metric : 'ga', period, competitions };
 }
 
-export function selectProgressionMatches(
-  rows: readonly ProgressionMatch[],
+export function selectProgressionMatches<T extends ProgressionMatch>(
+  rows: readonly T[],
   { period, competitions }: Pick<ProgressionFilters, 'period' | 'competitions'>,
 ) {
   const selected = new Set(competitions);

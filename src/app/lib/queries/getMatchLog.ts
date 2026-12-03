@@ -1,9 +1,14 @@
-import type { ProgressionMatch } from '../progression';
 import supabase from '../supabaseClient';
+import { RECENT_MATCH_FIELDS, type RecentMatchRow } from './getRecentMatches';
 
-export type MatchLogRow = ProgressionMatch & { type: 'Club' | 'International' | null };
+export type MatchLogRow = RecentMatchRow & {
+  type: 'Club' | 'International' | null;
+  season: string | null;
+  year: number | null;
+  take_ons_successful: number | null;
+};
 
-const FIELDS = 'id,date,season,year,team,type,opponent,competition,result_score,minutes,goals,assists,take_ons_successful,rating';
+const FIELDS = `${RECENT_MATCH_FIELDS},type,season,year,take_ons_successful`;
 const PAGE_SIZE = 500;
 
 export async function getMatchLog(): Promise<MatchLogRow[] | null> {

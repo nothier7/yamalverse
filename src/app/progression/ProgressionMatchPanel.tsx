@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, Timer } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { getTeamCrest, getTeamInitials } from '../components/teamCrests';
-import { formatMatchDate, readMatchScore } from '../lib/matchSummary';
+import { formatMatchDate, matchHref, readMatchScore } from '../lib/matchSummary';
 import {
   competitionLabel, PROGRESSION_METRICS,
   type ProgressionMetric, type ProgressionPoint, type ProgressionView,
@@ -94,6 +95,10 @@ export default function ProgressionMatchPanel({
           </div>
         </dl>
       </div>
+      <Link href={matchHref(match.id)} prefetch={false}
+        className="mt-3 inline-block rounded-sm text-xs font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">
+        Full match stats <span aria-hidden="true">→</span>
+      </Link>
       {view === 'career' && (
         <p className="mt-3 text-xs text-slate-400">
           Running total after this match: <span className="font-semibold text-indigo-200">{total ?? '–'} {metric === 'ga' ? 'G+A' : PROGRESSION_METRICS[metric].short.toLowerCase()}</span>

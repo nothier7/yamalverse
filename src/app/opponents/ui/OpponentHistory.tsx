@@ -1,8 +1,9 @@
 import { Gift, Timer } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import RatingBadge from '../../components/RatingBadge';
 import { getTeamInitials } from '../../components/teamCrests';
-import { formatMatchDate, readMatchScore } from '../../lib/matchSummary';
+import { formatMatchDate, matchHref, readMatchScore } from '../../lib/matchSummary';
 import type { OpponentMatch, OpponentRecord } from '../../lib/opponents';
 import { competitionLabel } from '../../lib/progression';
 
@@ -21,13 +22,15 @@ function MatchRow({ match, opponent }: { match: OpponentMatch; opponent: string 
           <time dateTime={match.date}>{formatMatchDate(match.date, 'full')}</time>
           {match.competition ? <span>{competitionLabel(match.competition)}</span> : null}
         </div>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm">
+        <Link href={matchHref(match.id)} prefetch={false}
+          className="mt-1 flex w-fit flex-wrap items-baseline gap-x-2 rounded-sm text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">
           <span className="text-slate-200">{match.team ?? 'Unknown team'}</span>
           <span className="font-semibold tabular-nums text-white">
             {score ? `${score.teamScore}–${score.opponentScore}` : match.result_score ?? 'vs'}
           </span>
           <span className="text-slate-200">{opponent}</span>
-        </div>
+          <span className="sr-only">Match details on {formatMatchDate(match.date, 'full')}</span>
+        </Link>
         <dl className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-slate-300">
           {stats.map(({ label, value, icon }) => (
             <div key={label} className="inline-flex items-center gap-1">

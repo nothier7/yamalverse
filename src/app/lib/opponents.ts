@@ -1,10 +1,11 @@
 import type { MatchLogRow } from './queries/getMatchLog';
+import type { ProgressionMatch } from './progression';
 
 type MatchType = NonNullable<MatchLogRow['type']>;
 export type OpponentScope = 'all' | MatchType;
 export type OpponentSort = 'contributions' | 'appearances';
 export type OpponentPeriod = 'all' | `season:${string}` | `year:${number}`;
-export type OpponentMatch = Omit<MatchLogRow, 'take_ons_successful'>;
+export type OpponentMatch = Omit<ProgressionMatch, 'take_ons_successful'> & Pick<MatchLogRow, 'type'>;
 
 export type OpponentRecord = {
   key: string;
@@ -23,8 +24,14 @@ const ALIASES = [
   { name: 'Levante', names: ['levante', 'levante ud'] },
 ];
 
-function normalize(name: string) {
+export function normalizeOpponentName(name: string) {
   return name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
+}
+
+export function opponentSearchNames(name: string, type: MatchLogRow['type']) {
+  const normalized = normalizeOpponentName(name);
+  return (type === 'Club' ? ALIASES.find(({ names }) => names.includes(normalized))?.names : undefined)
+    ?? [normalized];
 }
 
 export function getOpponentPeriods(matches: readonly OpponentMatch[], scope: OpponentScope) {
@@ -49,10 +56,10 @@ export function buildOpponentRecords(matches: readonly OpponentMatch[], scope: O
     if (period.startsWith('year:') && (match.type !== 'International' || String(match.year) !== period.slice(5))) continue;
     const original = match.opponent?.trim();
     if (!original) continue;
-    const normalized = normalize(original);
+    const normalized = normalizeOpponentName(original);
     const alias = match.type === 'Club' ? ALIASES.find(({ names }) => names.includes(normalized)) : undefined;
     const name = alias?.name ?? original;
-    const key = `${match.type ?? 'unknown'}:${normalize(name)}`;
+    const key = `${match.type ?? 'unknown'}:${normalizeOpponentName(name)}`;
     let record = byOpponent.get(key);
     if (!record) {
       record = { key, name, type: match.type, names: alias?.names ?? [normalized], matches: [], goals: 0, assists: 0, contributions: 0, complete: true };
@@ -73,7 +80,7 @@ export function buildOpponentRecords(matches: readonly OpponentMatch[], scope: O
 }
 
 export function rankOpponents(records: readonly OpponentRecord[], query: string, sort: OpponentSort) {
-  const search = normalize(query);
+  const search = normalizeOpponentName(query);
   return records.filter(({ names }) => names.some((name) => name.includes(search)))
     .sort((a, b) => (sort === 'appearances' ? b.matches.length - a.matches.length : 0)
       || b.contributions - a.contributions || b.goals - a.goals || a.name.localeCompare(b.name));

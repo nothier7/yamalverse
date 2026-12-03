@@ -286,10 +286,7 @@ export default function HomeClient({
 
       <section className="mx-auto w-full max-w-6xl space-y-4">
         <div>
-          <h2 className="text-2xl font-semibold">Choose Your Deep Dive</h2>
-          <p className="text-sm text-neutral-300/80">
-            Every surface links to a richer data story. Jump straight into the lane that matches what you want to track next.
-          </p>
+          <h2 className="text-2xl font-semibold">Explore his career</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <Link
@@ -300,7 +297,7 @@ export default function HomeClient({
             <div className="relative space-y-2">
               <h3 className="text-lg font-semibold text-white">Per 90 Dashboard</h3>
               <p className="text-sm text-neutral-200/75">
-                Compare output across possession phases, gauge usage, and identify spikes in form.
+                Compare his output per 90 minutes across competitions.
               </p>
               <span className="text-xs font-semibold text-indigo-200/80">
                 View radar →
@@ -316,7 +313,7 @@ export default function HomeClient({
             <div className="relative space-y-2">
               <h3 className="text-lg font-semibold text-white">Opponent Matchups</h3>
               <p className="text-sm text-neutral-200/75">
-                Understand how his influence shifts by opponent profile and defensive scheme.
+                See his record against each club and national team.
               </p>
               <span className="text-xs font-semibold text-indigo-200/80">
                 Explore matchups →

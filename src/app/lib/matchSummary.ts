@@ -1,5 +1,20 @@
 import type { RecentMatchRow } from './queries/getRecentMatches';
 
+const MATCH_OUTCOMES = {
+  W: { label: 'Win', className: 'bg-emerald-300/10 text-emerald-200' },
+  D: { label: 'Draw', className: 'bg-white/10 text-slate-200' },
+  L: { label: 'Loss', className: 'bg-rose-300/10 text-rose-200' },
+};
+
+export function getMatchOutcome(value: RecentMatchRow['result_outcome']) {
+  const code = value?.toUpperCase();
+  return code === 'W' || code === 'D' || code === 'L' ? { code, ...MATCH_OUTCOMES[code] } : null;
+}
+
+export function matchHref(id: number) {
+  return `/matches/${id}`;
+}
+
 const FORMAT_OPTIONS = { day: '2-digit', month: 'short', timeZone: 'UTC' } as const;
 const MATCH_DATES = {
   compact: new Intl.DateTimeFormat('en-GB', FORMAT_OPTIONS),
