@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getProgressionMatches } from '../lib/queries/getProgressionMatches';
 import ProgressionPageClient from './ProgressionPageClient';
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProgressionPage() {
-  return <ProgressionPageClient />;
+export default async function ProgressionPage() {
+  const matches = await getProgressionMatches();
+  return <ProgressionPageClient matches={matches} />;
 }
