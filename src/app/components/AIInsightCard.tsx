@@ -1,92 +1,76 @@
-import { HomeInsightViewModel } from '../lib/ai-insights/getLatestHomeInsight';
+import type { HomeInsightViewModel } from '../lib/ai-insights/getLatestHomeInsight';
 
-type AIInsightCardProps = {
-  insight: HomeInsightViewModel | null;
-};
-
-const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
+const UPDATE_DATE = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
+  timeZone: 'UTC',
 });
 
-function formatUpdatedAt(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Update time unavailable';
-  return `Updated ${DATE_TIME_FORMATTER.format(date)}`;
-}
-
-const FALLBACK_BULLETS = [
-  'A new web-grounded briefing will appear after the next successful scheduled run.',
-  'Only current developments backed by clickable sources are published here.',
-];
-
-export default function AIInsightCard({ insight }: AIInsightCardProps) {
-  const isFallback = !insight;
-  const headline = insight?.headline ?? 'Today around Yamal';
-  const summary = insight?.summary
-    ?? 'The daily AI briefing is not available yet. It will focus on the most interesting verified story around Yamal—not repeat the stats below.';
-  const bullets = insight?.bullets?.length ? insight.bullets : FALLBACK_BULLETS;
+export default function AIInsightCard({ insight }: { insight: HomeInsightViewModel | null }) {
+  const updatedAt = insight && new Date(insight.generated_at);
+  const hasUpdateDate = updatedAt && Number.isFinite(updatedAt.getTime());
 
   return (
-    <section className="mx-auto w-full max-w-6xl">
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="mb-3 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-300/80">
-              <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/85">
-                AI Insight
-              </span>
-            </div>
-            <h1 className="text-2xl font-semibold text-white md:text-3xl">
-              {headline}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-200/80 md:text-base">
-              {summary}
-            </p>
-          </div>
-
-          <div
-            className={`w-fit rounded-full border px-3 py-1.5 text-xs ${
-              insight?.isStale
-                ? 'border-amber-300/25 bg-amber-300/10 text-amber-100/90'
-                : 'border-white/10 bg-slate-950/40 text-neutral-300/80'
-            }`}
-          >
-            {insight
-              ? `${insight.isStale ? 'Refresh delayed · ' : ''}${formatUpdatedAt(insight.generated_at)}`
-              : 'Generation pending'}
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
-          {bullets.map((bullet) => (
-            <div key={bullet} className="rounded-xl border border-white/10 bg-slate-950/25 p-4 text-sm leading-6 text-neutral-200/85">
-              {bullet}
-            </div>
-          ))}
-        </div>
-
-        {!isFallback && insight.sources.length > 0 && (
-          <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-neutral-300/80">
-            <span className="font-semibold uppercase tracking-[0.18em] text-slate-200/70">
-              Sources
-            </span>
-            {insight.sources.map((source) => (
-              <a
-                key={source.url}
-                href={source.url}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-full border border-white/15 px-3 py-1 transition hover:border-indigo-200/60 hover:text-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
-              >
-                {source.source}
-              </a>
-            ))}
-          </div>
+    <aside aria-labelledby="home-insight-title"
+      className="min-w-0 border-t border-white/10 pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="home-insight-title" className="text-sm font-semibold text-white">AI insight</h2>
+        {hasUpdateDate && insight && (
+          <time dateTime={insight.generated_at} className="text-xs text-slate-400">
+            Updated {UPDATE_DATE.format(updatedAt)}
+          </time>
         )}
       </div>
-    </section>
+
+      {!insight ? (
+        <p className="mt-2 text-sm text-slate-400">No verified briefing available yet.</p>
+      ) : (
+        <>
+          {insight.isStale ? (
+            <p className="mt-2 text-sm text-slate-400">Refresh delayed. The last briefing is still available.</p>
+          ) : (
+            <>
+              <h3 className="mt-2 text-lg leading-snug font-semibold text-white">{insight.headline}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">{insight.summary}</p>
+            </>
+          )}
+
+          {(insight.isStale || insight.bullets.length > 0 || insight.sources.length > 0) && (
+            <details className="mt-3 text-sm">
+              <summary className="w-fit cursor-pointer rounded-sm py-1 font-medium text-indigo-200
+                marker:text-indigo-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300">
+                {insight.isStale ? 'Read last briefing' : 'Details and sources'}
+              </summary>
+              <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-300">
+                {insight.isStale && (
+                  <>
+                    <h3 className="font-semibold text-white">{insight.headline}</h3>
+                    <p>{insight.summary}</p>
+                  </>
+                )}
+                {insight.bullets.length > 0 && (
+                  <ul className="list-disc space-y-1 ps-5 marker:text-indigo-300/80">
+                    {insight.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                  </ul>
+                )}
+                {insight.sources.length > 0 && (
+                  <ul aria-label="Sources" className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                    {insight.sources.map((source) => (
+                      <li key={source.url}>
+                        <a href={source.url} target="_blank" rel="noreferrer"
+                          className="inline-block rounded-sm py-1 text-indigo-200 underline underline-offset-2
+                            hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">
+                          {source.source}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </details>
+          )}
+        </>
+      )}
+    </aside>
   );
 }

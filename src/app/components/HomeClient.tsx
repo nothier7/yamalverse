@@ -1,10 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import AIInsightCard from './AIInsightCard';
 import AllTimeCareerSection from '../components/AllTimeCareerSection';
-import RecentFormSection from '../components/RecentFormSection';
+import RecentFormSection, { LatestMatch } from './RecentFormSection';
 import StatsCard from '../components/StatsCard';
 import StatsFilterBar from '../components/StatsFilterBar';
 import { HomeInsightViewModel } from '../lib/ai-insights/getLatestHomeInsight';
@@ -126,7 +127,11 @@ export default function HomeClient({
     getRecentMatches(5)
       .then((data) => {
         if (!isActive) return;
-        setRecentMatches(data ?? []);
+        if (data === null) {
+          setRecentError('Could not load the latest match.');
+          return;
+        }
+        setRecentMatches(data);
       })
       .catch((err) => {
         console.error('Error fetching recent matches:', err);
@@ -177,8 +182,30 @@ export default function HomeClient({
     : 'Select a season or year';
 
   return (
-    <div className="relative z-10 flex flex-col gap-16 py-16 text-white px-4 sm:px-6 lg:px-12">
-      <AIInsightCard insight={initialHomeInsight ?? null} />
+    <div className="relative z-10 flex flex-col gap-10 px-4 pt-6 pb-14 text-white sm:gap-14 sm:px-6 sm:pt-10 lg:px-12">
+      <div className="mx-auto grid w-full max-w-6xl gap-6">
+        <header className="grid gap-4 rounded-2xl border border-white/10 bg-[#111635] p-4
+          sm:gap-6 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(17rem,2fr)] md:items-center
+          lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+            <Image src="/yamal-logo.png" alt="" width={112} height={112} loading="eager"
+              sizes="(min-width: 640px) 96px, 72px" className="size-[72px] shrink-0 object-contain sm:size-24" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-indigo-200 uppercase">Player tracker</p>
+              <h1 className="mt-1 text-3xl leading-[1.05] font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                Lamine Yamal
+              </h1>
+              <p className="mt-2 text-sm text-slate-300">Barcelona · Spain</p>
+            </div>
+          </div>
+          <LatestMatch match={recentMatches[0]} loading={recentLoading} error={recentError} />
+        </header>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <RecentFormSection matches={recentMatches.slice(1)} loading={recentLoading} error={recentError} />
+          <AIInsightCard insight={initialHomeInsight ?? null} />
+        </div>
+      </div>
 
       <AllTimeCareerSection
         barcelona={careerStats.barcelona}
@@ -186,8 +213,6 @@ export default function HomeClient({
         loading={careerLoading}
         error={careerError}
       />
-
-      <RecentFormSection matches={recentMatches} loading={recentLoading} error={recentError} />
 
       <section id="season-snapshot" className="mx-auto w-full max-w-6xl space-y-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

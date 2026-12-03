@@ -11,6 +11,7 @@ export type RecentMatchRow = {
   result_outcome: string | null;
   goals: number | null;
   assists: number | null;
+  minutes: number | null;
   yellow_cards: number | null;
   red_cards: number | null;
   rating: number | string | null;
@@ -27,6 +28,7 @@ const RECENT_MATCH_FIELDS = [
   'result_outcome',
   'goals',
   'assists',
+  'minutes',
   'yellow_cards',
   'red_cards',
   'rating',

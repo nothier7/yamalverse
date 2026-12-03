@@ -1,0 +1,36 @@
+import type { RecentMatchRow } from './queries/getRecentMatches';
+
+const FORMAT_OPTIONS = { day: '2-digit', month: 'short', timeZone: 'UTC' } as const;
+const MATCH_DATES = {
+  compact: new Intl.DateTimeFormat('en-GB', FORMAT_OPTIONS),
+  full: new Intl.DateTimeFormat('en-GB', { ...FORMAT_OPTIONS, year: 'numeric' }),
+};
+
+export function formatMatchDate(value: string, style: keyof typeof MATCH_DATES = 'compact') {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '–' : MATCH_DATES[style].format(date);
+}
+
+export function readMatchScore(value: string | null) {
+  const parts = value?.match(/^\s*(\d+)\s*[-–]\s*(\d+)/);
+  return parts ? { teamScore: Number(parts[1]), opponentScore: Number(parts[2]) } : null;
+}
+
+const MATCH_METRICS = [
+  ['goals', 'goal', 'goals'],
+  ['assists', 'assist', 'assists'],
+  ['minutes', 'minute played', 'minutes played'],
+  ['yellow_cards', 'yellow card', 'yellow cards'],
+  ['red_cards', 'red card', 'red cards'],
+] as const;
+
+type MatchMetricKey = (typeof MATCH_METRICS)[number][0];
+
+export function getMatchMetrics(match: Pick<RecentMatchRow, MatchMetricKey>, showCards = true) {
+  return MATCH_METRICS.flatMap(([kind, singular, plural]) => {
+    if (!showCards && (kind === 'yellow_cards' || kind === 'red_cards')) return [];
+    const count = match[kind];
+    if (count === null || !Number.isInteger(count) || count <= 0) return [];
+    return [{ kind, count, label: `${count} ${count === 1 ? singular : plural}` }];
+  });
+}

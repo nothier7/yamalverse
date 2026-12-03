@@ -1,223 +1,48 @@
+import { Gift, Timer } from 'lucide-react';
+import Image from 'next/image';
 import { useEffect, useRef } from 'react';
+import { formatMatchDate, getMatchMetrics, readMatchScore } from '../lib/matchSummary';
 import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
-import { getCompetitionInitials, getCompetitionLogo } from './competitionLogos';
+import { getCompetitionLogo } from './competitionLogos';
 import { getTeamCrest, getTeamInitials } from './teamCrests';
 import styles from './RecentFormSection.module.css';
 
-type RecentFormSectionProps = {
+type FormProps = {
   matches: RecentMatchRow[];
   loading: boolean;
   error?: string | null;
 };
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: '2-digit',
-  year: '2-digit',
-});
+const EXCEPTIONAL_RATING = 9;
+const MATCH_OUTCOMES = {
+  W: { label: 'Win', className: 'bg-emerald-300/10 text-emerald-200' },
+  D: { label: 'Draw', className: 'bg-white/10 text-slate-200' },
+  L: { label: 'Loss', className: 'bg-rose-300/10 text-rose-200' },
+};
+const MATCH_METRIC_ICONS = {
+  goals: <Image src="/goal.svg" alt="" width={14} height={14} className="shrink-0 invert opacity-80" />,
+  assists: <Gift aria-hidden="true" className="size-3.5 shrink-0" />,
+  minutes: <Timer aria-hidden="true" className="size-3.5 shrink-0" />,
+  yellow_cards: <span aria-hidden="true" className="h-2.5 w-1.5 shrink-0 rounded-[1px] bg-amber-300" />,
+  red_cards: <span aria-hidden="true" className="h-2.5 w-1.5 shrink-0 rounded-[1px] bg-rose-400" />,
+};
 
-function formatShortDate(date: string): string {
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) return '—';
-  return DATE_FORMATTER.format(parsed);
+function getRatingClass(value: number | null) {
+  if (value === null) return 'bg-[#828BA1] text-slate-950';
+  if (value >= EXCEPTIONAL_RATING) return 'bg-[#374DF5] text-white';
+  if (value >= 8) return 'bg-[#00ADC4] text-slate-950';
+  if (value >= 7) return 'bg-[#00C424] text-slate-950';
+  if (value >= 6.5) return 'bg-[#D9AF00] text-slate-950';
+  if (value >= 6) return 'bg-[#ED7E07] text-slate-950';
+  return 'bg-[#CD0B00] text-white';
 }
 
-function parseScore(score: string | null | undefined): { teamScore: number; opponentScore: number } | null {
-  if (!score) return null;
-  const parts = score.match(/\d+/g);
-  if (!parts || parts.length < 2) return null;
-  return { teamScore: Number(parts[0]), opponentScore: Number(parts[1]) };
-}
-
-function getRatingDisplay(value: number | null): string {
-  if (value === null) return '--';
-  return Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1).replace(/\.0$/, '');
-}
-
-function getRatingClass(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return 'bg-[#828BA1]';
-  if (value >= 9) return 'bg-[#374DF5]';
-  if (value >= 8) return 'bg-[#00ADC4]';
-  if (value >= 7) return 'bg-[#00C424]';
-  if (value >= 6.5) return 'bg-[#D9AF00]';
-  if (value >= 6) return 'bg-[#ED7E07]';
-  return 'bg-[#CD0B00]';
-}
-
-function normalizeScore(score: number | null | undefined): string {
-  return typeof score === 'number' ? String(score) : '—';
-}
-
-function isSameTeam(a: string, b: string): boolean {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
-}
-
-function EventIcon({ type }: { type: 'goal' | 'assist' | 'yellow' | 'red' }) {
-  const base = 'h-4 w-4';
-  const commonStyle = {
-    WebkitMaskRepeat: 'no-repeat',
-    WebkitMaskPosition: 'center',
-    WebkitMaskSize: 'contain',
-    maskRepeat: 'no-repeat',
-    maskPosition: 'center',
-    maskSize: 'contain',
-  } as const;
-
-  switch (type) {
-    case 'goal':
-      return (
-        <span
-          className={`${base} bg-neutral-200`}
-          style={{
-            ...commonStyle,
-            WebkitMaskImage: 'url(/goal.svg)',
-            maskImage: 'url(/goal.svg)',
-          }}
-          role="img"
-          aria-label="Goal"
-        />
-      );
-    case 'assist':
-      return (
-        <span
-          className={`${base} bg-neutral-200`}
-          style={{
-            ...commonStyle,
-            WebkitMaskImage: 'url(/assist.svg)',
-            maskImage: 'url(/assist.svg)',
-          }}
-          role="img"
-          aria-label="Assist"
-        />
-      );
-    case 'yellow':
-      return (
-        <span
-          className={`${base} bg-yellow-400`}
-          style={{
-            ...commonStyle,
-            WebkitMaskImage: 'url(/card.svg)',
-            maskImage: 'url(/card.svg)',
-          }}
-          role="img"
-          aria-label="Yellow card"
-        />
-      );
-    case 'red':
-      return (
-        <span
-          className={`${base} bg-red-500`}
-          style={{
-            ...commonStyle,
-            WebkitMaskImage: 'url(/card.svg)',
-            maskImage: 'url(/card.svg)',
-          }}
-          role="img"
-          aria-label="Red card"
-        />
-      );
-    default:
-      return null;
-  }
-}
-
-function EventIcons({
-  goals,
-  assists,
-  yellowCards,
-  redCards,
-}: {
-  goals: number;
-  assists: number;
-  yellowCards: number;
-  redCards: number;
-}) {
-  const icons: Array<{ type: 'goal' | 'assist' | 'yellow' | 'red'; count: number }> = [
-    { type: 'goal', count: goals },
-    { type: 'assist', count: assists },
-    { type: 'yellow', count: yellowCards },
-    { type: 'red', count: redCards },
-  ];
-
-  return (
-    <span className="flex items-center gap-1">
-      {icons.flatMap(({ type, count }) =>
-        Array.from({ length: Math.max(0, count) }).map((_, idx) => (
-          <EventIcon key={`${type}-${idx}`} type={type} />
-        ))
-      )}
-    </span>
-  );
-}
-
-function TeamRow({
-  teamName,
-  score,
-  showEvents,
-  events,
-}: {
-  teamName: string;
-  score: string;
-  showEvents: boolean;
-  events: { goals: number; assists: number; yellowCards: number; redCards: number };
-}) {
-  const crest = getTeamCrest(teamName);
-  const initials = getTeamInitials(teamName);
-  return (
-    <div className="flex items-center gap-3">
-      {crest ? (
-        <img
-          src={crest}
-          alt={`${teamName} crest`}
-          className="h-6 w-6 object-contain"
-          loading="lazy"
-        />
-      ) : (
-        <div className="h-6 w-6 text-[9px] font-semibold text-white/70 grid place-items-center">
-          {initials}
-        </div>
-      )}
-      <span className="text-sm font-medium text-white">{teamName}</span>
-      <span className="ml-auto flex items-center gap-2 text-sm font-semibold text-white">
-        {showEvents ? (
-          <EventIcons
-            goals={events.goals}
-            assists={events.assists}
-            yellowCards={events.yellowCards}
-            redCards={events.redCards}
-          />
-        ) : null}
-        {score}
-      </span>
-    </div>
-  );
-}
-
-function CompetitionBadge({ competition }: { competition: string | null }) {
-  const logo = getCompetitionLogo(competition);
-  const initials = getCompetitionInitials(competition);
-  return (
-    <div className="flex h-6 w-6 items-center justify-center">
-      {logo ? (
-        <img
-          src={logo}
-          alt={`${competition ?? 'Competition'} logo`}
-          className="h-6 w-6 object-contain"
-          loading="lazy"
-        />
-      ) : (
-        <span className="text-[9px] font-semibold text-white/70">{initials}</span>
-      )}
-    </div>
-  );
-}
-
-function RatingBadge({ rating }: Pick<RecentMatchRow, 'rating'>) {
+function RatingBadge({ rating, featured = false }: Pick<RecentMatchRow, 'rating'> & { featured?: boolean }) {
   const numericRating = typeof rating === 'string' && rating.trim() ? Number(rating) : rating;
   const ratingValue = typeof numericRating === 'number' && Number.isFinite(numericRating)
     ? numericRating
     : null;
-  const shouldShine = ratingValue !== null && ratingValue >= 9;
+  const shouldShine = ratingValue !== null && ratingValue >= EXCEPTIONAL_RATING;
   const badge = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -244,88 +69,154 @@ function RatingBadge({ rating }: Pick<RecentMatchRow, 'rating'>) {
   return (
     <div
       ref={badge}
-      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-base font-semibold text-white ${getRatingClass(ratingValue)}${shouldShine ? ` ${styles.ratingShine}` : ''}`}
+      className={`grid shrink-0 place-items-center rounded-md font-semibold tabular-nums ${featured ? 'size-12 text-base' : 'size-9 text-sm'} ${getRatingClass(ratingValue)}${shouldShine ? ` ${styles.ratingShine}` : ''}`}
     >
       <span className="sr-only">Player rating: </span>
-      <span className="relative z-10">{getRatingDisplay(ratingValue)}</span>
+      <span className="relative z-10">
+        {ratingValue === null ? '–' : Number.isInteger(ratingValue) ? ratingValue : ratingValue.toFixed(1)}
+      </span>
     </div>
   );
 }
 
-function MatchCard({ match }: { match: RecentMatchRow }) {
-  const rawTeam = match.team ?? '';
-  const rawOpponent = match.opponent ?? '';
+function TeamCrest({ team, featured }: { team: string | null; featured: boolean }) {
+  const crest = getTeamCrest(team);
+  const size = featured ? 20 : 16;
+  return crest ? (
+    <Image src={crest} alt="" width={size} height={size}
+      unoptimized={crest.startsWith('https://')} className="aspect-square object-contain" />
+  ) : (
+    <span aria-hidden="true" className="text-center text-[10px] font-semibold text-indigo-200/80">
+      {getTeamInitials(team)}
+    </span>
+  );
+}
 
-  const parsedScore = parseScore(match.result_score);
-  const teamScore = parsedScore?.teamScore ?? null;
-  const opponentScore = parsedScore?.opponentScore ?? null;
-
-  const homeTeam = rawTeam;
-  const awayTeam = rawOpponent;
-  const homeScore = teamScore;
-  const awayScore = opponentScore;
-
-  const outcome = match.result_outcome ? match.result_outcome.toUpperCase() : null;
-  const status = outcome && !['W', 'L', 'D'].includes(outcome) ? outcome : 'FT';
-
-  const events = {
-    goals: match.goals ?? 0,
-    assists: match.assists ?? 0,
-    yellowCards: match.yellow_cards ?? 0,
-    redCards: match.red_cards ?? 0,
-  };
+function TeamsAndScore({ match, featured = false }: { match: RecentMatchRow; featured?: boolean }) {
+  const score = readMatchScore(match.result_score);
+  const teams = [
+    { side: 'team', name: match.team, goals: score?.teamScore },
+    { side: 'opponent', name: match.opponent, goals: score?.opponentScore },
+  ];
 
   return (
-    <div className={`${styles.matchCard} flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur`}>
-      <div className="w-16 text-xs text-neutral-400 flex flex-col items-center">
-        <CompetitionBadge competition={match.competition ?? null} />
-        <div>{formatShortDate(match.date)}</div>
-        <div className="mt-1 uppercase tracking-wide text-neutral-500">{status}</div>
-      </div>
-      <div className="flex-1 space-y-2">
-        <TeamRow
-          teamName={homeTeam || '—'}
-          score={normalizeScore(homeScore)}
-          showEvents={rawTeam ? isSameTeam(homeTeam, rawTeam) : false}
-          events={events}
-        />
-        <TeamRow
-          teamName={awayTeam || '—'}
-          score={normalizeScore(awayScore)}
-          showEvents={rawTeam ? isSameTeam(awayTeam, rawTeam) : false}
-          events={events}
-        />
-      </div>
-      <RatingBadge rating={match.rating} />
+    <div className="grid min-w-0 gap-1.5">
+      {teams.map(({ side, name, goals }) => (
+        <div key={side}
+          className={`grid min-w-0 items-center gap-2 ${featured ? 'grid-cols-[20px_minmax(0,1fr)_2ch] text-base' : 'grid-cols-[16px_minmax(0,1fr)_2ch] text-sm'}`}>
+          <TeamCrest team={name} featured={featured} />
+          <span className={side === 'team' ? 'font-semibold text-white' : 'text-slate-300'}>
+            {name?.trim() || 'Unknown team'}
+          </span>
+          <span className="text-right font-semibold tabular-nums text-white">{goals ?? '–'}</span>
+        </div>
+      ))}
     </div>
   );
 }
 
-export default function RecentFormSection({ matches, loading, error }: RecentFormSectionProps) {
+function getOutcome(match: RecentMatchRow) {
+  const outcome = match.result_outcome?.toUpperCase();
+  return outcome === 'W' || outcome === 'D' || outcome === 'L'
+    ? { code: outcome, ...MATCH_OUTCOMES[outcome] }
+    : null;
+}
+
+function MatchEvents({ match, featured = false }: { match: RecentMatchRow; featured?: boolean }) {
+  const metrics = getMatchMetrics(match, !featured);
+  if (!metrics.length) return null;
   return (
-    <section className="mx-auto w-full max-w-6xl space-y-4">
-      <div>
-        <h2 className="text-2xl font-semibold text-white">Recent Form</h2>
-        <p className="text-sm text-neutral-300/80">Lamine&apos;s last five appearances, at a glance.</p>
+    <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums${featured ? '' : ' mt-1.5'}`}>
+      {metrics.map(({ kind, count, label }) => (
+        <span key={kind} title={label} className="inline-flex items-center gap-1 whitespace-nowrap">
+          {MATCH_METRIC_ICONS[kind]}
+          <span aria-hidden="true">{count}{kind === 'minutes' ? '′' : ''}</span>
+          <span className="sr-only">{label}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function LatestMatch({ match, loading, error }: {
+  match: RecentMatchRow | undefined;
+  loading: boolean;
+  error?: string | null;
+}) {
+  const outcome = match && getOutcome(match);
+
+  return (
+    <section aria-labelledby="latest-match-title" className="min-w-0 rounded-xl border border-white/10 bg-slate-950/55 px-4 py-3.5 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 id="latest-match-title" className="text-xs font-semibold tracking-[0.12em] text-indigo-200 uppercase">
+          Latest match
+        </h2>
+        {match && <time dateTime={match.date} className="text-xs text-slate-400">{formatMatchDate(match.date, 'full')}</time>}
       </div>
       {loading ? (
-        <div className="space-y-3" aria-live="polite">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className="h-[76px] rounded-2xl border border-white/10 bg-white/5 animate-pulse" />
-          ))}
-        </div>
-      ) : error ? (
-        <div className="rounded-2xl border border-red-400/40 bg-red-500/10 p-6 text-red-100">{error}</div>
-      ) : matches.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-neutral-200/80">
-          Recent fixtures will appear here once new matches are logged.
-        </div>
+        <p role="status" className="mt-3 text-sm text-slate-400">Loading latest match…</p>
+      ) : error || !match ? (
+        <p className="mt-3 text-sm text-slate-400">{error || 'No recent match has been logged yet.'}</p>
       ) : (
-        <div className="space-y-3">
-          {matches.map((match) => (
-            <MatchCard key={match.id} match={match} />
-          ))}
+        <>
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+            <TeamsAndScore match={match} featured />
+            <RatingBadge rating={match.rating} featured />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-2.5 text-xs text-slate-300">
+            {outcome && <span className={`rounded px-1.5 py-0.5 font-semibold ${outcome.className}`}>{outcome.label}</span>}
+            {match.competition && <span>{match.competition}</span>}
+            <MatchEvents match={match} featured />
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function MatchRow({ match }: { match: RecentMatchRow }) {
+  const outcome = getOutcome(match);
+  const logo = getCompetitionLogo(match.competition);
+
+  return (
+    <li className={styles.matchCard}>
+      <div className="grid grid-cols-[3rem_minmax(0,1fr)_2.25rem] items-center gap-3 px-2 py-2.5 sm:grid-cols-[3.5rem_minmax(0,1fr)_2.25rem] sm:gap-4 sm:px-3">
+        <div className="grid justify-items-start gap-1 text-xs text-slate-400 tabular-nums">
+          <time dateTime={match.date}>{formatMatchDate(match.date)}</time>
+          <div className="flex items-center gap-1.5">
+            {logo && <Image src={logo} alt="" width={18} height={18} unoptimized={logo.startsWith('https://')}
+              className="size-[18px] object-contain" />}
+            {match.competition && <span className="sr-only">{match.competition}</span>}
+            {outcome && (
+              <span className={`rounded px-1.5 py-0.5 text-[10px] leading-none font-semibold ${outcome.className}`}>
+                <span aria-hidden="true">{outcome.code}</span>
+                <span className="sr-only">{outcome.label}</span>
+              </span>
+            )}
+          </div>
         </div>
+        <div className="min-w-0">
+          <TeamsAndScore match={match} />
+          <MatchEvents match={match} />
+        </div>
+        <RatingBadge rating={match.rating} />
+      </div>
+    </li>
+  );
+}
+
+export default function RecentFormSection({ matches, loading, error }: FormProps) {
+  return (
+    <section aria-labelledby="recent-form-title" className="min-w-0">
+      <h2 id="recent-form-title" className="text-xl font-semibold tracking-tight text-white">Recent form</h2>
+      {loading ? (
+        <p role="status" className="mt-3 text-sm text-slate-400">Loading previous matches…</p>
+      ) : error || !matches.length ? (
+        <p className="mt-3 text-sm text-slate-400">{error ? 'Previous matches are unavailable.' : 'No earlier appearances to show.'}</p>
+      ) : (
+        <ul role="list" className="mt-3 divide-y divide-white/10 border-y border-white/10">
+          {matches.map((match) => <MatchRow key={match.id} match={match} />)}
+        </ul>
       )}
     </section>
   );

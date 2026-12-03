@@ -1,14 +1,39 @@
 .ratingShine {
+  --reflection-delay: 70ms;
+  --sweep-duration: 780ms;
   position: relative;
   overflow: hidden;
 }
 
+.ratingShine::before,
+.ratingShine::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ratingShine::before {
+  content: '';
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 12%) 0%,
+    rgb(255 255 255 / 8%) 33%,
+    rgb(255 255 255 / 3%) 37%,
+    transparent 76%
+  );
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .ratingShine::before {
+    opacity: 0;
+  }
+
+  .ratingShine[data-reflected]::before {
+    animation: rating-sheen-in 160ms ease-out calc(var(--reflection-delay) + var(--sweep-duration)) both;
+  }
+
   .ratingShine[data-reflected]::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
     content: '';
     background: linear-gradient(
       112deg,
@@ -19,15 +44,21 @@
       transparent 70%
     );
     transform: translateX(-110%);
-    animation: rating-reflection 780ms ease-in-out 70ms both;
+    animation: rating-reflection var(--sweep-duration) ease-in-out var(--reflection-delay) both;
   }
 
-  .matchCard:nth-child(2n) .ratingShine[data-reflected]::after {
-    animation-delay: 190ms;
+  .matchCard:nth-child(2n) .ratingShine {
+    --reflection-delay: 190ms;
   }
 
-  .matchCard:nth-child(3n) .ratingShine[data-reflected]::after {
-    animation-delay: 310ms;
+  .matchCard:nth-child(3n) .ratingShine {
+    --reflection-delay: 310ms;
+  }
+
+  @keyframes rating-sheen-in {
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes rating-reflection {
