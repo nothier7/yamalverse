@@ -1,9 +1,8 @@
-import React from 'react';
 import type { Metadata } from 'next';
-import ClubPageClient from './ClubPageClient';
+import TeamStatsPage from '../components/team-stats/TeamStatsPage';
 
 export const metadata: Metadata = {
-  title: 'Lamine Yamal Club Stats - FC Barcelona - Yamalverse',
+  title: 'Lamine Yamal Barcelona Stats and Season Comparisons',
   description:
     'Track Lamine Yamal FC Barcelona stats, including La Liga, Champions League, and Copa del Rey goals, assists, and appearances.',
   openGraph: {
@@ -22,6 +21,8 @@ export const metadata: Metadata = {
   },
 };
 
+export const revalidate = 300;
+
 export default function ClubPage() {
-  return <ClubPageClient />;
+  return <TeamStatsPage scope="Club" />;
 }
