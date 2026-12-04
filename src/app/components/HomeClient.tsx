@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -154,6 +155,21 @@ export default function HomeClient({
           </div>
           <LatestMatch match={recentMatches[0]} loading={recentLoading} error={recentError} />
         </header>
+
+        <Link
+          href="/big-games"
+          aria-labelledby="home-big-games-label"
+          aria-describedby="home-big-games-description"
+          className="group flex items-center justify-between gap-3 rounded-xl border border-slate-600 bg-[#111635] px-4 py-3.5 transition-colors hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 sm:px-5"
+        >
+          <div>
+            <h2 id="home-big-games-label" className="font-semibold text-white">Yamal vs. top teams</h2>
+            <p id="home-big-games-description" className="mt-0.5 text-sm text-slate-300">
+              Goals, assists, and ratings against ranked opponents and in knockout games.
+            </p>
+          </div>
+          <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-indigo-200 group-hover:text-white" />
+        </Link>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <RecentFormSection matches={recentMatches.slice(1)} loading={recentLoading} error={recentError} />

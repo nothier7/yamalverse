@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getMatchLog } from '../lib/queries/getMatchLog';
@@ -27,13 +28,24 @@ export default async function Page() {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-      <header className="mb-6 sm:mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Opponents</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          See how Lamine Yamal plays against each club and national team, match by match.
-        </p>
-        <Link href="/big-games" className="mt-2 inline-block rounded-sm py-1 text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
-          Stats against big teams and in knockout games <span aria-hidden="true">→</span>
+      <header className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Opponents</h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            See how Lamine Yamal plays against each club and national team, match by match.
+          </p>
+        </div>
+        <Link
+          href="/big-games"
+          aria-labelledby="opponents-big-games-label"
+          aria-describedby="opponents-big-games-description"
+          className="group flex items-center justify-between gap-4 rounded-lg border border-slate-600 bg-[#111635] px-4 py-2.5 transition-colors hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 sm:w-fit md:shrink-0"
+        >
+          <span>
+            <span id="opponents-big-games-label" className="block text-sm font-semibold text-white">Big Games</span>
+            <span id="opponents-big-games-description" className="block text-xs text-slate-300">Ranked opponents and knockout games</span>
+          </span>
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-indigo-200 group-hover:text-white" />
         </Link>
       </header>
       {matches === null ? (
