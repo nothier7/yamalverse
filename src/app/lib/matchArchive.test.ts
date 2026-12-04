@@ -6,7 +6,7 @@ import type { MatchLogRow } from './queries/getMatchLog';
 
 function match(id: number, overrides: Partial<MatchLogRow> = {}): MatchLogRow {
   return {
-    id, date: '2026-08-22', season: '2026/27', year: 2026, team: 'Barcelona', type: 'Club',
+    id, date: '2026-08-22', season: '2026/27', year: 2026, team: 'Barcelona', type: 'Club', round: 'Matchweek 1',
     opponent: 'Betis', competition: 'La Liga', location: 'Home', result_score: '2-0', result_outcome: 'W',
     goals: 0, assists: 0, minutes: 90, rating: null, yellow_cards: 0, red_cards: 0, take_ons_successful: 0, take_ons_attempted: 0,
     ...overrides,

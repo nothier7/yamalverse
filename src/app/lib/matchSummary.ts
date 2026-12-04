@@ -31,6 +31,11 @@ export function readMatchScore(value: string | null) {
   return parts ? { teamScore: Number(parts[1]), opponentScore: Number(parts[2]) } : null;
 }
 
+export function readMatchRating(value: RecentMatchRow['rating']) {
+  const rating = typeof value === 'string' && value.trim() ? Number(value) : value;
+  return typeof rating === 'number' && Number.isFinite(rating) ? rating : null;
+}
+
 const MATCH_METRICS = [
   ['goals', 'goal', 'goals'],
   ['assists', 'assist', 'assists'],
@@ -40,12 +45,16 @@ const MATCH_METRICS = [
 ] as const;
 
 type MatchMetricKey = (typeof MATCH_METRICS)[number][0];
+type CardKey = 'yellow_cards' | 'red_cards';
 
-export function getMatchMetrics(match: Pick<RecentMatchRow, MatchMetricKey>, showCards = true) {
+export function getMatchMetrics(
+  match: Pick<RecentMatchRow, Exclude<MatchMetricKey, CardKey>> & Partial<Pick<RecentMatchRow, CardKey>>,
+  showCards = true,
+) {
   return MATCH_METRICS.flatMap(([kind, singular, plural]) => {
     if (!showCards && (kind === 'yellow_cards' || kind === 'red_cards')) return [];
     const count = match[kind];
-    if (count === null || !Number.isInteger(count) || count <= 0) return [];
+    if (typeof count !== 'number' || !Number.isInteger(count) || count <= 0) return [];
     return [{ kind, count, label: `${count} ${count === 1 ? singular : plural}` }];
   });
 }

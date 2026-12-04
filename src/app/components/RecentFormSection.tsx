@@ -1,10 +1,10 @@
-import { Gift, Timer } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatMatchDate, getMatchMetrics, getMatchOutcome, matchHref, readMatchScore } from '../lib/matchSummary';
+import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../lib/matchSummary';
 import { competitionLabel } from '../lib/progression';
 import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
 import { getCompetitionLogo } from './competitionLogos';
+import MatchEvents from './MatchEvents';
 import RatingBadge from './RatingBadge';
 import { getTeamCrest, getTeamInitials } from './teamCrests';
 import styles from './RecentFormSection.module.css';
@@ -13,14 +13,6 @@ type FormProps = {
   matches: RecentMatchRow[];
   loading: boolean;
   error?: string | null;
-};
-
-const MATCH_METRIC_ICONS = {
-  goals: <Image src="/goal.svg" alt="" width={14} height={14} className="shrink-0 invert opacity-80" />,
-  assists: <Gift aria-hidden="true" className="size-3.5 shrink-0" />,
-  minutes: <Timer aria-hidden="true" className="size-3.5 shrink-0" />,
-  yellow_cards: <span aria-hidden="true" className="h-2.5 w-1.5 shrink-0 rounded-[1px] bg-amber-300" />,
-  red_cards: <span aria-hidden="true" className="h-2.5 w-1.5 shrink-0 rounded-[1px] bg-rose-400" />,
 };
 
 function TeamCrest({ team, featured }: { team: string | null; featured: boolean }) {
@@ -59,22 +51,6 @@ export function TeamsAndScore({ match, featured = false }: { match: RecentMatchR
   );
 }
 
-function MatchEvents({ match, featured = false }: { match: RecentMatchRow; featured?: boolean }) {
-  const metrics = getMatchMetrics(match, !featured);
-  if (!metrics.length) return null;
-  return (
-    <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums${featured ? '' : ' mt-1.5'}`}>
-      {metrics.map(({ kind, count, label }) => (
-        <span key={kind} title={label} className="inline-flex items-center gap-1 whitespace-nowrap">
-          {MATCH_METRIC_ICONS[kind]}
-          <span aria-hidden="true">{count}{kind === 'minutes' ? '′' : ''}</span>
-          <span className="sr-only">{label}</span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export function LatestMatch({ match, loading, error }: {
   match: RecentMatchRow | undefined;
   loading: boolean;
@@ -107,7 +83,7 @@ export function LatestMatch({ match, loading, error }: {
             {outcome && <span className={`rounded px-1.5 py-0.5 font-semibold ${outcome.className}`}>{outcome.label}</span>}
             {match.competition && <span>{competitionLabel(match.competition)}</span>}
             <time dateTime={match.date} className="text-slate-400">{formatMatchDate(match.date)}</time>
-            <MatchEvents match={match} featured />
+            <MatchEvents match={match} showCards={false} />
             <span className="sr-only">Match details</span>
           </div>
         </Link>
@@ -141,7 +117,7 @@ export function MatchRow({ match, archive = false }: { match: RecentMatchRow; ar
         </div>
         <div className="min-w-0">
           <TeamsAndScore match={match} />
-          <MatchEvents match={match} />
+          <MatchEvents match={match} className="mt-1.5" />
         </div>
         <RatingBadge rating={match.rating} />
         <span className="sr-only">Match details</span>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { readMatchRating } from '../lib/matchSummary';
 import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
 import styles from './RecentFormSection.module.css';
 
@@ -17,10 +18,7 @@ function getRatingClass(value: number | null) {
 }
 
 export default function RatingBadge({ rating, featured = false }: Pick<RecentMatchRow, 'rating'> & { featured?: boolean }) {
-  const numericRating = typeof rating === 'string' && rating.trim() ? Number(rating) : rating;
-  const ratingValue = typeof numericRating === 'number' && Number.isFinite(numericRating)
-    ? numericRating
-    : null;
+  const ratingValue = readMatchRating(rating);
   const shouldShine = ratingValue !== null && ratingValue >= EXCEPTIONAL_RATING;
   const badge = useRef<HTMLDivElement>(null);
 

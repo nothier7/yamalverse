@@ -23,6 +23,8 @@ test('only describes performance facts present in the match log', () => {
   ]);
   assert.deepEqual(getMatchMetrics(match, false).map(({ label }) => label),
     ['1 goal', '2 assists', '62 minutes played']);
+  assert.deepEqual(getMatchMetrics({ goals: 1, assists: 2, minutes: 62 }).map(({ label }) => label),
+    ['1 goal', '2 assists', '62 minutes played']);
   assert.deepEqual(getMatchMetrics({ ...match, goals: 0, assists: null, minutes: 90, yellow_cards: 0 }),
     [{ kind: 'minutes', count: 90, label: '90 minutes played' }]);
   assert.deepEqual(getMatchMetrics({ ...match, goals: null, assists: null, minutes: null, yellow_cards: null }), []);

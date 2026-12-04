@@ -5,11 +5,12 @@ export type MatchLogRow = RecentMatchRow & {
   type: 'Club' | 'International' | null;
   season: string | null;
   year: number | null;
+  round: string | null;
   take_ons_successful: number | null;
   take_ons_attempted: number | null;
 };
 
-const FIELDS = `${RECENT_MATCH_FIELDS},type,season,year,take_ons_successful,take_ons_attempted`;
+const FIELDS = `${RECENT_MATCH_FIELDS},type,season,year,round,take_ons_successful,take_ons_attempted`;
 const PAGE_SIZE = 500;
 
 export async function getMatchLog(): Promise<MatchLogRow[] | null> {
