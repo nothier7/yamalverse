@@ -17,6 +17,11 @@ body, html {
   /* overflow: hidden; */
 }
 
+/* Keep the fixed texture above the body color and behind every page. */
+body {
+  isolation: isolate;
+}
+
 /* Honor prefers-reduced-motion for users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -33,16 +38,13 @@ body, html {
 /* Stronger, tiled noise */
 body::before {
   content: '';
-  position: fixed; /* <-- makes it stick to the viewport */
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  position: fixed;
+  inset: 0;
   background-image: url('/cartographer.png');
   background-size: 350px 350px;
   background-repeat: repeat;
   opacity: 0.9;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
 }
 

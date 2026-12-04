@@ -1,17 +1,22 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { CalendarDays, ChevronDown } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { getStatsPeriods } from '../lib/queries/getStatsPeriods';
 import { fallbackStatsPeriods } from '../lib/statsPeriods';
 
+export type StatsFilter = { type: 'season'; value: string } | { type: 'year'; value: number };
+
 type StatsFilterBarProps = {
-  selectedFilter: { type: 'season' | 'year'; value: string | number } | null;
-  onChange: (filter: { type: 'season' | 'year'; value: string | number } | null) => void;
+  selectedFilter: StatsFilter | null;
+  onChange: (filter: StatsFilter | null) => void;
+  emptyLabel?: string;
 };
 
 export default function StatsFilterBar({
   selectedFilter,
   onChange,
+  emptyLabel = 'All time',
 }: StatsFilterBarProps) {
   const [periods, setPeriods] = useState(fallbackStatsPeriods);
 
@@ -23,55 +28,35 @@ export default function StatsFilterBar({
     return () => { active = false; };
   }, []);
 
-  const optionStyle: CSSProperties = {
-    backgroundColor: '#0b1040',
-    color: '#ffffff',
-  };
-
   return (
-    <div className="flex items-center gap-4 flex-wrap text-white mb-6">
-      <select
-        aria-label="Select season"
-        value={selectedFilter?.type === 'season' ? selectedFilter.value : ''}
-        onChange={(e) => {
-          const val = e.target.value;
-          if (val) onChange({ type: 'season', value: val });
-        }}
-        className="bg-slate-950/80 text-white border border-white/15 p-2 rounded backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:opacity-40"
-        style={{ colorScheme: 'dark' }}
-        disabled={selectedFilter?.type === 'year'}
-      >
-        <option value="">Select Season</option>
-        {periods.seasons.map((season) => (
-          <option key={season} value={season} style={optionStyle}>{season}</option>
-        ))}
-      </select>
-
-      <select
-        aria-label="Select year"
-        value={selectedFilter?.type === 'year' ? selectedFilter.value : ''}
-        onChange={(e) => {
-          const val = e.target.value;
-          if (val) onChange({ type: 'year', value: Number(val) });
-        }}
-        className="bg-slate-950/80 text-white border border-white/15 p-2 rounded backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:opacity-40"
-        style={{ colorScheme: 'dark' }}
-        disabled={selectedFilter?.type === 'season'}
-      >
-        <option value="">Select Year</option>
-        {periods.years.map((year) => (
-          <option key={year} value={year} style={optionStyle}>{year}</option>
-        ))}
-      </select>
-
-      {selectedFilter && (
-        <button
-          onClick={() => onChange(null)}
-          className="text-sm text-red-400 underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+    <label className="grid w-full max-w-sm gap-1.5 sm:w-60 sm:shrink-0">
+      <span className="text-xs font-medium text-slate-300">Period</span>
+      <span className="relative block">
+        <CalendarDays aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-indigo-200" />
+        <select
+          value={selectedFilter ? `${selectedFilter.type}:${selectedFilter.value}` : ''}
+          onChange={({ target }) => {
+            if (!target.value) { onChange(null); return; }
+            const [type, value] = target.value.split(':');
+            if (type === 'season' && periods.seasons.includes(value)) onChange({ type, value });
+            if (type === 'year' && periods.years.includes(Number(value))) onChange({ type, value: Number(value) });
+          }}
+          className="min-h-11 w-full cursor-pointer appearance-none rounded-lg border border-slate-600 bg-[#111635] pe-9 ps-9 text-base font-medium text-white scheme-dark transition-colors hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 sm:text-sm"
         >
-          Clear Filter
-        </button>
-      )}
-    </div>
+          <option value="">{emptyLabel}</option>
+          <optgroup label="Seasons">
+            {[...periods.seasons].reverse().map((season) => (
+              <option key={season} value={`season:${season}`}>{season} season</option>
+            ))}
+          </optgroup>
+          <optgroup label="Calendar years">
+            {[...periods.years].reverse().map((year) => (
+              <option key={year} value={`year:${year}`}>{year}</option>
+            ))}
+          </optgroup>
+        </select>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-slate-300" />
+      </span>
+    </label>
   );
 }

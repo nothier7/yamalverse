@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Per90Stats } from '../types/stats';
 import { getPer90Stats } from '../lib/queries/getPer90Stats';
 import StatsCard from '../components/StatsCard';
-import StatsFilterBar from '../components/StatsFilterBar';
+import StatsFilterBar, { type StatsFilter } from '../components/StatsFilterBar';
 
 // Hoist static constants outside component (rendering-hoist-jsx)
 
@@ -22,31 +22,20 @@ function Per90StatsCard({ title, stats }: { title: string; stats: Per90Stats }) 
 }
 
 export default function Per90PageClient() {
-  const [selectedFilter, setSelectedFilter] = useState<{
-    type: 'season' | 'year';
-    value: string | number;
+  const [selectedFilter, setSelectedFilter] = useState<StatsFilter | null>(null);
+
+  const [result, setResult] = useState<{
+    filter: StatsFilter | null;
+    stats: { [key in 'Liga' | 'Copa' | 'championsLeague' | 'SpanishSuperCup' | 'EURO']: Per90Stats | null };
   } | null>(null);
 
-  const [stats, setStats] = useState<{
-    Liga: Per90Stats | null;
-    Copa: Per90Stats | null;
-    championsLeague: Per90Stats | null;
-    SpanishSuperCup: Per90Stats | null;
-    EURO: Per90Stats | null;
-  }>({
-    Liga: null,
-    Copa: null,
-    championsLeague: null,
-    SpanishSuperCup: null,
-    EURO: null,
-  });
-
   useEffect(() => {
+    let active = true;
     const filterParams =
       selectedFilter?.type === 'season'
-        ? { season: String(selectedFilter.value) }
+        ? { season: selectedFilter.value }
         : selectedFilter?.type === 'year'
-        ? { year: Number(selectedFilter.value) }
+        ? { year: selectedFilter.value }
         : {};
 
     const queries = [
@@ -57,12 +46,17 @@ export default function Per90PageClient() {
       { key: 'EURO', args: { competition: 'UEFA Euro', ...filterParams } },
     ] as const;
 
-    getPer90Stats(queries).then(setStats);
+    getPer90Stats(queries).then((stats) => {
+      if (active) setResult({ filter: selectedFilter, stats });
+    });
+    return () => { active = false; };
   }, [selectedFilter]);
 
+  const stats = result?.filter === selectedFilter ? result.stats : null;
+
   return (
-    <div className="relative z-10 flex flex-col items-center gap-6 py-10">
-      <h1 className="text-2xl font-bold text-white">
+    <div className="relative z-10 flex flex-col items-center gap-6 px-4 py-10">
+      <h1 className="text-center text-2xl font-bold text-white">
         {selectedFilter
           ? `${selectedFilter.value} ${selectedFilter.type === 'season' ? 'Season' : 'Year'} Per 90 Stats`
           : 'All-Time Per 90 Stats'}
@@ -73,12 +67,12 @@ export default function Per90PageClient() {
         onChange={setSelectedFilter}
       />
 
-      {/* Use explicit ternary for conditional rendering (rendering-conditional-render) */}
-      {stats.Liga ? <Per90StatsCard title="La Liga Per 90" stats={stats.Liga} /> : null}
-      {stats.Copa ? <Per90StatsCard title="Copa del Rey Per 90" stats={stats.Copa} /> : null}
-      {stats.championsLeague ? <Per90StatsCard title="UCL Per 90" stats={stats.championsLeague} /> : null}
-      {stats.SpanishSuperCup ? <Per90StatsCard title="Spanish SuperCup Per 90" stats={stats.SpanishSuperCup} /> : null}
-      {stats.EURO ? <Per90StatsCard title="UEFA EURO Per 90" stats={stats.EURO} /> : null}
+      {!stats ? <p className="text-sm text-slate-300" role="status">Loading per-90 stats…</p> : null}
+      {stats?.Liga ? <Per90StatsCard title="La Liga Per 90" stats={stats.Liga} /> : null}
+      {stats?.Copa ? <Per90StatsCard title="Copa del Rey Per 90" stats={stats.Copa} /> : null}
+      {stats?.championsLeague ? <Per90StatsCard title="UCL Per 90" stats={stats.championsLeague} /> : null}
+      {stats?.SpanishSuperCup ? <Per90StatsCard title="Spanish SuperCup Per 90" stats={stats.SpanishSuperCup} /> : null}
+      {stats?.EURO ? <Per90StatsCard title="UEFA EURO Per 90" stats={stats.EURO} /> : null}
     </div>
   );
 }

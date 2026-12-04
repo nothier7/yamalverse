@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import StatsFilterBar from '../components/StatsFilterBar';
+import StatsFilterBar, { type StatsFilter } from '../components/StatsFilterBar';
 import StatBox from '../components/ui/StatBox';
 import { getMotmStats } from '../lib/queries/getMotmStats';
 import { MotmCompetitionStats } from '../types/stats';
@@ -34,54 +34,44 @@ function MotmStatsCard({ title, stats }: { title: string; stats: MotmCompetition
 }
 
 export default function MotmPageClient() {
-  const [selectedFilter, setSelectedFilter] = useState<{
-    type: 'season' | 'year';
-    value: string | number;
+  const [selectedFilter, setSelectedFilter] = useState<StatsFilter | null>(null);
+
+  const [result, setResult] = useState<{
+    filter: StatsFilter | null;
+    stats: MotmCompetitionStats[] | null;
   } | null>(null);
 
-  const [stats, setStats] = useState<MotmCompetitionStats[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   useEffect(() => {
+    let active = true;
     const filterParams =
       selectedFilter?.type === 'season'
-        ? { season: String(selectedFilter.value) }
+        ? { season: selectedFilter.value }
         : selectedFilter?.type === 'year'
-        ? { year: Number(selectedFilter.value) }
+        ? { year: selectedFilter.value }
         : {};
 
-    setLoading(true);
-    setError(null);
-
     getMotmStats(filterParams)
-      .then((result) => {
-        if (!result) {
-          setStats([]);
-          setError('Failed to load MOTM stats. Please try again.');
-          return;
-        }
-        setStats(result);
+      .then((stats) => {
+        if (active) setResult({ filter: selectedFilter, stats });
       })
       .catch((err) => {
+        if (!active) return;
         console.error('Error fetching MOTM stats:', err);
-        setStats([]);
-        setError('Failed to load MOTM stats. Please try again.');
-      })
-      .finally(() => {
-        setLoading(false);
+        setResult({ filter: selectedFilter, stats: null });
       });
+    return () => { active = false; };
   }, [selectedFilter]);
 
   const title = selectedFilter
     ? `${selectedFilter.value} ${selectedFilter.type === 'season' ? 'Season' : 'Year'} MOTM Awards`
     : 'All-Time MOTM Awards';
+  const current = result?.filter === selectedFilter ? result : null;
 
   return (
-    <div className="relative z-10 flex flex-col items-center gap-6 py-10 text-white">
+    <div className="relative z-10 flex flex-col items-center gap-6 px-4 py-10 text-white">
       <div className="text-center space-y-2">
         <h1 className="text-2xl font-bold">{title}</h1>
-        <p className="text-xs text-white/60">{noteText}</p>
+        <p className="text-xs text-slate-300">{noteText}</p>
       </div>
 
       <StatsFilterBar
@@ -89,19 +79,17 @@ export default function MotmPageClient() {
         onChange={setSelectedFilter}
       />
 
-      {loading && (
-        <div className="text-neutral-300" aria-live="polite">Loading MOTM stats…</div>
-      )}
-
-      {error && (
-        <div className="bg-red-500/10 border border-red-400/40 p-4 rounded-lg text-red-100">
-          {error}
+      {!current ? (
+        <div className="text-slate-300" role="status">Loading MOTM stats…</div>
+      ) : !current.stats ? (
+        <div className="bg-red-500/10 border border-red-400/40 p-4 rounded-lg text-red-100" role="alert">
+          Couldn’t load MOTM stats. Try changing the period.
         </div>
-      )}
-
-      {stats.length > 0 && !loading && !error && (
+      ) : current.stats.length === 0 ? (
+        <p className="text-sm text-slate-300">No matches are logged for this period.</p>
+      ) : (
         <div className="flex flex-wrap justify-center gap-4">
-          {stats.map((stat) => (
+          {current.stats.map((stat) => (
             <MotmStatsCard
               key={stat.competition}
               title={
