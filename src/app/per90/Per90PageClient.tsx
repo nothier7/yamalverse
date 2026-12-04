@@ -1,78 +1,80 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Per90Stats } from '../types/stats';
+import { CompetitionComparison, CompetitionTable, type CompetitionColumn } from '../components/CompetitionComparison';
+import type { StatsFilter } from '../components/StatsFilterBar';
 import { getPer90Stats } from '../lib/queries/getPer90Stats';
-import StatsCard from '../components/StatsCard';
-import StatsFilterBar, { type StatsFilter } from '../components/StatsFilterBar';
+import type { Per90Stats } from '../types/stats';
 
-// Hoist static constants outside component (rendering-hoist-jsx)
+const COMPETITIONS = [
+  { name: 'La Liga', label: 'La Liga' },
+  { name: 'Champions Lg', label: 'Champions League' },
+  { name: 'Copa del Rey', label: 'Copa del Rey' },
+  { name: 'Supercopa de Espana', label: 'Spanish Super Cup' },
+  { name: 'UEFA Euro', label: 'EURO' },
+];
 
-// Extract Per90StatsCard to avoid IIFE pattern (rendering-hoist-jsx)
-function Per90StatsCard({ title, stats }: { title: string; stats: Per90Stats }) {
-  return (
-    <StatsCard
-      title={title}
-      appearances={stats.appearances}
-      assists={stats.assists_per90}
-      goals={stats.goals_per90}
-      contributions={stats.ga_per90}
-    />
-  );
+const rateFormat = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function formatRate(rate: number | null) {
+  return rate == null ? '—' : rateFormat.format(rate);
 }
 
-export default function Per90PageClient() {
-  const [selectedFilter, setSelectedFilter] = useState<StatsFilter | null>(null);
+const COLUMNS: readonly CompetitionColumn<Per90Stats>[] = [
+  { label: 'Appearances', shortLabel: 'Apps', value: (row) => String(row.appearances) },
+  { label: 'Goals', value: (row) => formatRate(row.goals_per90) },
+  { label: 'Assists', value: (row) => formatRate(row.assists_per90) },
+  { label: 'G + A', value: (row) => formatRate(row.ga_per90), highlight: true },
+];
 
-  const [result, setResult] = useState<{
-    filter: StatsFilter | null;
-    stats: { [key in 'Liga' | 'Copa' | 'championsLeague' | 'SpanishSuperCup' | 'EURO']: Per90Stats | null };
-  } | null>(null);
+type StatsResult = Awaited<ReturnType<typeof getPer90Stats>>;
+
+export default function Per90PageClient() {
+  const [filter, setFilter] = useState<StatsFilter | null>(null);
+  const [result, setResult] = useState<{ filter: StatsFilter | null; stats: StatsResult | null } | null>(null);
 
   useEffect(() => {
     let active = true;
-    const filterParams =
-      selectedFilter?.type === 'season'
-        ? { season: selectedFilter.value }
-        : selectedFilter?.type === 'year'
-        ? { year: selectedFilter.value }
-        : {};
+    const period = filter?.type === 'season' ? { season: filter.value } : filter?.type === 'year' ? { year: filter.value } : {};
 
-    const queries = [
-      { key: 'Liga', args: { competition: 'La Liga', ...filterParams } },
-      { key: 'Copa', args: { competition: 'Copa del Rey', ...filterParams } },
-      { key: 'championsLeague', args: { competition: 'Champions Lg', ...filterParams } },
-      { key: 'SpanishSuperCup', args: { competition: 'Supercopa de Espana', ...filterParams } },
-      { key: 'EURO', args: { competition: 'UEFA Euro', ...filterParams } },
-    ] as const;
+    getPer90Stats(period, COMPETITIONS)
+      .then((stats) => {
+        if (active) setResult({ filter, stats });
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error('Error fetching per-90 stats:', error);
+        setResult({ filter, stats: null });
+      });
 
-    getPer90Stats(queries).then((stats) => {
-      if (active) setResult({ filter: selectedFilter, stats });
-    });
     return () => { active = false; };
-  }, [selectedFilter]);
+  }, [filter]);
 
-  const stats = result?.filter === selectedFilter ? result.stats : null;
+  const current = result?.filter === filter ? result : null;
 
   return (
-    <div className="relative z-10 flex flex-col items-center gap-6 px-4 py-10">
-      <h1 className="text-center text-2xl font-bold text-white">
-        {selectedFilter
-          ? `${selectedFilter.value} ${selectedFilter.type === 'season' ? 'Season' : 'Year'} Per 90 Stats`
-          : 'All-Time Per 90 Stats'}
-      </h1>
-
-      <StatsFilterBar
-        selectedFilter={selectedFilter}
-        onChange={setSelectedFilter}
-      />
-
-      {!stats ? <p className="text-sm text-slate-300" role="status">Loading per-90 stats…</p> : null}
-      {stats?.Liga ? <Per90StatsCard title="La Liga Per 90" stats={stats.Liga} /> : null}
-      {stats?.Copa ? <Per90StatsCard title="Copa del Rey Per 90" stats={stats.Copa} /> : null}
-      {stats?.championsLeague ? <Per90StatsCard title="UCL Per 90" stats={stats.championsLeague} /> : null}
-      {stats?.SpanishSuperCup ? <Per90StatsCard title="Spanish SuperCup Per 90" stats={stats.SpanishSuperCup} /> : null}
-      {stats?.EURO ? <Per90StatsCard title="UEFA EURO Per 90" stats={stats.EURO} /> : null}
-    </div>
+    <CompetitionComparison
+      title="Lamine Yamal per 90 stats"
+      description="Compare goals and assists per 90 minutes across competitions. Appearances show how many games went into each rate."
+      filter={filter}
+      onFilterChange={setFilter}
+    >
+      {!current ? (
+        <p className="px-5 py-6 text-sm text-slate-300" role="status">Loading per-90 stats…</p>
+      ) : !current.stats || current.stats.unavailable === COMPETITIONS.length ? (
+        <p className="px-5 py-6 text-sm text-red-200" role="alert">Couldn’t load per-90 stats. Try refreshing the page.</p>
+      ) : (
+        <>
+          {current.stats.rows.length > 0 ? (
+            <CompetitionTable caption="Appearances and attacking output per 90 minutes by competition" rows={current.stats.rows} columns={COLUMNS} />
+          ) : (
+            <p className="px-5 py-6 text-sm text-slate-300">No per-90 stats are available for this period.</p>
+          )}
+          {current.stats.unavailable > 0 ? (
+            <p className="border-t border-slate-700 px-5 py-3 text-xs text-slate-300" role="status">Some competitions couldn’t be loaded.</p>
+          ) : null}
+        </>
+      )}
+    </CompetitionComparison>
   );
 }

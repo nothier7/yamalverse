@@ -1,41 +1,32 @@
 import supabase from '../supabaseClient';
+import type { Per90Stats } from '../../types/stats';
 
-type Per90Args = {
-  season?: string | null;
-  year?: number | null;
-  competition?: string | null;
+type Per90Filter = {
+  season?: string;
+  year?: number;
 };
 
-type Per90Result = {
-  competition: string;
-  appearances: number;
-  goals_per90: number;
-  assists_per90: number;
-  ga_per90: number;
-} | null;
-
-export async function getPer90Stats<
-  T extends readonly { key: string; args: Per90Args }[]
->(queries: T): Promise<Record<T[number]['key'], Per90Result>> {
-  const results: Record<string, Per90Result> = {};
-
-  await Promise.all(
-    queries.map(async ({ key, args }) => {
+export async function getPer90Stats(filter: Per90Filter, competitions: readonly { name: string; label: string }[]) {
+  const results = await Promise.all(
+    competitions.map(async ({ name, label }): Promise<{ kind: 'error' } | { kind: 'ready'; stats: Per90Stats | null }> => {
       const { data, error } = await supabase.rpc('get_goals_assists_per90', {
-        season_input: args.season || null,
-        year_input: args.year || null,
-        competition_input: args.competition || null,
+        season_input: filter.season ?? null,
+        year_input: filter.year ?? null,
+        competition_input: name,
       });
 
       if (error) {
-        console.error(`Error fetching per90 stats for ${key}:`, error);
-        results[key] = null;
-        return;
+        console.error(`Error fetching per-90 stats for ${name}:`, error);
+        return { kind: 'error' };
       }
 
-      results[key] = data?.[0] ?? null;
+      const row = data?.[0];
+      return { kind: 'ready', stats: row?.appearances > 0 ? { ...row, competition: label } : null };
     })
   );
 
-  return results;
+  return {
+    rows: results.flatMap((result) => result.kind === 'ready' && result.stats ? [result.stats] : []),
+    unavailable: results.filter((result) => result.kind === 'error').length,
+  };
 }

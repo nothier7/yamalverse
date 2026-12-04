@@ -1,33 +1,44 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import StatsFilterBar, { type StatsFilter } from '../components/StatsFilterBar';
-import StatBox from '../components/ui/StatBox';
+import { CompetitionComparison, CompetitionTable, type CompetitionColumn } from '../components/CompetitionComparison';
+import type { StatsFilter } from '../components/StatsFilterBar';
 import { getMotmStats } from '../lib/queries/getMotmStats';
-import { MotmCompetitionStats } from '../types/stats';
-
-// Hoist static constants outside component (rendering-hoist-jsx)
-const noteText = '! We use WhoScored MOTM data as a standard source.';
+import type { MotmCompetitionStats } from '../types/stats';
 
 const COMPETITION_TITLES: Record<string, string> = {
-  'La Liga': 'La Liga',
-  'Copa del Rey': 'Copa del Rey',
   'Champions Lg': 'Champions League',
   'Supercopa de Espana': 'Spanish Super Cup',
   'UEFA Euro Qualifying': 'EURO Qualifiers',
   'UEFA Euro': 'EURO',
   'Friendlies (M)': 'Friendlies',
   'UEFA Nations League': 'Nations League',
-  'World Cup': 'World Cup',
 };
 
-function MotmStatsCard({ title, stats }: { title: string; stats: MotmCompetitionStats }) {
+function competitionTitle(name: string) {
+  return COMPETITION_TITLES[name] ?? name;
+}
+
+function formatShare(share: number) {
+  return `${share.toFixed(1)}%`;
+}
+
+const COLUMNS: readonly CompetitionColumn<MotmCompetitionStats>[] = [
+  { label: 'Matches', value: (row) => String(row.totalGames) },
+  { label: 'Awards', value: (row) => String(row.motmCount) },
+  { label: 'Award rate', value: (row) => formatShare(row.motmPercent), highlight: true },
+];
+
+function AwardSummary({ stats }: { stats: MotmCompetitionStats }) {
   return (
-    <div className="w-full max-w-md rounded-2xl border border-white/10 bg-gradient-to-br from-slate-900/60 via-slate-900/40 to-slate-950/65 px-8 py-6 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.9)] backdrop-blur">
-      <h3 className="text-xl font-semibold text-white">{title}</h3>
-      <div className="grid grid-cols-2 gap-4 mt-4">
-        <StatBox label="MOTM Awards" value={stats.motmCount} />
-        <StatBox label="MOTM Share" value={`${stats.motmPercent.toFixed(1)}%`} />
+    <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-slate-700 bg-[#181f42] px-3 py-4 sm:px-5 sm:py-5">
+      <div>
+        <p className="text-sm font-medium text-white">All competitions</p>
+        <p className="mt-1 text-xs text-slate-300 sm:text-sm">{stats.motmCount} {stats.motmCount === 1 ? 'award' : 'awards'} in {stats.totalGames} {stats.totalGames === 1 ? 'match' : 'matches'}</p>
+      </div>
+      <div className="shrink-0 text-right">
+        <p className="text-2xl font-semibold text-indigo-200 tabular-nums sm:text-3xl">{formatShare(stats.motmPercent)}</p>
+        <p className="text-xs text-slate-300">Award rate</p>
       </div>
     </div>
   );
@@ -62,46 +73,31 @@ export default function MotmPageClient() {
     return () => { active = false; };
   }, [selectedFilter]);
 
-  const title = selectedFilter
-    ? `${selectedFilter.value} ${selectedFilter.type === 'season' ? 'Season' : 'Year'} MOTM Awards`
-    : 'All-Time MOTM Awards';
   const current = result?.filter === selectedFilter ? result : null;
+  const [summary, ...competitions] = current?.stats ?? [];
 
   return (
-    <div className="relative z-10 flex flex-col items-center gap-6 px-4 py-10 text-white">
-      <div className="text-center space-y-2">
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <p className="text-xs text-slate-300">{noteText}</p>
-      </div>
-
-      <StatsFilterBar
-        selectedFilter={selectedFilter}
-        onChange={setSelectedFilter}
-      />
-
+    <CompetitionComparison
+      title="Lamine Yamal man of the match awards"
+      description="See how often Yamal wins man of the match in each competition."
+      filter={selectedFilter}
+      onFilterChange={setSelectedFilter}
+      summary={summary?.totalGames ? <AwardSummary stats={summary} /> : null}
+    >
       {!current ? (
-        <div className="text-slate-300" role="status">Loading MOTM stats…</div>
+        <p className="px-5 py-6 text-sm text-slate-300" role="status">Loading award stats…</p>
       ) : !current.stats ? (
-        <div className="bg-red-500/10 border border-red-400/40 p-4 rounded-lg text-red-100" role="alert">
-          Couldn’t load MOTM stats. Try changing the period.
-        </div>
-      ) : current.stats.length === 0 ? (
-        <p className="text-sm text-slate-300">No matches are logged for this period.</p>
+        <p className="px-5 py-6 text-sm text-red-200" role="alert">Couldn’t load award stats. Try refreshing the page.</p>
+      ) : !summary?.totalGames ? (
+        <p className="px-5 py-6 text-sm text-slate-300">No matches have award data for this period.</p>
       ) : (
-        <div className="flex flex-wrap justify-center gap-4">
-          {current.stats.map((stat) => (
-            <MotmStatsCard
-              key={stat.competition}
-              title={
-                stat.competition === 'All Competitions'
-                  ? stat.competition
-                  : COMPETITION_TITLES[stat.competition] || stat.competition
-              }
-              stats={stat}
-            />
-          ))}
-        </div>
+        <>
+          <CompetitionTable caption="Man of the match awards by competition" rows={competitions} columns={COLUMNS} displayCompetition={competitionTitle} />
+          <p className="border-t border-slate-700 px-3 py-3 text-xs text-slate-300 sm:px-5">
+            Matches without award data are excluded. Award source: WhoScored.
+          </p>
+        </>
       )}
-    </div>
+    </CompetitionComparison>
   );
 }
