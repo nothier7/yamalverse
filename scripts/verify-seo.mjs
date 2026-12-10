@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+
+const canonicalOrigin = 'https://www.yamalverse.com';
+const base = new URL(process.argv[2] ?? 'http://localhost:3000');
+const priorityPaths = ['/', '/opponents', '/big-games', '/per90', '/records'];
+const socialImage = `${canonicalOrigin}/og-image.jpeg`;
+
+async function get(path) {
+  const response = await fetch(new URL(path, base), {
+    redirect: 'error',
+    signal: AbortSignal.timeout(20000),
+    headers: { 'user-agent': 'Twitterbot' },
+  });
+  assert.equal(response.status, 200, path);
+  assert.doesNotMatch(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, path);
+  return response.text();
+}
+
+function attributes(html, tag) {
+  return Array.from(html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi')), ([element]) =>
+    Object.fromEntries(Array.from(element.matchAll(/([\w:-]+)="([^"]*)"/g), ([, key, value]) => [key, value])),
+  );
+}
+
+function checkPage(path, html) {
+  const canonicalUrl = new URL(path, canonicalOrigin);
+  canonicalUrl.search = '';
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const links = attributes(html, 'link');
+  const tags = attributes(html, 'meta');
+  const meta = (key) => tags.find(({ name, property }) => name === key || property === key)?.content;
+
+  assert.deepEqual(
+    links.filter(({ rel }) => rel === 'canonical').map(({ href }) => new URL(href).href),
+    [canonicalUrl.href],
+    `${path} canonical`,
+  );
+  assert.equal(title?.match(/\bYamalverse\b/g)?.length, 1, `${path} title: ${title}`);
+  assert.ok(meta('description')?.trim(), `${path} description`);
+  assert.doesNotMatch(meta('robots') ?? '', /\bnoindex\b/i, path);
+  assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
+  assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
+
+  if (priorityPaths.includes(canonicalUrl.pathname)) {
+    assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
+    assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
+    assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
+  }
+  return title;
+}
+
+const [sitemap, robots] = await Promise.all([get('/sitemap.xml'), get('/robots.txt')]);
+assert.ok(robots.split(/\r?\n/).includes(`Sitemap: ${canonicalOrigin}/sitemap.xml`), 'robots sitemap URL');
+assert.doesNotMatch(sitemap, /<lastmod>/i, 'no unverified sitemap timestamps');
+const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, location]) => new URL(location));
+assert.equal(new Set(urls.map(({ href }) => href)).size, urls.length, 'unique sitemap URLs');
+const paths = urls.map((url) => {
+  assert.equal(url.href, `${canonicalOrigin}${url.pathname}`, 'canonical sitemap URL');
+  return url.pathname;
+});
+for (const path of priorityPaths) assert.ok(paths.includes(path), `sitemap includes ${path}`);
+
+const titles = [];
+for (const path of paths) {
+  const html = await get(path);
+  titles.push(checkPage(path, html));
+  if (path === '/') {
+    const schema = Array.from(
+      html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi),
+      ([, json]) => JSON.parse(json),
+    );
+    assert.equal(schema.find((entry) => entry['@type'] === 'WebSite')?.url, canonicalOrigin, 'WebSite schema URL');
+  }
+  if (path === '/big-games') {
+    const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    assert.ok(/<h1[^>]*>Lamine Yamal vs big teams<\/h1>/i.test(body), 'Big Games heading');
+    assert.ok(/href="\/matches\/\d+"/.test(body), 'Big Games server-rendered match links');
+    assert.ok(/Player rating:\s*<\/span>\s*<span[^>]*>\d/i.test(body), 'Big Games server-rendered ratings');
+  }
+}
+assert.equal(new Set(titles).size, titles.length, 'unique page titles');
+
+const bigGamesFilter = '/big-games?top=20&view=ranked';
+checkPage(bigGamesFilter, await get(bigGamesFilter));
+console.log(`SEO verified: ${paths.length} sitemap pages, robots.txt, and the filtered Big Games canonical.`);
