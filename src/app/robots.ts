@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { SITE_ORIGIN } from './lib/siteOrigin';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://yamalverse.com/sitemap.xml',
+    sitemap: `${SITE_ORIGIN}/sitemap.xml`,
   };
 }

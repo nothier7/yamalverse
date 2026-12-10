@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Support Yamalverse',
+  title: 'Support the Site',
   description: 'Support Yamalverse and help it grow.',
+  alternates: { canonical: '/support' },
   openGraph: {
     title: 'Support Yamalverse',
     description: 'Support Yamalverse and help it grow.',
-    url: 'https://yamalverse.com/support',
+    url: '/support',
     images: ['/og-image.jpeg'],
   },
   twitter: {

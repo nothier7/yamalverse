@@ -1,3 +1,5 @@
+import { SITE_ORIGIN } from '../lib/siteOrigin';
+
 type StructuredDataProps = {
   data: Record<string, unknown>;
 };
@@ -20,7 +22,7 @@ export function WebsiteSchema() {
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: "Yamalverse",
-        url: "https://yamalverse.com",
+        url: SITE_ORIGIN,
         description:
           "Track Lamine Yamal goals, assists, appearances, trophies, and milestones with a clean, football-focused dashboard.",
       }}

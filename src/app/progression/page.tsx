@@ -3,14 +3,15 @@ import { getMatchLog } from '../lib/queries/getMatchLog';
 import ProgressionPageClient from './ProgressionPageClient';
 
 export const metadata: Metadata = {
-  title: 'Lamine Yamal Career Progression - Match by Match Stats - Yamalverse',
+  title: 'Lamine Yamal Career Progression and Match Stats',
   description:
     'Follow Lamine Yamal career progression with a match-by-match timeline of goals, assists, and contributions.',
+  alternates: { canonical: '/progression' },
   openGraph: {
     title: 'Lamine Yamal Career Progression',
     description:
       'Follow Lamine Yamal career progression with a match-by-match timeline of goals, assists, and contributions.',
-    url: 'https://yamalverse.com/progression',
+    url: '/progression',
     images: ['/og-image.jpeg'],
   },
   twitter: {

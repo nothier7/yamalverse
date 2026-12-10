@@ -42,14 +42,15 @@ const faqJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: 'FAQs About Lamine Yamal Stats - Yamalverse',
+  title: 'FAQs About Lamine Yamal Stats',
   description:
     'Answers to common questions about Yamalverse, data sources, update frequency, and match coverage.',
+  alternates: { canonical: '/faqs' },
   openGraph: {
     title: 'FAQs About Lamine Yamal Stats',
     description:
       'Answers to common questions about Yamalverse, data sources, update frequency, and match coverage.',
-    url: 'https://yamalverse.com/faqs',
+    url: '/faqs',
     images: ['/og-image.jpeg'],
   },
   twitter: {

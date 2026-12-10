@@ -5,12 +5,14 @@ import { getMatchLog } from '../lib/queries/getMatchLog';
 import MatchArchive from './MatchArchive';
 
 const description = 'Browse Lamine Yamal’s Barcelona and Spain appearances, with scores, ratings, goals, assists and match-by-match stats.';
+const title = 'Lamine Yamal Match Log';
 
 export const metadata: Metadata = {
-  title: 'Lamine Yamal Match Log',
+  title,
   description,
   alternates: { canonical: '/matches' },
-  openGraph: { title: 'Lamine Yamal Match Log', description, url: '/matches', images: ['/og-image.jpeg'] },
+  openGraph: { title, description, url: '/matches', images: ['/og-image.jpeg'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og-image.jpeg'] },
 };
 
 export const revalidate = 300;

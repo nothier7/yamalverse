@@ -6,10 +6,11 @@ const description = 'Compare Lamine Yamal’s Spain stats by year and see his Wo
 export const metadata: Metadata = {
   title: 'Lamine Yamal Spain Stats and Year Comparisons',
   description,
+  alternates: { canonical: '/international' },
   openGraph: {
     title: 'Lamine Yamal Spain National Team Stats',
     description,
-    url: 'https://yamalverse.com/international',
+    url: '/international',
     images: ['/og-image.jpeg'],
   },
   twitter: {

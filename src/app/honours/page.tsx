@@ -12,10 +12,11 @@ const description = 'Browse Lamine Yamal’s Barcelona and Spain trophies and in
 export const metadata: Metadata = {
   title: 'Lamine Yamal Honours and Awards',
   description,
+  alternates: { canonical: '/honours' },
   openGraph: {
     title: 'Lamine Yamal Honours and Awards',
     description,
-    url: 'https://yamalverse.com/honours',
+    url: '/honours',
     images: ['/og-image.jpeg'],
   },
   twitter: {

@@ -2,22 +2,23 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Per90PageClient from './Per90PageClient';
 
+const title = 'Lamine Yamal Goals & Assists per 90 Minutes';
+const description = 'Compare Lamine Yamal’s goals, assists and combined output per 90 minutes by competition. Filter by season or year.';
+
 export const metadata: Metadata = {
-  title: 'Lamine Yamal Per 90 Stats - Goals and Assists Per Game - Yamalverse',
-  description:
-    'Compare Lamine Yamal per 90 stats across competitions with goals, assists, and contributions per game.',
+  title,
+  description,
+  alternates: { canonical: '/per90' },
   openGraph: {
-    title: 'Lamine Yamal Per 90 Stats',
-    description:
-      'Compare Lamine Yamal per 90 stats across competitions with goals, assists, and contributions per game.',
-    url: 'https://yamalverse.com/per90',
+    title,
+    description,
+    url: '/per90',
     images: ['/og-image.jpeg'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lamine Yamal Per 90 Stats',
-    description:
-      'Compare Lamine Yamal per 90 stats across competitions with goals, assists, and contributions per game.',
+    title,
+    description,
     images: ['/og-image.jpeg'],
   },
 };

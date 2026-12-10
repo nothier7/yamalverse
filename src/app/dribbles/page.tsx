@@ -8,10 +8,11 @@ const description = 'Browse Lamine Yamal’s best dribbling performances and com
 export const metadata: Metadata = {
   title: 'Lamine Yamal Dribble Stats and Best Matches',
   description,
+  alternates: { canonical: '/dribbles' },
   openGraph: {
     title: 'Lamine Yamal Dribble Stats',
     description,
-    url: 'https://yamalverse.com/dribbles',
+    url: '/dribbles',
     images: ['/og-image.jpeg'],
   },
   twitter: {

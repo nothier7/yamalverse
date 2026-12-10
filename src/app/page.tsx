@@ -1,22 +1,25 @@
+import type { Metadata } from 'next';
 import HomeClient from './components/HomeClient';
 import WorldCupConfetti from './components/WorldCupConfetti';
 import { getLatestHomeInsight } from './lib/ai-insights/getLatestHomeInsight';
 import { getAllTimeTeamStats } from './lib/queries/getAllTimeTeamStats';
 import { getRecentMatches } from './lib/queries/getRecentMatches';
 
-export const metadata = {
-  title: 'Yamalverse – Lamine Yamal Career Stats & Records',
-  description:
-    'Track Lamine Yamal’s stats, goals, assists, trophies, and milestones with a clean, football-focused dashboard.',
+const title = 'Lamine Yamal Career Stats, Goals & Assists';
+const description = 'See Lamine Yamal’s career goals, assists and appearances for Barcelona and Spain, plus his latest matches and stats by season or year.';
+
+export const metadata: Metadata = {
+  title: { absolute: `${title} | Yamalverse` },
+  description,
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'Yamalverse',
-    description:
-      'Track Lamine Yamal’s stats, goals, assists, trophies, and milestones.',
-    url: 'https://yamalverse.com',
+    title,
+    description,
+    url: '/',
     siteName: 'Yamalverse',
     images: [
       {
-        url: 'https://yamalverse.com/og-image.jpeg',
+        url: '/og-image.jpeg',
         width: 1200,
         height: 630,
         alt: 'Yamalverse',
@@ -26,9 +29,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Yamalverse',
-    description: 'Track Lamine Yamal’s full football journey.',
-    images: ['https://yamalverse.com/og-image.jpeg'],
+    title,
+    description,
+    images: ['/og-image.jpeg'],
   },
 };
 

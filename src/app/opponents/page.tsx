@@ -4,20 +4,22 @@ import Link from 'next/link';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import OpponentsClient from './ui/OpponentsClient';
 
-const description = 'Explore Lamine Yamal’s goals, assists and match history against club and international opponents.';
+const title = 'Lamine Yamal vs Opponents: Goals, Assists & Match History';
+const description = 'Compare Lamine Yamal’s goals and assists against individual opponents and browse his match history for Barcelona and Spain.';
 
 export const metadata: Metadata = {
-  title: 'Lamine Yamal vs Opponents - Goals, Assists and Match History',
+  title,
   description,
+  alternates: { canonical: '/opponents' },
   openGraph: {
-    title: 'Lamine Yamal vs Opponents',
+    title,
     description,
-    url: 'https://yamalverse.com/opponents',
+    url: '/opponents',
     images: ['/og-image.jpeg'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lamine Yamal vs Opponents',
+    title,
     description,
     images: ['/og-image.jpeg'],
   },
@@ -30,7 +32,7 @@ export default async function Page() {
     <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
       <header className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Opponents</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal vs opponents</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
             See how Lamine Yamal plays against each club and national team, match by match.
           </p>

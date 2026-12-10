@@ -4,13 +4,15 @@ import { getMatchLog } from '../lib/queries/getMatchLog';
 import { rankingSnapshots } from './rankingSnapshots';
 import BigGamesView from './BigGamesView';
 
-const description = 'Lamine Yamal’s record against top-ranked teams and in knockout games for Barcelona and Spain. Browse goals, assists, minutes and match results by season or year.';
+const title = 'Lamine Yamal vs Big Teams: Goals, Assists & Ratings';
+const description = 'Compare Lamine Yamal’s goals, assists and ratings against top-ranked opponents and in knockout matches for Barcelona and Spain.';
 
 export const metadata: Metadata = {
-  title: 'Lamine Yamal vs Big Teams: Goals, Assists and Big-Game Stats',
+  title,
   description,
   alternates: { canonical: '/big-games' },
-  openGraph: { title: 'Lamine Yamal vs Big Teams', description, url: '/big-games', images: ['/og-image.jpeg'] },
+  openGraph: { title, description, url: '/big-games', images: ['/og-image.jpeg'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og-image.jpeg'] },
 };
 
 export default async function BigGamesPage({ searchParams }: {

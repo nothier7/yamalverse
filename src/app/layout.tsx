@@ -6,6 +6,7 @@ import Navbar from "./components/Navbar";
 import Script from "next/script";
 import AnalyticsWrapper from "./components/AnalyticsWrapper";
 import { PersonSchema, WebsiteSchema } from "./components/StructuredData";
+import { SITE_ORIGIN } from "./lib/siteOrigin";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://yamalverse.com"),
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: "Yamalverse - Lamine Yamal Career Stats and Records",
     template: "%s | Yamalverse",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://yamalverse.com",
+    url: SITE_ORIGIN,
     siteName: "Yamalverse",
     title: "Yamalverse - Lamine Yamal Career Stats and Records",
     description:

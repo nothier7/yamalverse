@@ -4,22 +4,23 @@ import supabase from '../lib/supabaseClient';
 import { recordGroups } from './recordsData';
 import RecordsView from './RecordsView';
 
+const title = 'Lamine Yamal Records & Youngest Player Milestones';
+const description = 'See the ages and matches behind Lamine Yamal’s youngest-player records in La Liga, the Champions League and for Spain.';
+
 export const metadata: Metadata = {
-  title: 'Lamine Yamal Records - Youngest Player Milestones - Yamalverse',
-  description:
-    'Discover Lamine Yamal records and milestones across La Liga, Champions League, and Spain national team competitions.',
+  title,
+  description,
+  alternates: { canonical: '/records' },
   openGraph: {
-    title: 'Lamine Yamal Records and Milestones',
-    description:
-      'Discover Lamine Yamal records and milestones across La Liga, Champions League, and Spain national team competitions.',
-    url: 'https://yamalverse.com/records',
+    title,
+    description,
+    url: '/records',
     images: ['/og-image.jpeg'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lamine Yamal Records and Milestones',
-    description:
-      'Discover Lamine Yamal records and milestones across La Liga, Champions League, and Spain national team competitions.',
+    title,
+    description,
     images: ['/og-image.jpeg'],
   },
 };

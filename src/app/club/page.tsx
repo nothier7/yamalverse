@@ -5,11 +5,12 @@ export const metadata: Metadata = {
   title: 'Lamine Yamal Barcelona Stats and Season Comparisons',
   description:
     'Track Lamine Yamal FC Barcelona stats, including La Liga, Champions League, and Copa del Rey goals, assists, and appearances.',
+  alternates: { canonical: '/club' },
   openGraph: {
     title: 'Lamine Yamal Club Stats',
     description:
       'Track Lamine Yamal FC Barcelona stats, including La Liga, Champions League, and Copa del Rey goals, assists, and appearances.',
-    url: 'https://yamalverse.com/club',
+    url: '/club',
     images: ['/og-image.jpeg'],
   },
   twitter: {
