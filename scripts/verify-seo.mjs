@@ -64,15 +64,21 @@ const titles = [];
 for (const path of paths) {
   const html = await get(path);
   titles.push(checkPage(path, html));
+  const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   if (path === '/') {
     const schema = Array.from(
       html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi),
       ([, json]) => JSON.parse(json),
     );
     assert.equal(schema.find((entry) => entry['@type'] === 'WebSite')?.url, canonicalOrigin, 'WebSite schema URL');
+    const snapshot = body.match(/<section\b[^>]*id="season-snapshot"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? '';
+    assert.ok(/\bG\s*\+\s*A\b/i.test(snapshot) && />\d+\.\d{2}</.test(snapshot), 'Homepage server-rendered season totals and rate');
+  }
+  if (path === '/per90' || path === '/motm') {
+    assert.ok(/<tbody\b[^>]*>[\s\S]*?<td\b[^>]*>\d+<\/td>/i.test(body), `${path} server-rendered competition counts`);
+    assert.ok(/All competitions/i.test(body), `${path} overall summary`);
   }
   if (path === '/big-games') {
-    const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     assert.ok(/<h1[^>]*>Lamine Yamal vs big teams<\/h1>/i.test(body), 'Big Games heading');
     assert.ok(/href="\/matches\/\d+"/.test(body), 'Big Games server-rendered match links');
     assert.ok(/Player rating:\s*<\/span>\s*<span[^>]*>\d/i.test(body), 'Big Games server-rendered ratings');
