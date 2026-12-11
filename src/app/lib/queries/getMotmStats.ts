@@ -1,3 +1,4 @@
+import { competitionKey } from '../competitionKey';
 import supabase from '../supabaseClient';
 import { MotmCompetitionStats } from '../../types/stats';
 
@@ -61,7 +62,7 @@ export async function getMotmStats(filter: MotmFilter = {}): Promise<MotmCompeti
     if (row.motm === null) {
       continue;
     }
-    const competition = row.competition || 'Other';
+    const competition = competitionKey(row.competition || 'Other');
     const entry = competitionMap.get(competition) || { motmCount: 0, totalGames: 0 };
 
     entry.totalGames += 1;

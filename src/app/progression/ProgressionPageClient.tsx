@@ -44,9 +44,8 @@ function setPeriod(value: string) {
   });
 }
 
-function toggleCompetition(value: string) {
+function toggleCompetition(value: string, competitions: readonly string[]) {
   updateQuery((params) => {
-    const competitions = params.getAll('comp');
     params.delete('comp');
     const selected = competitions.includes(value) ? competitions.filter((entry) => entry !== value) : [...competitions, value];
     for (const competition of selected) params.append('comp', competition);
@@ -96,7 +95,7 @@ function ProgressionControls({ period, selected, options }: {
               {options.competitions.map((competition) => (
                 <label key={competition} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-slate-100 hover:bg-white/10">
                   <input type="checkbox" checked={selected.includes(competition)}
-                    onChange={() => toggleCompetition(competition)} className={`size-4 accent-indigo-400 ${FOCUS}`} />
+                    onChange={() => toggleCompetition(competition, selected)} className={`size-4 accent-indigo-400 ${FOCUS}`} />
                   <span>{competitionLabel(competition)}</span>
                 </label>
               ))}

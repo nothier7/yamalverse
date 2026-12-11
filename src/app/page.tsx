@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import HomeClient from './components/HomeClient';
-import WorldCupConfetti from './components/WorldCupConfetti';
 import { getLatestHomeInsight } from './lib/ai-insights/getLatestHomeInsight';
 import { getAllTimeTeamStats } from './lib/queries/getAllTimeTeamStats';
-import { getRecentMatches } from './lib/queries/getRecentMatches';
+import { getMatchLog } from './lib/queries/getMatchLog';
+import { buildSnapshots } from './lib/seasonSnapshot';
 
 const title = 'Lamine Yamal Career Stats, Goals & Assists';
 const description = 'See Lamine Yamal’s career goals, assists and appearances for Barcelona and Spain, plus his latest matches and stats by season or year.';
@@ -35,24 +35,22 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 21600;
+export const revalidate = 300;
 
 export default async function HomePage() {
-  const [recentMatches, barcelona, spain, homeInsight] = await Promise.all([
-    getRecentMatches(5),
+  const [matches, barcelona, spain, homeInsight] = await Promise.all([
+    getMatchLog(),
     getAllTimeTeamStats({ label: 'Barcelona', type: 'Club' }),
     getAllTimeTeamStats({ label: 'Spain', type: 'International' }),
     getLatestHomeInsight(),
   ]);
 
   return (
-    <>
-      <WorldCupConfetti />
-      <HomeClient
-        initialRecentMatches={recentMatches}
-        initialCareerStats={{ barcelona, spain }}
-        initialHomeInsight={homeInsight}
-      />
-    </>
+    <HomeClient
+      recentMatches={matches?.slice(-5).reverse() ?? null}
+      snapshots={matches && buildSnapshots(matches)}
+      initialCareerStats={{ barcelona, spain }}
+      initialHomeInsight={homeInsight}
+    />
   );
 }

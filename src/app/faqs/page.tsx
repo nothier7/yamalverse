@@ -6,16 +6,16 @@ const faqs = [
   {
     question: 'Where does the data come from?',
     answer:
-      'All stats are manually verified and sourced from publicly available match reports and performance datasets. We use OPTA data for match statistics.',
+      'We use Sofascore and public match reports to track Lamine Yamal’s performances. A dash on a match page means the stat wasn’t recorded, not that it was zero.',
   },
   {
     question: 'How often is the site updated?',
-    answer: 'Match stats are updated within 24 hours after each game played by Lamine Yamal.',
+    answer: 'We add match stats after the final whistle, once the figures are available and checked. Some details, such as ratings, may appear later.',
   },
   {
     question: 'Do you track data for friendly matches?',
     answer:
-      'We do track data for International friendlies, but not for club friendlies. Only competitive matches are included in the stats.',
+      'We count senior international friendlies for Spain. For Barcelona, we count competitive matches only.',
   },
   {
     question: 'What if I notice an error?',

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import OpponentsClient from './ui/OpponentsClient';
 
+export const revalidate = 300;
+
 const title = 'Lamine Yamal vs Opponents: Goals, Assists & Match History';
 const description = 'Compare Lamine Yamal’s goals and assists against individual opponents and browse his match history for Barcelona and Spain.';
 

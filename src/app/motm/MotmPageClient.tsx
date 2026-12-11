@@ -2,22 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { CompetitionComparison, CompetitionTable, type CompetitionColumn } from '../components/CompetitionComparison';
-import type { StatsFilter } from '../components/StatsFilterBar';
+import type { StatsFilter, StatsPeriods } from '../components/StatsFilterBar';
+import { competitionLabel } from '../lib/progression';
 import { getMotmStats } from '../lib/queries/getMotmStats';
 import type { MotmCompetitionStats } from '../types/stats';
-
-const COMPETITION_TITLES: Record<string, string> = {
-  'Champions Lg': 'Champions League',
-  'Supercopa de Espana': 'Spanish Super Cup',
-  'UEFA Euro Qualifying': 'EURO Qualifiers',
-  'UEFA Euro': 'EURO',
-  'Friendlies (M)': 'Friendlies',
-  'UEFA Nations League': 'Nations League',
-};
-
-function competitionTitle(name: string) {
-  return COMPETITION_TITLES[name] ?? name;
-}
 
 function formatShare(share: number) {
   return `${share.toFixed(1)}%`;
@@ -44,22 +32,23 @@ function AwardSummary({ stats }: { stats: MotmCompetitionStats }) {
   );
 }
 
-export default function MotmPageClient() {
+export default function MotmPageClient({ initialStats, periods }: {
+  initialStats: MotmCompetitionStats[] | null;
+  periods: StatsPeriods;
+}) {
   const [selectedFilter, setSelectedFilter] = useState<StatsFilter | null>(null);
 
   const [result, setResult] = useState<{
-    filter: StatsFilter | null;
+    filter: StatsFilter;
     stats: MotmCompetitionStats[] | null;
   } | null>(null);
 
   useEffect(() => {
+    if (!selectedFilter) return;
     let active = true;
-    const filterParams =
-      selectedFilter?.type === 'season'
-        ? { season: selectedFilter.value }
-        : selectedFilter?.type === 'year'
-        ? { year: selectedFilter.value }
-        : {};
+    const filterParams = selectedFilter.type === 'season'
+      ? { season: selectedFilter.value }
+      : { year: selectedFilter.value };
 
     getMotmStats(filterParams)
       .then((stats) => {
@@ -73,7 +62,7 @@ export default function MotmPageClient() {
     return () => { active = false; };
   }, [selectedFilter]);
 
-  const current = result?.filter === selectedFilter ? result : null;
+  const current = !selectedFilter ? { stats: initialStats } : result?.filter === selectedFilter ? result : null;
   const [summary, ...competitions] = current?.stats ?? [];
 
   return (
@@ -81,6 +70,7 @@ export default function MotmPageClient() {
       title="Lamine Yamal man of the match awards"
       description="See how often Yamal wins man of the match in each competition."
       filter={selectedFilter}
+      periods={periods}
       onFilterChange={setSelectedFilter}
       summary={summary?.totalGames ? <AwardSummary stats={summary} /> : null}
     >
@@ -92,7 +82,7 @@ export default function MotmPageClient() {
         <p className="px-5 py-6 text-sm text-slate-300">No matches have award data for this period.</p>
       ) : (
         <>
-          <CompetitionTable caption="Man of the match awards by competition" rows={competitions} columns={COLUMNS} displayCompetition={competitionTitle} />
+          <CompetitionTable caption="Man of the match awards by competition" rows={competitions} columns={COLUMNS} displayCompetition={competitionLabel} />
           <p className="border-t border-slate-700 px-3 py-3 text-xs text-slate-300 sm:px-5">
             Matches without award data are excluded. Award source: WhoScored.
           </p>

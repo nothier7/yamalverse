@@ -72,7 +72,9 @@ for (const path of paths) {
     );
     assert.equal(schema.find((entry) => entry['@type'] === 'WebSite')?.url, canonicalOrigin, 'WebSite schema URL');
     const snapshot = body.match(/<section\b[^>]*id="season-snapshot"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? '';
-    assert.ok(/\bG\s*\+\s*A\b/i.test(snapshot) && />\d+\.\d{2}</.test(snapshot), 'Homepage server-rendered season totals and rate');
+    assert.ok(/<dd\b[^>]*>\d+<\/dd>/i.test(snapshot), 'Homepage server-rendered appearances');
+    assert.ok(/G\+A\/90<\/dt>\s*<dd\b[^>]*>(?:\d+\.\d{2}|[\s\S]*?Unavailable<\/span>)<\/dd>/i.test(snapshot),
+      'Homepage server-rendered rate or explicit missing value');
   }
   if (path === '/per90' || path === '/motm') {
     assert.ok(/<tbody\b[^>]*>[\s\S]*?<td\b[^>]*>\d+<\/td>/i.test(body), `${path} server-rendered competition counts`);

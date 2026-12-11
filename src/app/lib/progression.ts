@@ -1,3 +1,4 @@
+import { competitionKey } from './competitionKey.ts';
 import type { RecentMatchRow } from './queries/getRecentMatches';
 
 export type ProgressionMatch = Pick<RecentMatchRow,
@@ -47,7 +48,7 @@ const COMPETITION_LABELS: Record<string, string> = {
 };
 
 export function competitionLabel(value: string) {
-  return COMPETITION_LABELS[value] ?? value;
+  return COMPETITION_LABELS[competitionKey(value)] ?? value;
 }
 
 export function getProgressionOptions(rows: readonly MatchPeriodRow[]) {
@@ -89,7 +90,7 @@ export function readProgressionFilters(
   else if (year && /^\d{4}$/.test(year)) period = { kind: 'year', value: Number(year) };
 
   const available = new Set(options.competitions);
-  const competitions = [...new Set(params.getAll('comp'))].filter((competition) => available.has(competition));
+  const competitions = [...new Set(params.getAll('comp').map(competitionKey))].filter((competition) => available.has(competition));
   return { view, metric: isMetric(metric) ? metric : 'ga', period, competitions };
 }
 

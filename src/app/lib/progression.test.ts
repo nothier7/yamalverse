@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildProgression, getMilestones, getProgressionOptions, readProgressionFilters, selectProgressionMatches, type ProgressionMatch } from './progression.ts';
+import { buildProgression, competitionLabel, getMilestones, getProgressionOptions, readProgressionFilters, selectProgressionMatches, type ProgressionMatch } from './progression.ts';
 
 function match(id: number, goals: number, assists: number, overrides: Partial<ProgressionMatch> = {}): ProgressionMatch {
   return {
@@ -44,6 +44,20 @@ test('defaults Form to the latest season and reads old multi-competition links',
   assert.deepEqual(career.period, { kind: 'all' });
   const linked = readProgressionFilters(new URLSearchParams('season=2026%2F27&metric=assists&comp=La+Liga&comp=Champions+Lg'), options);
   assert.deepEqual(selectProgressionMatches(rows, linked).map(({ id }) => id), [2, 3]);
+});
+
+test('combines old friendly filters without dropping other selected competitions', () => {
+  const rows = [
+    match(1, 0, 0, { team: 'Spain', competition: 'Friendlies (M)' }),
+    match(2, 1, 0),
+    match(3, 0, 1, { team: 'Spain', competition: 'FIFA World Cup' }),
+  ];
+  const options = getProgressionOptions(rows);
+  const legacy = readProgressionFilters(new URLSearchParams('comp=Friendly&comp=La+Liga'), options);
+  assert.deepEqual(selectProgressionMatches(rows, legacy).map(({ id }) => id), [1, 2]);
+  const both = readProgressionFilters(new URLSearchParams('comp=Friendly&comp=Friendlies+(M)'), options);
+  assert.deepEqual(both.competitions, ['Friendlies (M)']);
+  assert.equal(competitionLabel('Friendly'), 'Friendlies');
 });
 
 test('pins a career milestone to the match that crossed it', () => {

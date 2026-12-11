@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react';
-import StatsFilterBar, { type StatsFilter } from './StatsFilterBar';
+import StatsFilterBar, { type StatsFilter, type StatsPeriods } from './StatsFilterBar';
 
 type ComparisonProps = {
   title: string;
   description: string;
   filter: StatsFilter | null;
+  periods: StatsPeriods;
   onFilterChange: (filter: StatsFilter | null) => void;
   summary?: ReactNode;
   children: ReactNode;
 };
 
-export function CompetitionComparison({ title, description, filter, onFilterChange, summary, children }: ComparisonProps) {
+export function CompetitionComparison({ title, description, filter, periods, onFilterChange, summary, children }: ComparisonProps) {
   const period = !filter ? 'All time' : filter.type === 'season' ? `${filter.value} season` : `Calendar year ${filter.value}`;
 
   return (
@@ -20,7 +21,7 @@ export function CompetitionComparison({ title, description, filter, onFilterChan
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{title}</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">{description}</p>
         </div>
-        <StatsFilterBar selectedFilter={filter} onChange={onFilterChange} />
+        <StatsFilterBar periods={periods} selectedFilter={filter} onChange={onFilterChange} />
       </header>
 
       {summary}

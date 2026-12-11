@@ -32,6 +32,19 @@ test('filters by scope, competition, year and opponent alias together', () => {
   assert.deepEqual(country.groups.flatMap(({ matches }) => matches.map(({ id }) => id)), [4]);
 });
 
+test('keeps legacy friendly links scoped to international friendlies', () => {
+  const spain = { team: 'Spain', type: 'International' } as const;
+  const rows = [
+    match(1, { ...spain, competition: 'Friendlies (M)' }),
+    match(2, { ...spain, competition: 'FIFA World Cup' }),
+    match(3, { ...spain, competition: 'Friendlies (M)' }),
+  ];
+  for (const competition of ['Friendly', 'Friendlies+(M)']) {
+    const page = archive(rows, `team=international&competition=${competition}`);
+    assert.deepEqual(page.groups.flatMap(({ matches }) => matches.map(({ id }) => id)), [3, 1]);
+  }
+});
+
 test('paginates newest first, breaks date ties by ID, and clamps out-of-range pages', () => {
   const rows = Array.from({ length: 21 }, (_, index) => match(index + 1));
   const first = archive(rows, 'page=-1');

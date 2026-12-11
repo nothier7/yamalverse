@@ -1,140 +1,32 @@
-'use client';
-
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import AIInsightCard from './AIInsightCard';
-import AllTimeCareerSection from '../components/AllTimeCareerSection';
+import AllTimeCareerSection from './AllTimeCareerSection';
 import RecentFormSection, { LatestMatch } from './RecentFormSection';
-import StatsFilterBar, { type StatsFilter } from './StatsFilterBar';
-import StatBox from './ui/StatBox';
-import { HomeInsightViewModel } from '../lib/ai-insights/getLatestHomeInsight';
-import { YamalStats } from '../types/stats';
-import { getAllTimeTeamStats, TeamCareerStats } from '../lib/queries/getAllTimeTeamStats';
-import { getAllTimeStats } from '../lib/queries/getStats';
-import { getRecentMatches, RecentMatchRow } from '../lib/queries/getRecentMatches';
-
-const SNAPSHOT_METRICS = [
-  ['Appearances', 'appearances'],
-  ['Goals', 'goals'],
-  ['Assists', 'assists'],
-  ['G + A', 'contributions'],
-  ['Min / Goal', 'minutesPerGoal'],
-  ['Min / Contribution', 'minutesPerContribution'],
-] as const satisfies ReadonlyArray<readonly [string, keyof YamalStats]>;
+import SeasonSnapshot from './SeasonSnapshot';
+import type { HomeInsightViewModel } from '../lib/ai-insights/getLatestHomeInsight';
+import type { TeamCareerStats } from '../lib/queries/getAllTimeTeamStats';
+import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
+import type { SnapshotPeriod } from '../lib/seasonSnapshot';
 
 type HomeClientProps = {
-  initialRecentMatches?: RecentMatchRow[] | null;
-  initialCareerStats?: {
+  recentMatches: RecentMatchRow[] | null;
+  snapshots: SnapshotPeriod[] | null;
+  initialCareerStats: {
     barcelona: TeamCareerStats | null;
     spain: TeamCareerStats | null;
-  } | null;
-  initialHomeInsight?: HomeInsightViewModel | null;
+  };
+  initialHomeInsight: HomeInsightViewModel | null;
 };
 
-type Snapshot = { filter: StatsFilter } & (
-  | { kind: 'ready'; stats: YamalStats }
-  | { kind: 'empty' }
-  | { kind: 'error' }
-);
-
 export default function HomeClient({
-  initialRecentMatches,
-  initialCareerStats,
+  recentMatches,
+  snapshots,
+  initialCareerStats: careerStats,
   initialHomeInsight,
 }: HomeClientProps) {
-  const [selectedFilter, setSelectedFilter] = useState<StatsFilter | null>(null);
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [recentMatches, setRecentMatches] = useState<RecentMatchRow[]>(initialRecentMatches ?? []);
-  const [recentLoading, setRecentLoading] = useState(initialRecentMatches == null);
-  const [recentError, setRecentError] = useState<string | null>(null);
-  const [careerStats, setCareerStats] = useState<{
-    barcelona: TeamCareerStats | null;
-    spain: TeamCareerStats | null;
-  }>(initialCareerStats ?? { barcelona: null, spain: null });
-  const [careerLoading, setCareerLoading] = useState(initialCareerStats == null);
-  const [careerError, setCareerError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!selectedFilter) return;
-    let active = true;
-    const filter = selectedFilter;
-
-    getAllTimeStats(filter.type === 'season' ? { season: filter.value } : { year: filter.value })
-      .then((stats) => {
-        if (!active) return;
-        if (!stats) setSnapshot({ filter, kind: 'error' });
-        else if (!stats.appearances) setSnapshot({ filter, kind: 'empty' });
-        else setSnapshot({ filter, kind: 'ready', stats });
-      })
-      .catch((err) => {
-        if (!active) return;
-        console.error('Error fetching stats:', err);
-        setSnapshot({ filter, kind: 'error' });
-      });
-    return () => { active = false; };
-  }, [selectedFilter]);
-
-  useEffect(() => {
-    if (initialRecentMatches != null) return;
-    let isActive = true;
-
-    getRecentMatches(5)
-      .then((data) => {
-        if (!isActive) return;
-        if (data === null) {
-          setRecentError('Could not load the latest match.');
-          return;
-        }
-        setRecentMatches(data);
-      })
-      .catch((err) => {
-        console.error('Error fetching recent matches:', err);
-        if (!isActive) return;
-        setRecentError('Failed to load recent matches.');
-      })
-      .finally(() => {
-        if (!isActive) return;
-        setRecentLoading(false);
-      });
-
-    return () => {
-      isActive = false;
-    };
-  }, [initialRecentMatches]);
-
-  useEffect(() => {
-    if (initialCareerStats != null) return;
-    let isActive = true;
-
-    Promise.all([
-      getAllTimeTeamStats({ label: 'Barcelona', type: 'Club' }),
-      getAllTimeTeamStats({ label: 'Spain', type: 'International' }),
-    ])
-      .then(([barcelona, spain]) => {
-        if (!isActive) return;
-        setCareerStats({ barcelona, spain });
-      })
-      .catch((err) => {
-        console.error('Error fetching career stats:', err);
-        if (!isActive) return;
-        setCareerError('Failed to load career numbers.');
-      })
-      .finally(() => {
-        if (!isActive) return;
-        setCareerLoading(false);
-      });
-
-    return () => {
-      isActive = false;
-    };
-  }, [initialCareerStats]);
-
-  const snapshotTitle = selectedFilter
-    ? `${selectedFilter.value} ${selectedFilter.type === 'season' ? 'Season' : 'Year'}`
-    : 'Select a season or year';
-  const currentSnapshot = snapshot?.filter === selectedFilter ? snapshot : null;
+  const recentError = recentMatches === null ? 'Could not load the latest match.' : null;
 
   return (
     <div className="relative z-10 flex flex-col gap-10 px-4 pt-6 pb-14 text-white sm:gap-14 sm:px-6 sm:pt-10 lg:px-12">
@@ -153,8 +45,10 @@ export default function HomeClient({
               <p className="mt-2 text-sm text-slate-300">Barcelona · Spain</p>
             </div>
           </div>
-          <LatestMatch match={recentMatches[0]} loading={recentLoading} error={recentError} />
+          <LatestMatch match={recentMatches?.[0]} loading={false} error={recentError} />
         </header>
+
+        <SeasonSnapshot periods={snapshots} />
 
         <Link
           href="/big-games"
@@ -172,64 +66,17 @@ export default function HomeClient({
         </Link>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-          <RecentFormSection matches={recentMatches.slice(1)} loading={recentLoading} error={recentError} />
-          <AIInsightCard insight={initialHomeInsight ?? null} />
+          <RecentFormSection matches={recentMatches?.slice(1) ?? []} loading={false} error={recentError} />
+          <AIInsightCard insight={initialHomeInsight} />
         </div>
       </div>
 
       <AllTimeCareerSection
         barcelona={careerStats.barcelona}
         spain={careerStats.spain}
-        loading={careerLoading}
-        error={careerError}
+        loading={false}
+        error={!careerStats.barcelona && !careerStats.spain ? 'Career stats are unavailable.' : null}
       />
-
-      <section id="season-snapshot" className="mx-auto w-full max-w-6xl space-y-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold">Season snapshot</h2>
-            <p className="mt-1 text-sm text-slate-300">See his appearances, goals, and assists by season or calendar year.</p>
-          </div>
-          <StatsFilterBar
-            selectedFilter={selectedFilter}
-            onChange={setSelectedFilter}
-            emptyLabel="Choose a season or year"
-          />
-        </div>
-
-        {selectedFilter ? (
-          !currentSnapshot ? (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-slate-300" role="status">
-              Loading stats…
-            </div>
-          ) : currentSnapshot.kind === 'error' ? (
-            <div className="rounded-2xl border border-red-400/40 bg-red-500/10 p-6 text-red-100" role="alert">
-              Couldn’t load stats for this period. Try choosing it again.
-            </div>
-          ) : currentSnapshot.kind === 'ready' ? (
-            <div className="rounded-2xl border border-white/10 bg-[#111635] p-4 sm:p-6">
-              <h3 className="text-lg font-semibold text-white">{snapshotTitle} Overview</h3>
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
-                {SNAPSHOT_METRICS.map(([label, metric]) => (
-                  <StatBox key={metric} label={label} value={
-                    (metric === 'minutesPerGoal' || metric === 'minutesPerContribution') && currentSnapshot.stats[metric] === 0
-                      ? '—'
-                      : currentSnapshot.stats[metric]
-                  } />
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-slate-300">
-              No matches are logged for this period.
-            </div>
-          )
-        ) : (
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-slate-300">
-            Choose a period to see its stats here.
-          </div>
-        )}
-      </section>
 
       <section className="mx-auto w-full max-w-6xl space-y-4">
         <div>
@@ -247,7 +94,7 @@ export default function HomeClient({
                 Compare his output per 90 minutes across competitions.
               </p>
               <span className="text-xs font-semibold text-indigo-200/80">
-                View radar →
+                View per 90 stats →
               </span>
             </div>
           </Link>

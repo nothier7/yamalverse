@@ -1,6 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import MotmPageClient from './MotmPageClient';
+import { getMotmStats } from '../lib/queries/getMotmStats';
+import { getStatsPeriods } from '../lib/queries/getStatsPeriods';
+import { fallbackStatsPeriods } from '../lib/statsPeriods';
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Lamine Yamal Man of the Match Awards',
@@ -23,6 +28,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function MotmPage() {
-  return <MotmPageClient />;
+export default async function MotmPage() {
+  const [stats, periods] = await Promise.all([getMotmStats(), getStatsPeriods()]);
+  return <MotmPageClient initialStats={stats} periods={periods ?? fallbackStatsPeriods} />;
 }

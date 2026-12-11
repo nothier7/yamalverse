@@ -1,3 +1,4 @@
+import { competitionKey } from './competitionKey.ts';
 import { normalizeOpponentName, opponentSearchNames } from './opponents.ts';
 import { getProgressionOptions, selectProgressionMatches, type ProgressionPeriod } from './progression.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
@@ -27,7 +28,7 @@ export function getArchiveOptions(
 export function readArchiveFilters(params: SearchParams, options: ReturnType<typeof getArchiveOptions>) {
   const season = params.get('season');
   const year = positiveInteger(params.get('year'));
-  const competition = params.get('competition');
+  const competition = competitionKey(params.get('competition') ?? '');
   const period: ProgressionPeriod = season && options.seasons.includes(season)
     ? { kind: 'season', value: season }
     : year && options.years.includes(year)

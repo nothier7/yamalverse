@@ -1,3 +1,4 @@
+import { competitionKey } from '../competitionKey';
 import supabase from '../supabaseClient';
 import { RECENT_MATCH_FIELDS, type RecentMatchRow } from './getRecentMatches';
 
@@ -27,7 +28,10 @@ export async function getMatchLog(): Promise<MatchLogRow[] | null> {
       console.error('Error loading match log:', error.message);
       return null;
     }
-    matches.push(...data);
+    for (const row of data) {
+      const competition = row.competition && competitionKey(row.competition);
+      matches.push(competition === row.competition ? row : { ...row, competition });
+    }
     if (data.length < PAGE_SIZE) return matches;
   }
 }

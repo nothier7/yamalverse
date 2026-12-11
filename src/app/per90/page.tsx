@@ -1,5 +1,6 @@
-import React from 'react';
 import type { Metadata } from 'next';
+import { buildPer90 } from '../lib/per90';
+import { getMatchLog } from '../lib/queries/getMatchLog';
 import Per90PageClient from './Per90PageClient';
 
 const title = 'Lamine Yamal Goals & Assists per 90 Minutes';
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Per90Page() {
-  return <Per90PageClient />;
+export const revalidate = 300;
+
+export default async function Per90Page() {
+  const matches = await getMatchLog();
+  return <Per90PageClient stats={matches === null ? null : buildPer90(matches)} />;
 }

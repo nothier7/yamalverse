@@ -1,33 +1,22 @@
 'use client';
 
 import { CalendarDays, ChevronDown } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { getStatsPeriods } from '../lib/queries/getStatsPeriods';
-import { fallbackStatsPeriods } from '../lib/statsPeriods';
+import type { buildStatsPeriods } from '../lib/statsPeriods';
 
 export type StatsFilter = { type: 'season'; value: string } | { type: 'year'; value: number };
+export type StatsPeriods = ReturnType<typeof buildStatsPeriods>;
 
 type StatsFilterBarProps = {
   selectedFilter: StatsFilter | null;
   onChange: (filter: StatsFilter | null) => void;
-  emptyLabel?: string;
+  periods: StatsPeriods;
 };
 
 export default function StatsFilterBar({
   selectedFilter,
   onChange,
-  emptyLabel = 'All time',
+  periods,
 }: StatsFilterBarProps) {
-  const [periods, setPeriods] = useState(fallbackStatsPeriods);
-
-  useEffect(() => {
-    let active = true;
-    void getStatsPeriods().then((nextPeriods) => {
-      if (active && nextPeriods) setPeriods(nextPeriods);
-    });
-    return () => { active = false; };
-  }, []);
-
   return (
     <label className="grid w-full max-w-sm gap-1.5 sm:w-60 sm:shrink-0">
       <span className="text-xs font-medium text-slate-300">Period</span>
@@ -43,7 +32,7 @@ export default function StatsFilterBar({
           }}
           className="min-h-11 w-full cursor-pointer appearance-none rounded-lg border border-slate-600 bg-[#111635] pe-9 ps-9 text-base font-medium text-white scheme-dark transition-colors hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 sm:text-sm"
         >
-          <option value="">{emptyLabel}</option>
+          <option value="">All time</option>
           <optgroup label="Seasons">
             {[...periods.seasons].reverse().map((season) => (
               <option key={season} value={`season:${season}`}>{season} season</option>
