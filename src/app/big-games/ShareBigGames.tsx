@@ -1,0 +1,125 @@
+'use client';
+
+import { Copy, Download, Share2, X } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect, useId, useRef, useState } from 'react';
+import { CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
+
+const FORMATS: CardFormat[] = ['Square', 'Portrait', 'Story'];
+const CONTROL = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
+const SECONDARY = `${CONTROL} border border-white/10 bg-white/5 hover:bg-white/10`;
+
+function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
+  const [image, setImage] = useState<{ file: File; url: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    let url: string | undefined;
+    async function prepare() {
+      const { renderBigGameCard } = await import('./renderBigGameCard');
+      if (!active) return;
+      const file = await renderBigGameCard(card, format);
+      if (!active) return;
+      url = URL.createObjectURL(file);
+      setImage({ file, url });
+    }
+    prepare().catch(() => {
+      if (active) setFailed(true);
+    });
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [card, format]);
+
+  if (!image) {
+    return (
+      <p role="status" className="py-20 text-center text-sm text-slate-300">
+        {failed ? 'Couldn’t create the image. Reopen to retry.' : 'Preparing image…'}
+      </p>
+    );
+  }
+
+  const { file, url } = image;
+  const canCopy = typeof navigator.clipboard?.write === 'function' && typeof ClipboardItem !== 'undefined'
+    && (ClipboardItem.supports?.('image/png') ?? true);
+  const canShare = typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] });
+
+  async function send(action: 'share' | 'copy') {
+    setStatus('');
+    try {
+      if (action === 'share') {
+        await navigator.share({ files: [file] });
+      } else {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
+        setStatus('Image copied.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      setStatus(`Couldn’t ${action} the image. Try downloading it instead.`);
+    }
+  }
+
+  return (
+    <>
+      <Image src={url} unoptimized width={1080} height={CARD_HEIGHTS[format]}
+        alt={`Lamine Yamal · ${card.context} · ${card.criteria} · ${card.appearances} appearances, ${card.goals ?? 'unknown'} goals, ${card.assists ?? 'unknown'} assists`}
+        className="mx-auto max-h-[min(52dvh,520px)] w-auto max-w-full rounded-lg object-contain" />
+      <p role="status" className="my-2 text-center text-xs text-slate-300">{status || `PNG · 1080 × ${CARD_HEIGHTS[format]}`}</p>
+      <div className="flex flex-wrap gap-2">
+        <a href={url} download={file.name} className={`${CONTROL} grow bg-indigo-500 text-white hover:bg-indigo-600`}>
+          <Download aria-hidden="true" className="size-4" /> Download
+        </a>
+        {canCopy && <button type="button" onClick={() => send('copy')} className={`${SECONDARY} grow`}>
+          <Copy aria-hidden="true" className="size-4" /> Copy
+        </button>}
+        {canShare && <button type="button" onClick={() => send('share')} className={`${SECONDARY} grow`}>
+          <Share2 aria-hidden="true" className="size-4" /> Share
+        </button>}
+      </div>
+    </>
+  );
+}
+
+export default function ShareBigGames({ card }: { card: BigGameCard }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const [open, setOpen] = useState(false);
+  const [format, setFormat] = useState<CardFormat>('Square');
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
+
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" className={`${SECONDARY} px-3 text-white`}
+        onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
+        <Share2 aria-hidden="true" className="size-4" /> Share
+      </button>
+      <dialog ref={dialog} aria-labelledby={title} onClose={() => setOpen(false)}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-slate-950 p-4 text-white backdrop:bg-black/75">
+        <div className="flex items-center justify-between">
+          <h2 id={title} className="text-lg font-semibold">Share big game stats</h2>
+          <button type="button" aria-label="Close" className={`${CONTROL} w-11 hover:bg-white/10`} onClick={() => dialog.current?.close()}>
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+        <div role="group" aria-label="Image format" className="mt-2 mb-4 grid grid-cols-3 rounded-xl bg-white/5 p-1">
+          {FORMATS.map((size) => (
+            <button type="button" key={size} aria-pressed={format === size} onClick={() => setFormat(size)}
+              className={`${CONTROL} text-slate-300 hover:text-white aria-pressed:bg-slate-700 aria-pressed:text-white`}>
+              {size}
+            </button>
+          ))}
+        </div>
+        {open && <Preview key={format} card={card} format={format} />}
+      </dialog>
+    </>
+  );
+}

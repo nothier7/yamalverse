@@ -1,5 +1,7 @@
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import TeamCrest from '../components/TeamCrest';
+import { buildBigGameCard } from '../lib/bigGameCard';
+import ShareBigGames from './ShareBigGames';
 import Link from 'next/link';
 import MatchEvents from '../components/MatchEvents';
 import RatingBadge from '../components/RatingBadge';
@@ -105,6 +107,7 @@ export default function BigGamesView({ entries, params }: { entries: BigGameEntr
   const matches = qualifying.map(({ match }) => match);
   const totals = summarizeTeamMatches(matches);
   const ratings = summarizeBigGameRatings(matches);
+  const card = buildBigGameCard({ matches, totals, ratings, scope, active, view, cutoff, round, query });
   const metrics = [
     ['Appearances', totals.appearances], ['Goals', totals.goals], ['Assists', totals.assists],
     ['Minutes', totals.minutes], ['G+A per 90', totals.per90],
@@ -175,7 +178,10 @@ export default function BigGamesView({ entries, params }: { entries: BigGameEntr
 
       <section id="big-game-results" aria-labelledby="big-game-totals" className="mb-4 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
         <div className="border-b border-white/10 px-3 py-3 sm:px-4">
-          <h2 id="big-game-totals" className="font-semibold text-white">{VIEWS.find(({ value }) => value === view)?.label} totals</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="big-game-totals" className="font-semibold text-white">{VIEWS.find(({ value }) => value === view)?.label} totals</h2>
+            {card && <ShareBigGames key={preserved.toString()} card={card} />}
+          </div>
           <p className="mt-1 text-xs text-slate-400">
             {round ? `${round.label}${view === 'ranked' ? ` against Top ${cutoff} opponents` : ''}.`
               : view === 'knockout' ? 'All recorded knockout stages in official competitions.'

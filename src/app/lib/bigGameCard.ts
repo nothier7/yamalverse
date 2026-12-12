@@ -1,0 +1,60 @@
+import { getTeamCrest } from '../components/teamCrests.ts';
+import { rankingTeamKey, type BigGameMatch, type BigGameView, type RankThreshold, type readBigGameRound, type summarizeBigGameRatings } from './bigGames.ts';
+import type { MatchScope } from './matchArchive';
+import { profileForOpponent } from './opponents.ts';
+import type { ProgressionPeriod } from './progression';
+import type { summarizeTeamMatches } from './teamStats';
+
+export const CARD_HEIGHTS = { Square: 1080, Portrait: 1350, Story: 1920 } as const;
+export type CardFormat = keyof typeof CARD_HEIGHTS;
+
+type Selection = {
+  matches: readonly BigGameMatch[];
+  totals: ReturnType<typeof summarizeTeamMatches>;
+  ratings: ReturnType<typeof summarizeBigGameRatings>;
+  scope: MatchScope;
+  active: ProgressionPeriod;
+  view: BigGameView;
+  cutoff: RankThreshold;
+  round: ReturnType<typeof readBigGameRound>;
+  query: string;
+};
+
+function contextLabel(scope: MatchScope, active: ProgressionPeriod) {
+  if (active.kind === 'season') return `Barcelona · ${active.value}`;
+  if (active.kind === 'year') return `Spain · ${active.value}`;
+  return scope === 'Club' ? 'Barcelona' : scope === 'International' ? 'Spain' : 'All competitions';
+}
+
+function criteriaLabel({ view, cutoff, round }: Selection) {
+  if (round) return view === 'ranked' ? `${round.label} vs top ${cutoff} opponents` : round.label;
+  if (view === 'ranked') return `Top ${cutoff} opponents`;
+  return view === 'knockout' ? 'Knockout games' : `Knockouts or top ${cutoff} opponents`;
+}
+
+function opponentName({ opponent, type }: BigGameMatch) {
+  return opponent && (profileForOpponent(opponent, type)?.name ?? opponent);
+}
+
+export function buildBigGameCard(selection: Selection) {
+  const { matches, totals, ratings, scope, active, query } = selection;
+  const first = matches[0];
+  if (!first) return null;
+
+  const name = opponentName(first);
+  const key = name && rankingTeamKey(name);
+  const single = key && matches.every(match =>
+    match.type === first.type && rankingTeamKey(opponentName(match) ?? '') === key);
+  const { appearances, goals, assists, contributions, per90 } = totals;
+  return {
+    context: contextLabel(scope, active),
+    criteria: criteriaLabel(selection),
+    opponent: single ? `vs ${name}` : query ? `Search: ${query}` : null,
+    crest: single ? getTeamCrest(name) : null,
+    appearances, goals, assists, contributions, per90,
+    average: ratings.average,
+    rated: ratings.count,
+  };
+}
+
+export type BigGameCard = NonNullable<ReturnType<typeof buildBigGameCard>>;
