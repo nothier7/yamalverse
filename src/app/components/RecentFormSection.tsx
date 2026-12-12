@@ -6,7 +6,7 @@ import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
 import { getCompetitionLogo } from './competitionLogos';
 import MatchEvents from './MatchEvents';
 import RatingBadge from './RatingBadge';
-import { getTeamCrest, getTeamInitials } from './teamCrests';
+import TeamCrest from './TeamCrest';
 import styles from './RecentFormSection.module.css';
 
 type FormProps = {
@@ -14,19 +14,6 @@ type FormProps = {
   loading: boolean;
   error?: string | null;
 };
-
-function TeamCrest({ team, featured }: { team: string | null; featured: boolean }) {
-  const crest = getTeamCrest(team);
-  const size = featured ? 20 : 16;
-  return crest ? (
-    <Image src={crest} alt="" width={size} height={size}
-      unoptimized={crest.startsWith('https://')} className="aspect-square object-contain" />
-  ) : (
-    <span aria-hidden="true" className="text-center text-[10px] font-semibold text-indigo-200/80">
-      {getTeamInitials(team)}
-    </span>
-  );
-}
 
 export function TeamsAndScore({ match, featured = false }: { match: RecentMatchRow; featured?: boolean }) {
   const score = readMatchScore(match.result_score);
@@ -40,7 +27,7 @@ export function TeamsAndScore({ match, featured = false }: { match: RecentMatchR
       {teams.map(({ side, name, goals }) => (
         <div key={side}
           className={`grid min-w-0 items-center gap-2 ${featured ? 'grid-cols-[20px_minmax(0,1fr)_2ch] text-base' : 'grid-cols-[16px_minmax(0,1fr)_2ch] text-sm'}`}>
-          <TeamCrest team={name} featured={featured} />
+          <TeamCrest team={name} size={featured ? 20 : 16} />
           <span className={side === 'team' ? 'font-semibold text-white' : 'text-slate-300'}>
             {name?.trim() || 'Unknown team'}
           </span>

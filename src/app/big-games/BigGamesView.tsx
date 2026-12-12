@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import TeamCrest from '../components/TeamCrest';
 import Link from 'next/link';
 import MatchEvents from '../components/MatchEvents';
 import RatingBadge from '../components/RatingBadge';
@@ -48,10 +49,10 @@ function MatchRow({ entry, cutoff }: { entry: BigGameEntry; cutoff: RankThreshol
           {match.competition ? <span>{competitionLabel(match.competition)}</span> : null}
         </p>
         <Link href={matchHref(match.id)} prefetch={false}
-          className={`mt-1 inline-flex flex-wrap items-baseline gap-x-1.5 rounded-sm text-sm font-semibold text-white hover:text-indigo-200 hover:underline ${FOCUS}`}>
-          <span>{match.team ?? 'Unknown team'}</span>
+          className={`mt-1 inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-sm text-sm font-semibold text-white hover:text-indigo-200 hover:underline ${FOCUS}`}>
+          <span className="inline-flex items-center gap-1"><TeamCrest team={match.team} />{match.team ?? 'Unknown team'}</span>
           <span className="tabular-nums">{score ? `${score.teamScore}–${score.opponentScore}` : match.result_score ?? 'vs'}</span>
-          <span>{match.opponent ?? 'Unknown opponent'}</span>
+          <span className="inline-flex items-center gap-1"><TeamCrest team={match.opponent} />{match.opponent ?? 'Unknown opponent'}</span>
           <ArrowRight aria-hidden="true" className="size-3 shrink-0 self-center text-indigo-300" />
           <span className="sr-only">Match stats</span>
         </Link>

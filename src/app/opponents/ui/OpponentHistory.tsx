@@ -2,7 +2,7 @@ import { ArrowUpRight, Gift, Timer } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import RatingBadge from '../../components/RatingBadge';
-import { getTeamInitials } from '../../components/teamCrests';
+import TeamCrest from '../../components/TeamCrest';
 import { formatMatchDate, matchHref, readMatchScore } from '../../lib/matchSummary';
 import { profileForOpponent, type OpponentMatch, type OpponentRecord } from '../../lib/opponents';
 import { competitionLabel } from '../../lib/progression';
@@ -61,9 +61,7 @@ export default function OpponentHistory({ record, id }: { record: OpponentRecord
     <section id={id} aria-labelledby={`${id}-title`}>
       <div className="px-3 pb-3 pt-4 sm:px-4">
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg border border-indigo-300/20 bg-indigo-300/10 text-xs font-semibold text-indigo-200">
-            {getTeamInitials(record.name)}
-          </span>
+          <TeamCrest team={record.name} size={36} />
           <div className="min-w-0">
             <h2 id={`${id}-title`} className="text-lg font-semibold leading-tight text-white">{record.name}</h2>
             {record.type ? <p className="mt-0.5 text-xs text-slate-400">{record.type === 'Club' ? 'Club opponent' : 'National team'}</p> : null}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": 242, "date": "2025-04-15", "team": "Barcelona", "opponent": "Dortmund", "competition": "Champions Lg", "score": "1-3", "rating": 6.2,
+    "source": "https://www.sofascore.com/football/match/barcelona-borussia-dortmund/ydbsrgb#id:13513405"
+  },
+  {
+    "id": 240, "date": "2025-04-09", "team": "Barcelona", "opponent": "Dortmund", "competition": "Champions Lg", "score": "4-0", "rating": 8.4,
+    "source": "https://www.sofascore.com/football/match/barcelona-borussia-dortmund/ydbsrgb#id:13513404"
+  },
+  {
+    "id": 234, "date": "2025-03-20", "team": "Spain", "opponent": "Netherlands", "competition": "UEFA Nations League", "score": "2-2", "rating": 6.7,
+    "source": "https://www.sofascore.com/football/match/netherlands-spain/YTbsfUb#id:13157479"
+  },
+  {
+    "id": 225, "date": "2025-02-06", "team": "Barcelona", "opponent": "Valencia", "competition": "Copa del Rey", "score": "5-0", "rating": 8.1,
+    "source": "https://www.sofascore.com/football/match/valencia-barcelona/rgbsDgb#id:13363913"
+  },
+  {
+    "id": 190, "date": "2024-07-05", "team": "Spain", "opponent": "Germany", "competition": "UEFA Euro", "score": "2-1", "rating": 7.4,
+    "source": "https://www.sofascore.com/football/match/germany-spain/YTbslUb#id:11874027"
+  },
+  {
+    "id": 177, "date": "2024-04-16", "team": "Barcelona", "opponent": "Paris S-G", "competition": "Champions Lg", "score": "1-4", "rating": 7.2,
+    "source": "https://www.sofascore.com/football/match/barcelona-paris-saint-germain/UHsrgb#id:12173501"
+  },
+  {
+    "id": 175, "date": "2024-04-10", "team": "Barcelona", "opponent": "Paris S-G", "competition": "Champions Lg", "score": "3-2", "rating": 7.6,
+    "source": "https://www.sofascore.com/football/match/barcelona-paris-saint-germain/UHsrgb#id:12163161"
+  },
+  {
+    "id": 161, "date": "2024-01-24", "team": "Barcelona", "opponent": "Athletic Club", "competition": "Copa del Rey", "score": "2-4", "rating": 6.7,
+    "source": "https://www.sofascore.com/football/match/athletic-club-barcelona/rgbsAgb#id:11987012"
+  }
+]

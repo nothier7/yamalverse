@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import RatingBadge from '../../components/RatingBadge';
 import { TeamsAndScore } from '../../components/RecentFormSection';
 import { positiveInteger } from '../../lib/matchArchive';
+import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../lib/matchAdvancedStats';
 import { formatMatchDate, getMatchOutcome, matchHref } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
 import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
@@ -62,6 +63,56 @@ function StatGroup({ title, rows }: { title: string; rows: Stat[] }) {
   );
 }
 
+function AdvancedStatStrip({ rows }: { rows: Stat[] }) {
+  return (
+    <dl className="flex flex-wrap sm:divide-x sm:divide-white/10">
+      {rows.map(({ label, value }) => (
+        <div key={label} className="min-w-32 flex-1 px-4 py-3 sm:px-5">
+          <dt className="text-xs text-slate-400">{label}</dt>
+          <dd className="mt-0.5 text-xl font-semibold tabular-nums text-white">{statValue(value)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function AdvancedMatchPerformance({ stats }: { stats: MatchAdvancedStats }) {
+  const creation = [
+    { label: 'Key passes', value: stats.key_passes },
+    { label: 'Big chances created', value: stats.big_chances_created },
+    { label: stats.duels_attempted === null ? 'Duels won' : 'Duels won / attempted',
+      value: stats.duels_attempted === null ? stats.duels_won : completedOf(stats.duels_won, stats.duels_attempted) },
+  ].filter(({ value }) => value !== null);
+  const pressure = [
+    { label: 'Fouls drawn', value: stats.fouls_drawn },
+    { label: 'Penalties won', value: stats.penalties_won },
+    { label: stats.crosses_attempted === null ? 'Crosses completed' : 'Crosses completed / attempted',
+      value: stats.crosses_attempted === null ? stats.crosses_completed : completedOf(stats.crosses_completed, stats.crosses_attempted) },
+  ].filter(({ value }) => value !== null);
+  const hasCreation = creation.length > 0;
+
+  return (
+    <section aria-labelledby="advanced-match-performance" className="mt-4 rounded-xl border border-white/10 bg-slate-950/50">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-white/10 px-4 py-2 sm:px-5">
+        <h2 id="advanced-match-performance" className="text-sm font-semibold text-white">
+          {hasCreation ? 'Chance creation and duels' : 'Pressure and crossing'}
+        </h2>
+        <a href={stats.advanced_stats_source_url} target="_blank" rel="noreferrer"
+          className="inline-flex min-h-9 items-center gap-1 rounded-sm text-xs font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">
+          Sofascore <ArrowUpRight aria-hidden="true" className="size-3" />
+        </a>
+      </div>
+      {hasCreation ? <AdvancedStatStrip rows={creation} /> : null}
+      {pressure.length > 0 ? (
+        <div className={hasCreation ? 'border-t border-white/10' : undefined}>
+          {hasCreation ? <h3 className="px-4 pt-3 text-xs font-semibold text-slate-200 sm:px-5">Pressure and crossing</h3> : null}
+          <AdvancedStatStrip rows={pressure} />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export default async function MatchPage({ params }: MatchPageProps) {
   const id = matchId((await params).id);
   if (id === null) notFound();
@@ -93,6 +144,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
   const passAccuracy = match.pass_completion_pct === null ? null : `${NUMBER.format(match.pass_completion_pct)}%`;
   const dribbleLine = completedOf(match.take_ons_successful, match.take_ons_attempted);
   const passes = completedOf(match.passes_completed, match.passes_attempted);
+  const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
@@ -133,6 +185,8 @@ export default async function MatchPage({ params }: MatchPageProps) {
           </dl>
         </section>
       </header>
+
+      {advanced.kind === 'recorded' ? <AdvancedMatchPerformance stats={advanced.stats} /> : null}
 
       <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
         <StatGroup title="Shooting" rows={[

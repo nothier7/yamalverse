@@ -1,6 +1,6 @@
 import StatBox from './ui/StatBox';
 import { TeamCareerStats } from '../lib/queries/getAllTimeTeamStats';
-import { getTeamCrest, getTeamInitials } from './teamCrests';
+import TeamCrest from './TeamCrest';
 import { getTeamTitleCount } from '../honours/honoursData';
 
 type AllTimeCareerSectionProps = {
@@ -11,18 +11,9 @@ type AllTimeCareerSectionProps = {
 };
 
 function TeamHeader({ name }: { name: string }) {
-  const crest = getTeamCrest(name);
-  const initials = getTeamInitials(name);
-
   return (
     <div className="flex items-center gap-3">
-      {crest ? (
-        <img src={crest} alt={`${name} crest`} className="h-8 w-8 object-contain" loading="lazy" />
-      ) : (
-        <div className="h-8 w-8 text-xs font-semibold text-white/70 grid place-items-center">
-          {initials}
-        </div>
-      )}
+      <TeamCrest team={name} size={32} />
       <h3 className="text-lg font-semibold text-white">{name}</h3>
     </div>
   );

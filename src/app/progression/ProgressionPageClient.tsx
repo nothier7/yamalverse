@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
+import TeamCrest from '../components/TeamCrest';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { formatMatchDate } from '../lib/matchSummary';
@@ -160,7 +161,9 @@ function MatchLog({ points, activeIndex, onSelect }: {
                       <button type="button" aria-pressed={index === activeIndex} onClick={() => onSelect(index)}
                         className={`rounded-sm py-1 text-left text-indigo-100 hover:text-white ${FOCUS}`}>
                         <time dateTime={match.date} className="mr-2 inline-block text-xs text-slate-400">{formatMatchDate(match.date, 'full')}</time>
-                        <span>{match.opponent || 'Unknown opponent'}</span>
+                        <span className="inline-flex items-center gap-1.5 align-middle">
+                          <TeamCrest team={match.opponent} /> {match.opponent || 'Unknown opponent'}
+                        </span>
                       </button>
                     </td>
                     <td className="p-2 text-right tabular-nums">{match.goals ?? '–'}</td>

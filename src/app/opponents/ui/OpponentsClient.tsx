@@ -2,7 +2,7 @@
 
 import { ChevronRight, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { getTeamInitials } from '../../components/teamCrests';
+import TeamCrest from '../../components/TeamCrest';
 import {
   buildOpponentRecords, getOpponentPeriods, rankOpponents,
   type OpponentMatch, type OpponentPeriod, type OpponentRecord, type OpponentScope, type OpponentSort,
@@ -124,11 +124,9 @@ export default function OpponentsClient({ matches }: { matches: OpponentMatch[] 
                         className={`${GRID} ${FOCUS} min-h-16 w-full cursor-pointer py-2 text-center text-sm tabular-nums outline-offset-[-2px] transition-colors hover:bg-white/[0.06] ${expanded ? 'bg-indigo-300/10' : active ? 'lg:bg-indigo-300/10' : ''}`}>
                         <span className="flex min-w-0 items-center gap-2 text-left sm:gap-2.5">
                           <span aria-hidden="true" className="w-5 shrink-0 text-right text-xs text-slate-400">{index + 1}</span>
-                          <span aria-hidden="true" className="hidden size-8 shrink-0 place-items-center rounded-md bg-indigo-300/10 text-[10px] font-semibold text-indigo-200 sm:grid">
-                            {getTeamInitials(record.name)}
-                          </span>
+                          <TeamCrest team={record.name} size={28} className="size-5 sm:size-7" />
                           <span className="grid min-w-0 gap-1.5">
-                            <span className="font-semibold leading-tight text-slate-100">{record.name}</span>
+                            <span className="wrap-anywhere font-semibold leading-tight text-slate-100">{record.name}</span>
                             <ContributionBar record={record} max={max} />
                           </span>
                         </span>

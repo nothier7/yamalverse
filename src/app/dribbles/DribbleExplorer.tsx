@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowRight, ChevronRight } from 'lucide-react';
+import TeamCrest from '../components/TeamCrest';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
@@ -57,7 +58,9 @@ function DribbleMatchRow({ row }: { row: ReturnType<typeof rankDribblingMatches>
           <span className="sr-only">Rank </span>{rank}
         </span>
         <div className="min-w-0">
-          <p className="font-semibold leading-tight text-white">vs {opponent}</p>
+          <p className="flex items-center gap-2 font-semibold leading-tight text-white">
+            <TeamCrest team={match.opponent} size={20} /> vs {opponent}
+          </p>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs leading-tight text-slate-400">
             <time dateTime={match.date}>{formatMatchDate(match.date, 'full')}</time>
             {match.competition ? <span>· {competitionLabel(match.competition)}</span> : null}

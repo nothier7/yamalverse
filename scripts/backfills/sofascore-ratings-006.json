@@ -1,0 +1,172 @@
+[
+  {
+    "id": 277,
+    "date": "2025-12-21",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-0",
+    "rating": 8.6,
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:14083190"
+  },
+  {
+    "id": 271,
+    "date": "2025-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-1",
+    "rating": 7,
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:14083215"
+  },
+  {
+    "id": 233,
+    "date": "2025-03-16",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "4-2",
+    "rating": 8,
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:12437550"
+  },
+  {
+    "id": 226,
+    "date": "2025-02-09",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "4-1",
+    "rating": 7.5,
+    "source": "https://www.sofascore.com/football/match/sevilla-barcelona/rgbsIgb#id:12437781"
+  },
+  {
+    "id": 223,
+    "date": "2025-01-29",
+    "team": "Barcelona",
+    "opponent": "Atalanta",
+    "competition": "Champions Lg",
+    "score": "2-2",
+    "rating": 8.2,
+    "source": "https://www.sofascore.com/football/match/barcelona-atalanta/Ldbsrgb#id:12764006"
+  },
+  {
+    "id": 221,
+    "date": "2025-01-21",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "5-4",
+    "rating": 7.7,
+    "source": "https://www.sofascore.com/football/match/benfica-barcelona/rgbsgkb#id:12764100"
+  },
+  {
+    "id": 207,
+    "date": "2024-10-20",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "5-1",
+    "rating": 7.7,
+    "source": "https://www.sofascore.com/football/match/sevilla-barcelona/rgbsIgb#id:12437839"
+  },
+  {
+    "id": 206,
+    "date": "2024-10-12",
+    "team": "Spain",
+    "opponent": "Denmark",
+    "competition": "UEFA Nations League",
+    "score": "1-0",
+    "rating": 7.6,
+    "source": "https://www.sofascore.com/football/match/spain-denmark/BObsYTb#id:12057881"
+  },
+  {
+    "id": 198,
+    "date": "2024-09-08",
+    "team": "Spain",
+    "opponent": "Switzerland",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "rating": 7.9,
+    "source": "https://www.sofascore.com/football/match/switzerland-spain/YTbsZTb#id:12057885"
+  },
+  {
+    "id": 184,
+    "date": "2024-05-26",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "2-1",
+    "rating": 7.1,
+    "source": "https://www.sofascore.com/football/match/sevilla-barcelona/rgbsIgb#id:11368617"
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "rating": 6.6,
+    "source": "https://www.sofascore.com/football/match/colombia-spain/YTbsvWb#id:12065496"
+  },
+  {
+    "id": 171,
+    "date": "2024-03-17",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-0",
+    "rating": 6.6,
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:11368701"
+  },
+  {
+    "id": 162,
+    "date": "2024-01-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "3-5",
+    "rating": 8.8,
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:11369478"
+  },
+  {
+    "id": 152,
+    "date": "2023-12-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "1-0",
+    "rating": 6.8,
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:11369412"
+  },
+  {
+    "id": 140,
+    "date": "2023-10-04",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "rating": 7,
+    "source": "https://www.sofascore.com/football/match/fc-porto-barcelona/rgbsckb#id:11605897"
+  },
+  {
+    "id": 139,
+    "date": "2023-09-29",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "1-0",
+    "rating": 7.5,
+    "source": "https://www.sofascore.com/football/match/barcelona-sevilla/rgbsIgb#id:11369337"
+  },
+  {
+    "id": 131,
+    "date": "2023-08-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "4-3",
+    "rating": 8,
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:11368592"
+  }
+]

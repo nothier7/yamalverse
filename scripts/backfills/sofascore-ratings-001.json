@@ -1,0 +1,18 @@
+[
+  {
+    "id": 191, "date": "2024-07-09", "team": "Spain", "opponent": "France", "competition": "UEFA Euro", "score": "2-1", "rating": 7.5,
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe"
+  },
+  {
+    "id": 218, "date": "2025-01-12", "team": "Barcelona", "opponent": "Real Madrid", "competition": "Supercopa de Espana", "score": "5-2", "rating": 8.1,
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe"
+  },
+  {
+    "id": 245, "date": "2025-04-26", "team": "Barcelona", "opponent": "Real Madrid", "competition": "Copa del Rey", "score": "3-2", "rating": 8.1,
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe"
+  },
+  {
+    "id": 253, "date": "2025-06-05", "team": "Spain", "opponent": "France", "competition": "UEFA Nations League", "score": "5-4", "rating": 9.7,
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe"
+  }
+]

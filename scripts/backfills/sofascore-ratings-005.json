@@ -1,0 +1,58 @@
+[
+  {
+    "id": 269, "date": "2025-11-25", "team": "Barcelona", "opponent": "Chelsea", "competition": "Champions Lg", "score": "0-3", "rating": 7.1,
+    "source": "https://www.sofascore.com/football/match/barcelona-chelsea/Nrgb#id:14566580"
+  },
+  {
+    "id": 264, "date": "2025-10-26", "team": "Barcelona", "opponent": "Real Madrid", "competition": "La Liga", "score": "1-2", "rating": 6.8,
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:14083729"
+  },
+  {
+    "id": 261, "date": "2025-10-01", "team": "Barcelona", "opponent": "Paris S-G", "competition": "Champions Lg", "score": "1-2", "rating": 7.6,
+    "source": "https://www.sofascore.com/football/match/barcelona-paris-saint-germain/UHsrgb#id:14566650"
+  },
+  {
+    "id": 251, "date": "2025-05-18", "team": "Barcelona", "opponent": "Villarreal", "competition": "La Liga", "score": "2-3", "rating": 8.3,
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:12437489"
+  },
+  {
+    "id": 249, "date": "2025-05-11", "team": "Barcelona", "opponent": "Real Madrid", "competition": "La Liga", "score": "4-3", "rating": 9.1,
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:12437545"
+  },
+  {
+    "id": 215, "date": "2024-12-11", "team": "Barcelona", "opponent": "Dortmund", "competition": "Champions Lg", "score": "3-2", "rating": 7.8,
+    "source": "https://www.sofascore.com/football/match/barcelona-borussia-dortmund/ydbsrgb#id:12764146"
+  },
+  {
+    "id": 209, "date": "2024-10-26", "team": "Barcelona", "opponent": "Real Madrid", "competition": "La Liga", "score": "4-0", "rating": 7.6,
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:12437616"
+  },
+  {
+    "id": 208, "date": "2024-10-23", "team": "Barcelona", "opponent": "Bayern Munich", "competition": "Champions Lg", "score": "4-1", "rating": 7.4,
+    "source": "https://www.sofascore.com/football/match/barcelona-fc-bayern-munchen/xdbsrgb#id:12764014"
+  },
+  {
+    "id": 201, "date": "2024-09-22", "team": "Barcelona", "opponent": "Villarreal", "competition": "La Liga", "score": "5-1", "rating": 8.7,
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:12437746"
+  },
+  {
+    "id": 187, "date": "2024-06-20", "team": "Spain", "opponent": "Italy", "competition": "UEFA Euro", "score": "1-0", "rating": 7.3,
+    "source": "https://www.sofascore.com/football/match/italy-spain/YTbshUb#id:11873901"
+  },
+  {
+    "id": 186, "date": "2024-06-15", "team": "Spain", "opponent": "Croatia", "competition": "UEFA Euro", "score": "3-0", "rating": 7.5,
+    "source": "https://www.sofascore.com/football/match/croatia-spain/YTbspUb#id:11873907"
+  },
+  {
+    "id": 178, "date": "2024-04-21", "team": "Barcelona", "opponent": "Real Madrid", "competition": "La Liga", "score": "2-3", "rating": 7.4,
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:11368670"
+  },
+  {
+    "id": 173, "date": "2024-03-26", "team": "Spain", "opponent": "Brazil", "competition": "Friendlies (M)", "score": "3-3", "rating": 8.5,
+    "source": "https://www.sofascore.com/football/match/brazil-spain/YTbsYUb#id:12021308"
+  },
+  {
+    "id": 144, "date": "2023-10-28", "team": "Barcelona", "opponent": "Real Madrid", "competition": "La Liga", "score": "1-2", "rating": 6.7,
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:11369369"
+  }
+]

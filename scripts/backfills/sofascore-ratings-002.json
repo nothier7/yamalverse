@@ -1,0 +1,42 @@
+[
+  {
+    "id": 279, "date": "2026-01-07", "team": "Barcelona", "opponent": "Athletic Club", "competition": "Supercopa de Espana", "score": "5-0", "rating": 7.0,
+    "source": "https://www.sofascore.com/football/match/athletic-club-barcelona/rgbsAgb#id:14252104"
+  },
+  {
+    "id": 254, "date": "2025-06-08", "team": "Spain", "opponent": "Portugal", "competition": "UEFA Nations League", "score": "2-2", "rating": 7.9,
+    "source": "https://www.sofascore.com/football/match/winner-of-sf-2-winner-of-sf-1/YTbseUb#id:13157877"
+  },
+  {
+    "id": 248, "date": "2025-05-06", "team": "Barcelona", "opponent": "Inter", "competition": "Champions Lg", "score": "3-4", "rating": 8.7,
+    "source": "https://www.sofascore.com/football/match/wqf3-wqf4/Xdbsrgb#id:13513416"
+  },
+  {
+    "id": 246, "date": "2025-04-30", "team": "Barcelona", "opponent": "Inter", "competition": "Champions Lg", "score": "3-3", "rating": 8.4,
+    "source": "https://www.sofascore.com/football/match/wqf3-wqf4/Xdbsrgb#id:13513414"
+  },
+  {
+    "id": 238, "date": "2025-04-02", "team": "Barcelona", "opponent": "Atletico Madrid", "competition": "Copa del Rey", "score": "1-0", "rating": 8.0,
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:13466669"
+  },
+  {
+    "id": 229, "date": "2025-02-25", "team": "Barcelona", "opponent": "Atletico Madrid", "competition": "Copa del Rey", "score": "4-4", "rating": 7.3,
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:13466608"
+  },
+  {
+    "id": 217, "date": "2025-01-08", "team": "Barcelona", "opponent": "Athletic Club", "competition": "Supercopa de Espana", "score": "2-0", "rating": 7.6,
+    "source": "https://www.sofascore.com/football/match/athletic-club-barcelona/rgbsAgb#id:12748717"
+  },
+  {
+    "id": 192, "date": "2024-07-14", "team": "Spain", "opponent": "England", "competition": "UEFA Euro", "score": "2-1", "rating": 7.5,
+    "source": "https://www.sofascore.com/football/match/england-spain/YTbsnUb#id:11874023"
+  },
+  {
+    "id": 159, "date": "2024-01-14", "team": "Barcelona", "opponent": "Real Madrid", "competition": "Supercopa de Espana", "score": "1-4", "rating": 7.0,
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:11966053"
+  },
+  {
+    "id": 158, "date": "2024-01-11", "team": "Barcelona", "opponent": "Osasuna", "competition": "Supercopa de Espana", "score": "2-0", "rating": 7.5,
+    "source": "https://www.sofascore.com/football/match/osasuna-barcelona/rgbsvgb#id:11778879"
+  }
+]

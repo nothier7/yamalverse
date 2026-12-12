@@ -1,8 +1,7 @@
 import { ArrowUpRight, Trophy } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
-import { getTeamCrest } from '../components/teamCrests';
+import TeamCrest from '../components/TeamCrest';
 import { getHonourFinals } from './getHonourFinals';
 import { getTeamTitleCount, type TeamName } from './honoursData';
 import HonoursTimelineView from './HonoursTimelineView';
@@ -51,15 +50,11 @@ export default async function HonoursPage() {
         </div>
         <dl className="grid grid-cols-2 divide-x divide-white/10">
           {TEAMS.map((team) => {
-            const crest = getTeamCrest(team);
             const titles = getTeamTitleCount(team);
             return (
               <div key={team} className="px-3 py-3.5 sm:px-5 sm:py-5">
                 <dt className="flex items-center gap-2 text-xs font-medium text-slate-300 sm:text-sm">
-                  {crest ? (
-                    <Image src={crest} alt="" width={28} height={28} unoptimized={crest.startsWith('https://')}
-                      className="size-6 shrink-0 object-contain sm:size-7" />
-                  ) : null}
+                  <TeamCrest team={team} size={28} className="size-6 sm:size-7" />
                   {team}
                 </dt>
                 <dd className="mt-1 flex items-baseline gap-1.5 text-xs text-slate-400">

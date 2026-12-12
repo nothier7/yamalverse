@@ -1,20 +1,11 @@
 import { ChevronLeft, ChevronRight, Timer } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { getTeamCrest, getTeamInitials } from '../components/teamCrests';
+import TeamCrest from '../components/TeamCrest';
 import { formatMatchDate, matchHref, readMatchScore } from '../lib/matchSummary';
 import {
   competitionLabel, PROGRESSION_METRICS,
   type ProgressionMetric, type ProgressionPoint, type ProgressionView,
 } from '../lib/progression';
-
-function Crest({ team }: { team: string | null }) {
-  const src = getTeamCrest(team);
-  return src ? <Image src={src} alt="" width={18} height={18} className="size-[18px] object-contain"
-    unoptimized={src.startsWith('https://')} /> : (
-    <span aria-hidden="true" className="text-center text-[10px] font-semibold text-slate-400">{getTeamInitials(team)}</span>
-  );
-}
 
 function formatRating(rating: ProgressionPoint['match']['rating']) {
   if (rating === null || (typeof rating === 'string' && !rating.trim())) return '–';
@@ -69,7 +60,7 @@ export default function ProgressionMatchPanel({
         <div className="mt-3 grid gap-2">
           {sides.map(({ key, label, score }) => (
             <div key={key} className="grid grid-cols-[18px_minmax(0,1fr)_2ch] items-center gap-2 text-sm">
-              <Crest team={label} />
+              <TeamCrest team={label} size={18} />
               <span className={key === 'team' ? 'font-semibold text-white' : 'text-slate-300'}>{label ?? 'Unknown team'}</span>
               <span className="text-right font-semibold tabular-nums text-white">{score ?? '–'}</span>
             </div>

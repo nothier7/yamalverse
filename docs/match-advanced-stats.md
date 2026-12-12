@@ -1,0 +1,30 @@
+# Add advanced stats to a match
+
+Save the base match first. Use the existing match ID when you add advanced stats. The enrichment command checks the date, team, opponent, competition, and score before attaching stats. It never inserts matches or overwrites an existing set of advanced stats.
+
+The schema migration adds optional chance creation, duels, fouls drawn, penalties won, and crossing stats. The separate pilot migration fills only verified fields for four existing matches and links each row to Sofascore. A missing value stays `NULL`. Use zero only if the source reports zero.
+
+Create `match-stats.json` with verified figures and an exact source link. For example:
+
+```json
+{
+	"id": 331,
+	"date": "2026-10-13",
+	"team": "Barcelona",
+	"opponent": "Galatasaray",
+	"competition": "Champions Lg",
+	"score": "4-1",
+	"source": "https://www.sofascore.com/news/galatasaray-1-4-barcelona-yamal-leads-dominant-win",
+	"stats": { "key_passes": 6, "big_chances_created": 3 }
+}
+```
+
+Run a dry run with Node.js 22 or later:
+
+```sh
+node --experimental-strip-types --env-file=.env scripts/enrich-yamal-match.mjs < match-stats.json
+```
+
+Confirm the fixture and proposed stats, then add `--write` to the command. The command reads back the saved numbers using the public read key. It needs the server-side Supabase key only to save. If the source lists duels won but not the total, supply `duels_won` alone. Do not calculate the total from rounded percentages.
+
+Use `fouls_drawn` for fouls won and `penalties_won` for penalties the player drew, regardless of who took the kick. For Sofascore's “Crosses (accurate)” display, record the number outside parentheses as `crosses_attempted` and the number inside as `crosses_completed`.

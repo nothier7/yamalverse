@@ -1,9 +1,8 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { getMatchLog } from '../../lib/queries/getMatchLog';
 import type { TeamStatsScope } from '../../lib/teamStats';
-import { getTeamCrest } from '../teamCrests';
+import TeamCrest from '../TeamCrest';
 import TeamStatsExplorer from './TeamStatsExplorer';
 
 const TEAMS = [
@@ -14,18 +13,14 @@ const TEAMS = [
 export default async function TeamStatsPage({ scope }: { scope: TeamStatsScope }) {
   const matches = await getMatchLog();
   const team = scope === 'Club' ? 'Barcelona' : 'Spain';
-  const crest = getTeamCrest(team);
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-7 sm:px-6 sm:pt-11">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 sm:mb-7">
         <div className="flex items-center gap-3 sm:gap-4">
-          {crest ? (
-            <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/10 bg-slate-950/50 sm:size-14">
-              <Image src={crest} alt="" width={32} height={32} unoptimized={crest.startsWith('https://')}
-                className="size-7 object-contain sm:size-8" />
-            </span>
-          ) : null}
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/10 bg-slate-950/50 sm:size-14">
+            <TeamCrest team={team} size={32} className="size-7 sm:size-8" />
+          </span>
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{team} stats</h1>
             <p className="mt-1 text-sm text-slate-300">Lamine Yamal’s record by competition.</p>

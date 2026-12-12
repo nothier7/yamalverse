@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
+import TeamCrest from '../../components/TeamCrest';
 import RatingBadge from '../../components/RatingBadge';
 import type { HeadToHead } from '../../lib/headToHead';
 import { formatMatchDate, matchHref } from '../../lib/matchSummary';
@@ -112,7 +113,10 @@ export default function HeadToHeadView({ profile, report, summary }: {
       <Link href="/opponents" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
         <ArrowLeft aria-hidden="true" className="size-4" /> All opponents
       </Link>
-      <h1 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Lamine Yamal vs {profile.name}</h1>
+      <h1 className="mt-3 flex items-center gap-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+        <TeamCrest team={profile.name} size={44} />
+        <span>Lamine Yamal vs {profile.name}</span>
+      </h1>
       <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-slate-300 sm:text-base">{summary}</p>
       <Overview {...report} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
