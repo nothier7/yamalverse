@@ -39,7 +39,7 @@ const Dropdown = ({
   <Menu as="div" className="relative">
     <Menu.Button
       aria-label={`${label} menu`}
-      className={`${navLink} ${items.some(({ href }) => href === pathname) ? activeLink : ''}`}
+      className={`${navLink} ${items.some(({ href }) => href === pathname || pathname.startsWith(`${href}/`)) ? activeLink : ''}`}
     >
       {label}
       <ChevronDownIcon className="size-3 shrink-0 text-slate-400 sm:size-4" aria-hidden="true" />

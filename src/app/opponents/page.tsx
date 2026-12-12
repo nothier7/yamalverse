@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OPPONENT_PROFILES } from '../lib/opponents';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import OpponentsClient from './ui/OpponentsClient';
 
@@ -52,6 +53,15 @@ export default async function Page() {
           <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-indigo-200 group-hover:text-white" />
         </Link>
       </header>
+      <nav aria-label="Head-to-head records" className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-1 border-y border-white/10 py-2 text-sm">
+        <h2 className="w-full font-semibold text-white sm:w-auto">Head-to-head</h2>
+        {OPPONENT_PROFILES.map(({ name, slug }) => (
+          <Link key={slug} href={`/opponents/${slug}`}
+            className="inline-flex min-h-9 items-center gap-1 rounded-sm font-medium text-indigo-200 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
+            {name}<ArrowRight aria-hidden="true" className="size-3.5" />
+          </Link>
+        ))}
+      </nav>
       {matches === null ? (
         <p role="alert" className="rounded-xl border border-white/10 bg-slate-950/55 p-5 text-sm text-slate-300">
           The match log couldn’t be loaded. Try refreshing the page.

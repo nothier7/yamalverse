@@ -2,17 +2,24 @@ import assert from 'node:assert/strict';
 
 const canonicalOrigin = 'https://www.yamalverse.com';
 const base = new URL(process.argv[2] ?? 'http://localhost:3000');
-const priorityPaths = ['/', '/opponents', '/big-games', '/per90', '/records'];
+const matchups = new Map([
+  ['/opponents/real-madrid', 'Real Madrid'],
+  ['/opponents/atletico-madrid', 'Atlético Madrid'],
+  ['/opponents/psg', 'PSG'],
+  ['/opponents/bayern-munich', 'Bayern Munich'],
+  ['/opponents/france', 'France'],
+]);
+const priorityPaths = ['/', '/opponents', '/big-games', '/per90', '/records', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 
-async function get(path) {
+async function get(path, expectedStatus = 200) {
   const response = await fetch(new URL(path, base), {
     redirect: 'error',
     signal: AbortSignal.timeout(20000),
     headers: { 'user-agent': 'Twitterbot' },
   });
-  assert.equal(response.status, 200, path);
-  assert.doesNotMatch(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, path);
+  assert.equal(response.status, expectedStatus, path);
+  if (expectedStatus === 200) assert.doesNotMatch(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, path);
   return response.text();
 }
 
@@ -65,6 +72,17 @@ for (const path of paths) {
   const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  if (path === '/opponents') {
+    const links = attributes(body, 'a').map(({ href }) => href);
+    for (const href of matchups.keys()) assert.ok(links.includes(href), `Explorer links to ${href}`);
+  }
+  if (matchups.has(path)) {
+    const heading = body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1].replace(/<[^>]+>/g, '');
+    assert.equal(heading, `Lamine Yamal vs ${matchups.get(path)}`, path);
+    assert.ok(titles.at(-1).includes(matchups.get(path)), `${path} title`);
+    assert.match(body, /href="\/matches\/\d+"/, `${path} server-rendered match links`);
+    assert.match(body, /Match history/i, `${path} match history`);
+  }
   if (path === '/') {
     const schema = Array.from(
       html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi),
@@ -87,6 +105,7 @@ for (const path of paths) {
   }
 }
 assert.equal(new Set(titles).size, titles.length, 'unique page titles');
+await get('/opponents/unknown-opponent', 404);
 
 const bigGamesFilter = '/big-games?top=20&view=ranked';
 checkPage(bigGamesFilter, await get(bigGamesFilter));

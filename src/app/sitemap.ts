@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { OPPONENT_PROFILES } from './lib/opponents';
 import { SITE_ORIGIN } from './lib/siteOrigin';
 
 const paths = [
@@ -11,6 +12,7 @@ const paths = [
   '/motm',
   '/dribbles',
   '/opponents',
+  ...OPPONENT_PROFILES.map(({ slug }) => `/opponents/${slug}`),
   '/honours',
   '/records',
   '/progression',

@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { buildHeadToHead } from './headToHead.ts';
+import { profileForOpponent } from './opponents.ts';
+import type { MatchLogRow } from './queries/getMatchLog';
+
+const psg = profileForOpponent('PSG', 'Club')!;
+const france = profileForOpponent('France', 'International')!;
+
+function match(id: number, overrides: Partial<MatchLogRow> = {}): MatchLogRow {
+  return {
+    id, date: '2026-03-04', year: 2026, season: '2025/26', type: 'Club', team: 'Barcelona',
+    opponent: 'Paris S-G', competition: 'Champions League', round: null, location: null,
+    result_score: '1-1', result_outcome: 'D', minutes: 90, goals: 0, assists: 0, rating: null,
+    red_cards: null, yellow_cards: null, take_ons_attempted: null, take_ons_successful: null,
+    ...overrides,
+  };
+}
+
+test('counts exact club aliases by season, using logged outcomes even for level scores', () => {
+  const report = buildHeadToHead(psg, [
+    match(8, { date: '2025-03-04', season: '2024/25', year: 2025, result_outcome: 'W', goals: 1 }),
+    match(2, { opponent: 'Paris Saint-Germain', assists: 2, minutes: 30 }),
+    match(3, { opponent: ' PSG ', result_outcome: 'L', minutes: 60 }),
+    match(4, { opponent: 'PSG B' }), match(5, { type: 'International' }),
+  ]);
+  assert.ok(report);
+  assert.deepEqual(report.matches.map(({ id }) => id), [3, 2, 8]);
+  assert.deepEqual(report.totals, { appearances: 3, goals: 1, assists: 2, contributions: 3, minutes: 180, per90: 1.5 });
+  assert.deepEqual(report.results, { wins: 1, draws: 1, losses: 1, unknown: 0 });
+  assert.deepEqual(report.periods.map(({ label, totals }) => [label, totals.contributions]), [['2025/26', 2], ['2024/25', 1]]);
+});
+
+test('groups Spain matches within one season by calendar year and excludes clubs', () => {
+  const team = { type: 'International', team: 'Spain', opponent: 'France' } as const;
+  const report = buildHeadToHead(france, [
+    match(1, { ...team, date: '2025-10-05', year: 2025 }), match(2, team), match(3, { opponent: 'France' }),
+  ]);
+  assert.deepEqual(report?.periods.map(({ label, totals }) => [label, totals.appearances]), [['2026', 1], ['2025', 1]]);
+  assert.equal(buildHeadToHead(france, [match(1)]), null);
+});
+
+test('averages only usable ratings and shows the top three, breaking ties by recency', () => {
+  const rows = [9, '9.0', 8, 10, null, ' ', 'n/a', 11].map((rating, id) => match(id, { rating }));
+  const report = buildHeadToHead(psg, rows);
+  assert.deepEqual(report?.ratings, { count: 4, average: 9 });
+  assert.deepEqual(report?.best.map(({ id }) => id), [3, 1, 0]);
+  assert.equal(buildHeadToHead(psg, rows.slice(2, 4))?.best.length, 2);
+  assert.deepEqual(buildHeadToHead(psg, rows.slice(3))?.best, []);
+  assert.deepEqual(buildHeadToHead(psg, rows.slice(4))?.ratings, { count: 0, average: null });
+});
+
+test('keeps a single meeting unranked and missing results and rates unknown', () => {
+  const report = buildHeadToHead(psg, [match(1, { rating: 8, result_outcome: null, minutes: null })]);
+  assert.ok(report);
+  assert.equal(report.matches.length, 1);
+  assert.deepEqual(report.best, []);
+  assert.deepEqual(report.results, { wins: 0, draws: 0, losses: 0, unknown: 1 });
+  assert.equal(report.totals.per90, null);
+  for (const data of [{ assists: null }, { goals: null }, { minutes: 0 }]) {
+    assert.equal(buildHeadToHead(psg, [match(1, data)])?.totals.per90, null);
+  }
+});

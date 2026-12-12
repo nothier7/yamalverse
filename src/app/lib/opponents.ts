@@ -19,7 +19,22 @@ export type OpponentRecord = {
   complete: boolean;
 };
 
-const ALIASES = [
+export type OpponentProfile = {
+  slug: string;
+  name: string;
+  type: MatchType;
+  names: readonly string[];
+};
+
+export const OPPONENT_PROFILES: readonly OpponentProfile[] = [
+  { slug: 'real-madrid', name: 'Real Madrid', type: 'Club', names: ['real madrid', 'real madrid cf'] },
+  { slug: 'atletico-madrid', name: 'Atlético Madrid', type: 'Club', names: ['atletico madrid', 'atletico de madrid', 'atleti'] },
+  { slug: 'psg', name: 'PSG', type: 'Club', names: ['psg', 'paris s-g', 'paris saint-germain', 'paris saint germain'] },
+  { slug: 'bayern-munich', name: 'Bayern Munich', type: 'Club', names: ['bayern munich', 'bayern munchen', 'fc bayern munchen', 'fc bayern munich'] },
+  { slug: 'france', name: 'France', type: 'International', names: ['france'] },
+];
+
+const CLUB_ALIASES = [
   { name: 'Betis', names: ['betis', 'real betis'] },
   { name: 'Levante', names: ['levante', 'levante ud'] },
 ];
@@ -28,10 +43,21 @@ export function normalizeOpponentName(name: string) {
   return name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
 }
 
-export function opponentSearchNames(name: string, type: MatchLogRow['type']) {
+export function profileForOpponent(name: string, type: MatchLogRow['type']) {
   const normalized = normalizeOpponentName(name);
-  return (type === 'Club' ? ALIASES.find(({ names }) => names.includes(normalized))?.names : undefined)
-    ?? [normalized];
+  return OPPONENT_PROFILES.find((profile) => profile.type === type && profile.names.includes(normalized));
+}
+
+function opponentIdentity(name: string, type: MatchLogRow['type']) {
+  const profile = profileForOpponent(name, type);
+  if (profile) return profile;
+  const normalized = normalizeOpponentName(name);
+  return (type === 'Club' && CLUB_ALIASES.find(({ names }) => names.includes(normalized)))
+    || { name, names: [normalized] };
+}
+
+export function opponentSearchNames(name: string, type: MatchLogRow['type']) {
+  return opponentIdentity(name, type).names;
 }
 
 export function getOpponentPeriods(matches: readonly OpponentMatch[], scope: OpponentScope) {
@@ -56,13 +82,11 @@ export function buildOpponentRecords(matches: readonly OpponentMatch[], scope: O
     if (period.startsWith('year:') && (match.type !== 'International' || String(match.year) !== period.slice(5))) continue;
     const original = match.opponent?.trim();
     if (!original) continue;
-    const normalized = normalizeOpponentName(original);
-    const alias = match.type === 'Club' ? ALIASES.find(({ names }) => names.includes(normalized)) : undefined;
-    const name = alias?.name ?? original;
+    const { name, names } = opponentIdentity(original, match.type);
     const key = `${match.type ?? 'unknown'}:${normalizeOpponentName(name)}`;
     let record = byOpponent.get(key);
     if (!record) {
-      record = { key, name, type: match.type, names: alias?.names ?? [normalized], matches: [], goals: 0, assists: 0, contributions: 0, complete: true };
+      record = { key, name, type: match.type, names, matches: [], goals: 0, assists: 0, contributions: 0, complete: true };
       byOpponent.set(key, record);
     }
     record.matches.push(match);

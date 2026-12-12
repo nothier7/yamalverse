@@ -29,6 +29,21 @@ test('finds the canonical database name through either alias', () => {
   assert.deepEqual(rankOpponents(records, 'Levante UD', 'contributions').map(({ name }) => name), ['Levante']);
 });
 
+test('groups profile aliases by team type, and searches by database or public names', () => {
+  const records = buildOpponentRecords([
+    match(1, 'Paris S-G'), match(2, 'PSG'), match(3, 'Paris Saint-Germain'),
+    match(4, 'Paris FC'), match(5, 'Paris S-G', { type: 'International' }),
+    match(6, 'Bayern München'), match(7, 'Atletico Madrid'),
+  ], 'all', 'all');
+  for (const query of ['PSG', 'Saint Germain', 'Paris S-G']) {
+    const clubs = rankOpponents(records, query, 'appearances').filter(({ type }) => type === 'Club');
+    assert.deepEqual(clubs.map(({ name, matches }) => [name, matches.length]), [['PSG', 3]]);
+  }
+  assert.deepEqual(rankOpponents(records, 'Bayern Munich', 'appearances').map(({ name }) => name), ['Bayern Munich']);
+  assert.deepEqual(rankOpponents(records, 'Atleti', 'appearances').map(({ name }) => name), ['Atlético Madrid']);
+  assert.deepEqual(rankOpponents(records, 'PSG', 'appearances').map(({ matches }) => matches.length), [3]);
+});
+
 test('filters club seasons and international years without mixing scopes', () => {
   const matches = [
     match(1, 'Betis'), match(2, 'Betis', { season: '2026/27' }),
