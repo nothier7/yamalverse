@@ -11,6 +11,7 @@ const activeLink = 'bg-white/10 text-white';
 const menuItem = 'flex min-h-10 items-center rounded-md px-3 text-sm text-slate-200 data-[focus]:bg-white/10 aria-[current=page]:bg-indigo-300/15 aria-[current=page]:text-indigo-100 focus-visible:outline-2 focus-visible:outline-indigo-300';
 
 const STATS_LINKS = [
+  { label: 'Top Right Lamine', href: '/top-right-lamine' },
   { label: 'Progression', href: '/progression' },
   { label: 'Opponents', href: '/opponents' },
   { label: 'Big Games', href: '/big-games' },

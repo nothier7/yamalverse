@@ -8,6 +8,7 @@ const paths = [
   '/',
   '/matches',
   '/big-games',
+  '/top-right-lamine',
   '/competitions',
   ...RECORDS.map(page => '/' + page.slug),
   '/insights',

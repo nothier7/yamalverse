@@ -1,0 +1,34 @@
+name: Refresh Top Right Lamine
+on:
+  schedule:
+    - cron: '23 1,13,19,22 * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: refresh-top-right
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Refresh completed matches and recheck recent corrections
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const { CRON_SECRET, PITCHAPI_KEY } = process.env;
+          if (!CRON_SECRET || !PITCHAPI_KEY) throw Error('Missing refresh credentials');
+          const result = await fetch('https://www.yamalverse.com/api/cron/refresh-top-right', {
+            method: 'POST', redirect: 'error', signal: AbortSignal.timeout(140000),
+            headers: { Authorization: 'Bearer ' + CRON_SECRET },
+            body: PITCHAPI_KEY
+          });
+          if (!result.ok) throw Error('Refresh HTTP ' + result.status);
+          const { ok, updated, matches, remaining } = await result.json();
+          if (!ok) throw Error('Refresh failed');
+          console.log({ updated, matches, remaining });
+          NODE

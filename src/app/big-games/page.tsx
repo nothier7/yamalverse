@@ -37,6 +37,7 @@ export default async function BigGamesPage({ searchParams }: {
           <Link href="/finals" className="py-2 hover:underline">Finals →</Link>
           <Link href="/knockouts" className="py-2 hover:underline">Knockout record →</Link>
           <Link href="/competitions" className="py-2 hover:underline">All competitions →</Link>
+          <Link href="/top-right-lamine" className="py-2 hover:underline">Top Right Lamine →</Link>
         </nav>
       </header>
       {matches === null ? (
