@@ -9,7 +9,9 @@ const matchups = new Map([
   ['/opponents/bayern-munich', 'Bayern Munich'],
   ['/opponents/france', 'France'],
 ]);
-const priorityPaths = ['/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
+const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/copa-del-rey', '/spanish-super-cup', '/world-cup', '/euros', '/nations-league'];
+const articles = ['/insights/finals', '/insights/champions-league-knockouts'];
+const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 
 async function get(path, expectedStatus = 200) {
@@ -72,6 +74,22 @@ for (const path of paths) {
   const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  if (path === '/competitions' || path === '/insights') {
+    const links = attributes(body, 'a').map(({ href }) => href);
+    for (const target of path === '/competitions' ? records : articles) assert.ok(links.includes(target), target);
+  }
+  if (records.includes(path)) {
+    assert.match(body, /Match history/);
+    assert.match(body, /Avg. rating/);
+    assert.match(body, /href="\/matches\/\d+"/);
+    assert.match(body, /aria-haspopup="dialog"/);
+  }
+  if (articles.includes(path)) {
+    assert.match(body, /<article/);
+    assert.match(body, /<figure/);
+    assert.match(body, /href="\/matches\/\d+"/);
+    assert.match(html, /"@type":"Article"/);
+  }
   if (path === '/methodology') {
     assert.match(body, /Latest appearance on file/);
     assert.match(body, /Player rating/);
@@ -120,6 +138,8 @@ for (const path of paths) {
 }
 assert.equal(new Set(titles).size, titles.length, 'unique page titles');
 await get('/opponents/unknown-opponent', 404);
+await get('/unknown-record', 404);
+await get('/insights/unknown-story', 404);
 
 const bigGamesFilter = '/big-games?top=20&view=ranked';
 checkPage(bigGamesFilter, await get(bigGamesFilter));

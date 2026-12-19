@@ -1,4 +1,6 @@
 import type { MetadataRoute } from 'next';
+import { RECORDS } from './lib/competitionRecords';
+import { STORIES } from './lib/insights';
 import { OPPONENT_PROFILES } from './lib/opponents';
 import { SITE_ORIGIN } from './lib/siteOrigin';
 
@@ -6,6 +8,10 @@ const paths = [
   '/',
   '/matches',
   '/big-games',
+  '/competitions',
+  ...RECORDS.map(page => '/' + page.slug),
+  '/insights',
+  ...STORIES.map(story => '/insights/' + story.slug),
   '/club',
   '/international',
   '/per90',

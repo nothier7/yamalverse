@@ -52,7 +52,7 @@ export default async function HonoursPage() {
         <div className="flex items-center gap-2 border-b border-white/10 px-3 py-3 sm:px-4">
           <Trophy aria-hidden="true" className="size-4 text-amber-200" />
           <h2 id="trophy-cabinet" className="font-semibold text-white">Trophy cabinet</h2>
-          <Link href="/big-games?round=finals" className="ms-auto text-sm text-indigo-200 hover:underline">Stats in finals →</Link>
+          <Link href="/finals" className="ms-auto text-sm text-indigo-200 hover:underline">Stats in finals →</Link>
         </div>
         <dl className="grid grid-cols-2 divide-x divide-white/10">
           {TEAMS.map((team) => {

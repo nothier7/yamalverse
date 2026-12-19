@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { classifyBigGames, type BigGameMatch } from '../lib/bigGames';
 import { getMatchLog } from '../lib/queries/getMatchLog';
@@ -32,6 +33,11 @@ export default async function BigGamesPage({ searchParams }: {
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
           His record against top-ranked opponents and in knockout games for Barcelona and Spain.
         </p>
+        <nav className="mt-3 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200" aria-label="Related records">
+          <Link href="/finals" className="py-2 hover:underline">Finals →</Link>
+          <Link href="/knockouts" className="py-2 hover:underline">Knockout record →</Link>
+          <Link href="/competitions" className="py-2 hover:underline">All competitions →</Link>
+        </nav>
       </header>
       {matches === null ? (
         <p role="alert" className="rounded-xl border border-white/10 bg-slate-950/55 p-5 text-sm text-slate-300">

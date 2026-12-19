@@ -49,6 +49,12 @@ export default function HomeClient({
         </header>
 
         <SeasonSnapshot periods={snapshots} />
+        <nav aria-label="Discover match records" className="flex flex-wrap items-center gap-x-6 text-sm font-medium text-indigo-200">
+          <Link href="/insights" className="py-2 hover:underline">Yamalverse Insights →</Link>
+          <Link href="/competitions" className="py-2 hover:underline">Competitions</Link>
+          <Link href="/finals" className="py-2 hover:underline">Finals</Link>
+          <Link href="/knockouts" className="py-2 hover:underline">Knockouts</Link>
+        </nav>
 
         <Link
           href="/big-games"

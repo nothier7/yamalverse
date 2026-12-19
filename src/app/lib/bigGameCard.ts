@@ -73,4 +73,6 @@ export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadT
   };
 }
 
-export type BigGameCard = NonNullable<ReturnType<typeof buildBigGameCard>> | ReturnType<typeof matchupCard>;
+export type BigGameCard = Omit<NonNullable<ReturnType<typeof buildBigGameCard>>, 'kind'> & {
+  kind: 'Big games' | 'Head-to-head' | 'Finals' | 'Knockouts' | 'Competition';
+};

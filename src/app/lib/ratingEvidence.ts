@@ -5,10 +5,14 @@ import batch4 from '../../../scripts/backfills/sofascore-ratings-004.json';
 import batch5 from '../../../scripts/backfills/sofascore-ratings-005.json';
 import batch6 from '../../../scripts/backfills/sofascore-ratings-006.json';
 import batch7 from '../../../scripts/backfills/sofascore-ratings-007.json';
+import batch8 from '../../../scripts/backfills/sofascore-ratings-008.json';
+import batch9 from '../../../scripts/backfills/sofascore-ratings-009.json';
+import batch10 from '../../../scripts/backfills/sofascore-ratings-010.json';
+import batch11 from '../../../scripts/backfills/sofascore-ratings-011.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 import { ratingSource } from './ratingSource.mjs';
 
-const evidence = [batch1, batch2, batch3, batch4, batch5, batch6, batch7].flat();
+const evidence = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11].flat();
 
 export function ratingEvidence(match: MatchDetail) {
   const verified = evidence.find(row => row.id === match.id && row.date === match.date &&

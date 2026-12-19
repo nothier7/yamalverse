@@ -1,0 +1,236 @@
+[
+  {
+    "id": 292,
+    "date": "2026-03-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/news/barcelona-blast-atletico-3-0-but-miss-out-on-the-final",
+    "stats": {
+      "key_passes": 4,
+      "big_chances_created": 2
+    }
+  },
+  {
+    "id": 294,
+    "date": "2026-03-10",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "1-1",
+    "source": "https://www.sofascore.com/news/yamals-ucl-night-a-goal-and-a-new-rival-on-the-flank",
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 8,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 300,
+    "date": "2026-03-27",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "Friendly",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/news/lamine-yamal-shines-as-spain-beat-serbia-3-0",
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 10,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 303,
+    "date": "2026-04-08",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "0-2",
+    "source": "https://www.sofascore.com/news/atletico-madrid-win-2-0-at-barcelona-in-ucl-qf",
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 16,
+      "fouls_drawn": 6
+    }
+  },
+  {
+    "id": 305,
+    "date": "2026-04-14",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/news/4-big-chances-created-no-comeback-yamal-shines-as-barca-bow-out",
+    "stats": {
+      "key_passes": 4,
+      "big_chances_created": 4
+    }
+  },
+  {
+    "id": 306,
+    "date": "2026-04-22",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/news/barcelona-1-0-celta-vigo-yamals-penalty-settles-tight-laliga-clash",
+    "stats": {
+      "big_chances_created": 1,
+      "penalties_won": 1
+    }
+  },
+  {
+    "id": 308,
+    "date": "2026-06-21",
+    "team": "Spain",
+    "opponent": "Saudi Arabia",
+    "competition": "FIFA World Cup",
+    "score": "4-0",
+    "source": "https://www.sofascore.com/news/yamal-8-3-sofascore-rating-on-first-world-cup-start",
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 3,
+      "duels_attempted": 3,
+      "crosses_completed": 2,
+      "crosses_attempted": 6
+    }
+  },
+  {
+    "id": 310,
+    "date": "2026-07-02",
+    "team": "Spain",
+    "opponent": "Austria",
+    "competition": "FIFA World Cup",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/news/spain-3-0-austria-oyarzabal-leads-la-roja-into-the-next-round",
+    "stats": {
+      "key_passes": 2
+    }
+  },
+  {
+    "id": 312,
+    "date": "2026-07-10",
+    "team": "Spain",
+    "opponent": "Belgium",
+    "competition": "FIFA World Cup",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/news/spain-2-1-belgium-courtois-shines-merino-wins-it-late",
+    "stats": {
+      "key_passes": 2
+    }
+  },
+  {
+    "id": 316,
+    "date": "2026-08-27",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/news/barcelona-2-0-athletic-club-laliga-control-xg-3-90-and-simons-show",
+    "stats": {
+      "key_passes": 5
+    }
+  },
+  {
+    "id": 323,
+    "date": "2026-09-13",
+    "team": "Barcelona",
+    "opponent": "Levante",
+    "competition": "La Liga",
+    "score": "4-2",
+    "source": "https://www.sofascore.com/news/levante-2-4-barcelona-yamal-brace-and-late-punch-decide-laliga-tie",
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 10,
+      "penalties_won": 1
+    }
+  },
+  {
+    "id": 324,
+    "date": "2026-09-16",
+    "team": "Barcelona",
+    "opponent": "R. Racing Club",
+    "competition": "La Liga",
+    "score": "7-2",
+    "source": "https://www.sofascore.com/news/laliga-team-of-the-week-round-6-raphinha-hits-sofascore-rating-10-as-attacks-explode",
+    "stats": {
+      "key_passes": 3,
+      "big_chances_created": 2,
+      "duels_won": 9
+    }
+  },
+  {
+    "id": 325,
+    "date": "2026-09-19",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/news/raphinha-hat-trick-fires-barcelona-past-sevilla-in-laliga",
+    "stats": {
+      "key_passes": 6,
+      "big_chances_created": 3
+    }
+  },
+  {
+    "id": 326,
+    "date": "2026-09-26",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Nations League",
+    "score": "3-2",
+    "source": "https://www.sofascore.com/news/england-2-3-spain-nations-league-thriller-at-wembley",
+    "stats": {
+      "key_passes": 4
+    }
+  },
+  {
+    "id": 329,
+    "date": "2026-10-06",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/news/croatia-1-2-spain-merinos-brace-turns-group-3-on-its-head",
+    "stats": {
+      "key_passes": 1
+    }
+  },
+  {
+    "id": 330,
+    "date": "2026-10-10",
+    "team": "Barcelona",
+    "opponent": "Getafe",
+    "competition": "La Liga",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/news/barcelona-3-0-getafe-rodri-sofascore-rating-8-9",
+    "stats": {
+      "key_passes": 3
+    }
+  },
+  {
+    "id": 333,
+    "date": "2026-10-20",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "2-4",
+    "source": "https://www.sofascore.com/news/psg-4-2-barcelona-late-flurry-seals-champions-league-win-in-paris",
+    "stats": {
+      "key_passes": 3
+    }
+  },
+  {
+    "id": 337,
+    "date": "2026-11-08",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/news/atletico-madrid-1-2-barcelona-fermin-lopez-brace",
+    "stats": {
+      "key_passes": 7
+    }
+  }
+]

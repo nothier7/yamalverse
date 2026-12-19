@@ -7,6 +7,12 @@ export function ratingSource(source, provider = '') {
     return { href: url.href, label: 'Sofascore' };
   }
   if (provider !== 'Sofascore') return null;
+  if (url.origin === 'https://sport.detik.com' && /^\/sepakbola\/uefa\/d-\d+\/[a-z0-9-]+$/.test(url.pathname)) {
+    return { href: url.href, label: 'Sofascore via detikSport' };
+  }
+  if (['https://www.comuniate.com', 'https://webapp.comuniate.com'].includes(url.origin) && /^\/partido\/\d{2}\/\d+\/\d+\/[a-z0-9]+(?:-[a-z0-9]+)+\/?$/.test(url.pathname)) {
+    return { href: url.href, label: 'Sofascore via Comuniate' };
+  }
   if (url.origin === 'https://www.fcbarca.com' && /^\/\d+-[a-z0-9-]+\.html$/.test(url.pathname)) {
     return { href: url.href, label: 'Sofascore via FCBarca.com' };
   }

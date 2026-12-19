@@ -30,6 +30,12 @@ The [RFEF report](https://rfef.es/es/node/112427) supports the corrected Spain�
 
 Review the 37 zero-xG records with shots, starting with the 13 scoring appearances. The data alone cannot distinguish rounded values from historical placeholders. Do not convert them all to null or reconstruct xG from goals.
 
+### Competition release follow-up
+
+Ratings 008–011 added 55 previously empty ratings, with a public readback on all four batches. In Comuniate, use only the value in parentheses when the report explicitly labels it “Nota Sofascore”, never the adjacent fantasy points. Hold #194 and #224 for conflicting values. For #151 the provider records N/A. Run the audit to refresh the remaining queue. Some third-party reports may be revised later; keep links, not screenshots or full copies.
+
+Advanced batch 002 added 36 observations on 18 previously empty fixtures. The reads for #294 and #323 use the sum of explicitly reported duel wins and losses, not an estimated denominator. Several reports differ from the match archive in other columns: review #303, #308, #325, #326, #330 and #333 for rating differences, #305 for dribbles, and #306 for round and minutes. The backfill did not overwrite those fields. Do not treat historical zero touches and pass attempts as reliable indicators of involvement without checking sources.
+
 ## Search and funding experiment
 
 - Prioritize the existing honours, opponents, Real Madrid, Atlético Madrid and per-game pages. Use the first paragraph to answer the question and offer something to click through for: finals, dated match logs, comparable periods or a downloadable card. [Google's CTR guidance](https://support.google.com/webmasters/answer/17010961) and [snippet guidance](https://developers.google.com/search/docs/appearance/snippet) support matching titles and visible copy to real queries. Google can rewrite snippets.

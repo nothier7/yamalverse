@@ -14,6 +14,9 @@ const STATS_LINKS = [
   { label: 'Progression', href: '/progression' },
   { label: 'Opponents', href: '/opponents' },
   { label: 'Big Games', href: '/big-games' },
+  { label: 'Finals', href: '/finals' },
+  { label: 'Knockouts', href: '/knockouts' },
+  { label: 'Competitions', href: '/competitions' },
   { label: 'Club stats', href: '/club' },
   { label: 'Spain stats', href: '/international' },
   { label: 'Per 90', href: '/per90' },
@@ -21,6 +24,7 @@ const STATS_LINKS = [
   { label: 'MOTM', href: '/motm' },
 ];
 const MORE_LINKS = [
+  { label: 'Insights', href: '/insights' },
   { label: 'Records', href: '/records' },
   { label: 'FAQs', href: '/faqs' },
   { label: 'Support', href: '/support' },
@@ -44,7 +48,7 @@ const Dropdown = ({
       {label}
       <ChevronDownIcon className="size-3 shrink-0 text-slate-400 sm:size-4" aria-hidden="true" />
     </Menu.Button>
-    <Menu.Items className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-xl border border-white/10 bg-[#141b35] p-1.5 shadow-xl focus:outline-none">
+    <Menu.Items className="absolute right-0 top-full z-50 mt-1.5 max-h-[calc(100dvh-4rem)] w-44 overflow-y-auto rounded-xl border border-white/10 bg-[#141b35] p-1.5 shadow-xl focus:outline-none">
       {items.map(({ label, href }) => (
         <Menu.Item key={href}>
           <Link href={href} aria-current={pathname === href ? 'page' : undefined} className={menuItem}>

@@ -2,6 +2,7 @@
 
 import { Copy, Download, Share2, X } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
 
@@ -81,7 +82,7 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
           <Share2 aria-hidden="true" className="size-4" /> Share
         </button>}
       </div>
-      <a href="/support" className="mx-auto mt-3 block w-fit py-1 text-xs text-indigo-200 hover:underline">Help keep these cards free</a>
+      <Link href="/support" className="mx-auto mt-3 block w-fit py-1 text-xs text-indigo-200 hover:underline">Help keep these cards free</Link>
     </>
   );
 }

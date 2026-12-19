@@ -1,0 +1,35 @@
+[
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "rating": 9.2,
+    "source": "https://www.sofascore.com/news/waiting-for-perfection-how-lamine-yamal-set-his-highest-ever-sofascore-rating-in-a-spanish-shirt",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 259,
+    "date": "2025-09-07",
+    "team": "Spain",
+    "opponent": "Turkey",
+    "competition": "WCQ",
+    "score": "6-0",
+    "rating": 9.4,
+    "source": "https://www.sofascore.com/news/waiting-for-perfection-how-lamine-yamal-set-his-highest-ever-sofascore-rating-in-a-spanish-shirt",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 274,
+    "date": "2025-12-09",
+    "team": "Barcelona",
+    "opponent": "Frankfurt",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "rating": 6.9,
+    "source": "https://sport.detik.com/sepakbola/uefa/d-8252349/barcelona-vs-eintrach-frankfurt-reaksi-hansi-flick-usai-yamal-ngambek",
+    "provider": "Sofascore"
+  }
+]
