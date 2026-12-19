@@ -105,13 +105,13 @@ export function selectBigGames(entries: readonly BigGameEntry[], view: BigGameVi
 }
 
 export function summarizeBigGameRatings(matches: readonly Pick<BigGameMatch, 'rating'>[]) {
-  let sum = 0;
+  let sumInHundredths = 0;
   let count = 0;
   for (const { rating } of matches) {
     const value = readMatchRating(rating);
     if (value === null) continue;
-    sum += value;
+    sumInHundredths += Math.round(value * 100);
     count += 1;
   }
-  return { average: count ? sum / count : null, count };
+  return { average: count ? sumInHundredths / (100 * count) : null, count };
 }

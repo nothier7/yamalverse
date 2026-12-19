@@ -11,6 +11,7 @@ import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../lib/match
 import { formatMatchDate, getMatchOutcome, matchHref } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
 import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
+import quotedStats from '../../../../scripts/backfills/advanced-003.json';
 
 type MatchPageProps = { params: Promise<{ id: string }> };
 type Stat = { label: string; value: number | string | ReactElement | null };
@@ -152,6 +153,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
   const passes = completedOf(match.passes_completed, match.passes_attempted);
   const evidence = ratingEvidence(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
+  const report = quotedStats.find(row => row.id === match.id && row.source === match.advanced_stats_source_url);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
@@ -229,6 +231,19 @@ export default async function MatchPage({ params }: MatchPageProps) {
       {evidence && <p className="mt-5 text-sm text-slate-300">Rating source:{' '}
         <a href={evidence.href} target="_blank" rel="noreferrer" className="text-indigo-200 hover:underline">{evidence.label} ↗</a>
       </p>}
+      {report && advanced.kind === 'recorded' && (
+        <p className="mt-2 text-sm text-slate-300">
+          Advanced stats: Sofascore as quoted by{' '}
+          {report.quotedBy.map(({ name, url }, i) => (
+            <span key={url}>
+              {i > 0 && ' and '}
+              <a href={url} target="_blank" rel="noreferrer" className="text-indigo-200 hover:underline">
+                {name} ↗
+              </a>
+            </span>
+          ))}.
+        </p>
+      )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">
         <p>A dash means the stat wasn’t recorded. <Link href="/methodology" className="text-indigo-200 hover:underline">Data guide</Link></p>
         <Link className="py-2 text-indigo-200 hover:underline" href={`/feedback?type=correction&match=${match.id}`}>Report a correction →</Link>

@@ -1,0 +1,52 @@
+[
+  {
+    "id": 144,
+    "date": "2023-10-28",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:11369369",
+    "quotedBy": [
+      { "name": "Comunio", "url": "https://magazine.comunio.es/el-clasico-analisis-de-las-notas-en-sofascore/" }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 1
+    }
+  },
+  {
+    "id": 264,
+    "date": "2025-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:14083729",
+    "quotedBy": [
+      { "name": "Comunio", "url": "https://magazine.comunio.es/el-clasico-analisis-de-las-notas-en-sofascore-2/" },
+      { "name": "Trivela", "url": "https://trivela.com.br/espanha/la-liga/lamine-yamal-neymar-insista-ser/" }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "big_chances_created": 1,
+      "duels_won": 6,
+      "duels_attempted": 12
+    }
+  },
+  {
+    "id": 249,
+    "date": "2025-05-11",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "4-3",
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:12437545",
+    "quotedBy": [
+      { "name": "Sportnet", "url": "https://sportnet.sme.sk/spravy/futbal-barcelona-real-madrid-reakcie-35-kolo-la-liga-2024-2025/" }
+    ],
+    "stats": {
+      "key_passes": 3
+    }
+  }
+]

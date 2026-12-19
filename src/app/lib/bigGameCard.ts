@@ -1,6 +1,8 @@
 import { getTeamCrest } from '../components/teamCrests.ts';
 import { rankingTeamKey, type BigGameMatch, type BigGameView, type RankThreshold, type readBigGameRound, type summarizeBigGameRatings } from './bigGames.ts';
 import type { HeadToHead } from './headToHead';
+import type { ClasicoFilter } from './clasico';
+import type { recordSummary } from './competitionRecords';
 import type { OpponentProfile } from './opponents';
 import type { MatchScope } from './matchArchive';
 import { profileForOpponent } from './opponents.ts';
@@ -73,6 +75,20 @@ export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadT
   };
 }
 
+export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnType<typeof recordSummary>) {
+  const scope = filter === 'All' ? 'All competitions' : filter;
+  return {
+    kind: 'El Clásico' as const,
+    context: 'Barcelona',
+    criteria: totals.minutes === null ? scope : `${scope} · ${totals.minutes} minutes`,
+    opponent: 'vs Real Madrid',
+    crest: getTeamCrest('Real Madrid'),
+    ...totals,
+    average: ratings.average,
+    rated: ratings.count,
+  };
+}
+
 export type BigGameCard = Omit<NonNullable<ReturnType<typeof buildBigGameCard>>, 'kind'> & {
-  kind: 'Big games' | 'Head-to-head' | 'Finals' | 'Knockouts' | 'Competition';
+  kind: 'Big games' | 'Head-to-head' | 'Finals' | 'Knockouts' | 'Competition' | 'El Clásico';
 };

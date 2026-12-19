@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { STORIES, europeanAnalysis, finalsAnalysis } from '../../lib/insights';
 import { formatMatchDate, matchHref } from '../../lib/matchSummary';
-import { getRecord } from '../../lib/queries/getRecords';
+import { getStoryRecord } from '../../lib/queries/getRecords';
 import { recordSummary, scoringLine, type RecordMatch } from '../../lib/competitionRecords';
 import { competitionLabel } from '../../lib/progression';
 import { SITE_ORIGIN } from '../../lib/siteOrigin';
 import Comparison from '../Comparison';
+import ClasicoStory from '../ClasicoStory';
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -34,7 +35,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 const link = 'text-indigo-200 underline decoration-indigo-300/50 underline-offset-4 hover:decoration-current';
-const heading = 'mt-9 mb-3 font-serif text-3xl leading-tight text-white';
+const heading = 'mt-9 mb-3 text-2xl font-semibold leading-tight tracking-tight text-white';
 
 function FinalsStory({ matches }: { matches: RecordMatch[] }) {
   const { totals, results } = recordSummary(matches);
@@ -112,7 +113,7 @@ function EuropeStory({ matches }: { matches: RecordMatch[] }) {
 
 export default async function Article(props: Props) {
   const story = await storyFor(props);
-  const { matches, page } = await getRecord(story.record);
+  const { matches, name } = await getStoryRecord(story);
   const schema = {
     '@context': 'https://schema.org', '@type': 'Article', headline: story.title, description: story.deck,
     mainEntityOfPage: SITE_ORIGIN + '/insights/' + story.slug, image: SITE_ORIGIN + '/og-image.jpeg',
@@ -125,19 +126,21 @@ export default async function Article(props: Props) {
         <header className="mb-7 border-b border-white/20 pb-6">
           <Link className="text-sm font-medium text-indigo-200 hover:underline" href="/insights">← All insights</Link>
           <p className="mt-8 text-xs font-semibold uppercase tracking-[0.15em] text-indigo-200">{story.section}</p>
-          <h1 className="mt-3 text-balance font-serif text-4xl leading-[1.08] tracking-tight sm:text-5xl">{story.title}</h1>
+          <h1 className="mt-3 text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{story.title}</h1>
           <p className="mt-5 text-sm text-slate-300">By Yamalverse · Match data through <time dateTime={matches[0].date}>{formatMatchDate(matches[0].date, 'full')}</time></p>
         </header>
         <div className="text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">
-          {story.slug === 'finals' ? <FinalsStory matches={matches} /> : <EuropeStory matches={matches} />}
+          {story.slug === 'el-clasico' && <ClasicoStory matches={matches} />}
+          {story.slug === 'finals' && <FinalsStory matches={matches} />}
+          {story.slug === 'champions-league-knockouts' && <EuropeStory matches={matches} />}
         </div>
         <footer className="mt-9 border-y border-white/20 py-5 text-sm leading-6 text-slate-300">
-          <Link className="font-semibold text-indigo-200 hover:underline" href={'/' + story.record}>Explore the full {story.slug === 'finals' ? 'finals' : page.name} record →</Link>
+          <Link className="font-semibold text-indigo-200 hover:underline" href={'/' + story.record}>Explore the full {name} record →</Link>
           <p className="mt-2">Figures update from the Yamalverse match archive. Rates use total minutes, including extra time. <Link className={link} href="/methodology">Sources and definitions</Link></p>
         </footer>
       </article>
       {STORIES.filter(item => item.slug !== story.slug).map(item => (
-        <Link href={'/insights/' + item.slug} key={item.slug} className="mt-7 block font-serif text-2xl hover:underline">
+        <Link href={'/insights/' + item.slug} key={item.slug} className="mt-7 block text-xl font-semibold tracking-tight hover:underline">
           <span className="mb-2 block font-sans text-xs font-medium uppercase tracking-widest text-indigo-200">Read next</span>
           {item.title} →
         </Link>

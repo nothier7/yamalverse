@@ -1,4 +1,5 @@
 import { CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
+import { getTeamCrest } from '../components/teamCrests';
 
 const BLUE = '#76aaff';
 const PINK = '#ff6688';
@@ -67,7 +68,10 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
-  const [logo, crest] = await Promise.all([loadImage('/yamal-logo.png'), loadImage(card.crest)]);
+  const [logo, crest, barca] = await Promise.all([
+    loadImage('/yamal-logo.png'), loadImage(card.crest),
+    loadImage(card.kind === 'El Clásico' ? getTeamCrest('Barcelona') : null),
+  ]);
   const story = format === 'Story';
   const portrait = format === 'Portrait';
   const top = story ? 202 : portrait ? 110 : 84;
@@ -81,9 +85,10 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
   pitch(ctx, top + 92);
   ctx.textBaseline = 'middle';
 
+  const family = getComputedStyle(document.body).fontFamily;
   const text = (label: string, x: number, y: number, width: number, size: number,
-    color = WHITE, align: CanvasTextAlign = 'left', weight = 600, title = false) => {
-    ctx.font = title ? `italic bold ${size}px Georgia, serif` : `${weight} ${size}px "Helvetica Neue", Arial, sans-serif`;
+    color = WHITE, align: CanvasTextAlign = 'left', weight = 600) => {
+    ctx.font = `${weight} ${size}px ${family}`;
     ctx.textAlign = align;
     ctx.fillStyle = color;
     ctx.fillText(label, x, y, width);
@@ -96,10 +101,11 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
 
   if (logo) ctx.drawImage(logo, 48, top - 41, 82, 82);
   text('Yamalverse', logo ? 134 : 65, top, 260, 40, WHITE, 'left', 700);
-  text(card.context.toUpperCase(), 1015, top, 600, 30, MUTED, 'right');
+  if (barca) ctx.drawImage(barca, 946, top - 35, 70, 70);
+  text(card.context.toUpperCase(), barca ? 922 : 1015, top, 510, 30, MUTED, 'right');
 
   const titleY = top + (story ? 162 : portrait ? 185 : 151);
-  text('Lamine Yamal', 65, titleY, 950, story ? 126 : 105, WHITE, 'left', 700, true);
+  text('Lamine Yamal', 65, titleY, 950, story ? 126 : 105, WHITE, 'left', 700);
   const subtitleY = titleY + (story ? 104 : 94);
   const count = card.appearances;
   text(`${card.kind}  /  ${count} ${count === 1 ? 'appearance' : 'appearances'}`, 65, subtitleY, 950, 40, MUTED, 'left', 500);
@@ -125,7 +131,8 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
     ['Goals', card.goals, BLUE],
     ['Assists', card.assists, PINK],
     ['G+A / 90', card.per90?.toFixed(2), WHITE],
-    [card.rated && card.rated < count ? `Avg rating (${card.rated}/${count})` : 'Avg rating', card.average?.toFixed(2), WHITE],
+    [card.rated && card.rated < count ? `Avg rating (${card.rated}/${count})` : 'Avg rating',
+      card.average?.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), WHITE],
   ] as const;
   const rowHeight = story ? 104 : portrait ? 132 : 118;
   const left = story ? 110 : 606;
@@ -144,5 +151,6 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
   const png = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
   });
-  return new File([png], `yamalverse-${card.kind.toLowerCase().replace(' ', '-')}-${format.toLowerCase()}.png`, { type: 'image/png' });
+  const name = card.kind === 'El Clásico' ? 'el-clasico-' + card.criteria.split(' · ')[0] : card.kind;
+  return new File([png], `yamalverse-${name.toLowerCase().replaceAll(' ', '-')}-${format.toLowerCase()}.png`, { type: 'image/png' });
 }

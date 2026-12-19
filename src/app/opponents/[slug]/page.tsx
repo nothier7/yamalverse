@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { cache } from 'react';
-import { buildHeadToHead, type HeadToHead } from '../../lib/headToHead';
+import type { HeadToHead } from '../../lib/headToHead';
 import { OPPONENT_PROFILES, type OpponentProfile } from '../../lib/opponents';
-import { getMatchLog } from '../../lib/queries/getMatchLog';
+import { getMatchup } from '../../lib/queries/getRecords';
 import HeadToHeadView from '../ui/HeadToHeadView';
 
 export const revalidate = 300;
@@ -26,22 +24,16 @@ function describeRecord(profile: OpponentProfile, { appearances, goals, assists 
   return `Lamine Yamal has ${scoring} in ${games} for ${team} against ${opponent}.`;
 }
 
-const loadMatchup = cache(async (slug: string) => {
-  const profile = OPPONENT_PROFILES.find((item) => item.slug === slug);
-  if (!profile) notFound();
-  const matches = await getMatchLog();
-  if (matches === null) throw new Error('Opponent match log unavailable');
-  const report = buildHeadToHead(profile, matches);
-  if (!report) throw new Error(`No match history found for ${slug}`);
-  return { profile, report, summary: describeRecord(profile, report.totals) };
-});
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { profile, summary, report } = await loadMatchup((await params).slug);
+  const { profile, report } = await getMatchup((await params).slug);
+  const summary = describeRecord(profile, report.totals);
   const { appearances, goals, assists } = report.totals;
   const stats = goals === null || assists === null ? 'Match history' : `${goals}G, ${assists}A in ${appearances} games`;
-  const title = `Lamine Yamal vs ${profile.name}: ${stats}`;
-  const description = `${summary} See every score, rating and contribution by ${profile.type === 'Club' ? 'season' : 'year'}.`;
+  const clasico = profile.slug === 'real-madrid';
+  const title = `Lamine Yamal vs ${profile.name}: ${clasico ? 'El Clásico Stats' : stats}`;
+  const description = clasico
+    ? `${summary} Compare El Clásico goals, assists and ratings in La Liga and finals.`
+    : `${summary} See every score, rating and contribution by ${profile.type === 'Club' ? 'season' : 'year'}.`;
   const url = `/opponents/${profile.slug}`;
   const images = ['/og-image.jpeg'];
   return {
@@ -54,6 +46,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function OpponentPage({ params }: Props) {
-  const matchup = await loadMatchup((await params).slug);
-  return <HeadToHeadView {...matchup} />;
+  const { profile, report } = await getMatchup((await params).slug);
+  return <HeadToHeadView profile={profile} report={report} summary={describeRecord(profile, report.totals)} />;
 }

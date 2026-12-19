@@ -4,6 +4,13 @@ import { summarizeTeamMatches } from './teamStats.ts';
 
 export const STORIES = [
   {
+    slug: 'el-clasico',
+    record: 'opponents/real-madrid',
+    title: 'Does Lamine Yamal perform better against Real Madrid in finals?',
+    section: 'El Clásico',
+    deck: 'Compare his goals and assists per 90 with how often he actually contributes, and see how one cup final changes the picture.',
+  },
+  {
     slug: 'champions-league-knockouts',
     record: 'champions-league',
     title: 'Does Lamine Yamal score more often in Champions League knockouts?',

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { formatMatchDate } from '../lib/matchSummary';
 import { STORIES, europeanAnalysis, finalsAnalysis } from '../lib/insights';
-import { getRecord } from '../lib/queries/getRecords';
+import { getStoryRecord } from '../lib/queries/getRecords';
+import { clasicoAnalysis } from '../lib/clasico';
 
 const title = 'Lamine Yamal Insights & Match Analysis';
 const description = 'Read original analysis of Lamine Yamal’s performances for Barcelona and Spain, with interactive charts and the match logs behind each comparison.';
@@ -14,8 +15,13 @@ export const revalidate = 300;
 
 export default async function Insights() {
   const stories = await Promise.all(STORIES.map(async story => {
-    const { matches } = await getRecord(story.record);
+    const { matches } = await getStoryRecord(story);
     const latest = matches[0].date;
+    if (story.slug === 'el-clasico') {
+      const { finals } = clasicoAnalysis(matches);
+      const figure = { number: finals.totals.per90?.toFixed(2) ?? '–', label: 'G+A per 90 in Clásico finals' };
+      return { ...story, latest, figure };
+    }
     if (story.slug === 'finals') {
       const { involved, known } = finalsAnalysis(matches);
       return { ...story, latest, figure: { number: known ? `${involved.length}/${known}` : '–', label: 'Finals with a goal or assist' } };
@@ -33,7 +39,7 @@ export default async function Insights() {
             <Link href={`/insights/${story.slug}`} className="group grid items-center gap-5 py-8 sm:grid-cols-[1fr_11rem] sm:gap-10">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-200">{story.section}</p>
-                <h2 className="mt-3 text-balance font-serif text-3xl leading-tight tracking-tight group-hover:underline sm:text-4xl">
+                <h2 className="mt-3 text-balance text-2xl font-semibold leading-tight tracking-tight group-hover:underline sm:text-3xl">
                   {story.title}
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-slate-300 sm:text-base">{story.deck}</p>

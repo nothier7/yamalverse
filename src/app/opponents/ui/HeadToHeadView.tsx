@@ -10,6 +10,8 @@ import { formatMatchDate, matchHref } from '../../lib/matchSummary';
 import type { OpponentProfile } from '../../lib/opponents';
 import { competitionLabel } from '../../lib/progression';
 import { OpponentMatchRow } from './OpponentHistory';
+import { ClasicoComparison, ClasicoMilestones } from './ClasicoRecord';
+import ClasicoTimeline from './ClasicoTimeline';
 
 const panel = 'min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50';
 const heading = 'border-b border-white/10 px-4 py-3 text-base font-semibold text-white';
@@ -74,18 +76,32 @@ export default function HeadToHeadView({ profile, report, summary }: {
   summary: string;
 }) {
   const latest = report.matches[0];
+  const clasico = profile.slug === 'real-madrid';
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 text-white sm:px-6 sm:pt-8">
       <div className="flex items-center justify-between gap-3">
         <Link href="/opponents" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
           <ArrowLeft aria-hidden="true" className="size-4" /> All opponents
         </Link>
-        <ShareBigGames card={matchupCard(profile, report)} />
+        {clasico ? <a href="#history-title" className="text-sm font-medium text-indigo-200 hover:underline">Match history ↓</a>
+          : <ShareBigGames card={matchupCard(profile, report)} />}
       </div>
-      <h1 className="mt-3 flex items-center gap-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-        <TeamCrest team={profile.name} size={44} />
-        <span>Lamine Yamal vs {profile.name}</span>
-      </h1>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div>
+          {clasico && <p className="mb-2 text-sm font-bold uppercase tracking-[0.16em] text-amber-200">El Clásico</p>}
+          <h1 className="flex items-center gap-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+            {!clasico && <TeamCrest team={profile.name} size={44} />}
+            <span>Lamine Yamal vs {profile.name}</span>
+          </h1>
+        </div>
+        {clasico && (
+          <div aria-hidden="true" className="flex shrink-0 items-center gap-2 sm:gap-5">
+            <TeamCrest team="Barcelona" size={64} className="max-sm:size-10" />
+            <span className="h-9 w-px rotate-12 bg-white/25 sm:h-14" />
+            <TeamCrest team="Real Madrid" size={64} className="max-sm:size-10" />
+          </div>
+        )}
+      </div>
       <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-slate-300 sm:text-base">{summary}</p>
       {latest && (
         <Link href={matchHref(latest.id)} className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-indigo-200 hover:underline">
@@ -95,6 +111,14 @@ export default function HeadToHeadView({ profile, report, summary }: {
         </Link>
       )}
       <Overview {...report} />
+      {clasico ? (
+        <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-12">
+          <ClasicoComparison matches={report.matches} />
+          <ClasicoMilestones report={report} />
+          <ClasicoTimeline matches={report.matches} />
+          {report.periods.length > 0 && <Breakdown periods={report.periods} bySeason />}
+        </div>
+      ) : (
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="grid min-w-0 gap-5 lg:col-start-2 lg:row-start-1">
           {report.periods.length > 0 && <Breakdown periods={report.periods} bySeason={profile.type === 'Club'} />}
@@ -107,6 +131,7 @@ export default function HeadToHeadView({ profile, report, summary }: {
           </ol>
         </section>
       </div>
+      )}
     </main>
   );
 }

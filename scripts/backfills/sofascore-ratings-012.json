@@ -1,0 +1,90 @@
+[
+  {
+    "id": 147,
+    "date": "2023-11-12",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "2-1",
+    "rating": 7.1,
+    "source": "https://www.comuniate.com/partido/23/3/13/barcelona-alaves",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 155,
+    "date": "2023-12-16",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "1-1",
+    "rating": 6.6,
+    "source": "https://webapp.comuniate.com/partido/23/9/17/valencia-barcelona",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 156,
+    "date": "2023-12-20",
+    "team": "Barcelona",
+    "opponent": "Almeria",
+    "competition": "La Liga",
+    "score": "3-2",
+    "rating": 6.9,
+    "source": "https://webapp.comuniate.com/partido/23/2/18/barcelona-almeria",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 166,
+    "date": "2024-02-17",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "2-1",
+    "rating": 7.9,
+    "source": "https://www.comuniate.com/partido/23/2/25/celta-barcelona",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 176,
+    "date": "2024-04-13",
+    "team": "Barcelona",
+    "opponent": "Cadiz",
+    "competition": "La Liga",
+    "score": "1-0",
+    "rating": 6.7,
+    "source": "https://webapp.comuniate.com/partido/23/2/31/cadiz-barcelona",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 180,
+    "date": "2024-05-04",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "2-4",
+    "rating": 8.2,
+    "source": "https://webapp.comuniate.com/partido/23/2/34/girona-barcelona",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 216,
+    "date": "2024-12-15",
+    "team": "Barcelona",
+    "opponent": "Leganes",
+    "competition": "La Liga",
+    "score": "0-1",
+    "rating": 7.6,
+    "source": "https://www.comuniate.com/partido/24/1/17/barcelona-leganes",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 241,
+    "date": "2025-04-12",
+    "team": "Barcelona",
+    "opponent": "Leganes",
+    "competition": "La Liga",
+    "score": "1-0",
+    "rating": 7.2,
+    "source": "https://www.comuniate.com/partido/24/5/31/leganes-barcelona",
+    "provider": "Sofascore"
+  }
+]

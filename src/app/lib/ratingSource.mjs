@@ -7,6 +7,9 @@ export function ratingSource(source, provider = '') {
     return { href: url.href, label: 'Sofascore' };
   }
   if (provider !== 'Sofascore') return null;
+  if (url.origin === 'https://terrikon.com' && /^\/posts\/\d+$/.test(url.pathname)) {
+    return { href: url.href, label: 'Sofascore via Terrikon' };
+  }
   if (url.origin === 'https://sport.detik.com' && /^\/sepakbola\/uefa\/d-\d+\/[a-z0-9-]+$/.test(url.pathname)) {
     return { href: url.href, label: 'Sofascore via detikSport' };
   }

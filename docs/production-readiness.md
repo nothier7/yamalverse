@@ -36,6 +36,12 @@ Ratings 008–011 added 55 previously empty ratings, with a public readback on a
 
 Advanced batch 002 added 36 observations on 18 previously empty fixtures. The reads for #294 and #323 use the sum of explicitly reported duel wins and losses, not an estimated denominator. Several reports differ from the match archive in other columns: review #303, #308, #325, #326, #330 and #333 for rating differences, #305 for dribbles, and #306 for round and minutes. The backfill did not overwrite those fields. Do not treat historical zero touches and pass attempts as reliable indicators of involvement without checking sources.
 
+### El Clásico archive review
+
+Rating batches 012–013 filled eight La Liga ratings and one Champions League rating. The latter is [Sofascore via Terrikon](https://terrikon.com/posts/459753). Advanced batch 003 records seven observations for #144, #249 and #264. Each source is the archived Sofascore fixture URL. The accompanying report links document where the Sofascore numbers were quoted. Preserve #144's minutes for review (14 in the archive, 18 in the report); do not infer a total from the one reported duel win.
+
+Keep #178 on hold: the secondary account also differs on touches and pass counts. Review #336's stored 8.0 versus the [7.9 in the Aston Villa report](https://www.sofascore.com/news/barcelona-3-0-aston-villa-raphinha-brace-cancelo-stars). For #327, the [Nations League team of the week](https://www.sofascore.com/news/nations-league-totw-yamal-shines-costa-stands-tall) supports the stored 9.8. Do not resolve discrepancies by automatically preferring the match report.
+
 ## Search and funding experiment
 
 - Prioritize the existing honours, opponents, Real Madrid, Atlético Madrid and per-game pages. Use the first paragraph to answer the question and offer something to click through for: finals, dated match logs, comparable periods or a downloadable card. [Google's CTR guidance](https://support.google.com/webmasters/answer/17010961) and [snippet guidance](https://developers.google.com/search/docs/appearance/snippet) support matching titles and visible copy to real queries. Google can rewrite snippets.

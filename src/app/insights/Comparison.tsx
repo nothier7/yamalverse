@@ -4,12 +4,12 @@ import { useState } from 'react';
 import type { europeanAnalysis, finalsAnalysis } from '../lib/insights';
 
 type Props = { kind: 'europe'; data: ReturnType<typeof europeanAnalysis> }
-  | { kind: 'finals'; data: ReturnType<typeof finalsAnalysis>['teams'] };
+  | { kind: 'finals' | 'clasico'; data: ReturnType<typeof finalsAnalysis>['teams'] };
 
 export default function Comparison(props: Props) {
   const [paired, setPaired] = useState(false);
-  const [per90, setPer90] = useState(props.kind === 'europe');
-  const rows = props.kind === 'finals' ? props.data : paired ? props.data.paired : props.data.all;
+  const [per90, setPer90] = useState(props.kind !== 'finals');
+  const rows = props.kind === 'europe' ? (paired ? props.data.paired : props.data.all) : props.data;
   const series = rows.map(row => {
     const measure = (n: number | null) => per90 ? n !== null && row.minutes ? n * 90 / row.minutes : null : n;
     return { ...row, g: measure(row.goals), a: measure(row.assists), value: measure(row.contributions) };

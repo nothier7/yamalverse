@@ -10,7 +10,7 @@ const matchups = new Map([
   ['/opponents/france', 'France'],
 ]);
 const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/copa-del-rey', '/spanish-super-cup', '/world-cup', '/euros', '/nations-league'];
-const articles = ['/insights/finals', '/insights/champions-league-knockouts'];
+const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
 const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 
@@ -106,6 +106,13 @@ for (const path of paths) {
     const links = attributes(body, 'a').map(({ href }) => href);
     for (const href of matchups.keys()) assert.ok(links.includes(href), `Explorer links to ${href}`);
   }
+  if (path === '/opponents/real-madrid') {
+    assert.match(titles.at(-1), /El Clásico/);
+    assert.match(body, /href="\/insights\/el-clasico"/);
+    assert.match(body, /Filter El Clásico matches/);
+    assert.match(body, /Clásico milestones/);
+  }
+  if (path === '/insights/el-clasico') assert.match(body, /href="\/opponents\/real-madrid"/);
   if (matchups.has(path)) {
     const heading = body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1].replace(/<[^>]+>/g, '');
     assert.equal(heading, `Lamine Yamal vs ${matchups.get(path)}`, path);
