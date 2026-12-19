@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { ratingSource } from '../src/app/lib/ratingSource.mjs';
 
 const identity = ['date', 'team', 'opponent', 'competition'];
 const select = ['id', ...identity, 'result_score', 'rating'].join(',');
@@ -17,8 +18,7 @@ function parseBatch(path) {
     requireValue(identity.every(field => typeof row[field] === 'string' && row[field].trim()), `Missing fixture data for ${row.id}`);
     requireValue(/^\d{4}-\d{2}-\d{2}$/.test(row.date) && /^\d+-\d+$/.test(row.score), `Invalid date or team-first score for ${row.id}`);
     requireValue(Number.isFinite(row.rating) && row.rating >= 3 && row.rating <= 10 && Number.isInteger(row.rating * 10), `Invalid rating for ${row.id}`);
-    const url = new URL(row.source);
-    requireValue(url.origin === 'https://www.sofascore.com' && /^\/(?:football\/match|news)\//.test(url.pathname), `Invalid Sofascore citation for ${row.id}`);
+    requireValue(ratingSource(row.source, row.provider), `Invalid Sofascore citation for ${row.id}`);
   }
   return rows;
 }

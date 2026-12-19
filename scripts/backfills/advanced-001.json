@@ -1,0 +1,107 @@
+[
+  {
+    "id": 304,
+    "date": "2026-04-11",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/news/barcelona-4-1-espanyol-yamals-sofascore-rating-10",
+    "stats": {
+      "key_passes": 3
+    }
+  },
+  {
+    "id": 314,
+    "date": "2026-07-19",
+    "team": "Spain",
+    "opponent": "Argentina",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/news/spain-1-0-argentina-aet-martinez-9-6-sofascore-rating",
+    "stats": {
+      "big_chances_created": 1
+    }
+  },
+  {
+    "id": 317,
+    "date": "2026-08-31",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "5-2",
+    "source": "https://www.sofascore.com/news/barcelona-5-2-rayo-vallecano-yamal-leads-a-five-star-show",
+    "stats": {
+      "key_passes": 7,
+      "big_chances_created": 1,
+      "duels_won": 11
+    }
+  },
+  {
+    "id": 318,
+    "date": "2026-09-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "5-0",
+    "source": "https://www.sofascore.com/news/valencia-0-5-barcelona-yamal-runs-the-show-at-mestalla",
+    "stats": {
+      "key_passes": 6
+    }
+  },
+  {
+    "id": 319,
+    "date": "2026-09-09",
+    "team": "Barcelona",
+    "opponent": "Feyenoord",
+    "competition": "Champions Lg",
+    "score": "5-1",
+    "source": "https://www.sofascore.com/news/barcelona-5-1-feyenoord-yamal-shines-in-ucl-opener",
+    "stats": {
+      "key_passes": 4,
+      "big_chances_created": 1,
+      "crosses_completed": 1,
+      "crosses_attempted": 1,
+      "duels_won": 12
+    }
+  },
+  {
+    "id": 327,
+    "date": "2026-09-29",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/news/uefa-nations-league-spain-beats-croatia",
+    "stats": {
+      "key_passes": 2
+    }
+  },
+  {
+    "id": 332,
+    "date": "2026-10-17",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-2",
+    "source": "https://www.sofascore.com/news/real-betis-2-5-barcelona-yamal-leads-laliga-win",
+    "stats": {
+      "key_passes": 2,
+      "big_chances_created": 2,
+      "duels_won": 8
+    }
+  },
+  {
+    "id": 335,
+    "date": "2026-10-31",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "6-1",
+    "source": "https://www.sofascore.com/news/a-perfect-10-yamal-steals-the-show-in-barcelonas-six-goal-blitz",
+    "stats": {
+      "key_passes": 2,
+      "big_chances_created": 1
+    }
+  }
+]

@@ -1,11 +1,17 @@
 import { competitionLabel, getProgressionOptions } from './progression.ts';
 import { summarizeCompetitions, summarizeTeamMatches, type TeamStatsMatch } from './teamStats.ts';
 
+export function perGame(totals: ReturnType<typeof summarizeTeamMatches>) {
+  const divide = (value: number | null) => value === null || !totals.appearances ? null : value / totals.appearances;
+  return { goals: divide(totals.goals), assists: divide(totals.assists), contributions: divide(totals.contributions) };
+}
+
 function rateRow(competition: string, totals: ReturnType<typeof summarizeTeamMatches>) {
   const { appearances, goals, assists, minutes, per90 } = totals;
   return {
     competition,
     appearances,
+    perGame: perGame(totals),
     goals: goals !== null && minutes !== null && minutes > 0 ? goals * 90 / minutes : null,
     assists: assists !== null && minutes !== null && minutes > 0 ? assists * 90 / minutes : null,
     contributions: per90,

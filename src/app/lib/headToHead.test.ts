@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { matchupCard } from './bigGameCard.ts';
 import { buildHeadToHead } from './headToHead.ts';
 import { profileForOpponent } from './opponents.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
@@ -25,6 +26,13 @@ test('counts exact club aliases by season, using logged outcomes even for level 
     match(4, { opponent: 'PSG B' }), match(5, { type: 'International' }),
   ]);
   assert.ok(report);
+  const card = matchupCard(psg, report);
+  assert.equal(card.kind, 'Head-to-head');
+  assert.equal(card.opponent, 'vs PSG');
+  assert.equal(card.crest?.startsWith('/crests/'), true);
+  assert.equal(card.appearances, 3);
+  assert.equal(card.average, null);
+  assert.equal(card.contributions, 3);
   assert.deepEqual(report.matches.map(({ id }) => id), [3, 2, 8]);
   assert.deepEqual(report.totals, { appearances: 3, goals: 1, assists: 2, contributions: 3, minutes: 180, per90: 1.5 });
   assert.deepEqual(report.results, { wins: 1, draws: 1, losses: 1, unknown: 0 });

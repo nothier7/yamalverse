@@ -33,7 +33,7 @@ export function readMatchScore(value: string | null) {
 
 export function readMatchRating(value: RecentMatchRow['rating']) {
   const rating = typeof value === 'string' && value.trim() ? Number(value) : value;
-  return typeof rating === 'number' && Number.isFinite(rating) ? rating : null;
+  return typeof rating === 'number' && Number.isFinite(rating) && rating >= 3 && rating <= 10 ? rating : null;
 }
 
 const MATCH_METRICS = [

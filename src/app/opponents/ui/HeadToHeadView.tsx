@@ -1,5 +1,7 @@
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
+import ShareBigGames from '../../big-games/ShareBigGames';
+import { matchupCard } from '../../lib/bigGameCard';
 import TeamCrest from '../../components/TeamCrest';
 import RatingBadge from '../../components/RatingBadge';
 import type { HeadToHead } from '../../lib/headToHead';
@@ -108,16 +110,27 @@ export default function HeadToHeadView({ profile, report, summary }: {
   report: HeadToHead;
   summary: string;
 }) {
+  const latest = report.matches[0];
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 text-white sm:px-6 sm:pt-8">
-      <Link href="/opponents" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
-        <ArrowLeft aria-hidden="true" className="size-4" /> All opponents
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/opponents" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
+          <ArrowLeft aria-hidden="true" className="size-4" /> All opponents
+        </Link>
+        <ShareBigGames card={matchupCard(profile, report)} />
+      </div>
       <h1 className="mt-3 flex items-center gap-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
         <TeamCrest team={profile.name} size={44} />
         <span>Lamine Yamal vs {profile.name}</span>
       </h1>
       <p className="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-slate-300 sm:text-base">{summary}</p>
+      {latest && (
+        <Link href={matchHref(latest.id)} className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-indigo-200 hover:underline">
+          <span>Latest meeting · {formatMatchDate(latest.date, 'full')}</span>
+          <span className="font-medium text-white">{latest.team} {latest.result_score ?? 'vs'} {profile.name}</span>
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>
+      )}
       <Overview {...report} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="grid min-w-0 gap-5 lg:col-start-2 lg:row-start-1">

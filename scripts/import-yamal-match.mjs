@@ -12,8 +12,8 @@ const requiredCounts = [
   'passes_completed', 'passes_attempted', 'tackles', 'interceptions', 'blocks',
 ];
 const stages = {
-  'Champions Lg': ['Group stage', 'League Phase', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final'],
-  'Copa del Rey': ['Round of 16', 'Quarter-finals', 'Semi-finals', 'Final'],
+  'Champions Lg': ['Group stage', 'League Phase', 'Knockout phase play-offs', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final'],
+  'Copa del Rey': ['First Round', 'Second Round', 'Round of 32', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final'],
   'Supercopa de Espana': ['Semi-finals', 'Final'],
   'FIFA World Cup': ['Group Stage', 'Round of 32', 'Round of 16', 'Quarterfinals', 'Semifinals', 'Final'],
   'UEFA Euro': ['Group stage', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final'],
@@ -87,10 +87,10 @@ function parseMatch(input) {
   );
   const source = new URL(readText(input.sourceUrl, 'source URL'));
   requireValue(
-    source.origin === 'https://www.sofascore.com' && source.pathname.startsWith('/football/match/'),
+    source.origin === 'https://www.sofascore.com' && !source.username && !source.password && /^\/football\/match\/.+/.test(source.pathname),
     'Expected a public Sofascore football match URL',
   );
-  requireValue(typeof input.start === 'boolean' && typeof input.motm === 'boolean', 'Verify starter and player-of-the-match status');
+  requireValue(typeof input.start === 'boolean' && (input.motm == null || typeof input.motm === 'boolean'), 'Verify starter and player-of-the-match status');
   const teamGoals = readNumber(input.teamGoals, 'team goals', { max: 30 });
   const opponentGoals = readNumber(input.opponentGoals, 'opponent goals', { max: 30 });
   let outcome = teamGoals === opponentGoals ? 'D' : teamGoals > opponentGoals ? 'W' : 'L';
@@ -119,8 +119,8 @@ function parseMatch(input) {
     red_cards: readNumber(input.red_cards, 'red cards', { max: 1 }),
     take_ons_attempted: attempts,
     take_ons_successful: readNumber(input.take_ons_successful, 'successful dribbles', { max: attempts }),
-    motm: input.motm,
-    rating: readNumber(input.rating, 'Sofascore rating', { max: 10, integer: false }),
+    motm: input.motm ?? null,
+    rating: input.rating == null ? null : readNumber(input.rating, 'Sofascore rating', { min: 3, max: 10, integer: false }),
   };
   for (const field of requiredCounts) match[field] = readNumber(input[field], field);
   requireValue(match.shots_on_target <= match.shots_total, 'Shots on target exceed total shots');
@@ -180,6 +180,11 @@ async function saveMatch(match) {
         && row.competition === match.competition,
       'Conflicting match row for this team and date. Review it before importing.',
     );
+    const keys = ['result_outcome', 'goals', 'assists', 'minutes', 'take_ons_attempted', 'take_ons_successful'];
+    requireValue(row.result_score?.replace('–', '-') === match.result_score &&
+      keys.every(field => row[field] === match[field]) &&
+      (match.rating === null || Number(row.rating) === match.rating),
+      'Existing match statistics differ. Review the fixture before retrying.');
     return row;
   }
 

@@ -65,7 +65,9 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
   return (
     <>
       <Image src={url} unoptimized width={1080} height={CARD_HEIGHTS[format]}
-        alt={`Lamine Yamal · ${card.context} · ${card.criteria} · ${card.appearances} appearances, ${card.goals ?? 'unknown'} goals, ${card.assists ?? 'unknown'} assists`}
+        alt={[`Lamine Yamal · ${card.context}`, card.opponent, card.criteria, `Appearances: ${card.appearances}`,
+          `Goals: ${card.goals ?? 'unknown'}`, `Assists: ${card.assists ?? 'unknown'}`,
+          `G+A per 90: ${card.per90?.toFixed(2) ?? 'unknown'}`, `Average rating: ${card.average?.toFixed(2) ?? 'unrated'}`].filter(Boolean).join(' · ')}
         className="mx-auto max-h-[min(52dvh,520px)] w-auto max-w-full rounded-lg object-contain" />
       <p role="status" className="my-2 text-center text-xs text-slate-300">{status || `PNG · 1080 × ${CARD_HEIGHTS[format]}`}</p>
       <div className="flex flex-wrap gap-2">
@@ -79,6 +81,7 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
           <Share2 aria-hidden="true" className="size-4" /> Share
         </button>}
       </div>
+      <a href="/support" className="mx-auto mt-3 block w-fit py-1 text-xs text-indigo-200 hover:underline">Help keep these cards free</a>
     </>
   );
 }
@@ -105,7 +108,7 @@ export default function ShareBigGames({ card }: { card: BigGameCard }) {
       <dialog ref={dialog} aria-labelledby={title} onClose={() => setOpen(false)}
         className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-slate-950 p-4 text-white backdrop:bg-black/75">
         <div className="flex items-center justify-between">
-          <h2 id={title} className="text-lg font-semibold">Share big game stats</h2>
+          <h2 id={title} className="text-lg font-semibold">Share {card.kind.toLowerCase()} stats</h2>
           <button type="button" aria-label="Close" className={`${CONTROL} w-11 hover:bg-white/10`} onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" className="size-5" />
           </button>

@@ -1,5 +1,7 @@
 import { getTeamCrest } from '../components/teamCrests.ts';
 import { rankingTeamKey, type BigGameMatch, type BigGameView, type RankThreshold, type readBigGameRound, type summarizeBigGameRatings } from './bigGames.ts';
+import type { HeadToHead } from './headToHead';
+import type { OpponentProfile } from './opponents';
 import type { MatchScope } from './matchArchive';
 import { profileForOpponent } from './opponents.ts';
 import type { ProgressionPeriod } from './progression';
@@ -47,6 +49,7 @@ export function buildBigGameCard(selection: Selection) {
     match.type === first.type && rankingTeamKey(opponentName(match) ?? '') === key);
   const { appearances, goals, assists, contributions, per90 } = totals;
   return {
+    kind: 'Big games' as const,
     context: contextLabel(scope, active),
     criteria: criteriaLabel(selection),
     opponent: single ? `vs ${name}` : query ? `Search: ${query}` : null,
@@ -57,4 +60,17 @@ export function buildBigGameCard(selection: Selection) {
   };
 }
 
-export type BigGameCard = NonNullable<ReturnType<typeof buildBigGameCard>>;
+export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadToHead) {
+  const { appearances, goals, assists, contributions, per90 } = totals;
+  return {
+    kind: 'Head-to-head' as const,
+    context: contextLabel(profile.type, { kind: 'all' }),
+    criteria: 'Career · All competitions',
+    opponent: `vs ${profile.name}`,
+    crest: getTeamCrest(profile.name),
+    appearances, goals, assists, contributions, per90,
+    average: ratings.average, rated: ratings.count,
+  };
+}
+
+export type BigGameCard = NonNullable<ReturnType<typeof buildBigGameCard>> | ReturnType<typeof matchupCard>;

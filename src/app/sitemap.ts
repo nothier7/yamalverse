@@ -17,6 +17,7 @@ const paths = [
   '/records',
   '/progression',
   '/faqs',
+  '/methodology',
   '/support',
   '/feedback',
 ];

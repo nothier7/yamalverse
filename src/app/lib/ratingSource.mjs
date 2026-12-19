@@ -1,0 +1,17 @@
+// Used both before a backfill and when linking a match to its source.
+export function ratingSource(source, provider = '') {
+  if (typeof source !== 'string' || !URL.canParse(source)) return null;
+  const url = new URL(source);
+  if (url.username || url.password) return null;
+  if (url.origin === 'https://www.sofascore.com' && /^\/(football\/match|news)\/.+/.test(url.pathname)) {
+    return { href: url.href, label: 'Sofascore' };
+  }
+  if (provider !== 'Sofascore') return null;
+  if (url.origin === 'https://www.fcbarca.com' && /^\/\d+-[a-z0-9-]+\.html$/.test(url.pathname)) {
+    return { href: url.href, label: 'Sofascore via FCBarca.com' };
+  }
+  if (url.origin === 'https://as.com' && /^\/us\/futbol\/[a-z0-9-]+-n\/$/.test(url.pathname)) {
+    return { href: url.href, label: 'Sofascore via AS' };
+  }
+  return null;
+}

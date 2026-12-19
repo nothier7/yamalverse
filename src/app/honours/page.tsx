@@ -6,21 +6,26 @@ import { getHonourFinals } from './getHonourFinals';
 import { getTeamTitleCount, type TeamName } from './honoursData';
 import HonoursTimelineView from './HonoursTimelineView';
 
-const description = 'Browse Lamine Yamal’s Barcelona and Spain trophies and individual awards by year, with official sources and match links.';
+const club = getTeamTitleCount('Barcelona');
+const country = getTeamTitleCount('Spain');
+const total = club + country;
+const title = `Lamine Yamal Trophies: ${total} Titles for Barcelona & Spain`;
+const summary = `Lamine Yamal has won ${total} team trophies: ${club} with Barcelona and ${country} with Spain.`;
+const description = `${summary} See each title by season, the finals he played and his individual awards.`;
 
 export const metadata: Metadata = {
-  title: 'Lamine Yamal Honours and Awards',
+  title,
   description,
   alternates: { canonical: '/honours' },
   openGraph: {
-    title: 'Lamine Yamal Honours and Awards',
+    title,
     description,
     url: '/honours',
     images: ['/og-image.jpeg'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lamine Yamal Honours and Awards',
+    title,
     description,
     images: ['/og-image.jpeg'],
   },
@@ -35,8 +40,8 @@ export default async function HonoursPage() {
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-7 sm:px-6 sm:pt-11">
       <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 sm:mb-7">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Honours</h1>
-          <p className="mt-2 text-sm text-slate-300 sm:text-base">Lamine Yamal’s team trophies and individual awards.</p>
+          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal trophies & awards</h1>
+          <p className="mt-2 text-sm text-slate-300 sm:text-base">{summary} Individual awards are counted separately.</p>
         </div>
         <Link href="/records" className="inline-flex items-center gap-1 rounded-sm py-1 text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
           Career records <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -47,6 +52,7 @@ export default async function HonoursPage() {
         <div className="flex items-center gap-2 border-b border-white/10 px-3 py-3 sm:px-4">
           <Trophy aria-hidden="true" className="size-4 text-amber-200" />
           <h2 id="trophy-cabinet" className="font-semibold text-white">Trophy cabinet</h2>
+          <Link href="/big-games?round=finals" className="ms-auto text-sm text-indigo-200 hover:underline">Stats in finals →</Link>
         </div>
         <dl className="grid grid-cols-2 divide-x divide-white/10">
           {TEAMS.map((team) => {

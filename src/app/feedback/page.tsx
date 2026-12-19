@@ -22,6 +22,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function FeedbackPage() {
-  return <FeedbackPageClient />;
+export default async function FeedbackPage({ searchParams }: {
+  searchParams: Promise<{ type?: string; match?: string }>;
+}) {
+  const { type, match } = await searchParams;
+  const correction = type === 'correction';
+  const id = correction && typeof match === 'string' && /^[1-9]\d{0,9}$/.test(match) ? match : null;
+  return <FeedbackPageClient key={id ?? String(correction)} correction={correction} matchId={id} />;
 }

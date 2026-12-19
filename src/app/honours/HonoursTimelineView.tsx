@@ -15,6 +15,7 @@ const FILTERS: { value: HonourFilter; label: string }[] = [
 const SOURCE_NAMES = new Map([
   ['fcbarcelona.com', 'FC Barcelona'],
   ['fifa.com', 'FIFA'],
+  ['inside.fifa.com', 'FIFA'],
   ['fifpro.org', 'FIFPRO'],
   ['iffhs.com', 'IFFHS'],
   ['laliga.com', 'La Liga'],

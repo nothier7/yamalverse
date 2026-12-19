@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
-import Script from "next/script";
+import Link from "next/link";
 import AnalyticsWrapper from "./components/AnalyticsWrapper";
 import { PersonSchema, WebsiteSchema } from "./components/StructuredData";
 import { SITE_ORIGIN } from "./lib/siteOrigin";
@@ -77,20 +77,14 @@ export default function RootLayout({
         <Navbar/>
         {children}
         <AnalyticsWrapper />
-        {/* Defer third-party script loading - loads after hydration (bundle-defer-third-party) */}
-        <Script 
-          src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
-          strategy="afterInteractive"
-          data-name="BMC-Widget" 
-          data-cfasync="false" 
-          data-id="yamalverse" 
-          data-description="Support Yamalverse on Buy Me a Coffee!" 
-          data-message="Love the stats? Support Yamalverse and help it grow 💜" 
-          data-color="#BD5FFF" 
-          data-position="Right" 
-          data-x_margin="18" 
-          data-y_margin="18"
-        />
+        <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 px-4 py-6 text-sm text-slate-300 sm:px-6">
+          <p>Yamalverse · Independent fan archive</p>
+          <nav aria-label="About Yamalverse" className="flex flex-wrap gap-x-5">
+            <Link href="/methodology" className="py-2 hover:text-white hover:underline">Sources & coverage</Link>
+            <Link href="/feedback" className="py-2 hover:text-white hover:underline">Feedback</Link>
+            <Link href="/support" className="py-2 font-medium text-amber-200 hover:underline">Support the site</Link>
+          </nav>
+        </footer>
       </body>
     </html>
   );

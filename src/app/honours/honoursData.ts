@@ -91,11 +91,11 @@ export const honours: Honour[] = [
   },
   {
     title: "FIFPRO Men's World 11",
-    times: 1,
-    seasons: ['2025'],
+    times: 2,
+    seasons: ['2025', '2026'],
     category: 'individual',
     sourceUrl:
-      'https://www.fifpro.org/en/articles/2025/11/who-is-in-the-2025-fifpro-men-s-world-11',
+      'https://www.fifpro.org/en/articles/2026/11/who-is-in-the-2026-fifpro-mens-world-11',
   },
   {
     title: 'Golden Boy',
@@ -103,6 +103,20 @@ export const honours: Honour[] = [
     seasons: ['2024'],
     category: 'individual',
     sourceUrl: BARCA_CAREER_AWARDS_URL,
+  },
+  {
+    title: 'Ballon d’Or Young Talent of the Year',
+    times: 1,
+    seasons: ['2026'],
+    category: 'individual',
+    sourceUrl: 'https://www.uefa.com/ballondor/news/0292-1c27056169a7-bc88d1fdba43-1000--ballon-d-or-laureates-who-has-won-football-s-most-prestig/',
+  },
+  {
+    title: "The Best FIFA Men's 11",
+    times: 1,
+    seasons: ['2025'],
+    category: 'individual',
+    sourceUrl: 'https://inside.fifa.com/organisation/news/aitana-bonmati-ousmane-dembele-top-honours-the-best-football-awards-2025',
   },
   {
     title: 'Kopa Trophy',

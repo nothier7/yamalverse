@@ -1,3 +1,5 @@
+import { ArrowUpRight, Coffee } from 'lucide-react';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -20,53 +22,28 @@ export const metadata: Metadata = {
 
 export default function SupportPage() {
   return (
-    <main className="px-4 py-10 sm:py-14">
-      <div className="max-w-3xl mx-auto">
-        <div className="bg-white/5 border border-white/10 rounded-xl p-6 sm:p-8 shadow-md backdrop-blur-md">
-          <h1 className="text-2xl sm:text-3xl font-bold text-white">Support Yamalverse 💜</h1>
-
-          <p className="mt-3 text-sm sm:text-base text-neutral-300">
-            Yamalverse is an independent fan project tracking Lamine Yamals journey with detailed stats, records, and visuals.
-          </p>
-
-          <p className="mt-3 text-sm sm:text-base text-neutral-300">
-            The site is free and ad-free, but hosting and building new features take time and resources.
-          </p>
-
-          <p className="mt-3 text-sm sm:text-base text-neutral-300">
-            If you enjoy Yamalverse and want to support its growth, you can{' '}
-            <a href="https://www.buymeacoffee.com/yamalverse" target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 hover:decoration-white">
-              Buy Me a Coffee
-            </a>
-            . Every contribution helps keep the project alive and improving.
-          </p>
-
-          <p className="mt-3 text-sm sm:text-base text-neutral-300">
-            👉 In the future, supporters may also get early access to new features and a shout-out on our Supporters Wall.
-          </p>
-
-          <div className="mt-6">
-            <a
-              href="https://www.buymeacoffee.com/yamalverse"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Buy Me a Coffee for Yamalverse"
-              className="inline-block"
-            >
-              <img
-                src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
-                alt="Buy Me A Coffee"
-                style={{ height: '45px', width: '162px' }}
-                loading="lazy"
-              />
-            </a>
-          </div>
-
-          <p className="mt-6 text-sm text-neutral-300">
-            Thank you for being part of the Yamalverse community! 💜
-          </p>
-        </div>
-      </div>
+    <main className="mx-auto max-w-2xl px-4 py-12 sm:py-20">
+      <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Support Yamalverse</h1>
+      <p className="mt-4 text-base leading-7 text-slate-200">
+        Yamalverse is an independent fan project. Every match, comparison and share card is free to use.
+      </p>
+      <section className="my-8 border-y border-white/15 py-7">
+        <h2 className="text-xl font-semibold text-white">Help keep the archive free</h2>
+        <p className="mt-2 leading-7 text-slate-300">
+          Contributions help cover hosting and the time it takes to check historical match reports.
+          You can see exactly <Link href="/methodology" className="text-indigo-200 underline underline-offset-4">which stats we’ve recorded</Link>.
+        </p>
+        <a href="https://buymeacoffee.com/yamalverse" target="_blank" rel="noopener noreferrer"
+          className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-lg bg-amber-200 px-5 font-semibold text-slate-950 hover:bg-amber-100">
+          <Coffee aria-hidden="true" className="size-5" /> Buy me a coffee <ArrowUpRight aria-hidden="true" className="size-4" />
+        </a>
+        <p className="mt-3 text-xs leading-5 text-slate-300">Optional contribution. Payment is handled on Buy Me a Coffee, not on Yamalverse.</p>
+      </section>
+      <h2 className="text-xl font-semibold text-white">Other ways to help</h2>
+      <p className="mt-2 leading-7 text-slate-300">
+        Share a <Link href="/big-games" className="text-indigo-200 underline">Big Games card</Link> with other fans or{' '}
+        <Link href="/feedback?type=correction" className="text-indigo-200 underline">send a missing match report</Link>.
+      </p>
     </main>
   );
 }

@@ -37,8 +37,11 @@ const loadMatchup = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { profile, summary: description } = await loadMatchup((await params).slug);
-  const title = `Lamine Yamal vs ${profile.name}: Goals, Assists & Stats`;
+  const { profile, summary, report } = await loadMatchup((await params).slug);
+  const { appearances, goals, assists } = report.totals;
+  const stats = goals === null || assists === null ? 'Match history' : `${goals}G, ${assists}A in ${appearances} games`;
+  const title = `Lamine Yamal vs ${profile.name}: ${stats}`;
+  const description = `${summary} See every score, rating and contribution by ${profile.type === 'Club' ? 'season' : 'year'}.`;
   const url = `/opponents/${profile.slug}`;
   const images = ['/og-image.jpeg'];
   return {

@@ -1,14 +1,14 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { OPPONENT_PROFILES } from '../lib/opponents';
+import { OPPONENT_PROFILES, buildOpponentRecords, rankOpponents } from '../lib/opponents';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import OpponentsClient from './ui/OpponentsClient';
 
 export const revalidate = 300;
 
 const title = 'Lamine Yamal vs Opponents: Goals, Assists & Match History';
-const description = 'Compare Lamine Yamal’s goals and assists against individual opponents and browse his match history for Barcelona and Spain.';
+const description = 'Which opponents has Lamine Yamal faced most? Compare goals, assists and match results against Real Madrid, Atlético Madrid, PSG and more.';
 
 export const metadata: Metadata = {
   title,
@@ -30,6 +30,10 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const matches = await getMatchLog();
+  const records = buildOpponentRecords(matches ?? [], 'all', 'all');
+  const most = rankOpponents(records, '', 'appearances')[0]?.matches.length;
+  const leaders = records.filter(record => record.matches.length === most);
+  const names = new Intl.ListFormat('en').format(leaders.map(record => record.name));
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
@@ -37,7 +41,8 @@ export default async function Page() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal vs opponents</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            See how Lamine Yamal plays against each club and national team, match by match.
+            {most ? `Yamal’s most frequent ${leaders.length === 1 ? 'opponent is' : 'opponents are'} ${names} (${most} meetings${leaders.length > 1 ? ' each' : ''}). Compare his goals and assists against ${records.length} clubs and national teams.`
+              : 'See how Lamine Yamal plays against each club and national team, match by match.'}
           </p>
         </div>
         <Link

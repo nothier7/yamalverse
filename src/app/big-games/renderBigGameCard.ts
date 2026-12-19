@@ -102,7 +102,7 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
   text('Lamine Yamal', 65, titleY, 950, story ? 126 : 105, WHITE, 'left', 700, true);
   const subtitleY = titleY + (story ? 104 : 94);
   const count = card.appearances;
-  text(`Big games  /  ${count} ${count === 1 ? 'appearance' : 'appearances'}`, 65, subtitleY, 950, 40, MUTED, 'left', 500);
+  text(`${card.kind}  /  ${count} ${count === 1 ? 'appearance' : 'appearances'}`, 65, subtitleY, 950, 40, MUTED, 'left', 500);
   if (card.opponent) {
     const y = subtitleY + 60;
     if (crest) {
@@ -144,5 +144,5 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
   const png = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
   });
-  return new File([png], `yamalverse-big-games-${format.toLowerCase()}.png`, { type: 'image/png' });
+  return new File([png], `yamalverse-${card.kind.toLowerCase().replace(' ', '-')}-${format.toLowerCase()}.png`, { type: 'image/png' });
 }

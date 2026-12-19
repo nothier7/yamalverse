@@ -1,0 +1,101 @@
+[
+  {
+    "id": 169,
+    "date": "2024-03-08",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "1-0",
+    "rating": 7.4,
+    "source": "https://www.fcbarca.com/116538-kto-zostal-wybrany-mvp-meczu-barca-mallorca.html",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 195,
+    "date": "2024-08-27",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "2-1",
+    "rating": 8,
+    "source": "https://as.com/us/futbol/lamine-yamal-esta-inspirado-en-el-inicio-de-laliga-n/",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 199,
+    "date": "2024-09-15",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "4-1",
+    "rating": 9.5,
+    "source": "https://www.fcbarca.com/120812-lamine-yamal-zostal-wybrany-mvp-meczu-girona-barcelona.html",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 214,
+    "date": "2024-12-07",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "2-2",
+    "rating": 7.8,
+    "source": "https://www.fcbarca.com/122728-lamine-yamal-wybrany-mvp-meczu-real-betis-barcelona.html",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 236,
+    "date": "2025-03-27",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "3-0",
+    "rating": 8,
+    "source": "https://www.fcbarca.com/125160-kto-zostal-wybrany-mvp-meczu-barcelona-osasuna.html",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 250,
+    "date": "2025-05-15",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "rating": 8.5,
+    "source": "https://www.fcbarca.com/126427-lamine-yamal-wybrany-mvp-meczu-espanyol-barcelona.html",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 255,
+    "date": "2025-08-16",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "3-0",
+    "rating": 9.2,
+    "source": "https://www.fcbarca.com/128632-kto-zostal-wybrany-mvp-meczu-mallorca-barcelona.html",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 266,
+    "date": "2025-11-05",
+    "team": "Barcelona",
+    "opponent": "Club Brugge",
+    "competition": "Champions Lg",
+    "score": "3-3",
+    "rating": 8.4,
+    "source": "https://www.fcbarca.com/130712-algorytymy-oceniaja-lamine-wyraznie-najlepszy-obrona-najgorsza-slaba-zmiana-lewandowskiego.html",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 270,
+    "date": "2025-11-29",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "3-1",
+    "rating": 8.9,
+    "source": "https://www.fcbarca.com/131295-kto-zostal-mvp-meczu-barcelona-alaves.html",
+    "provider": "Sofascore"
+  }
+]

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import type { ReactElement } from 'react';
 import RatingBadge from '../../components/RatingBadge';
 import { TeamsAndScore } from '../../components/RecentFormSection';
+import { ratingEvidence } from '../../lib/ratingEvidence';
 import { positiveInteger } from '../../lib/matchArchive';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../lib/matchAdvancedStats';
 import { formatMatchDate, getMatchOutcome, matchHref } from '../../lib/matchSummary';
@@ -30,10 +31,15 @@ export async function generateMetadata({ params }: MatchPageProps): Promise<Meta
   const result = await getMatchDetail(id);
   if (result.kind !== 'match') return { title: 'Lamine Yamal Match Stats' };
   const { match } = result;
+  const title = `Lamine Yamal: ${matchTitle(match)} · ${formatMatchDate(match.date, 'full')}`;
+  const url = matchHref(id);
+  const description = `Lamine Yamal’s stats for ${matchTitle(match)} on ${formatMatchDate(match.date, 'full')}: goals, assists, minutes, dribbles and shots.`;
+  const images = ['/og-image.jpeg'];
   return {
-    title: `${matchTitle(match)} · ${formatMatchDate(match.date, 'full')}`,
-    description: `Lamine Yamal’s match statistics for ${matchTitle(match)} on ${formatMatchDate(match.date, 'full')}.`,
-    alternates: { canonical: matchHref(id) },
+    title, description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, images },
+    twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
@@ -144,6 +150,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
   const passAccuracy = match.pass_completion_pct === null ? null : `${NUMBER.format(match.pass_completion_pct)}%`;
   const dribbleLine = completedOf(match.take_ons_successful, match.take_ons_attempted);
   const passes = completedOf(match.passes_completed, match.passes_attempted);
+  const evidence = ratingEvidence(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
 
   return (
@@ -214,7 +221,18 @@ export default async function MatchPage({ params }: MatchPageProps) {
           { label: 'Red cards', value: match.red_cards },
         ]} />
       </div>
-      <p className="mt-4 text-xs text-slate-400">A dash means the stat wasn’t recorded for this match.</p>
+      {match.xg === 0 && (match.shots_total ?? 0) > 0 && (
+        <p className="mt-5 text-sm text-slate-300">
+          This record shows 0 xG despite a shot attempt. We haven’t verified whether the value was rounded or unavailable.
+        </p>
+      )}
+      {evidence && <p className="mt-5 text-sm text-slate-300">Rating source:{' '}
+        <a href={evidence.href} target="_blank" rel="noreferrer" className="text-indigo-200 hover:underline">{evidence.label} ↗</a>
+      </p>}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">
+        <p>A dash means the stat wasn’t recorded. <Link href="/methodology" className="text-indigo-200 hover:underline">Data guide</Link></p>
+        <Link className="py-2 text-indigo-200 hover:underline" href={`/feedback?type=correction&match=${match.id}`}>Report a correction →</Link>
+      </div>
     </main>
   );
 }

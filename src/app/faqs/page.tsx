@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     question: 'What if I notice an error?',
-    answer: 'You can report errors by contacting us on Twitter/X @yamalverse',
+    answer: 'Choose “Report a correction” on a match page and include a source link. You can also contact @yamalverse on X.',
   },
   {
     question: 'Is this site officially affiliated with Lamine Yamal?',

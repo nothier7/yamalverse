@@ -9,7 +9,7 @@ const matchups = new Map([
   ['/opponents/bayern-munich', 'Bayern Munich'],
   ['/opponents/france', 'France'],
 ]);
-const priorityPaths = ['/', '/opponents', '/big-games', '/per90', '/records', ...matchups.keys()];
+const priorityPaths = ['/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 
 async function get(path, expectedStatus = 200) {
@@ -72,6 +72,18 @@ for (const path of paths) {
   const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  if (path === '/methodology') {
+    assert.match(body, /Latest appearance on file/);
+    assert.match(body, /Player rating/);
+  }
+  if (path === '/honours') {
+    assert.match(titles.at(-1), /Trophies: \d+ Titles/);
+    assert.match(body, /has won \d+ team trophies/);
+  }
+  if (path === '/per90') {
+    assert.match(body, /Goals per game/);
+    assert.match(body, /Goals per 90/);
+  }
   if (path === '/opponents') {
     const links = attributes(body, 'a').map(({ href }) => href);
     for (const href of matchups.keys()) assert.ok(links.includes(href), `Explorer links to ${href}`);
@@ -81,6 +93,8 @@ for (const path of paths) {
     assert.equal(heading, `Lamine Yamal vs ${matchups.get(path)}`, path);
     assert.ok(titles.at(-1).includes(matchups.get(path)), `${path} title`);
     assert.match(body, /href="\/matches\/\d+"/, `${path} server-rendered match links`);
+    assert.match(body, /Latest meeting/);
+    assert.match(body, /aria-haspopup="dialog"/);
     assert.match(body, /Match history/i, `${path} match history`);
   }
   if (path === '/') {

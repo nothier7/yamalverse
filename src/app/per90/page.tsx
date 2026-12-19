@@ -3,8 +3,8 @@ import { buildPer90 } from '../lib/per90';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import Per90PageClient from './Per90PageClient';
 
-const title = 'Lamine Yamal Goals & Assists per 90 Minutes';
-const description = 'Compare Lamine Yamal’s goals, assists and combined output per 90 minutes by competition. Filter by season or year.';
+const title = 'Lamine Yamal Goals & Assists per Game vs per 90';
+const description = 'How often does Lamine Yamal score? Compare goals and assists per appearance with rates per 90 minutes, by season, year and competition.';
 
 export const metadata: Metadata = {
   title,

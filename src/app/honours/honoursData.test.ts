@@ -47,7 +47,7 @@ test('individual honours include the latest major official season awards', () =>
     [
       { title: 'La Liga Player of the Season', seasons: ['2025/26'] },
       { title: 'Zarra Trophy', seasons: ['2025/26'] },
-      { title: "FIFPRO Men's World 11", seasons: ['2025'] },
+      { title: "FIFPRO Men's World 11", seasons: ['2025', '2026'] },
     ]
   );
 });
