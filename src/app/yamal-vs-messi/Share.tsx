@@ -1,0 +1,43 @@
+import ShareChartDialog from '../components/ShareChartDialog';
+import { ageLabel, per90 } from '../lib/careerRace';
+import { formatMatchDate } from '../lib/matchSummary';
+import Timeline, { cutoff, teams, colors, players, names, type ChartProps } from './Timeline';
+
+export default function Share({race,score,stat,close}:ChartProps & {close:()=>void}) {
+  const title='Lamine Yamal vs Lionel Messi';
+  const subtitle=cutoff(race,score.at)+' · '+teams[race.team];
+  const filename='yamal-vs-messi-'+[race.mode,score.at,race.team,stat].join('-')+'.png';
+  return <ShareChartDialog title={title} text={title+' · '+subtitle+' · yamalverse.com'} filename={filename} close={close}>
+    <rect width="720" height="720" fill="#0e1431"/>
+    <defs><pattern id="comparison-dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".85" fill="#39426e" opacity=".6"/>
+    </pattern></defs>
+    <rect width="720" height="720" fill="url(#comparison-dots)"/>
+    <text x="30" y="42" fontSize="18" fill="#cbd5f7">{subtitle}</text>
+    <text x="690" y="42" textAnchor="end" fontSize="18" fontWeight="700">yamalverse.com</text>
+    <text x="30" y="90" fontSize="37" fontWeight="700">{title}</text>
+    <text x="360" y="145" textAnchor="middle" fill="#d8e1fc" fontSize="19">{names[stat]}</text>
+    <svg x="26" y="159" width="668" height="300">
+      <Timeline race={race} score={score} stat={stat}/>
+    </svg>
+    <path d="M30 473H690 M30 643H690" stroke="#455171"/>
+    {['Games','Goals','Assists','G+A','G+A / 90'].map((label,i)=>
+      <text key={label} x={230+102*i} y="505" fontSize="17" fill="#d8e1fc" textAnchor="middle">{label}</text>)}
+    {players.map((p,i)=>{
+      const row=score[p], color=colors[p];
+      return <g key={p} fill={color}>
+        <text x={i?690:30} y="145" textAnchor={i?'end':'start'} fontWeight="700" fontSize="25">
+          {i?'Messi':'Yamal'} · {row[stat]??'—'}
+        </text>
+        <g transform={'translate(0 '+(544+i*61)+')'}>
+          <text x="30" fontSize="22" fontWeight="700">{i?'Messi':'Yamal'}</text>
+          <text x="30" y="21" fontSize="15" fill="#d8e1fc">{race.mode==='games' && row.age!==undefined?ageLabel(row.age):row.date && formatMatchDate(row.date,'full')}</text>
+          {[row.games,row.goals,row.assists,row.ga,per90(row.ga,row.minutes)?.toFixed(2)].map((v,k)=>
+            <text key={k} x={230+102*k} fontSize="23" textAnchor="middle" fontWeight="600">{v??'—'}</text>)}
+        </g>
+      </g>;
+    })}
+    <text x="30" y="675" fontSize="16" fill="#d8e1fc">Sources: Yamalverse · Raul Coelho’s messi-stats · RSSSF</text>
+    <text x="30" y="699" fontSize="15" fill="#bfcbe2">{score.at<race.max?'Faded lines show later games. ':''}Assist definitions can vary by source.</text>
+  </ShareChartDialog>;
+}

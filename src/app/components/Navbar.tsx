@@ -12,6 +12,7 @@ const menuItem = 'flex min-h-10 items-center rounded-md px-3 text-sm text-slate-
 
 const STATS_LINKS = [
   { label: 'Top Right Lamine', href: '/top-right-lamine' },
+  { label: 'Yamal vs Messi', href: '/yamal-vs-messi' },
   { label: 'Progression', href: '/progression' },
   { label: 'Opponents', href: '/opponents' },
   { label: 'Big Games', href: '/big-games' },

@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
+import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -217,7 +218,7 @@ export default function ProgressionPageClient({ matches }: { matches: Progressio
         <div>
           <p className="text-[11px] font-semibold tracking-[0.16em] text-indigo-200 uppercase">Lamine Yamal</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Progression</h1>
-          <p className="mt-1.5 text-sm text-slate-300">Match-by-match form and career totals.</p>
+          <p className="mt-1.5 text-sm text-slate-300">Match-by-match form and career totals. <Link className="text-indigo-200 hover:underline" href="/yamal-vs-messi">Compare with Messi →</Link></p>
         </div>
         {matches && <ProgressionControls period={period} selected={competitions} options={options} />}
       </header>
