@@ -12,6 +12,8 @@ Use current Node 22 with the project’s Supabase environment. Do not put a serv
 ## Source and review policy
 
 - Confirm the date, club or country, opponent, competition, and team-first score. Shootout wins and losses can have a tied score. Record appearances, not fixtures in which the player was absent. Cross-check the [club's results](https://www.fcbarcelona.com/en/football/first-team/results) and actual lineups.
+- The read-only archive audit checks the 2 December 2026 baseline by competition: [Barcelona](https://theanalyst.com/players/1403/lamine-yamal/career) 60 and [Spain competitive games](https://theanalyst.com/players/1403/lamine-yamal/national/career) 10. The friendly assists are one for Olmo [against Brazil](https://en.as.com/resultados/futbol/amistosos/2023/directo/amistosos_a_1_470793/) and two for Ruiz and Oyarzabal [against Northern Ireland](https://www.fotmob.com/matches/spain-vs-northern-ireland/2dttcu). The [Messi assist index](https://www.messivsronaldo.app/messi-all-assists/) distinguishes 106 qualifying assists from 38 excluded events through 2011. The USA match listed on 29 June 2007 there was played 28 June locally.
+- Always use [Opta Goal Assist](https://www.statsperform.com/opta-event-definitions/) for assists, G+A, rates and comparisons. Check the final teammate touch on each scoring play. Exclude second assists, penalties or free kicks won, forced own goals and shot rebounds. Only count a deflection if the ball was already headed to the scorer. Never import a fantasy count. New import payloads should specify `assistDefinition: "opta"`; existing untagged counts have the same meaning. Resolve conflicting credits from the event report before importing. Don't add a penalty won to assists or add assists to an already inclusive chances-created total.
 - Store new rating evidence in a numbered JSON batch like [007](../scripts/backfills/sofascore-ratings-007.json). Only use direct Sofascore evidence or a reviewed report explicitly quoting its rating. Never substitute the publisher's own grade. Import the batch in [ratingEvidence.ts](../src/app/lib/ratingEvidence.ts) for on-page attribution.
 - Dry-run `node --env-file=.env scripts/backfill-yamal-ratings.mjs scripts/backfills/sofascore-ratings-007.json` with the intended batch path. Only after checking every eligible record should an authorized operator append `--write`. The script updates null ratings one by one and reads them back publicly. Recheck after any interruption. Use the [advanced stats guide](match-advanced-stats.md) for individual fields. An unreported value is not a zero. Do not substitute ground duels for all duels or a rating for a WhoScored award.
 - To complete history at scale, obtain a permitted fixture-level export with provider identifiers, definitions, source timestamps and display rights. Match IDs to the archive before importing. Preserve source conflicts for human review rather than preferring a newer scrape.
@@ -42,7 +44,34 @@ Rating batches 012–013 filled eight La Liga ratings and one Champions League r
 
 Keep #178 on hold: the secondary account also differs on touches and pass counts. Review #336's stored 8.0 versus the [7.9 in the Aston Villa report](https://www.sofascore.com/news/barcelona-3-0-aston-villa-raphinha-brace-cancelo-stars). For #327, the [Nations League team of the week](https://www.sofascore.com/news/nations-league-totw-yamal-shines-costa-stands-tall) supports the stored 9.8. Do not resolve discrepancies by automatically preferring the match report.
 
+### December 25 maintenance
+
+- UEFA's official reports for [Frankfurt](https://www.uefa.com/newsfiles/UCL/2026/2045995_FR.pdf) and [Copenhagen](https://www.uefa.com/newsfiles/UCL/2026/2046033_FR.pdf) confirm Yamal was booked in each match (#274 and #284). The audit checks those rows.
+- [Batch 014](../scripts/backfills/sofascore-ratings-014.json) added Monaco and Young Boys from a report quoting Sofascore. [Batch 015](../scripts/backfills/sofascore-ratings-015.json) added Spain–Albania from the explicit Sofascore column, not fantasy points.
+- [Advanced batch 004](../scripts/backfills/advanced-004.json) added ten observations on #215, #233 and #246. Keep existing non-null fields pending final evidence: compare passes and touches on #215, passes and dribbles on #233 and #246, and #246's rating (8.4 stored, 8.5 in the secondary report). Do not convert ground duel splits to total duels.
+
 ## Search and funding experiment
+
+Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.
+
+After deployment, check the live sitemap against `/matches` and inspect a new season, a match beyond page one and the three title changes in Search Console. The optional local command `node scripts/verify-seo.mjs http://localhost:3000 --all-matches` checks metadata on every fixture in addition to following the complete archive without JavaScript.
+
+### Engagement reporting
+
+Migration [202612250001](../supabase/migrations/202612250001_engagement_daily.sql) was applied directly in the Supabase SQL editor. Reconcile migration history before using the CLI. On the canonical production site, the engagement endpoint counts only predefined surface/action pairs by UTC day. No search terms, addresses or visitor identifiers are stored in this table. Use the SQL editor for the last 28 complete days:
+
+```sql
+select surface, action, sum(total) as events
+from public.engagement_daily
+where day >= (now() at time zone 'UTC')::date - 28
+  and day < (now() at time zone 'UTC')::date
+group by surface, action
+order by surface, events desc;
+```
+
+These are best-effort interactions, not unique visitors. A tagged link load (including a reload) is an arrival. Copying a link does not prove it was shared, and a support click is not a donation. Compare them with Web Analytics visits and Speed Insights field measurements separately. Verify both Vercel scripts and a successful 204 response to a real engagement on deployment. Preview and local builds intentionally skip analytics.
+
+### Follow-up
 
 - Prioritize the existing honours, opponents, Real Madrid, Atlético Madrid and per-game pages. Use the first paragraph to answer the question and offer something to click through for: finals, dated match logs, comparable periods or a downloadable card. [Google's CTR guidance](https://support.google.com/webmasters/answer/17010961) and [snippet guidance](https://developers.google.com/search/docs/appearance/snippet) support matching titles and visible copy to real queries. Google can rewrite snippets.
 - Note the release and recrawl dates. Compare 28 complete days after recrawl to the prior equivalent window. Export Web and AI reports separately, never adding totals. Break down each page by query, country, device and similar position. Track clicks and CTR (total clicks divided by total impressions). Record match-day spikes and avoid calling a one-click change a trend. Compare Big Games as context, not a randomized control.

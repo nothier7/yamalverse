@@ -1,4 +1,5 @@
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { isDeepStrictEqual } from 'node:util';
 import { createSupabaseServiceClient } from './supabaseServer.ts';
 import { verifiedSnapshot } from './pitchAggregate.ts';
 import type { Archive, Match } from './pitchMatches.ts';
@@ -45,11 +46,15 @@ export async function saveArchive(season: Season, matches: Match[]) {
   await write(season, 'matches', { version:1, season, matches } satisfies Archive);
 }
 
-export async function publish(season: Season, matches: Match[]) {
+export async function publish(season: Season, matches: Match[], mode: 'replace' | 'reconcile' = 'replace') {
   const all = verifiedSnapshot(matches,season);
   const liga = verifiedSnapshot(matches,season,true);
-  // Both scopes go live in one upload; a failed refresh leaves the earlier snapshot readable.
-  await write(season, 'published', { all, liga });
-  await saveArchive(season,matches);
+  const snapshots = { all, liga };
+  // A failed second upload leaves the verified archive ahead of the public stats.
+  // Match counts cannot identify corrections, including changes only visible in La Liga.
+  if (mode === 'replace') await saveArchive(season,matches);
+  if (mode === 'replace' || !isDeepStrictEqual(await read(season, 'published'), snapshots)) {
+    await write(season, 'published', snapshots);
+  }
   return { matches: all.matches, cutoff: all.cutoff, exclusions: all.exclusions };
 }

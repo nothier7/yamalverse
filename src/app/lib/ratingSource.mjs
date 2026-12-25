@@ -7,6 +7,12 @@ export function ratingSource(source, provider = '') {
     return { href: url.href, label: 'Sofascore' };
   }
   if (provider !== 'Sofascore') return null;
+  if (url.href === 'https://www.futbolfantasy.com/partidos/17519-albania-espana') {
+    return { href: url.href, label: 'Sofascore via FútbolFantasy' };
+  }
+  if (url.href === 'https://noticias.sportingbet.bet.br/futebol/champions-league/artigo/lamine-yamal-barcelona') {
+    return { href: url.href, label: 'Sofascore via Sportingbet' };
+  }
   if (url.origin === 'https://terrikon.com' && /^\/posts\/\d+$/.test(url.pathname)) {
     return { href: url.href, label: 'Sofascore via Terrikon' };
   }

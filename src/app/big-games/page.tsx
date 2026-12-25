@@ -27,24 +27,19 @@ export default async function BigGamesPage({ searchParams }: {
   const rows: BigGameMatch[] = matches ?? [];
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-7 sm:px-6 sm:pt-11">
-      <header className="mb-5 sm:mb-7">
-        <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal vs big teams</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          His record against top-ranked opponents and in knockout games for Barcelona and Spain.
-        </p>
-        <nav className="mt-3 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200" aria-label="Related records">
-          <Link href="/finals" className="py-2 hover:underline">Finals →</Link>
-          <Link href="/knockouts" className="py-2 hover:underline">Knockout record →</Link>
-          <Link href="/competitions" className="py-2 hover:underline">All competitions →</Link>
-          <Link href="/top-right-lamine" className="py-2 hover:underline">Top Right Lamine →</Link>
-        </nav>
-      </header>
+    <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
+      <h1 className="mb-2 text-2xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal vs big teams</h1>
       {matches === null ? (
         <p role="alert" className="rounded-xl border border-white/10 bg-slate-950/55 p-5 text-sm text-slate-300">
           The match log couldn’t be loaded. Try refreshing the page.
         </p>
       ) : <BigGamesView entries={classifyBigGames(rows, rankingSnapshots)} params={params} />}
+      <nav className="mt-5 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200" aria-label="Related records">
+        <Link href="/finals" className="py-2 hover:underline">Finals →</Link>
+        <Link href="/knockouts" className="py-2 hover:underline">Knockout record →</Link>
+        <Link href="/competitions" className="py-2 hover:underline">All competitions →</Link>
+        <Link href="/top-right-lamine" className="py-2 hover:underline">Top Right Lamine →</Link>
+      </nav>
     </main>
   );
 }

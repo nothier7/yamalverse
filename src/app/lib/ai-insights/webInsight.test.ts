@@ -6,7 +6,7 @@ const SOURCE_URL = 'https://www.uefa.com/news/spain-france-report';
 
 function responsePayload(
   insight: Record<string, unknown>,
-  options: { includeSearch?: boolean; sourceUrl?: string } = {}
+  options: { includeSearch?: boolean; sourceUrl?: string; extraUrl?: string } = {}
 ) {
   const sourceUrl = options.sourceUrl ?? SOURCE_URL;
   return {
@@ -20,7 +20,7 @@ function responsePayload(
             type: 'url',
             title: 'Spain 2-0 France: match report',
             url: sourceUrl,
-          }],
+          }, ...(options.extraUrl ? [{ type: 'url', title: 'Second report', url: options.extraUrl }] : [])],
         },
       }]),
       {
@@ -40,22 +40,32 @@ function responsePayload(
   };
 }
 
-function validRecentMatchInsight(overrides: Record<string, unknown> = {}) {
-  const claim = 'Spain beat France 2-0, with Yamal central to their progress.';
+function validRecentMatchInsight(overrides: {
+  angle_type?: string;
+  headline?: string;
+  summary?: string;
+  bullets?: string[];
+  sources?: { title: string; url: string; source: string }[];
+  evidence?: { claim: string; source_urls: string[] }[];
+  match_facts?: Record<string, unknown>[];
+} = {}) {
+  const headline = overrides.headline ?? 'Spain move on after France win';
+  const summary = overrides.summary ?? 'Spain beat France 2-0, with Yamal central to their progress.';
+  const bullets = overrides.bullets ?? [
+    'The result sends Spain into their next knockout test.',
+    'Yamal remains one of the key creative outlets in the side.',
+  ];
   return {
     angle_type: 'recent_match',
-    headline: 'Spain move on after France win',
-    summary: claim,
-    bullets: [
-      'The result sends Spain into their next knockout test.',
-      'Yamal remains one of the key creative outlets in the side.',
-    ],
+    headline,
+    summary,
+    bullets,
     sources: [{
       title: 'Spain 2-0 France: match report',
       url: `${SOURCE_URL}?utm_source=openai`,
       source: 'UEFA',
     }],
-    evidence: [{ claim, source_urls: [SOURCE_URL] }],
+    evidence: [headline, summary, ...bullets].map((claim) => ({ claim, source_urls: [SOURCE_URL] })),
     match_facts: [{
       team: 'Spain',
       opponent: 'France',
@@ -91,7 +101,6 @@ test('rejects Spain-France copy that reverses the normalized result', () => {
   const claim = 'Spain suffered a 2-0 loss to France despite Yamal starting.';
   const insight = validRecentMatchInsight({
     summary: claim,
-    evidence: [{ claim, source_urls: [SOURCE_URL] }],
   });
 
   assert.throws(
@@ -119,13 +128,18 @@ test('rejects output that did not use web search', () => {
   );
 });
 
+test('a citation alone cannot substitute for a completed search', () => {
+  const payload = responsePayload(validRecentMatchInsight());
+  payload.output[0].status = 'in_progress';
+  assert.throws(() => parseAndValidateWebInsight(payload), { code: 'search_required' });
+});
+
 test('rejects a career-stat recap', () => {
   const claim = 'His career now stands at 100 appearances and 35 goals.';
   const insight = validRecentMatchInsight({
     angle_type: 'current_news',
     headline: 'Yamal career totals',
     summary: claim,
-    evidence: [{ claim, source_urls: [SOURCE_URL] }],
     match_facts: [],
   });
 
@@ -145,7 +159,6 @@ test('accepts a cited upcoming milestone angle without completed-match facts', (
       'The final gives Yamal a new stage at senior international level.',
       'The occasion, rather than a career total, is the story to watch.',
     ],
-    evidence: [{ claim, source_urls: [SOURCE_URL] }],
     match_facts: [],
   });
 
@@ -160,9 +173,9 @@ test('matches evidence claims after harmless trademark and punctuation normaliza
     angle_type: 'upcoming_match',
     headline: 'A final between Spain and Argentina',
     summary: publishedClaim,
-    evidence: [{ claim: evidenceClaim, source_urls: [SOURCE_URL] }],
     match_facts: [],
   });
+  insight.evidence[1].claim = evidenceClaim;
 
   const result = parseAndValidateWebInsight(responsePayload(insight));
   assert.equal(result.summary, publishedClaim);
@@ -175,9 +188,9 @@ test('accepts an evidence claim whose supported detail is shortened in the copy'
     angle_type: 'upcoming_match',
     headline: 'Spain return to the World Cup final',
     summary: publishedClaim,
-    evidence: [{ claim: evidenceClaim, source_urls: [SOURCE_URL] }],
     match_facts: [],
   });
+  insight.evidence[1].claim = evidenceClaim;
 
   const result = parseAndValidateWebInsight(responsePayload(insight));
   assert.equal(result.summary, publishedClaim);
@@ -195,4 +208,51 @@ test('rejects evidence unrelated to the published copy', () => {
     () => parseAndValidateWebInsight(responsePayload(insight)),
     /evidence claim was not present/
   );
+});
+
+test('requires evidence for the headline, summary and every bullet individually', () => {
+  for (const missing of [0, 1, 2, 3, 4]) {
+    const insight = validRecentMatchInsight({
+      bullets: ['Spain advance.', 'Yamal played 90 minutes.', 'Spain face Germany next.'],
+    });
+    insight.evidence.splice(missing, 1);
+    assert.throws(() => parseAndValidateWebInsight(responsePayload(insight)), /not supported by evidence/);
+  }
+});
+
+test('rejects new details appended to a supported sentence or a changed numeric claim', () => {
+  for (const summary of [
+    'Yamal played 82 minutes in the win over France. He then signed a contract.',
+    'Yamal played 90 minutes in the win over France.',
+  ]) {
+    const insight = validRecentMatchInsight({ summary: 'Yamal played 82 minutes in the win over France.' });
+    insight.summary = summary;
+    assert.throws(() => parseAndValidateWebInsight(responsePayload(insight)), { code: 'editorial' });
+  }
+});
+
+test('checks every score against team-first match facts regardless of angle', () => {
+  for (const score of ['3-0', '0–2', '2:1', '2 - 0 and 5—1']) {
+    const insight = validRecentMatchInsight({ summary: `Spain beat France ${score}.` });
+    assert.throws(() => parseAndValidateWebInsight(responsePayload(insight)), { code: 'match_safety' });
+  }
+  const missing = validRecentMatchInsight({ angle_type: 'current_news', match_facts: [] });
+  assert.throws(() => parseAndValidateWebInsight(responsePayload(missing)), { code: 'match_safety' });
+
+  const summary = 'Spain beat France 2–0 on 2026-07-18 at 18:00 UTC.';
+  assert.equal(parseAndValidateWebInsight(responsePayload(validRecentMatchInsight({ summary }))).summary, summary);
+});
+
+test('requires all cited evidence and match facts to be accessible from displayed links', () => {
+  const extraUrl = 'https://www.uefa.com/news/another-report';
+  for (const kind of ['evidence', 'match_facts'] as const) {
+    const insight = validRecentMatchInsight();
+    insight[kind][0].source_urls = [extraUrl];
+    assert.throws(() => parseAndValidateWebInsight(responsePayload(insight, { extraUrl })), { code: 'source_grounding' });
+  }
+  const insight = validRecentMatchInsight();
+  insight.sources.push({ title: 'Second report', url: extraUrl, source: 'UEFA' });
+  assert.throws(() => parseAndValidateWebInsight(responsePayload(insight, { extraUrl })), { code: 'source_grounding' });
+  insight.evidence[0].source_urls = [extraUrl];
+  assert.equal(parseAndValidateWebInsight(responsePayload(insight, { extraUrl })).sources[1].url, extraUrl);
 });

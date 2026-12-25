@@ -33,7 +33,7 @@ function attributes(html, tag) {
 
 function checkPage(path, html) {
   const canonicalUrl = new URL(path, canonicalOrigin);
-  canonicalUrl.search = '';
+  if (!/^\/matches\?page=\d+$/.test(path)) canonicalUrl.search = '';
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const links = attributes(html, 'link');
   const tags = attributes(html, 'meta');
@@ -70,7 +70,14 @@ const paths = urls.map((url) => {
 for (const path of priorityPaths) assert.ok(paths.includes(path), `sitemap includes ${path}`);
 
 const titles = [];
+const details = paths.filter(path => /^\/matches\/\d+$/.test(path));
+assert.ok(details.length > 0, 'no match detail URLs in sitemap');
+const seasons = paths.filter(path => path.startsWith('/seasons/'));
+assert.ok(seasons.some(path => path.includes('spain-')) && seasons.some(path => path.startsWith('/seasons/20')));
+const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)]]);
+const archiveRows = [];
 for (const path of paths) {
+  if (details.includes(path) && !samples.has(path) && !process.argv.includes('--all-matches')) continue;
   const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -97,6 +104,35 @@ for (const path of paths) {
   if (path === '/honours') {
     assert.match(titles.at(-1), /Trophies: \d+ Titles/);
     assert.match(body, /has won \d+ team trophies/);
+  }
+  if (path === '/seasons') {
+    const links = attributes(body, 'a').map(link => link.href);
+    for (const season of seasons) assert.ok(links.includes(season), season);
+  }
+  if (seasons.includes(path)) {
+    assert.match(body, /Match history/);
+    assert.match(body, /href="\/matches\/\d+"/);
+  }
+  if (path === '/records') assert.match(body, /id="milestone-countdown"/);
+  if (details.includes(path)) assert.match(body, /aria-label="Related records"/);
+  if (path === '/matches') {
+    let archive = body;
+    let page = 1;
+    while (true) {
+      const links = attributes(archive, 'a');
+      const matches = links.map(l => l.href).filter(href => /^\/matches\/\d+$/.test(href));
+      assert.ok(matches.length > 0, 'missing SSR match links');
+      archiveRows.push(...matches);
+      assert.ok(archiveRows.length <= details.length, 'archive pagination repeated matches');
+      const next = links.find(l => l.rel === 'next');
+      if (!next) break;
+      page++;
+      assert.equal(next.href, '/matches?page=' + page);
+      const nextPage = await get(next.href);
+      checkPage(next.href, nextPage);
+      archive = nextPage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    }
+    assert.deepEqual([...archiveRows].sort(), [...details].sort(), 'archive and sitemap agree');
   }
   if (path === '/per90') {
     assert.match(body, /Goals per game/);
@@ -147,7 +183,11 @@ assert.equal(new Set(titles).size, titles.length, 'unique page titles');
 await get('/opponents/unknown-opponent', 404);
 await get('/unknown-record', 404);
 await get('/insights/unknown-story', 404);
+await get('/seasons/unknown-season', 404);
+await get('/matches?page=999999', 404);
+checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 const bigGamesFilter = '/big-games?top=20&view=ranked';
 checkPage(bigGamesFilter, await get(bigGamesFilter));
-console.log(`SEO verified: ${paths.length} sitemap pages, robots.txt, and the filtered Big Games canonical.`);
+console.log('SEO verified:', paths.length, 'sitemap URLs,', titles.length, 'page metadata checks,',
+  archiveRows.length, 'unique paginated match links,', seasons.length, 'season pages, robots and filter canonicals.');

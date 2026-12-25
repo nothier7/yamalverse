@@ -1,6 +1,9 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { recordAge, recordMatchHref, type RecordMatch } from '../lib/recordMilestones';
+import type { RecordMatch } from '../lib/competitionRecords';
+import { formatMatchDate, matchHref } from '../lib/matchSummary';
+import { buildMilestoneCountdown } from '../lib/milestoneCountdown';
+import { recordAge, recordMatchHref } from '../lib/recordMilestones';
 import { recordGroups, type Milestone } from './recordsData';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -12,6 +15,48 @@ const sources = [
   { name: 'FIFA', href: 'https://tickets.fifa.com/organisation/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey' },
   { name: 'Ballon d’Or', href: 'https://ballondor.com/news/posts/the-nominees-and-winners-of-the-ballon-dor-who-will-play-in-the-final-between-argentina-and-spain' },
 ];
+
+function MilestoneCountdown({ matches }: { matches: readonly RecordMatch[] }) {
+  const countdown = buildMilestoneCountdown(matches);
+  return (
+    <section id="milestone-countdown" aria-labelledby="countdown-title" className="mb-7 scroll-mt-20 border-y border-white/15 py-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="countdown-title" className="text-xl font-semibold tracking-tight">Milestone countdown</h2>
+        {countdown && (
+          <Link className={`text-xs ${linkStyle}`} href={matchHref(countdown.latest.id)}>
+            Through {formatMatchDate(countdown.latest.date, 'full')} · vs {countdown.latest.opponent} →
+          </Link>
+        )}
+      </div>
+      {countdown ? <>
+        <p className="mt-1 text-sm text-slate-300">
+          Barcelona and Spain combined. Career targets start at 100 and rise by 50.
+        </p>
+        <ol className="mt-4 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+          {countdown.targets.map(({ stat, label, count, clubCount, spainCount, target, remaining }) => (
+            <li key={stat} className="tabular-nums">
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <h3 className="font-medium"><span className="text-lg font-semibold">{target}</span> {label}</h3>
+                <strong className="shrink-0 font-semibold text-teal-200">{remaining} to go</strong>
+              </div>
+              <div aria-hidden="true" className="my-1.5 h-1.5 overflow-hidden rounded-full bg-white/15">
+                <div className="h-full bg-teal-300" style={{ width: `${count * 100 / target}%` }} />
+              </div>
+              <p className="flex justify-between gap-2 text-xs text-slate-300">
+                <span>Barcelona {clubCount} · Spain {spainCount}</span>
+                <span className="font-semibold text-white">{count} / {target}</span>
+              </p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-xs leading-relaxed text-slate-300">
+          Only fully recorded totals are shown. Goal contributions = goals + <Link href="/methodology#assists" className={linkStyle}>assists</Link>.
+          {' '}<Link href="/seasons" className={linkStyle}>See the season breakdown →</Link>
+        </p>
+      </> : <p className="mt-2 text-sm text-slate-300">Career totals are temporarily unavailable.</p>}
+    </section>
+  );
+}
 
 function Age({ date }: { date: string }) {
   const { years, days } = recordAge(date);
@@ -47,6 +92,8 @@ export default function RecordsView({ matches }: { matches: readonly RecordMatch
           Trophies and awards <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
       </header>
+
+      <MilestoneCountdown matches={matches} />
 
       <nav aria-label="Jump to a records group" className="mb-5 flex flex-wrap gap-2">
         {recordGroups.map(({ id, title }) => (

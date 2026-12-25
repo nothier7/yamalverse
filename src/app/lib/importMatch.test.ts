@@ -32,3 +32,25 @@ test('rejects placeholder ratings and distinguishes a verified non-award', () =>
   assert.notEqual(dryRun({ rating: 0 }).status, 0);
   assert.equal(JSON.parse(dryRun({ motm: false, rating: 7 }).stdout).row.motm, false);
 });
+
+test('normalizes ranked club names and disallows the previous season after July', () => {
+  const match = { date: '2025-09-10', season: '2025/26', opponent: 'Real Madrid CF' };
+  assert.match(dryRun({ ...match, season: '2024/25' }).stderr, /Invalid season/);
+  for (const [opponent, expected] of [['Real Madrid CF', 'Real Madrid'], ['FC Bayern München', 'Bayern Munich'],
+    ['Paris Saint Germain', 'Paris S-G'], ['Atlético de Madrid', 'Atletico Madrid']]) {
+    const result = dryRun({ ...match, opponent });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).row.opponent, expected);
+  }
+});
+
+test('the assists field means Opta goal assists, never a fantasy or secondary count', () => {
+  for (const assistDefinition of ['fantasy','second-assist','unknown']) {
+    const result = dryRun({ assists: 1, assistDefinition });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Opta goal assists/);
+  }
+  const standard = dryRun({ assists: 1, assistDefinition: 'opta' });
+  assert.equal(standard.status, 0, standard.stderr);
+  assert.equal(JSON.parse(standard.stdout).row.assists, 1);
+});

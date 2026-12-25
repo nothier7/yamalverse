@@ -6,12 +6,14 @@ import type { ReactElement } from 'react';
 import RatingBadge from '../../components/RatingBadge';
 import { TeamsAndScore } from '../../components/RecentFormSection';
 import { ratingEvidence } from '../../lib/ratingEvidence';
-import { positiveInteger } from '../../lib/matchArchive';
+import { positiveInteger, validMatchId } from '../../lib/matchArchive';
+import { performanceLine, relatedRecords } from '../../lib/matchArchiveContext';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../lib/matchAdvancedStats';
-import { formatMatchDate, getMatchOutcome, matchHref } from '../../lib/matchSummary';
+import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
 import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
-import quotedStats from '../../../../scripts/backfills/advanced-003.json';
+import advanced3 from '../../../../scripts/backfills/advanced-003.json';
+import advanced4 from '../../../../scripts/backfills/advanced-004.json';
 
 type MatchPageProps = { params: Promise<{ id: string }> };
 type Stat = { label: string; value: number | string | ReactElement | null };
@@ -19,7 +21,7 @@ const NUMBER = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
 function matchId(raw: string) {
   const id = positiveInteger(raw);
-  return id !== null && id <= 2_147_483_647 ? id : null;
+  return id !== null && validMatchId(id) ? id : null;
 }
 
 function matchTitle(match: MatchDetail) {
@@ -34,7 +36,11 @@ export async function generateMetadata({ params }: MatchPageProps): Promise<Meta
   const { match } = result;
   const title = `Lamine Yamal: ${matchTitle(match)} · ${formatMatchDate(match.date, 'full')}`;
   const url = matchHref(id);
-  const description = `Lamine Yamal’s stats for ${matchTitle(match)} on ${formatMatchDate(match.date, 'full')}: goals, assists, minutes, dribbles and shots.`;
+  const score = readMatchScore(match.result_score);
+  const fixture = score && match.team && match.opponent
+    ? `${match.team} ${score.teamScore}–${score.opponentScore} ${match.opponent}` : matchTitle(match);
+  const competition = match.competition ? `, ${competitionLabel(match.competition)}` : '';
+  const description = `${fixture}${competition}, ${formatMatchDate(match.date, 'full')}. ${performanceLine(match) ?? 'See Lamine Yamal’s match stats.'}`;
   const images = ['/og-image.jpeg'];
   return {
     title, description,
@@ -142,6 +148,8 @@ export default async function MatchPage({ params }: MatchPageProps) {
 
   const { match } = result;
   const outcome = getMatchOutcome(match.result_outcome);
+  const summary = performanceLine(match);
+  const records = relatedRecords(match);
   const headlineStats = [
     { label: 'Minutes', value: match.minutes },
     { label: 'Goals', value: match.goals },
@@ -153,7 +161,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
   const passes = completedOf(match.passes_completed, match.passes_attempted);
   const evidence = ratingEvidence(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
-  const report = quotedStats.find(row => row.id === match.id && row.source === match.advanced_stats_source_url);
+  const report = [...advanced3, ...advanced4].find(row => row.id === match.id && row.source === match.advanced_stats_source_url);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
@@ -168,6 +176,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
             {outcome ? <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${outcome.className}`}>{outcome.label}</span> : null}
           </div>
           <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{matchTitle(match)}</h1>
+          {summary && <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{summary}</p>}
           <div className="mt-4 max-w-sm rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2.5">
             <TeamsAndScore match={match} featured />
           </div>
@@ -194,6 +203,14 @@ export default async function MatchPage({ params }: MatchPageProps) {
           </dl>
         </section>
       </header>
+
+      {records.length > 0 && (
+        <nav aria-label="Related records" className="mt-3 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200">
+          {records.map(({ href, label }) => (
+            <Link key={href} href={href} prefetch={false} className="py-2 hover:underline">{label} →</Link>
+          ))}
+        </nav>
+      )}
 
       {advanced.kind === 'recorded' ? <AdvancedMatchPerformance stats={advanced.stats} /> : null}
 

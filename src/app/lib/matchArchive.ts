@@ -14,6 +14,10 @@ export function positiveInteger(value: string | null) {
   return Number.isSafeInteger(integer) && integer > 0 ? integer : null;
 }
 
+export function validMatchId(id: number) {
+  return Number.isInteger(id) && id > 0 && id <= 2_147_483_647;
+}
+
 export function matchScope(value: string | null): MatchScope {
   return value === 'club' ? 'Club' : value === 'international' ? 'International' : 'all';
 }
@@ -43,9 +47,26 @@ export function readArchiveFilters(params: SearchParams, options: ReturnType<typ
   };
 }
 
+export type ArchiveFilters = ReturnType<typeof readArchiveFilters>;
+
+export function archiveParams({ scope, search, period, competition, page }: ArchiveFilters) {
+  const params = new URLSearchParams();
+  if (scope !== 'all') params.set('team', scope.toLowerCase());
+  if (period.kind !== 'all') params.set(period.kind, String(period.value));
+  if (competition) params.set('competition', competition);
+  if (search) params.set('q', search);
+  if (page > 1) params.set('page', String(page));
+  return params;
+}
+
+export function archiveHref(filters: ArchiveFilters) {
+  const params = archiveParams(filters);
+  return params.size ? `/matches?${params}` : '/matches';
+}
+
 export function getArchivePage(
   rows: readonly MatchLogRow[],
-  { scope, search, period, competition, page }: ReturnType<typeof readArchiveFilters>,
+  { scope, search, period, competition, page }: ArchiveFilters,
 ) {
   const query = normalizeOpponentName(search);
   const withScope = rows.filter(({ type, opponent }) => (scope === 'all' || type === scope)
@@ -68,3 +89,31 @@ export function getArchivePage(
   }
   return { page: currentPage, pageCount, total: filtered.length, offset, groups: [...groups.values()] };
 }
+
+export function getArchiveView(
+  rows: readonly MatchLogRow[],
+  query: Record<string, string | string[] | undefined>,
+) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (typeof value === 'string') params.set(key, value);
+  }
+  if (query.page !== undefined && !positiveInteger(params.get('page'))) return null;
+
+  const matches = rows.filter(({ id }) => validMatchId(id));
+  const options = {
+    all: getArchiveOptions(matches, 'all'),
+    Club: getArchiveOptions(matches, 'Club'),
+    International: getArchiveOptions(matches, 'International'),
+  };
+  const filters = readArchiveFilters(params, options[matchScope(params.get('team'))]);
+  const archive = getArchivePage(matches, filters);
+  // A clamped page is useful for in-memory views, but must not publish copies of the last page.
+  if (archive.page !== filters.page) return null;
+
+  const filtered = archiveHref({ ...filters, page: 1 }) !== '/matches';
+  const canonical = filtered ? '/matches' : archiveHref(filters);
+  return { options, filters, archive, canonical, hasMatches: matches.length > 0 };
+}
+
+export type ArchiveView = NonNullable<ReturnType<typeof getArchiveView>>;

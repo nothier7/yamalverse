@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
+import { track } from '../lib/engagement';
 async function png(svg: SVGSVGElement) {
   const markup = new XMLSerializer().serializeToString(svg);
   const src = URL.createObjectURL(new Blob([markup], {type:'image/svg+xml;charset=utf-8'}));
@@ -26,9 +27,15 @@ export default function ShareChartDialog({filename, title, text, close, children
   const dialog = useRef<HTMLDialogElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   useEffect(() => {
-    const element = dialog.current!;
+    const element = dialog.current;
+    if (!element) return;
+    const opener = document.activeElement;
     element.showModal();
-    return () => element.close();
+    track('preview');
+    return () => {
+      element.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true});
+    };
   }, []);
 
   const [image,setImage] = useState<File>();
@@ -48,6 +55,7 @@ export default function ShareChartDialog({filename, title, text, close, children
     a.href = url;
     a.download = filename;
     a.click();
+    track('download');
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
@@ -57,8 +65,10 @@ export default function ShareChartDialog({filename, title, text, close, children
     try {
       if (navigator.canShare?.({files})) {
         await navigator.share({files, title, text});
+        track('share');
       } else {
         await navigator.clipboard.write([new ClipboardItem({'image/png':image})]);
+        track('copy_image');
         setMessage('Image copied');
       }
     } catch(error) {

@@ -61,7 +61,7 @@ function ring(ctx: CanvasRenderingContext2D, card: BigGameCard, x: number, y: nu
   }
 }
 
-export async function renderBigGameCard(card: BigGameCard, format: CardFormat): Promise<File> {
+export async function renderBigGameCard(card: BigGameCard, format: CardFormat, through?: string): Promise<File> {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = CARD_HEIGHTS[format];
@@ -108,7 +108,8 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat): 
   text('Lamine Yamal', 65, titleY, 950, story ? 126 : 105, WHITE, 'left', 700);
   const subtitleY = titleY + (story ? 104 : 94);
   const count = card.appearances;
-  text(`${card.kind}  /  ${count} ${count === 1 ? 'appearance' : 'appearances'}`, 65, subtitleY, 950, 40, MUTED, 'left', 500);
+  const subtitle = [card.kind, `${count} ${count === 1 ? 'appearance' : 'appearances'}`, through].filter(Boolean).join('  /  ');
+  text(subtitle, 65, subtitleY, 950, 40, MUTED, 'left', 500);
   if (card.opponent) {
     const y = subtitleY + 60;
     if (crest) {

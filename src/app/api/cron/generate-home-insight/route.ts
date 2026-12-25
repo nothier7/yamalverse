@@ -35,7 +35,7 @@ export async function GET(request: Request) {
       angleType: generation.angleType,
       sourceCount: generation.sourceCount,
       attemptCount: generation.attemptCount,
-      revalidated: !revalidationError,
+      revalidated: revalidationError === null,
       revalidationError,
     });
   } catch (error) {

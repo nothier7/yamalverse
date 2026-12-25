@@ -38,6 +38,6 @@ export default function Share({race,score,stat,close}:ChartProps & {close:()=>vo
       </g>;
     })}
     <text x="30" y="675" fontSize="16" fill="#d8e1fc">Sources: Yamalverse · Raul Coelho’s messi-stats · RSSSF</text>
-    <text x="30" y="699" fontSize="15" fill="#bfcbe2">{score.at<race.max?'Faded lines show later games. ':''}Assist definitions can vary by source.</text>
+    <text x="30" y="699" fontSize="15" fill="#bfcbe2">{score.at<race.max?'Faded lines show later games. ':''}Assists follow Opta’s Goal Assist definition.</text>
   </ShareChartDialog>;
 }

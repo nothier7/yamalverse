@@ -74,12 +74,16 @@ export default function RootLayout({
       >
         <WebsiteSchema />
         <PersonSchema />
+        <a href="#page-content" className="sr-only focus:not-sr-only focus:fixed focus:top-1 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-white focus:p-3 focus:text-slate-950">Skip to content</a>
         <Navbar/>
-        {children}
-        <AnalyticsWrapper />
+        <div id="page-content" tabIndex={-1} className="scroll-mt-16 outline-none">{children}</div>
+        {process.env.VERCEL_ENV === 'production' && <AnalyticsWrapper />}
         <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 px-4 py-6 text-sm text-slate-300 sm:px-6">
           <p>Yamalverse · Independent fan archive</p>
           <nav aria-label="About Yamalverse" className="flex flex-wrap gap-x-5">
+            <Link href="/dribbles" className="py-2 hover:text-white hover:underline">Dribbles</Link>
+            <Link href="/motm" className="py-2 hover:text-white hover:underline">Man of the match</Link>
+            <Link href="/faqs" className="py-2 hover:text-white hover:underline">FAQs</Link>
             <Link href="/methodology" className="py-2 hover:text-white hover:underline">Sources & coverage</Link>
             <Link href="/feedback" className="py-2 hover:text-white hover:underline">Feedback</Link>
             <Link href="/support" className="py-2 font-medium text-amber-200 hover:underline">Support the site</Link>

@@ -1,6 +1,9 @@
+import { matchScope, type MatchScope } from './matchArchive.ts';
 import { readMatchRating } from './matchSummary.ts';
-import { normalizeOpponentName } from './opponents.ts';
+import { getOpponentPeriods, normalizeOpponentName, opponentSearchNames, profileForOpponent } from './opponents.ts';
+import type { ProgressionPeriod } from './progression.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
+import { SITE_ORIGIN } from './siteOrigin.ts';
 
 export type BigGameMatch = Pick<MatchLogRow,
   'id' | 'date' | 'team' | 'type' | 'opponent' | 'competition' | 'round' | 'season' | 'year'
@@ -42,16 +45,11 @@ const ORDINAL_ROUNDS = new Map([
   ['fourth round', 'Fourth round'], ['fifth round', 'Fifth round'], ['sixth round', 'Sixth round'],
 ]);
 const OPPONENT_ALIASES: Readonly<Record<string, string>> = {
-  'atletico de madrid': 'atletico madrid',
-  'atleti': 'atletico madrid',
-  'bayern munchen': 'bayern munich',
   'b dortmund': 'dortmund',
   'borussia dortmund': 'dortmund',
   'internazionale': 'inter',
   'inter milan': 'inter',
-  'paris': 'paris s-g',
-  'paris saint-germain': 'paris s-g',
-  'psg': 'paris s-g',
+  'paris': 'psg',
   'real betis': 'betis',
   'shakhtar donetsk': 'shaktar',
   'turkiye': 'turkey',
@@ -61,6 +59,8 @@ const OPPONENT_ALIASES: Readonly<Record<string, string>> = {
 
 export function rankingTeamKey(name: string) {
   const key = normalizeOpponentName(name).replace(/\./g, '');
+  const profile = profileForOpponent(key, 'Club');
+  if (profile) return normalizeOpponentName(profile.name);
   return Object.hasOwn(OPPONENT_ALIASES, key) ? OPPONENT_ALIASES[key] : key;
 }
 
@@ -102,6 +102,65 @@ export function selectBigGames(entries: readonly BigGameEntry[], view: BigGameVi
     const ranked = rank !== null && rank.rank <= threshold;
     return view === 'knockout' ? knockout !== null : view === 'ranked' ? ranked : knockout !== null || ranked;
   });
+}
+
+export type BigGameFilters = {
+  scope: MatchScope;
+  active: ProgressionPeriod;
+  query: string;
+  round: RoundFilter | undefined;
+  cutoff: RankThreshold;
+  view: BigGameView;
+};
+
+export function getBigGameSelection(entries: readonly BigGameEntry[], params: URLSearchParams) {
+  const options = getOpponentPeriods(entries.map(({ match }) => match), 'all');
+  const scope = matchScope(params.get('team'));
+  const period = params.get('period');
+  const season = scope !== 'International' && options.seasons.find((value) => period === `season:${value}`);
+  const year = scope !== 'Club' && options.years.find((value) => period === `year:${value}`);
+  const active: ProgressionPeriod = season ? { kind: 'season', value: season }
+    : year ? { kind: 'year', value: year } : { kind: 'all' };
+  const mode = params.get('view');
+  const view = mode === 'ranked' || mode === 'knockout' ? mode : 'all';
+  const cutoff = RANK_THRESHOLDS.find((rank) => String(rank) === params.get('top')) ?? 10;
+  const round = readBigGameRound(params.get('round'));
+  const query = params.get('q')?.slice(0, 80).trim() ?? '';
+  const search = normalizeOpponentName(query);
+  const searchKey = rankingTeamKey(query);
+  const filtered = entries.filter(({ match }) => {
+    if (scope !== 'all' && match.type !== scope) return false;
+    if (active.kind === 'season' && (match.type !== 'Club' || active.value !== match.season)) return false;
+    if (active.kind === 'year' && (match.type !== 'International' || active.value !== match.year)) return false;
+    return !search || (match.opponent !== null && (rankingTeamKey(match.opponent) === searchKey
+      || opponentSearchNames(match.opponent, match.type).some((name) => name.includes(search))));
+  });
+  const filters: BigGameFilters = { scope, active, query, round, cutoff, view };
+  return {
+    options, filters,
+    qualifying: selectBigGames(filtered, view, cutoff, round),
+    rankedCounts: RANK_THRESHOLDS.map((top) => ({
+      top, count: selectBigGames(filtered, 'ranked', top, round).length,
+    })),
+  };
+}
+
+export function bigGameParams({ scope, active, query, round, cutoff, view }: BigGameFilters) {
+  const params = new URLSearchParams();
+  if (scope !== 'all') params.set('team', scope.toLowerCase());
+  if (active.kind !== 'all') params.set('period', `${active.kind}:${active.value}`);
+  if (query) params.set('q', query);
+  if (round) params.set('round', round.value);
+  if (cutoff !== 10) params.set('top', String(cutoff));
+  if (view !== 'all') params.set('view', view);
+  return params;
+}
+
+export function bigGameRecordUrl(filters: BigGameFilters) {
+  const params = bigGameParams(filters);
+  params.set('utm_source', 'statcard');
+  params.set('utm_medium', 'share');
+  return `${SITE_ORIGIN}/big-games?${params}`;
 }
 
 export function summarizeBigGameRatings(matches: readonly Pick<BigGameMatch, 'rating'>[]) {

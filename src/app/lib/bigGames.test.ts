@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rankingSnapshots } from '../big-games/rankingSnapshots.ts';
-import { classifyBigGames, knockoutStage, rankForMatch, readBigGameRound, selectBigGames, summarizeBigGameRatings, type BigGameMatch } from './bigGames.ts';
+import {
+  bigGameRecordUrl, classifyBigGames, getBigGameSelection, knockoutStage, rankForMatch,
+  readBigGameRound, selectBigGames, summarizeBigGameRatings, type BigGameMatch,
+} from './bigGames.ts';
 
 function club(id: number, overrides: Partial<BigGameMatch> = {}): BigGameMatch {
   return {
@@ -38,6 +41,45 @@ test('club ranks come from the previous completed edition, with names matched to
   assert.equal(rankForMatch(club(2, { opponent: 'Bayern Munich' }), rankingSnapshots)?.rank, 3);
   assert.equal(rankForMatch(club(3, { opponent: 'Dortmund', season: '2022/23' }), rankingSnapshots)?.rank, 19);
   assert.equal(rankForMatch(club(4, { opponent: 'Paris S-G', season: '2027/28' }), rankingSnapshots), null);
+});
+
+test('UEFA ranks use the same aliases as opponent profiles without merging unrelated clubs', () => {
+  const rank = (opponent: string) => rankForMatch(club(1, { opponent }), rankingSnapshots)?.rank;
+  assert.equal(rank('Real Madrid CF'), 1);
+  assert.equal(rank('Paris Saint Germain'), 5);
+  assert.equal(rank('FC Bayern Munich'), 3);
+  assert.equal(rank('FC Bayern München'), 3);
+  assert.equal(rank('Paris FC'), undefined);
+});
+
+test('Big Games rejects incompatible periods even if both team types have both date fields', () => {
+  const entries = classifyBigGames([club(1), spain(2, { season: '2025/26' })], rankingSnapshots);
+  const select = (query: string) => getBigGameSelection(entries, new URLSearchParams(query));
+  const barca = select('team=club&period=year:2025');
+  const national = select('team=international&period=season:2025/26');
+  assert.deepEqual(barca.options, { seasons: ['2025/26'], years: [2026] });
+  assert.deepEqual(barca.filters.active, { kind: 'all' });
+  assert.deepEqual(national.filters.active, { kind: 'all' });
+  assert.deepEqual(barca.qualifying.map(({ match }) => match.id), [1]);
+  assert.deepEqual(national.qualifying.map(({ match }) => match.id), [2]);
+  assert.deepEqual(select('period=season:2025/26').qualifying.map(({ match }) => match.id), [1]);
+  assert.deepEqual(select('period=year:2026').qualifying.map(({ match }) => match.id), [2]);
+});
+
+test('opponent and cutoff apply together; a live link reopens the same full record without unrelated params', () => {
+  const entries = classifyBigGames([
+    club(1), spain(2, { round: 'Final' }), spain(3, { opponent: 'England', round: 'Final' }),
+  ], rankingSnapshots);
+  const params = new URLSearchParams('team=international&period=year:2026&q=+England+&round=finals&top=15&view=ranked&page=3&ref=private&utm_source=old');
+  const { filters, qualifying, rankedCounts } = getBigGameSelection(entries, params);
+  assert.deepEqual(qualifying.map(({ match }) => match.id), [3]);
+  assert.deepEqual(rankedCounts.map(({ count }) => count), [1, 1, 1]);
+  const link = bigGameRecordUrl(filters);
+  assert.equal(link, 'https://www.yamalverse.com/big-games?team=international&period=year%3A2026&q=England&round=finals&top=15&view=ranked&utm_source=statcard&utm_medium=share');
+  assert.deepEqual(getBigGameSelection(entries, new URL(link).searchParams).filters, filters);
+  const invalid = new URLSearchParams('view=unknown&round=test&top=0&team=other&period=year:1900');
+  assert.equal(bigGameRecordUrl(getBigGameSelection(entries, invalid).filters),
+    'https://www.yamalverse.com/big-games?utm_source=statcard&utm_medium=share');
 });
 
 test('Spain ranks preserve ties and never use future releases or stale editions across gaps', () => {

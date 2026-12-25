@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import ShareBigGames from '../../big-games/ShareBigGames';
 import { matchupCard } from '../../lib/bigGameCard';
+import { shareUrl } from '../../lib/engagement';
 import TeamCrest from '../../components/TeamCrest';
 import Overview from '../../components/RecordOverview';
 import RatingBadge from '../../components/RatingBadge';
@@ -84,7 +85,9 @@ export default function HeadToHeadView({ profile, report, summary }: {
           <ArrowLeft aria-hidden="true" className="size-4" /> All opponents
         </Link>
         {clasico ? <a href="#history-title" className="text-sm font-medium text-indigo-200 hover:underline">Match history ↓</a>
-          : <ShareBigGames card={matchupCard(profile, report)} />}
+          : <ShareBigGames card={matchupCard(profile, report)} record={latest && {
+            url: shareUrl('/opponents/' + profile.slug, new URLSearchParams()), through: latest.date,
+          }} />}
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         <div>

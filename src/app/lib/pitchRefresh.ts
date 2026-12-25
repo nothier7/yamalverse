@@ -1,6 +1,6 @@
 import { type Fixture, type Match, fixtures, loadMatch } from './pitchMatches.ts';
 import { leagues, pitchClient } from './pitchClient.ts';
-import { readArchive, readSnapshot, publish, saveArchive } from './pitchStore.ts';
+import { readArchive, publish, saveArchive } from './pitchStore.ts';
 
 const hour = 3600_000;
 export function planRefresh(existing: Match[], games: Fixture[], now: number) {
@@ -21,8 +21,9 @@ export function planRefresh(existing: Match[], games: Fixture[], now: number) {
   });
 }
 
-export async function refreshSeason(key?: string) {
-  const api = pitchClient(key);
+// Leave the rest of the 120s invocation for compression, storage and revalidation.
+export async function refreshSeason(key?: string, deadline = AbortSignal.timeout(80_000)) {
+  const api = pitchClient(key, deadline);
   const now = new Date();
   const [archive, groups] = await Promise.all([
     readArchive('2026'),
@@ -30,27 +31,40 @@ export async function refreshSeason(key?: string) {
       fixtures(await api('leagues/'+id+'/matches?season=2026%2F2027'),id))),
   ]);
   const pending = planRefresh(archive.matches, groups.flat(), now.getTime());
-  const index = new Map(archive.matches.map(g => [g.id,g]));
   if (!pending.length) {
-    const published = await readSnapshot('2026',false);
-    if (published.matches === index.size) return {updated:0, matches:index.size, remaining:0};
+    const result = await publish('2026',archive.matches,'reconcile');
+    return {...result,updated:0,remaining:0};
   }
 
+  const index = new Map(archive.matches.map(g => [g.id,g]));
   const batch = pending.slice(0,110);
   let cursor = 0;
+  let updated = 0;
+  let failed = 0;
   async function next() {
-    while (cursor < batch.length) {
+    while (cursor < batch.length && !deadline.aborted) {
       const match = batch[cursor++];
       const path = 'matches/'+match.id+'/';
-      index.set(match.id,await loadMatch(match,resource=>api(path+resource),now.toISOString()));
+      try {
+        const parsed = await loadMatch(match,resource=>api(path+resource),now.toISOString());
+        index.set(match.id,parsed);
+        updated++;
+      } catch (error) {
+        // Leave the old record (or absence) intact so planRefresh retries this fixture.
+        if (++failed === 1) {
+          console.error('Top Right fixture deferred', match.id,
+            deadline.aborted ? 'deadline' : error instanceof Error ? error.message : 'unknown');
+        }
+      }
     }
   }
   await Promise.all([next(),next(),next()]);
   const matches = Array.from(index.values()).sort((a,b)=>a.date.localeCompare(b.date));
-  if (batch.length < pending.length) {
-    await saveArchive('2026',matches);
-    return {updated:batch.length, remaining:pending.length-batch.length};
+  const remaining = pending.length - updated;
+  if (remaining) {
+    if (updated) await saveArchive('2026',matches);
+    return {updated, remaining, failed};
   }
   const result = await publish('2026',matches);
-  return {...result,updated:batch.length, remaining:pending.length-batch.length};
+  return {...result,updated,remaining};
 }

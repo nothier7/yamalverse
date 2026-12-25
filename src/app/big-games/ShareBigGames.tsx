@@ -1,16 +1,47 @@
 'use client';
 
-import { Copy, Download, Share2, X } from 'lucide-react';
+import { Copy, Download, Link2, Share2, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
+import { formatMatchDate } from '../lib/matchSummary';
+import { track } from '../lib/engagement';
 
 const FORMATS: CardFormat[] = ['Square', 'Portrait', 'Story'];
 const CONTROL = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const SECONDARY = `${CONTROL} border border-white/10 bg-white/5 hover:bg-white/10`;
 
-function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
+type LiveRecord = { url: string; through: string };
+
+function CopyLiveRecord({ url }: { url: string }) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      track('copy_link');
+      setStatus('copied');
+    } catch {
+      setStatus('manual');
+    }
+  }
+
+  return (
+    <div className="mt-2">
+      <button type="button" onClick={copyLink} className={`${SECONDARY} w-full`}>
+        <Link2 aria-hidden="true" className="size-4" /> Copy live record link
+      </button>
+      <p role="status" className="mt-1 text-center text-xs text-slate-300">
+        {status === 'copied' ? 'Link copied.' : status === 'manual' ? 'Select and copy the link below.' : 'Opens the latest stats with these filters.'}
+      </p>
+      {status === 'manual' && <input aria-label="Live record link" readOnly value={url} onFocus={(event) => event.target.select()}
+        className="mt-2 min-h-11 w-full rounded-lg border border-white/20 px-2 text-sm" />}
+    </div>
+  );
+}
+
+function Preview({ card, format, through }: { card: BigGameCard; format: CardFormat; through?: string }) {
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState('');
@@ -21,7 +52,7 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
     async function prepare() {
       const { renderBigGameCard } = await import('./renderBigGameCard');
       if (!active) return;
-      const file = await renderBigGameCard(card, format);
+      const file = await renderBigGameCard(card, format, through);
       if (!active) return;
       url = URL.createObjectURL(file);
       setImage({ file, url });
@@ -33,7 +64,7 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [card, format]);
+  }, [card, format, through]);
 
   if (!image) {
     return (
@@ -53,8 +84,10 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
     try {
       if (action === 'share') {
         await navigator.share({ files: [file] });
+        track('share');
       } else {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
+        track('copy_image');
         setStatus('Image copied.');
       }
     } catch (error) {
@@ -66,14 +99,14 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
   return (
     <>
       <Image src={url} unoptimized width={1080} height={CARD_HEIGHTS[format]}
-        alt={[`Lamine Yamal · ${card.context}`, card.opponent, card.criteria, `Appearances: ${card.appearances}`,
+        alt={[`Lamine Yamal · ${card.context}`, card.opponent, card.criteria, through, `Appearances: ${card.appearances}`,
           `Goals: ${card.goals ?? 'unknown'}`, `Assists: ${card.assists ?? 'unknown'}`,
           `G+A per 90: ${card.per90?.toFixed(2) ?? 'unknown'}`,
           `Average rating: ${card.average?.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? 'unrated'}`].filter(Boolean).join(' · ')}
         className="mx-auto max-h-[min(52dvh,520px)] w-auto max-w-full rounded-lg object-contain" />
       <p role="status" className="my-2 text-center text-xs text-slate-300">{status || `PNG · 1080 × ${CARD_HEIGHTS[format]}`}</p>
       <div className="flex flex-wrap gap-2">
-        <a href={url} download={file.name} className={`${CONTROL} grow bg-indigo-500 text-white hover:bg-indigo-600`}>
+        <a href={url} download={file.name} onClick={() => track('download')} className={`${CONTROL} grow bg-indigo-500 text-white hover:bg-indigo-600`}>
           <Download aria-hidden="true" className="size-4" /> Download
         </a>
         {canCopy && <button type="button" onClick={() => send('copy')} className={`${SECONDARY} grow`}>
@@ -88,7 +121,7 @@ function Preview({ card, format }: { card: BigGameCard; format: CardFormat }) {
   );
 }
 
-export default function ShareBigGames({ card }: { card: BigGameCard }) {
+export default function ShareBigGames({ card, record }: { card: BigGameCard; record?: LiveRecord }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [open, setOpen] = useState(false);
@@ -104,7 +137,7 @@ export default function ShareBigGames({ card }: { card: BigGameCard }) {
   return (
     <>
       <button type="button" aria-haspopup="dialog" className={`${SECONDARY} px-3 text-white`}
-        onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
+        onClick={() => { dialog.current?.showModal(); setOpen(true); track('preview'); }}>
         <Share2 aria-hidden="true" className="size-4" /> Share
       </button>
       <dialog ref={dialog} aria-labelledby={title} onClose={() => setOpen(false)}
@@ -115,6 +148,7 @@ export default function ShareBigGames({ card }: { card: BigGameCard }) {
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
+        {open && record && <CopyLiveRecord url={record.url} />}
         <div role="group" aria-label="Image format" className="mt-2 mb-4 grid grid-cols-3 rounded-xl bg-white/5 p-1">
           {FORMATS.map((size) => (
             <button type="button" key={size} aria-pressed={format === size} onClick={() => setFormat(size)}
@@ -123,7 +157,8 @@ export default function ShareBigGames({ card }: { card: BigGameCard }) {
             </button>
           ))}
         </div>
-        {open && <Preview key={format} card={card} format={format} />}
+        {open && <Preview key={format} card={card} format={format}
+          through={record && `Through ${formatMatchDate(record.through, 'full')}`} />}
       </dialog>
     </>
   );

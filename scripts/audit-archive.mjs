@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { archiveHealth } from '../src/app/lib/archiveHealth.ts';
+import { competitionKey } from '../src/app/lib/competitionKey.ts';
 import { ratingSource } from '../src/app/lib/ratingSource.mjs';
 import { readMatchAdvancedStats } from '../src/app/lib/matchAdvancedStats.ts';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -14,7 +15,41 @@ for (let start = 0; ; start += 500) {
   if (data.length < 500 || rows.length > count) throw new Error('Archive missing or changed during pagination');
 }
 const { latest, issues, ...coverage } = archiveHealth(rows);
+// Fixed windows: future appearances must not change the reviewed historical totals.
+// Opta Analyst club and senior national-team career tables, plus the friendly logs
+// linked in docs/production-readiness.md. Never overwrite a discrepancy here.
+const reviewed = rows.filter(row => row.date <= '2026-12-02');
+for (const [team, competition, games, assists] of [
+  ['Barcelona','La Liga',116,40],
+  ['Barcelona','Champions Lg',37,13],
+  ['Barcelona','Copa del Rey',11,7],
+  ['Barcelona','Supercopa de Espana',6,0],
+  ['Spain','UEFA Euro Qualifying',4,0],
+  ['Spain','UEFA Euro',7,4],
+  ['Spain','UEFA Nations League',12,3],
+  ['Spain','WCQ',2,3],
+  ['Spain','FIFA World Cup',8,0],
+  ['Spain','Friendlies (M)',5,3],
+]) {
+  const matches = reviewed.filter(row => row.team === team && competitionKey(row.competition) === competition);
+  const recorded = matches.reduce((total, row) => total + row.assists, 0);
+  if (matches.length !== games || matches.some(row => row.assists == null) || recorded !== assists) {
+    issues.push({ team, competition, reason: 'Review Opta assist baseline through 2026-12-02',
+      expected: { games, assists }, actual: { games: matches.length, assists: recorded } });
+  }
+}
 const byId = new Map(rows.map(r => [r.id, r]));
+// UEFA's full-time reports explicitly book Yamal, not another player in the XI.
+for (const [id, date, opponent, report] of [
+  [274, '2025-12-09', 'Frankfurt', '2045995'], // 56'
+  [284, '2026-01-28', 'FC Copenhagen', '2046033'], // 38'
+]) {
+  const row = byId.get(id);
+  if (row?.date !== date || row.team !== 'Barcelona' || row.competition !== 'Champions Lg'
+      || row.opponent !== opponent || row.yellow_cards !== 1) {
+    issues.push({ id, reason: 'Review UEFA yellow card', source: `https://www.uefa.com/newsfiles/UCL/2026/${report}_FR.pdf` });
+  }
+}
 const directory = new URL('./backfills/', import.meta.url);
 const unavailable = new Set();
 for (const name of readdirSync(directory).filter(name => /^(sofascore-ratings|advanced)-.*\.json$/.test(name))) {

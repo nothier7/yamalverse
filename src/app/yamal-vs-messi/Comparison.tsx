@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { shareUrl, track } from '../lib/engagement';
 import dynamic from 'next/dynamic';
 import { Check, ChevronLeft, ChevronRight, ImageDown, Link2 } from 'lucide-react';
 import { ageLabel, birthday, buildRace, compareAt, per90, selectionQuery,
@@ -73,7 +74,10 @@ export default function Comparison({yamal,messi,initial}:{yamal:Game[]; messi:Ga
   // Keep the chart responsive without flooding browser history during a drag.
   useEffect(()=>{
     if(choice===initial) return;
-    const timer=window.setTimeout(()=>window.history.replaceState(null,'','?'+selectionQuery(choice)),120);
+    const timer=window.setTimeout(()=>{
+      window.history.replaceState(null,'','?'+selectionQuery(choice));
+      track('compare');
+    }, 180);
     return ()=>window.clearTimeout(timer);
   },[choice,initial]);
   function change(next:Partial<Selection>) {
@@ -87,7 +91,8 @@ export default function Comparison({yamal,messi,initial}:{yamal:Game[]; messi:Ga
     const url=new URL(window.location.href);
     url.search=selectionQuery({...choice,at}).toString();
     try {
-      await navigator.clipboard.writeText(url.href);
+      await navigator.clipboard.writeText(shareUrl(url.pathname, url.searchParams));
+      track('copy_link');
       setCopy('Copied');
     } catch {
       window.history.replaceState(null,'',url.href);
@@ -177,7 +182,7 @@ export default function Comparison({yamal,messi,initial}:{yamal:Game[]; messi:Ga
       </div>
     </section>
     <p className="mt-3 text-xs leading-5 text-slate-300">{age?'Same age includes matches played on the cutoff date.':'Same games compares appearances, not minutes played.'} {at<race.max?'Faded lines show later games. ':''}
-      {race.limited?'Limited to the available Messi archive. ':''}Assist definitions can vary by source.</p>
+      {race.limited?'Limited to the available Messi archive. ':''}<Link href="/methodology#assists" className="underline">Assists follow Opta’s definition.</Link></p>
     <section className="mt-8">
       <h2 className="text-xl font-semibold">Career milestones</h2>
       <p className="my-2 text-sm text-slate-300">{teams[team]} · Through the selected cutoff</p>

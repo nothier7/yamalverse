@@ -16,7 +16,13 @@ jobs:
       - name: Generate and publish the latest insight
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: >-
-          curl --fail-with-body --silent --show-error
-          --header "Authorization: Bearer ${CRON_SECRET}"
-          https://www.yamalverse.com/api/cron/generate-home-insight
+        shell: bash
+        run: |
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            https://www.yamalverse.com/api/cron/generate-home-insight |
+            jq --slurp --exit-status '
+              if length != 1 or .[0].ok != true then error("Insight generation failed")
+              elif .[0].revalidated != true then error("Insight stored; homepage revalidation failed")
+              else .[0] | {insightId, generatedAt, angleType, sourceCount, attemptCount, revalidated}
+              end'

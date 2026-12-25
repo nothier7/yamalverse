@@ -61,6 +61,18 @@ export default async function MethodologyPage() {
         </> : <p>There are no logged appearances yet.</p>}
       </section>
       <div className="divide-y divide-white/15">
+        <section id="assists" className="scroll-mt-16 py-5">
+          <h2 className="text-lg font-semibold text-white">What counts as an assist?</h2>
+          <p className="my-2 text-sm leading-6 text-slate-300 sm:text-base">
+            We use <a className="text-indigo-200 underline" href="https://www.statsperform.com/opta-event-definitions/">Opta’s Goal Assist definition</a> for both players.
+            The scorer’s teammate gets credit for the final touch that sets up the goal. A deflection counts only if the ball was already going to the scorer.
+          </p>
+          <p className="text-sm leading-6 text-slate-300 sm:text-base">
+            No credit for winning a penalty or free kick, forcing an own goal, rebounds from a shot, or the pass before the assist.
+            Direct free kicks, direct corners and penalties scored by the taker have no assist. A penalty passed to a teammate who scores can qualify.
+            This is the counting rule, not a claim that Opta supplies every match record.
+          </p>
+        </section>
         {notes.map(([heading, body, href, label]) => (
           <section className="py-5" key={heading}>
             <h2 className="text-lg font-semibold text-white">{heading}</h2>

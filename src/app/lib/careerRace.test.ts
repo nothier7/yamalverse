@@ -59,6 +59,15 @@ test('missing input is not a zero and does not hide unrelated stats',()=>{
   assert.equal(per90(2,45),4);
 });
 
+test('Messi totals exclude fantasy assists even in games with another qualifying pass',()=>{
+  const assists = (date:string)=>messiArchive.find(m=>m.date===date)?.assists;
+  assert.equal(assists('2005-09-14'),0); // Werder Bremen: penalty won.
+  assert.equal(assists('2008-05-11'),0); // Mallorca: redirected to Henry.
+  assert.equal(assists('2008-06-04'),1); // Mexico: Agüero only, not Rodríguez.
+  assert.equal(messiArchive.slice(0,208).reduce((sum,m)=>sum+m.assists,0),49);
+  assert.equal(messiArchive.reduce((sum,m)=>sum+m.assists,0),106);
+});
+
 test('shared selection round-trips, invalid filters revert to the default',()=>{
   const choice=readSelection(new URLSearchParams('mode=games&at=100&team=club&stat=goals'));
   assert.deepEqual(choice,{mode:'games',at:100,team:'club',stat:'goals'});

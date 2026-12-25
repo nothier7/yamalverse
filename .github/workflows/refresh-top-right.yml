@@ -12,7 +12,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - name: Refresh completed matches and recheck recent corrections
         env:
@@ -20,15 +20,21 @@ jobs:
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
         run: |
           node --input-type=module <<'NODE'
+          import { setTimeout as wait } from 'node:timers/promises';
           const { CRON_SECRET, PITCHAPI_KEY } = process.env;
           if (!CRON_SECRET || !PITCHAPI_KEY) throw Error('Missing refresh credentials');
-          const result = await fetch('https://www.yamalverse.com/api/cron/refresh-top-right', {
-            method: 'POST', redirect: 'error', signal: AbortSignal.timeout(140000),
-            headers: { Authorization: 'Bearer ' + CRON_SECRET },
-            body: PITCHAPI_KEY
-          });
-          if (!result.ok) throw Error('Refresh HTTP ' + result.status);
-          const { ok, updated, matches, remaining } = await result.json();
-          if (!ok) throw Error('Refresh failed');
-          console.log({ updated, matches, remaining });
+          for (let pass = 1; pass <= 3; pass++) {
+            const result = await fetch('https://www.yamalverse.com/api/cron/refresh-top-right', {
+              method: 'POST', redirect: 'error', signal: AbortSignal.timeout(140000),
+              headers: { Authorization: 'Bearer ' + CRON_SECRET },
+              body: PITCHAPI_KEY
+            });
+            if (!result.ok && result.status !== 503) throw Error('Refresh HTTP ' + result.status);
+            const { ok, updated, matches, remaining, failed } = await result.json();
+            console.log({ pass, updated, matches, remaining, failed });
+            if (result.status === 200 && ok === true && remaining === 0) break;
+            if (!Number.isSafeInteger(remaining) || remaining < 1) throw Error('Refresh failed');
+            if (pass === 3) throw Error('Refresh incomplete: ' + remaining + ' fixtures pending');
+            if (failed || !updated) await wait(10000);
+          }
           NODE

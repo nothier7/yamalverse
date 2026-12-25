@@ -14,6 +14,7 @@ const STATS_LINKS = [
   { label: 'Top Right Lamine', href: '/top-right-lamine' },
   { label: 'Yamal vs Messi', href: '/yamal-vs-messi' },
   { label: 'Progression', href: '/progression' },
+  { label: 'Season archive', href: '/seasons' },
   { label: 'Opponents', href: '/opponents' },
   { label: 'Big Games', href: '/big-games' },
   { label: 'Finals', href: '/finals' },

@@ -24,6 +24,6 @@ export async function getLatestHomeInsight(): Promise<HomeInsightViewModel | nul
 
   return {
     ...data,
-    isStale: new Date(data.expires_at).getTime() < Date.now(),
+    isStale: !(Date.parse(data.expires_at) > Date.now()),
   };
 }

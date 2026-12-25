@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getArchiveOptions, getArchivePage, matchScope, readArchiveFilters } from './matchArchive.ts';
+import { archiveHref, getArchiveOptions, getArchivePage, getArchiveView, matchScope, readArchiveFilters } from './matchArchive.ts';
+import { archivePaths, performanceLine, relatedRecords } from './matchArchiveContext.ts';
 import { getMatchOutcome, readMatchScore } from './matchSummary.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
@@ -58,4 +59,61 @@ test('keeps the stored win when the numeric score is tied after extra time', () 
   const row = match(1, { result_score: '2-2', result_outcome: 'W' });
   assert.deepEqual(readMatchScore(row.result_score), { teamScore: 2, opponentScore: 2 });
   assert.equal(getMatchOutcome(row.result_outcome)?.label, 'Win');
+});
+
+test('links unfiltered pages to their own canonical URLs and walks every valid ID once', () => {
+  const rows = Array.from({ length: 41 }, (_, index) => match(index + 1));
+  rows.push(match(0), match(-1), match(2.5), match(2_147_483_648));
+  const ids = [];
+  for (const page of [1, 2, 3]) {
+    const view = getArchiveView(rows, { page: String(page), utm_source: 'example' });
+    assert.ok(view);
+    assert.equal(view.canonical, page === 1 ? '/matches' : `/matches?page=${page}`);
+    assert.equal(view.archive.pageCount, 3);
+    ids.push(...view.archive.groups.flatMap(({ matches }) => matches.map(({ id }) => id)));
+  }
+  assert.deepEqual(ids, Array.from({ length: 41 }, (_, i) => 41 - i));
+  for (const page of ['', '0', '-1', '2.5', 'NaN', '4', ['2', '3']]) {
+    assert.equal(getArchiveView(rows, { page }), null);
+  }
+});
+
+test('retains valid search filters across pages but canonicalizes filtered pages to the archive', () => {
+  const rows = Array.from({ length: 21 }, (_, index) => match(index + 1));
+  const view = getArchiveView(rows, {
+    page: '2', team: 'club', q: 'Real Betis', season: '2026/27', competition: 'La Liga',
+  });
+  assert.ok(view);
+  assert.equal(view.canonical, '/matches');
+  assert.equal(archiveHref({ ...view.filters, page: 1 }), '/matches?team=club&season=2026%2F27&competition=La+Liga&q=Real+Betis');
+  assert.equal(view.archive.groups[0].matches[0].id, 1);
+  assert.equal(getArchiveView(rows, { q: 'France', page: '2' }), null);
+  assert.equal(getArchiveView(rows, { q: 'France' })?.archive.total, 0);
+});
+
+test('drops a stale period and competition from another team without losing the opponent search', () => {
+  const rows = [match(1), match(2, { team: 'Spain', type: 'International', season: null, competition: 'UEFA Euro', opponent: 'France' })];
+  const view = getArchiveView(rows, { team: 'international', q: 'France', season: '2026/27', competition: 'La Liga' });
+  assert.ok(view);
+  assert.equal(view.archive.total, 1);
+  assert.equal(archiveHref(view.filters), '/matches?team=international&q=France');
+});
+
+test('sitemap uses only distinct real match IDs and links to their team periods', () => {
+  const club = match(25, { opponent: 'Real Madrid', competition: 'Champions Lg', round: 'Final' });
+  const spain = match(44, { team: 'Spain', type: 'International', opponent: 'France', competition: 'UEFA Nations League' });
+  assert.deepEqual(archivePaths([club, spain, club, match(0), match(2_147_483_648)]).sort(),
+    ['/matches/25', '/matches/44', '/seasons/2026-27', '/seasons/spain-2026']);
+  assert.deepEqual(relatedRecords(club).map(link => link.href),
+    ['/seasons/2026-27', '/opponents/real-madrid', '/champions-league', '/finals']);
+  assert.deepEqual(relatedRecords(spain).map(link => link.href),
+    ['/seasons/spain-2026', '/opponents/france', '/nations-league']);
+  assert.ok(relatedRecords(match(1, { opponent: 'A & B' })).some(link => link.href === '/matches?q=A+%26+B'));
+});
+
+test('match summaries respect missing scoring data and the team-first score', () => {
+  assert.match(performanceLine(match(1, { goals: 1 })) ?? '', /1 of 2 goals for Barcelona/);
+  assert.match(performanceLine(match(1)) ?? '', /without a goal or an assist/);
+  assert.equal(performanceLine(match(1, { goals: null })), 'Lamine Yamal played 90 minutes for Barcelona.');
+  assert.equal(performanceLine(match(1, { minutes: null, assists: null })), null);
 });

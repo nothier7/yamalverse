@@ -9,22 +9,24 @@ const SEARCH_URL = 'https://www.fifa.com/world-cup/spain-argentina-final';
 const UNGROUNDED_URL = 'https://www.fcbarcelona.com/news/guessed-article';
 
 function insight(sourceUrl: string) {
-  const claim = 'Spain beat Argentina 1-0 to win the 2026 FIFA World Cup.';
+  const headline = 'Yamal becomes a world champion with Spain';
+  const summary = 'Spain beat Argentina 1-0 to win the 2026 FIFA World Cup.';
+  const bullets = [
+    'Ferran Torres scored the extra-time winner in New Jersey.',
+    'Yamal became one of the youngest World Cup final winners.',
+  ];
 
   return {
     angle_type: 'recent_match',
-    headline: 'Yamal becomes a world champion with Spain',
-    summary: claim,
-    bullets: [
-      'Ferran Torres scored the extra-time winner in New Jersey.',
-      'Yamal became one of the youngest World Cup final winners.',
-    ],
+    headline,
+    summary,
+    bullets,
     sources: [{
       title: 'Spain 1-0 Argentina: final report',
       url: sourceUrl,
       source: 'FIFA',
     }],
-    evidence: [{ claim, source_urls: [sourceUrl] }],
+    evidence: [headline, summary, ...bullets].map((claim) => ({ claim, source_urls: [sourceUrl] })),
     match_facts: [{
       team: 'Spain',
       opponent: 'Argentina',

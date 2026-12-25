@@ -29,7 +29,7 @@ export default function HomeClient({
   const recentError = recentMatches === null ? 'Could not load the latest match.' : null;
 
   return (
-    <div className="relative z-10 flex flex-col gap-10 px-4 pt-6 pb-14 text-white sm:gap-14 sm:px-6 sm:pt-10 lg:px-12">
+    <main className="relative z-10 flex flex-col gap-10 px-4 pt-6 pb-14 text-white sm:gap-14 sm:px-6 sm:pt-10 lg:px-12">
       <div className="mx-auto grid w-full max-w-6xl gap-6">
         <header className="grid gap-4 rounded-2xl border border-white/10 bg-[#111635] p-4
           sm:gap-6 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(17rem,2fr)] md:items-center
@@ -50,6 +50,10 @@ export default function HomeClient({
 
         <SeasonSnapshot periods={snapshots} />
         <nav aria-label="Discover match records" className="flex flex-wrap items-center gap-x-6 text-sm font-medium text-indigo-200">
+          <Link href="/seasons" className="py-2 hover:underline">By season</Link>
+          <Link href="/records#milestone-countdown" className="py-2 hover:underline">Next milestones</Link>
+          <Link href="/yamal-vs-messi" className="py-2 hover:underline">Yamal vs Messi</Link>
+          <Link href="/top-right-lamine" className="py-2 hover:underline">Top Right Lamine</Link>
           <Link href="/insights" className="py-2 hover:underline">Yamalverse Insights →</Link>
           <Link href="/competitions" className="py-2 hover:underline">Competitions</Link>
           <Link href="/finals" className="py-2 hover:underline">Finals</Link>
@@ -73,7 +77,7 @@ export default function HomeClient({
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <RecentFormSection matches={recentMatches?.slice(1) ?? []} loading={false} error={recentError} />
-          <AIInsightCard insight={initialHomeInsight} />
+          <AIInsightCard insight={initialHomeInsight} recent={recentMatches ?? []} />
         </div>
       </div>
 
@@ -138,6 +142,6 @@ export default function HomeClient({
           </Link>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
 import supabase from '../supabaseClient';
+import type { MatchLogRow } from './getMatchLog';
 import type { RecentMatchRow } from './getRecentMatches';
 
 type MatchCountField = 'blocks' | 'interceptions' | 'npxg' | 'pass_completion_pct' | 'passes_attempted'
@@ -9,6 +10,7 @@ type MatchCountField = 'blocks' | 'interceptions' | 'npxg' | 'pass_completion_pc
   | 'take_ons_attempted' | 'take_ons_successful' | 'touches' | 'xa' | 'xg';
 
 export type MatchDetail = RecentMatchRow
+  & Pick<MatchLogRow, 'type' | 'season' | 'year'>
   & Record<MatchCountField, number | null>
   & Partial<Omit<MatchAdvancedStats, 'advanced_stats_source_url'>>
   & { advanced_stats_source_url?: string | null }

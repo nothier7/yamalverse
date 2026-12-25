@@ -1,0 +1,67 @@
+[
+  {
+    "id": 215,
+    "date": "2024-12-11",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "3-2",
+    "source": "https://www.sofascore.com/football/match/barcelona-borussia-dortmund/ydbsrgb#id:12764146",
+    "quotedBy": [
+      {
+        "name": "Força Barça",
+        "url": "https://www.forcabarca.sk/bleskovka/3434/barcelona-vyhrala-nad-borussiou"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "crosses_completed": 1,
+      "crosses_attempted": 3,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 233,
+    "date": "2025-03-16",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "4-2",
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:12437550",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/124899-kto-zostal-wybrany-mvp-meczu-atletico-barcelona.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 246,
+    "date": "2025-04-30",
+    "team": "Barcelona",
+    "opponent": "Inter",
+    "competition": "Champions Lg",
+    "score": "3-3",
+    "source": "https://www.sofascore.com/football/match/wqf3-wqf4/Xdbsrgb#id:13513414",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/126048-kto-zostal-wybrany-mvp-meczu-barcelona-inter-mediolan.html"
+      },
+      {
+        "name": "Trivela",
+        "url": "https://trivela.com.br/europa/champions-league/yamal-barcelona-internazionale-impressiona-mundo-messi/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "crosses_completed": 1,
+      "crosses_attempted": 10,
+      "fouls_drawn": 2
+    }
+  }
+]

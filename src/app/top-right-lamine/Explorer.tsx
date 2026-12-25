@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { shareUrl, track } from '../lib/engagement';
 import { Check, ChevronDown, ChartScatter, ImageDown, Link2, Pin, Radar as RadarIcon, Search, X } from 'lucide-react';
 import {
   comparePlayers, competitions, floors, inGroup, radarProfile, readView, seasons, viewQuery, yamalId,
@@ -31,7 +32,11 @@ function Choice({label,value,items,onChange}: {
 export default function Explorer({snapshot, initialView}: {snapshot: Snapshot; initialView: View}) {
   const { players, cutoff } = snapshot;
   const router = useRouter();
-  const [view,setView] = useState(initialView);
+  const search = useSearchParams();
+  const view = useMemo(() => {
+    const live = readView(new URLSearchParams(search.toString()));
+    return live.season === initialView.season && live.league === initialView.league ? live : initialView;
+  }, [search, initialView]);
   const [hover,setHover] = useState<Point>();
   const [query,setQuery] = useState('');
   const [order,setOrder] = useState<'both'|'x'|'y'>('both');
@@ -61,13 +66,13 @@ export default function Explorer({snapshot, initialView}: {snapshot: Snapshot; i
   }, []);
 
   function update(patch: Partial<View>) {
+    track('compare');
     const next = {...view,...patch};
     if (next.season !== view.season || next.league !== view.league) {
       start(() => router.push('/top-right-lamine?' + viewQuery(next),{scroll:false}));
       return;
     }
     if (!players.some(p=>p.id === next.pin && inGroup(p,next))) next.pin = null;
-    setView(next);
     setHover(undefined);
     setVisible(25);
     setCopy(undefined);
@@ -83,7 +88,8 @@ export default function Explorer({snapshot, initialView}: {snapshot: Snapshot; i
   }
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(window.location.origin+'/top-right-lamine?'+viewQuery(view));
+      await navigator.clipboard.writeText(shareUrl('/top-right-lamine', viewQuery(view)));
+      track('copy_link');
       setCopy('ok');
     } catch { setCopy('failed'); }
   }

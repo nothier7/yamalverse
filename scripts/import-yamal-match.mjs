@@ -29,6 +29,14 @@ const opponentAliases = new Map([
   ['levante ud', 'Levante'],
   ['borussia dortmund', 'Dortmund'],
   ['paris saint-germain', 'Paris S-G'],
+  ['paris saint germain', 'Paris S-G'],
+  ['psg', 'Paris S-G'],
+  ['real madrid cf', 'Real Madrid'],
+  ['fc bayern munchen', 'Bayern Munich'],
+  ['fc bayern munich', 'Bayern Munich'],
+  ['bayern munchen', 'Bayern Munich'],
+  ['atletico de madrid', 'Atletico Madrid'],
+  ['atleti', 'Atletico Madrid'],
   ['inter milan', 'Inter'],
 ]);
 
@@ -82,6 +90,7 @@ function parseMatch(input) {
   const seasonStart = Number(season.slice(0, 4));
   requireValue(
     [seasonStart, seasonStart + 1].includes(year)
+      && (team !== 'Barcelona' || seasonStart === (matchDay.getUTCMonth() < 6 ? year - 1 : year))
       && season.slice(-2) === String(seasonStart + 1).slice(-2),
     'Invalid season for the match date',
   );
@@ -100,6 +109,9 @@ function parseMatch(input) {
   }
   const attempts = readNumber(input.take_ons_attempted, 'dribble attempts');
   const goals = readNumber(input.goals, 'goals', { max: teamGoals });
+  // Existing match jobs send the standard assist count without a definition tag.
+  requireValue(input.assistDefinition === undefined || input.assistDefinition === 'opta',
+    'Only Opta goal assists are supported. Review the scoring events before importing.');
   const position = readText(input.position, 'position').split(',').map(value => value.trim().toUpperCase());
   requireValue(position.every(value => positions.has(value)), 'Expected an existing position code, such as RW');
   const match = {
@@ -168,7 +180,7 @@ async function saveMatch(match) {
 
   async function findMatch() {
     const rows = await request('GET', {
-      select: 'id,date,team,opponent,competition,result_score,result_outcome,minutes,goals,assists,take_ons_successful,take_ons_attempted,rating',
+      select: ['id', ...Object.keys(match)].join(','),
       team: `eq.${match.team}`,
       date: `eq.${match.date}`,
     });
@@ -180,11 +192,14 @@ async function saveMatch(match) {
         && row.competition === match.competition,
       'Conflicting match row for this team and date. Review it before importing.',
     );
-    const keys = ['result_outcome', 'goals', 'assists', 'minutes', 'take_ons_attempted', 'take_ons_successful'];
-    requireValue(row.result_score?.replace('–', '-') === match.result_score &&
-      keys.every(field => row[field] === match[field]) &&
-      (match.rating === null || Number(row.rating) === match.rating),
-      'Existing match statistics differ. Review the fixture before retrying.');
+    const changed = Object.entries(match).filter(([field, value]) => {
+      if (field === 'opponent' || value === null) return false;
+      if (field === 'result_score') return row[field]?.replace('–', '-') !== value;
+      if (typeof value === 'number') return row[field] == null || Number(row[field]) !== value;
+      return row[field] !== value;
+    }).map(([field]) => field);
+    requireValue(!changed.length,
+      'Existing match statistics differ: ' + changed.join(', ') + '. Review the fixture before retrying.');
     return row;
   }
 

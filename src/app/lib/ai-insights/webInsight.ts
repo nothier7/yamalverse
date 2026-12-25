@@ -62,11 +62,6 @@ export type ValidatedWebInsight = {
   sources: AIInsightSource[];
 };
 
-type OpenAIContent = {
-  text?: unknown;
-  annotations?: unknown;
-};
-
 type OpenAIOutputItem = {
   type?: unknown;
   status?: unknown;
@@ -156,6 +151,10 @@ function parseSearchSource(value: unknown): SearchSource | null {
   };
 }
 
+function isCompletedSearch(item: OpenAIOutputItem): boolean {
+  return item.type === 'web_search_call' && item.status === 'completed';
+}
+
 function collectSearchSources(items: OpenAIOutputItem[]): Map<string, SearchSource> {
   const sources = new Map<string, SearchSource>();
 
@@ -173,14 +172,13 @@ function collectSearchSources(items: OpenAIOutputItem[]): Map<string, SearchSour
   };
 
   for (const item of items) {
-    if (isRecord(item.action) && Array.isArray(item.action.sources)) {
+    if (isCompletedSearch(item) && isRecord(item.action) && Array.isArray(item.action.sources)) {
       item.action.sources.forEach(addSource);
     }
 
-    if (!Array.isArray(item.content)) continue;
-    for (const rawContent of item.content) {
-      const content = rawContent as OpenAIContent;
-      if (!Array.isArray(content.annotations)) continue;
+    if (item.type !== 'message' || !Array.isArray(item.content)) continue;
+    for (const content of item.content) {
+      if (!isRecord(content) || !Array.isArray(content.annotations)) continue;
       for (const annotation of content.annotations) {
         if (isRecord(annotation) && annotation.type === 'url_citation') addSource(annotation);
       }
@@ -223,6 +221,10 @@ function parseEvidenceClaim(value: unknown): EvidenceClaim | null {
   return { claim, source_urls: sourceUrls };
 }
 
+function isScore(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
 function parseMatchFact(value: unknown): MatchFact | null {
   if (!isRecord(value)) return null;
   const team = stringValue(value.team);
@@ -233,9 +235,9 @@ function parseMatchFact(value: unknown): MatchFact | null {
   if (
     !team
     || !opponent
-    || !Number.isInteger(value.team_score)
-    || !Number.isInteger(value.opponent_score)
-    || !['win', 'draw', 'loss'].includes(String(outcome))
+    || !isScore(value.team_score)
+    || !isScore(value.opponent_score)
+    || (outcome !== 'win' && outcome !== 'draw' && outcome !== 'loss')
     || !sourceUrls?.length
   ) {
     return null;
@@ -244,9 +246,9 @@ function parseMatchFact(value: unknown): MatchFact | null {
   return {
     team,
     opponent,
-    team_score: Number(value.team_score),
-    opponent_score: Number(value.opponent_score),
-    outcome: outcome as MatchFact['outcome'],
+    team_score: value.team_score,
+    opponent_score: value.opponent_score,
+    outcome,
     source_urls: sourceUrls,
   };
 }
@@ -319,20 +321,50 @@ function normalizeClaimText(value: string): string {
     .toLowerCase();
 }
 
-function isClaimCoveredByCopy(claim: string, normalizedCopy: string): boolean {
-  const normalizedClaim = normalizeClaimText(claim);
-  if (normalizedCopy.includes(normalizedClaim)) return true;
+function supportsSentence(claim: string, sentence: string): boolean {
+  if (!claim || !sentence) return false;
+  if (claim === sentence) return true;
 
-  const claimTokens = new Set(normalizedClaim.split(' ').filter((token) => token.length > 2));
-  if (claimTokens.size < 4) return false;
-
-  const copyTokens = new Set(normalizedCopy.split(' '));
-  let coveredTokens = 0;
-  for (const token of claimTokens) {
-    if (copyTokens.has(token)) coveredTokens += 1;
+  // Allow a shortened detail, never new figures, changed polarity or a longer story.
+  if (sentence.length >= claim.length) return false;
+  const qualifiers = /\b(?:\d+|no|not|never|without|may|might|could|if)\b/g;
+  if (claim.match(qualifiers)?.join(' ') !== sentence.match(qualifiers)?.join(' ')) return false;
+  const claimTokens = new Set(claim.split(' '));
+  const copyTokens = new Set(sentence.split(' '));
+  let shared = 0;
+  for (const token of copyTokens) {
+    if (claimTokens.has(token)) {
+      if (token.length > 2) shared += 1;
+    } else if (!/^(?:a|an|are|back|for|in|is|of|the|time|to)$/.test(token)) {
+      return false;
+    }
   }
+  return shared >= 6;
+}
 
-  return coveredTokens >= 6 && coveredTokens / claimTokens.size >= 0.5;
+function validateEvidence(items: string[], evidence: EvidenceClaim[]): void {
+  const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).map(normalizeClaimText);
+  const published = items.flatMap(sentences);
+  const claims = evidence.flatMap(({ claim }) => sentences(claim));
+  for (const claim of claims) {
+    if (!published.some((sentence) => supportsSentence(claim, sentence))) {
+      fail('editorial', 'OpenAI evidence claim was not present in the published copy.');
+    }
+  }
+  for (const sentence of published) {
+    if (!claims.some((claim) => supportsSentence(claim, sentence))) {
+      fail('editorial', 'OpenAI published copy was not supported by evidence.');
+    }
+  }
+}
+
+function validateScores(text: string, facts: MatchFact[]): void {
+  const copy = text.replace(/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2})\b/g, '');
+  for (const [, team, opponent] of copy.matchAll(/\b(\d{1,2})\s*[-‐‑‒–—−:]\s*(\d{1,2})\b/g)) {
+    if (!facts.some((fact) => fact.team_score === Number(team) && fact.opponent_score === Number(opponent))) {
+      fail('match_safety', 'OpenAI score did not agree with the normalized match facts.');
+    }
+  }
 }
 
 function hasContradictoryOutcome(copy: string, fact: MatchFact): boolean {
@@ -355,20 +387,14 @@ function validateEditorialCopy(insight: GeneratedWebInsight): void {
     fail('editorial', 'OpenAI response exceeded bullet length limits.');
   }
 
-  const copy = [insight.headline, insight.summary, ...insight.bullets].join(' ');
+  const items = [insight.headline, insight.summary, ...insight.bullets];
+  const copy = items.join(' ');
   if (CAREER_RECAP_PATTERNS.some((pattern) => pattern.test(copy))) {
     fail('editorial', 'OpenAI response was a career-stat recap.');
   }
 
   if (GENERIC_PRAISE_PATTERNS.some((pattern) => pattern.test(copy))) {
     fail('editorial', 'OpenAI response was generic praise.');
-  }
-
-  const normalizedCopy = normalizeClaimText(copy);
-  for (const evidence of insight.evidence) {
-    if (!isClaimCoveredByCopy(evidence.claim, normalizedCopy)) {
-      fail('editorial', 'OpenAI evidence claim was not present in the published copy.');
-    }
   }
 
   if (insight.angle_type === 'recent_match' && insight.match_facts.length === 0) {
@@ -379,21 +405,27 @@ function validateEditorialCopy(insight: GeneratedWebInsight): void {
     if (fact.outcome !== expectedOutcome(fact.team_score, fact.opponent_score)) {
       fail('match_safety', 'OpenAI match outcome did not agree with the normalized score.');
     }
-    if (hasContradictoryOutcome(copy, fact)) {
+    if (items.some((item) => hasContradictoryOutcome(item, fact))) {
       fail('match_safety', 'OpenAI copy contradicted the normalized match outcome.');
     }
   }
+  for (const item of items) validateScores(item, insight.match_facts);
+  validateEvidence(items, insight.evidence);
 }
 
-function groundUrls(urls: string[], searchSources: Map<string, SearchSource>): void {
+function validateSourceCoverage(insight: GeneratedWebInsight, sources: AIInsightSource[]): void {
+  const displayed = new Set(sources.map(({ url }) => canonicalizeSearchUrl(url)));
+  const cited = new Set<string>();
+  const urls = [...insight.evidence, ...insight.match_facts].flatMap((item) => item.source_urls);
   for (const url of urls) {
     const canonicalUrl = canonicalizeSearchUrl(url);
-    if (!canonicalUrl || !searchSources.has(canonicalUrl)) {
-      fail(
-        'source_grounding',
-        `OpenAI response cited a URL that was not returned by web search: ${canonicalUrl ?? 'invalid URL'}`
-      );
+    if (!canonicalUrl || !displayed.has(canonicalUrl)) {
+      fail('source_grounding', 'OpenAI cited a URL missing from the displayed search sources.');
     }
+    cited.add(canonicalUrl);
+  }
+  if (cited.size !== displayed.size) {
+    fail('source_grounding', 'OpenAI included a displayed source that was never cited.');
   }
 }
 
@@ -427,14 +459,12 @@ function groundSources(
 
 export function parseAndValidateWebInsight(payload: unknown): ValidatedWebInsight {
   if (!isRecord(payload)) fail('response_format', 'OpenAI response payload was invalid.');
-  const response = payload as OpenAIResponse;
+  const response: OpenAIResponse = payload;
   if (response.status === 'incomplete') {
     fail('response_format', 'OpenAI response was incomplete.');
   }
-  const items = Array.isArray(response.output) ? response.output as OpenAIOutputItem[] : [];
-  const usedWebSearch = items.some((item) => item.type === 'web_search_call' && item.status !== 'failed');
-
-  if (!usedWebSearch) fail('search_required', 'OpenAI response did not use web search.');
+  const items = Array.isArray(response.output) ? response.output.filter(isRecord) : [];
+  if (!items.some(isCompletedSearch)) fail('search_required', 'OpenAI response did not use web search.');
 
   const searchSources = collectSearchSources(items);
   if (searchSources.size === 0) {
@@ -447,9 +477,8 @@ export function parseAndValidateWebInsight(payload: unknown): ValidatedWebInsigh
   const insight = parseGeneratedInsight(text);
   validateEditorialCopy(insight);
 
-  for (const evidence of insight.evidence) groundUrls(evidence.source_urls, searchSources);
-  for (const matchFact of insight.match_facts) groundUrls(matchFact.source_urls, searchSources);
   const sources = groundSources(insight.sources, searchSources);
+  validateSourceCoverage(insight, sources);
 
   return {
     angleType: insight.angle_type,

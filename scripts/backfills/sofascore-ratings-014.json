@@ -1,0 +1,24 @@
+[
+  {
+    "id": 200,
+    "date": "2024-09-19",
+    "team": "Barcelona",
+    "opponent": "Monaco",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "rating": 6.8,
+    "source": "https://noticias.sportingbet.bet.br/futebol/champions-league/artigo/lamine-yamal-barcelona",
+    "provider": "Sofascore"
+  },
+  {
+    "id": 204,
+    "date": "2024-10-01",
+    "team": "Barcelona",
+    "opponent": "Young Boys",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "rating": 7.8,
+    "source": "https://noticias.sportingbet.bet.br/futebol/champions-league/artigo/lamine-yamal-barcelona",
+    "provider": "Sofascore"
+  }
+]
