@@ -1,0 +1,40 @@
+[
+  {
+    "id": 158,
+    "date": "2024-01-11",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/osasuna-barcelona/rgbsvgb#id:11778879",
+    "quotedBy": [
+      {
+        "name": "Trivela",
+        "url": "https://trivela.com.br/espanha/barcelona-real-madrid-final-supercopa-espanha/"
+      }
+    ],
+    "stats": {
+      "duels_won": 2,
+      "duels_attempted": 9
+    }
+  },
+  {
+    "id": 259,
+    "date": "2025-09-07",
+    "team": "Spain",
+    "opponent": "Turkey",
+    "competition": "WCQ",
+    "score": "6-0",
+    "source": "https://www.sofascore.com/news/the-2026-world-cup-warm-up-spain",
+    "quotedBy": [
+      {
+        "name": "VnExpress International",
+        "url": "https://e.vnexpress.net/news/sports/football/lamine-yamal-loses-passport-after-spain-s-win-over-turkey-in-world-cup-qualifiers-4936874.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 4,
+      "big_chances_created": 3
+    }
+  }
+]

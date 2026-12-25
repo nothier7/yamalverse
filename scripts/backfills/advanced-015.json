@@ -1,0 +1,133 @@
+[
+  {
+    "id": 167,
+    "date": "2024-02-21",
+    "team": "Barcelona",
+    "opponent": "Napoli",
+    "competition": "Champions Lg",
+    "score": "1-1",
+    "source": "https://www.sofascore.com/football/match/barcelona-napoli/oebsrgb#id:11905257",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UCL/2024/2039921_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 175,
+    "date": "2024-04-10",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "3-2",
+    "source": "https://www.sofascore.com/football/match/barcelona-paris-saint-germain/UHsrgb#id:12163161",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UCL/2024/2040495_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 208,
+    "date": "2024-10-23",
+    "team": "Barcelona",
+    "opponent": "Bayern Munich",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/football/match/barcelona-fc-bayern-munchen/xdbsrgb#id:12764014",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UCL/2025/2041964_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 221,
+    "date": "2025-01-21",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "5-4",
+    "source": "https://www.sofascore.com/football/match/benfica-barcelona/rgbsgkb#id:12764100",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UCL/2025/2042059_SPS.pdf"
+      },
+      {
+        "name": "FC Barcelona",
+        "url": "https://www.fcbarcelona.com/en/news/4202150/benfica-4-5-fc-barcelona-incredible-comeback/amp"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 3,
+      "penalties_won": 1
+    }
+  },
+  {
+    "id": 223,
+    "date": "2025-01-29",
+    "team": "Barcelona",
+    "opponent": "Atalanta",
+    "competition": "Champions Lg",
+    "score": "2-2",
+    "source": "https://www.sofascore.com/football/match/barcelona-atalanta/Ldbsrgb#id:12764006",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UCL/2025/2042070_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 4
+    }
+  },
+  {
+    "id": 240,
+    "date": "2025-04-09",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "4-0",
+    "source": "https://www.sofascore.com/football/match/barcelona-borussia-dortmund/ydbsrgb#id:13513404",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UCL/2025/2044851_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "source": "https://www.sofascore.com/football/match/olympiacos-fc-barcelona/rgbsVob#id:14566652",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UCL/2026/2045939_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  }
+]

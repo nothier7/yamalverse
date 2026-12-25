@@ -1,0 +1,74 @@
+[
+  {
+    "id": 188,
+    "date": "2024-06-24",
+    "team": "Spain",
+    "opponent": "Albania",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/spain-albania/PTbsYTb",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/EURO/2024/2036187_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 190,
+    "date": "2024-07-05",
+    "team": "Spain",
+    "opponent": "Germany",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/germany-spain/YTbslUb#id:11874027",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/EURO/2024/2036205_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 191,
+    "date": "2024-07-09",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/EURO/2024/2036209_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 254,
+    "date": "2025-06-08",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "source": "https://www.sofascore.com/football/match/winner-of-sf-2-winner-of-sf-1/YTbseUb#id:13157877",
+    "quotedBy": [
+      {
+        "name": "UEFA",
+        "url": "https://www.uefa.com/newsfiles/UNL/2025/2044949_SPS.pdf"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 4
+    }
+  }
+]
