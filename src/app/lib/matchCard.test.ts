@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { matchCard, matchSocialImage } from './matchCard.ts';
+import { cardPath, FORMATS, parseCardPath } from './matchCardFormat.ts';
+
+const fixture = {
+  id: 42, team: 'Spain', opponent: 'France', competition: 'UEFA Nations League', date: '2025-06-05',
+  rating: '9.7', result_score: '5–4', minutes: 87, goals: 2, assists: 0,
+  take_ons_successful: 4, take_ons_attempted: 7, pass_completion_pct: 83.33, passes_attempted: 24,
+  key_passes: 3, big_chances_created: null, fouls_drawn: 0, shots_total: 5, touches: 56,
+};
+
+test('both languages keep the team-first result, zero assists and unavailable grades distinct', () => {
+  const english = matchCard(fixture, 'en');
+  const spanish = matchCard(fixture, 'es');
+  assert.equal(english.result, '5–4');
+  assert.equal(spanish.result, english.result);
+  assert.equal(spanish.team, 'España');
+  assert.equal(spanish.opponent, 'Francia');
+  assert.equal(spanish.grade, '9,7');
+  assert.equal(spanish.headline[1].value, 0);
+  assert.equal(spanish.details[2].value, '83,3%');
+  assert.equal(english.details.find(row => row.label === 'Fouls drawn')?.value, 0);
+  const blank = matchCard({ ...fixture, rating: null, minutes: null, result_score: null,
+    take_ons_attempted: null, passes_attempted: 0, key_passes: null }, 'en');
+  assert.equal(blank.grade, '–');
+  assert.equal(blank.result, 'vs');
+  assert.equal(blank.headline[2].value, '–');
+  assert.deepEqual(blank.details.map(x => x.label), ['Fouls drawn', 'Shots', 'Touches']);
+});
+
+test('match preview metadata points at a localized PNG with meaningful alt text', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const picture = matchSocialImage(fixture, lang);
+    assert.equal(picture.url, 'https://www.yamalverse.com/cards/match/42/' + lang + '-preview.png');
+    assert.match(picture.alt, lang === 'es' ? /España 5–4 Francia/ : /Spain 5–4 France/);
+    assert.equal(picture.width, 1200);
+    assert.equal(picture.height, 630);
+    for (const format of ['preview', 'square', 'portrait', 'story'] as const) {
+      assert.deepEqual(parseCardPath('42', cardPath(42, lang, format).split('/').at(-1) ?? ''), { id: 42, locale: lang, format });
+    }
+  }
+  assert.deepEqual([FORMATS.square.height, FORMATS.portrait.height, FORMATS.story.height], [1080, 1350, 1920]);
+});
+
+test('card endpoint accepts only canonical positive integer IDs and supported file variants', () => {
+  for (const id of ['0', '1.2', '-4', '01', '2147483648', '1e2', ' 1']) {
+    assert.equal(parseCardPath(id, 'es-square.png'), null);
+  }
+  for (const name of ['fr-story.png', 'es-square.svg', 'en-anything.png', 'square.png', 'en-preview.png/']) {
+    assert.equal(parseCardPath('1', name), null);
+  }
+});

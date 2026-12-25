@@ -4,6 +4,7 @@ import { getLatestHomeInsight } from './lib/ai-insights/getLatestHomeInsight';
 import { getAllTimeTeamStats } from './lib/queries/getAllTimeTeamStats';
 import { getMatchLog } from './lib/queries/getMatchLog';
 import { buildSnapshots } from './lib/seasonSnapshot';
+import { localeAlternates } from './lib/locale';
 
 const title = 'Lamine Yamal Career Stats, Goals & Assists';
 const description = 'See Lamine Yamal’s career goals, assists and appearances for Barcelona and Spain, plus his latest matches and stats by season or year.';
@@ -11,7 +12,7 @@ const description = 'See Lamine Yamal’s career goals, assists and appearances 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Yamalverse` },
   description,
-  alternates: { canonical: '/' },
+  alternates: localeAlternates('/', 'en'),
   openGraph: {
     title,
     description,

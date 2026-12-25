@@ -1,33 +1,21 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { cache } from 'react';
 import RecordOverview from '../../components/RecordOverview';
 import TeamCrest from '../../components/TeamCrest';
 import { recordSummary, scoringLine, stageLabel, type RecordMatch } from '../../lib/competitionRecords';
 import { formatMatchDate, matchHref } from '../../lib/matchSummary';
 import { profileForOpponent } from '../../lib/opponents';
 import { competitionLabel } from '../../lib/progression';
-import { getRecordArchive } from '../../lib/queries/getRecords';
-import { buildSeasonArchive } from '../../lib/seasonArchive';
+import { getSeason, seasonParams, type SeasonProps as Props } from '../readSeason';
 import { summarizeCompetitions, teamMatchesHref } from '../../lib/teamStats';
 import { OpponentMatchRow } from '../../opponents/ui/OpponentHistory';
 import { seasonMetadata } from '../metadata';
 import SeasonTable, { textLink } from '../SeasonTable';
 
 export const revalidate = 300;
-type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  return buildSeasonArchive(await getRecordArchive()).map(({ slug }) => ({ slug }));
+  return seasonParams();
 }
-
-const getSeason = cache(async (slug: string) => {
-  if (!/^(?:\d{4}-\d{2}|spain-\d{4})$/.test(slug)) notFound();
-  const archive = buildSeasonArchive(await getRecordArchive());
-  const season = archive.find(period => period.slug === slug);
-  if (!season) notFound();
-  return { season, periods: archive.filter(period => period.scope === season.scope) };
-});
 
 export async function generateMetadata({ params }: Props) {
   const { season } = await getSeason((await params).slug);

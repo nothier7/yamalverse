@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { OPPONENT_PROFILES, buildOpponentRecords, rankOpponents } from '../lib/opponents';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import OpponentsClient from './ui/OpponentsClient';
+import { localeAlternates } from '../lib/locale';
 
 export const revalidate = 300;
 
@@ -13,7 +14,7 @@ const description = 'Which opponents has Lamine Yamal faced most? Compare goals,
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: '/opponents' },
+  alternates: localeAlternates('/opponents', 'en'),
   openGraph: {
     title,
     description,

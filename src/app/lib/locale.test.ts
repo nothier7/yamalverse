@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { competitionEs, dateEs, englishPath, localeAlternates, roundEs, spanishPath, teamEs } from './locale.ts';
+import { SITE_ORIGIN } from './siteOrigin.ts';
+
+test('language links pair only translated pages and preserve specific records and archive pages', () => {
+  for (const [en, es] of [
+    ['/', '/es'], ['/honours', '/es/palmares'], ['/opponents', '/es/rivales'],
+    ['/matches', '/es/partidos'], ['/matches?page=11', '/es/partidos?page=11'],
+    ['/matches/188', '/es/partidos/188'], ['/seasons', '/es/temporadas'],
+    ['/seasons/spain-2025', '/es/temporadas/spain-2025'], ['/seasons/2024-25', '/es/temporadas/2024-25'],
+  ]) {
+    assert.equal(spanishPath(en), es);
+    assert.equal(englishPath(es), en);
+    const languages = { en: SITE_ORIGIN + en, es: SITE_ORIGIN + es, 'x-default': SITE_ORIGIN + en };
+    assert.deepEqual(localeAlternates(en, 'en'), { canonical: en, languages });
+    assert.deepEqual(localeAlternates(en, 'es'), { canonical: es, languages });
+  }
+  const filter = '?team=club&competition=Champions+Lg&season=2024%2F25';
+  assert.equal(spanishPath('/matches' + filter), '/es/partidos' + filter);
+  assert.equal(englishPath('/es/partidos' + filter), '/matches' + filter);
+  for (const path of ['/opponents/france', '/insights', '/matches/1/image', '/seasons/fake']) {
+    assert.equal(spanishPath(path), null);
+  }
+  assert.equal(englishPath('/es/partidos-no'), null);
+});
+
+test('Spanish labels normalize stored variants, not missing facts or unknown names', () => {
+  assert.equal(teamEs('Spain'), 'España');
+  assert.equal(teamEs('Atlético Madrid'), teamEs('Atletico Madrid'));
+  assert.equal(teamEs('Real Madrid'), 'Real Madrid');
+  assert.equal(competitionEs('UEFA Euro'), 'Eurocopa');
+  assert.equal(competitionEs('Friendlies (M)'), competitionEs('Friendly'));
+  assert.equal(roundEs('Quarterfinals'), roundEs('Quarter-final'));
+  assert.equal(roundEs('Group Stage\n'), 'Fase de grupos');
+  assert.equal(roundEs('Matchweek 31'), 'Jornada 31');
+  assert.equal(roundEs(null), '–');
+  assert.equal(dateEs('invalid'), '–');
+  assert.equal(dateEs('2025-01-01', 'full'), '1 de enero de 2025');
+});

@@ -1,0 +1,95 @@
+import { SITE_ORIGIN } from './siteOrigin.ts';
+
+export type Locale = 'en' | 'es';
+
+const routes = new Map([
+  ['/', '/es'],
+  ['/matches', '/es/partidos'],
+  ['/seasons', '/es/temporadas'],
+  ['/opponents', '/es/rivales'],
+  ['/honours', '/es/palmares'],
+]);
+
+function translatePath(path: string, target: Locale) {
+  for (const [en, es] of routes) {
+    const [source, destination] = target === 'es' ? [en, es] : [es, en];
+    if (!path.startsWith(source)) continue;
+    const rest = path.slice(source.length);
+    if (!rest || (en === '/matches' && (rest.startsWith('?') || /^\/[1-9]\d*$/.test(rest))) ||
+      (en === '/seasons' && /^\/(?:spain-\d{4}|\d{4}-\d{2})$/.test(rest))) return destination + rest;
+  }
+  return null;
+}
+
+export function spanishPath(english: string) {
+  return translatePath(english, 'es');
+}
+
+export function englishPath(spanish: string) {
+  return translatePath(spanish, 'en');
+}
+
+export function localeAlternates(english: string, lang: Locale) {
+  const spanish = spanishPath(english);
+  if (!spanish) throw new Error('Unknown translation for ' + english);
+  const en = SITE_ORIGIN + english;
+  return {
+    canonical: lang === 'es' ? spanish : english,
+    languages: { en, es: SITE_ORIGIN + spanish, 'x-default': en },
+  };
+}
+
+const dates = {
+  short: new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+  full: new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+};
+
+export function dateEs(iso: string, style: keyof typeof dates = 'short') {
+  const date = new Date(iso);
+  return Number.isFinite(+date) ? dates[style].format(date) : '–';
+}
+
+const teams = new Map(Object.entries({
+  Spain: 'España', Belgium: 'Bélgica', Brazil: 'Brasil', 'Cape Verde': 'Cabo Verde',
+  Croatia: 'Croacia', Cyprus: 'Chipre', Czechia: 'Chequia', Denmark: 'Dinamarca',
+  Egypt: 'Egipto', England: 'Inglaterra', France: 'Francia', Germany: 'Alemania',
+  Italy: 'Italia', Netherlands: 'Países Bajos', 'Northern Ireland': 'Irlanda del Norte',
+  'Saudi Arabia': 'Arabia Saudí', Switzerland: 'Suiza', Turkey: 'Turquía',
+  Almeria: 'Almería', Antwerp: 'Amberes', 'Atletico Madrid': 'Atlético de Madrid',
+  'Atlético Madrid': 'Atlético de Madrid', 'Bayern Munich': 'Bayern de Múnich',
+  Betis: 'Real Betis', Cadiz: 'Cádiz', 'Celta Vigo': 'Celta de Vigo', 'Club Brugge': 'Brujas',
+  'Deportivo Alaves': 'Deportivo Alavés', 'Deportivo Coruna': 'Deportivo de La Coruña',
+  'FC Copenhagen': 'Copenhague', Leganes: 'Leganés', Monaco: 'Mónaco', Napoli: 'Nápoles',
+  'Paris S-G': 'PSG', Porto: 'Oporto', 'R. Racing Club': 'Racing de Santander',
+  'Red Star': 'Estrella Roja', Shaktar: 'Shakhtar Donetsk',
+}));
+
+export function teamEs(name: string | null) {
+  return name ? teams.get(name) ?? name : '–';
+}
+
+const competitions = new Map(Object.entries({
+  'FIFA World Cup': 'Mundial', 'Supercopa de Espana': 'Supercopa de España',
+  'Spanish Super Cup': 'Supercopa de España', 'Champions Lg': 'Liga de Campeones',
+  Friendly: 'Amistoso', 'Friendlies (M)': 'Amistoso', WCQ: 'Clasificación para el Mundial',
+  'UEFA Euro Qualifying': 'Clasificación para la Eurocopa',
+  'UEFA Euro': 'Eurocopa', 'UEFA EURO': 'Eurocopa', 'UEFA Nations League': 'Liga de Naciones',
+}));
+
+export function competitionEs(name: string | null) {
+  return name ? competitions.get(name) ?? name : '–';
+}
+
+const rounds = new Map(Object.entries({
+  'group stage': 'Fase de grupos', 'league phase': 'Fase de liga', 'league a': 'Liga A',
+  'first round': 'Primera ronda', 'second round': 'Segunda ronda', 'round of 32': 'Dieciseisavos de final',
+  'round of 16': 'Octavos de final', 'quarter-final': 'Cuartos de final', 'semi-final': 'Semifinal',
+  'friendlies (m)': 'Amistoso', friendly: 'Amistoso', final: 'Final',
+}));
+
+export function roundEs(name: string | null) {
+  if (!name) return '–';
+  const key = name.trim().toLowerCase().replace(/^(semi|quarter)[ -]?finals?$/, '$1-final');
+  const week = /^matchweek (\d+)$/.exec(key);
+  return week ? 'Jornada ' + week[1] : rounds.get(key) ?? name.trim();
+}

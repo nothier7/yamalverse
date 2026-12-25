@@ -23,7 +23,7 @@ export default function AnalyticsWrapper() {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a');
       if (!link) return;
-      if (link.origin === window.location.origin && /^\/matches\/\d+$/.test(link.pathname)) track('match_open');
+      if (link.origin === window.location.origin && /^\/(matches|es\/partidos)\/\d+$/.test(link.pathname)) track('match_open');
       if (link.href === 'https://buymeacoffee.com/yamalverse') track('support_click');
     }
     document.addEventListener('click', follow, true);

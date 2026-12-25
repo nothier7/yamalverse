@@ -1,0 +1,72 @@
+[
+  {
+    "id": 136,
+    "date": "2023-09-19",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "rating": 6.2,
+    "source": "https://www.sofascore.com/football/match/royal-antwerp-fc-barcelona/rgbsOhb#id:11605891"
+  },
+  {
+    "id": 143,
+    "date": "2023-10-25",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "rating": 7.3,
+    "source": "https://www.sofascore.com/football/match/shakhtar-donetsk-barcelona/rgbsnqb#id:11605896"
+  },
+  {
+    "id": 154,
+    "date": "2023-12-13",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "2-3",
+    "rating": 7.5,
+    "source": "https://www.sofascore.com/football/match/royal-antwerp-fc-barcelona/rgbsOhb#id:11605955"
+  },
+  {
+    "id": 194,
+    "date": "2024-08-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-1",
+    "rating": 7.4,
+    "source": "https://www.sofascore.com/football/match/athletic-club-fc-barcelona/rgbsAgb#id:12437652"
+  },
+  {
+    "id": 211,
+    "date": "2024-11-06",
+    "team": "Barcelona",
+    "opponent": "Red Star",
+    "competition": "Champions Lg",
+    "score": "5-2",
+    "rating": 7.2,
+    "source": "https://www.sofascore.com/football/match/fk-crvena-zvezda-barcelona/rgbsZcc#id:12764209"
+  },
+  {
+    "id": 224,
+    "date": "2025-02-02",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "1-0",
+    "rating": 7.9,
+    "source": "https://www.sofascore.com/football/match/deportivo-alaves-fc-barcelona/rgbsKhb#id:12437743"
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "rating": 8.2,
+    "source": "https://www.sofascore.com/football/match/olympiacos-fc-barcelona/rgbsVob#id:14566652"
+  }
+]

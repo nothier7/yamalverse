@@ -5,6 +5,7 @@ import { archivePaths } from './lib/matchArchiveContext';
 import { OPPONENT_PROFILES } from './lib/opponents';
 import { getMatchLog } from './lib/queries/getMatchLog';
 import { SITE_ORIGIN } from './lib/siteOrigin';
+import { spanishPath } from './lib/locale';
 
 export const revalidate = 300;
 
@@ -39,5 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const matches = await getMatchLog();
   // Preserve the last good sitemap on a failed refresh.
   if (!matches?.length) throw new Error('Cannot generate sitemap without the match archive');
-  return [...paths, ...archivePaths(matches)].map((path) => ({ url: `${SITE_ORIGIN}${path}` }));
+  return [...paths, ...archivePaths(matches)].flatMap((path) => {
+    const spanish = spanishPath(path);
+    return (spanish ? [path, spanish] : [path]).map(url => ({ url: SITE_ORIGIN + url }));
+  });
 }

@@ -1,46 +1,25 @@
 import type { Metadata } from 'next';
-import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { cache } from 'react';
-import { getArchiveView } from '../lib/matchArchive';
-import { getMatchLog } from '../lib/queries/getMatchLog';
+import { localeAlternates } from '../lib/locale';
 import MatchArchive from './MatchArchive';
+import { readView, type MatchIndexProps } from './readView';
 
 const description = 'Browse Lamine Yamal’s Barcelona and Spain appearances, with scores, ratings, goals, assists and match-by-match stats.';
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-// Cache the underlying log, never a user-supplied search or filter combination.
-const cachedMatches = unstable_cache(async () => {
-  const rows = await getMatchLog();
-  if (rows === null) throw new Error('Match log unavailable');
-  return rows;
-}, ['match-archive-v1'], { revalidate: 300 });
-
-const readMatches = cache(() => cachedMatches().catch(() => null));
-
-async function readView(searchParams: Props['searchParams']) {
-  const [matches, query] = await Promise.all([readMatches(), searchParams]);
-  if (!matches) return null;
-  const view = getArchiveView(matches, query);
-  if (!view) notFound();
-  return view;
-}
-
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const view = await readView(searchParams);
+export async function generateMetadata({ searchParams }: MatchIndexProps): Promise<Metadata> {
+  const view = await readView(searchParams, 'en');
   const url = view?.canonical ?? '/matches';
   const title = view && url !== '/matches' ? `Lamine Yamal Match Log · Page ${view.archive.page}` : 'Lamine Yamal Match Log';
   return {
     title, description,
-    alternates: { canonical: url },
+    alternates: localeAlternates(url, 'en'),
     openGraph: { title, description, url, images: ['/og-image.jpeg'] },
     twitter: { card: 'summary_large_image', title, description, images: ['/og-image.jpeg'] },
   };
 }
 
-export default async function MatchesPage({ searchParams }: Props) {
-  const view = await readView(searchParams);
+export default async function MatchesPage({ searchParams }: MatchIndexProps) {
+  const view = await readView(searchParams, 'en');
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-7 sm:px-6 sm:pt-11">
       <header className="mb-5 sm:mb-7">

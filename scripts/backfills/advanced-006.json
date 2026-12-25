@@ -1,0 +1,80 @@
+[
+  {
+    "id": 199,
+    "date": "2024-09-15",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/football/match/girona-fc-barcelona/rgbsoKj#id:12437721",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/120812-lamine-yamal-zostal-wybrany-mvp-meczu-girona-barcelona.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 214,
+    "date": "2024-12-07",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "2-2",
+    "source": "https://www.sofascore.com/football/match/barcelona-real-betis/qgbsrgb#id:12437745",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/122728-lamine-yamal-wybrany-mvp-meczu-real-betis-barcelona.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "crosses_completed": 0,
+      "crosses_attempted": 4,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 250,
+    "date": "2025-05-15",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/barcelona-espanyol/ogbsrgb#id:12437654",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/126427-lamine-yamal-wybrany-mvp-meczu-espanyol-barcelona.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 255,
+    "date": "2025-08-16",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/football/match/mallorca-barcelona/rgbsBgb#id:14082855",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/128632-kto-zostal-wybrany-mvp-meczu-mallorca-barcelona.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "fouls_drawn": 1
+    }
+  }
+]

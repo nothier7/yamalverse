@@ -13,6 +13,10 @@ const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/cop
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
 const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
+const localized = new Map([
+  ['/', '/es'], ['/matches', '/es/partidos'], ['/opponents', '/es/rivales'],
+  ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
+]);
 
 async function get(path, expectedStatus = 200) {
   const response = await fetch(new URL(path, base), {
@@ -33,7 +37,7 @@ function attributes(html, tag) {
 
 function checkPage(path, html) {
   const canonicalUrl = new URL(path, canonicalOrigin);
-  if (!/^\/matches\?page=\d+$/.test(path)) canonicalUrl.search = '';
+  if (!/^\/(matches|es\/partidos)\?page=\d+$/.test(path)) canonicalUrl.search = '';
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const links = attributes(html, 'link');
   const tags = attributes(html, 'meta');
@@ -48,7 +52,26 @@ function checkPage(path, html) {
   assert.ok(meta('description')?.trim(), `${path} description`);
   assert.doesNotMatch(meta('robots') ?? '', /\bnoindex\b/i, path);
   assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
-  assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
+  const spanish = canonicalUrl.pathname === '/es' || canonicalUrl.pathname.startsWith('/es/');
+  const lang = spanish ? 'es' : 'en';
+  assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
+  const pair = [...localized].find(([en, es]) => canonicalUrl.pathname === en || canonicalUrl.pathname === es);
+  if (pair) {
+    const urls = links.filter(l => l.rel === 'alternate').map(l => [l.hrefLang ?? l.hreflang, l.href]);
+    const languages = new Map(urls);
+    for (const [language, target] of [['en', pair[0]], ['es', pair[1]], ['x-default', pair[0]]]) {
+      assert.equal(new URL(languages.get(language)).href, canonicalOrigin + target + canonicalUrl.search, path + ' alternate ' + language);
+    }
+  }
+  const match = canonicalUrl.pathname.match(/^\/(?:matches|es\/partidos)\/(\d+)$/);
+  if (match) {
+    const expected = canonicalOrigin + '/cards/match/' + match[1] + '/' + lang + '-preview.png';
+    assert.equal(meta('og:image'), expected, path);
+    assert.equal(meta('twitter:image'), expected, path);
+    assert.equal(meta('og:image:width'), '1200');
+    assert.equal(meta('og:image:height'), '630');
+    assert.match(meta('og:image:alt'), /Lamine Yamal/);
+  } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
   if (priorityPaths.includes(canonicalUrl.pathname)) {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
@@ -73,11 +96,16 @@ const titles = [];
 const details = paths.filter(path => /^\/matches\/\d+$/.test(path));
 assert.ok(details.length > 0, 'no match detail URLs in sitemap');
 const seasons = paths.filter(path => path.startsWith('/seasons/'));
+for (const path of details) localized.set(path, path.replace('/matches/', '/es/partidos/'));
+for (const path of seasons) localized.set(path, path.replace('/seasons/', '/es/temporadas/'));
+for (const path of localized.values()) assert.ok(paths.includes(path), 'missing translation: ' + path);
 assert.ok(seasons.some(path => path.includes('spain-')) && seasons.some(path => path.startsWith('/seasons/20')));
 const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)]]);
 const archiveRows = [];
+const spanishDetails = details.map(path => localized.get(path));
 for (const path of paths) {
   if (details.includes(path) && !samples.has(path) && !process.argv.includes('--all-matches')) continue;
+  if (spanishDetails.includes(path) && !samples.has(path.replace('/es/partidos/', '/matches/')) && !process.argv.includes('--all-matches')) continue;
   const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -115,24 +143,27 @@ for (const path of paths) {
   }
   if (path === '/records') assert.match(body, /id="milestone-countdown"/);
   if (details.includes(path)) assert.match(body, /aria-label="Related records"/);
-  if (path === '/matches') {
+  if (details.includes(path) || spanishDetails.includes(path)) assert.match(body, /aria-haspopup="dialog"/);
+  if (path === '/matches' || path === '/es/partidos') {
+    const expected = path === '/matches' ? details : spanishDetails;
+    const rows = path === '/matches' ? archiveRows : [];
     let archive = body;
     let page = 1;
     while (true) {
       const links = attributes(archive, 'a');
-      const matches = links.map(l => l.href).filter(href => /^\/matches\/\d+$/.test(href));
+      const matches = links.map(l => l.href).filter(href => href?.startsWith(path + '/') && /^\d+$/.test(href.slice(path.length + 1)));
       assert.ok(matches.length > 0, 'missing SSR match links');
-      archiveRows.push(...matches);
-      assert.ok(archiveRows.length <= details.length, 'archive pagination repeated matches');
+      rows.push(...matches);
+      assert.ok(rows.length <= expected.length, 'archive pagination repeated matches');
       const next = links.find(l => l.rel === 'next');
       if (!next) break;
       page++;
-      assert.equal(next.href, '/matches?page=' + page);
+      assert.equal(next.href, path + '?page=' + page);
       const nextPage = await get(next.href);
       checkPage(next.href, nextPage);
       archive = nextPage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     }
-    assert.deepEqual([...archiveRows].sort(), [...details].sort(), 'archive and sitemap agree');
+    assert.deepEqual([...rows].sort(), [...expected].sort(), path + ' archive and sitemap agree');
   }
   if (path === '/per90') {
     assert.match(body, /Goals per game/);
@@ -185,6 +216,19 @@ await get('/unknown-record', 404);
 await get('/insights/unknown-story', 404);
 await get('/seasons/unknown-season', 404);
 await get('/matches?page=999999', 404);
+await get('/es/partidos?page=999999', 404);
+await get('/cards/match/0/en-preview.png', 404);
+await get('/cards/match/123/en-unknown.png', 404);
+for (const lang of ['es', 'en']) {
+  const id = details[0].split('/').at(-1);
+  const png = await fetch(new URL('/cards/match/' + id + '/' + lang + '-preview.png', base));
+  assert.equal(png.status, 200);
+  assert.equal(png.headers.get('content-type'), 'image/png');
+  const bytes = Buffer.from(await png.arrayBuffer());
+  assert.equal(bytes.readUInt32BE(0), 0x89504e47);
+  assert.equal(bytes.readUInt32BE(16), 1200);
+  assert.equal(bytes.readUInt32BE(20), 630);
+}
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 const bigGamesFilter = '/big-games?top=20&view=ranked';

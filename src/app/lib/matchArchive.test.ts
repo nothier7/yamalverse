@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { outcomeEs, performanceLineEs, scoringLineEs } from './archiveEs.ts';
 import { archiveHref, getArchiveOptions, getArchivePage, getArchiveView, matchScope, readArchiveFilters } from './matchArchive.ts';
 import { archivePaths, performanceLine, relatedRecords } from './matchArchiveContext.ts';
 import { getMatchOutcome, readMatchScore } from './matchSummary.ts';
@@ -46,6 +47,21 @@ test('keeps legacy friendly links scoped to international friendlies', () => {
   }
 });
 
+test('Spanish and English archives share opponent aliases and preserve filters when paginating', () => {
+  const rows = Array.from({ length: 21 }, (_, index) =>
+    match(index + 1, { team: 'Spain', type: 'International', opponent: 'France', competition: 'UEFA Euro' }));
+  for (const q of ['France', 'Francia']) {
+    const params = { team: 'international', page: '2', q };
+    const es = getArchiveView(rows, params, 'es');
+    assert.ok(es);
+    assert.equal(es.archive.total, 21);
+    assert.equal(es.archive.groups[0].label, 'agosto de 2026');
+    assert.deepEqual(es.archive.groups[0].matches, getArchiveView(rows, params)?.archive.groups[0].matches);
+    assert.equal(archiveHref(es.filters, 'es'), `/es/partidos?team=international&q=${q}&page=2`);
+  }
+  assert.equal(getArchiveView([match(1, { opponent: 'Bayern Munich' })], { q: 'bayern de munich' }, 'es')?.archive.total, 1);
+});
+
 test('paginates newest first, breaks date ties by ID, and clamps out-of-range pages', () => {
   const rows = Array.from({ length: 21 }, (_, index) => match(index + 1));
   const first = archive(rows, 'page=-1');
@@ -59,6 +75,21 @@ test('keeps the stored win when the numeric score is tied after extra time', () 
   const row = match(1, { result_score: '2-2', result_outcome: 'W' });
   assert.deepEqual(readMatchScore(row.result_score), { teamScore: 2, opponentScore: 2 });
   assert.equal(getMatchOutcome(row.result_outcome)?.label, 'Win');
+  assert.equal(outcomeEs(row.result_outcome)?.label, 'Victoria');
+  assert.equal(outcomeEs('D')?.label, 'Empate');
+  assert.equal(outcomeEs('L')?.code, 'D');
+  assert.equal(outcomeEs(null), null);
+});
+
+test('Spanish summaries keep team perspective, grammar and missing stats', () => {
+  const spain = match(3, { team: 'Spain', type: 'International', opponent: 'France', goals: 1, result_score: '1–0' });
+  assert.equal(performanceLineEs(spain), 'Lamine Yamal participó directamente en el único gol de España en 90 minutos.');
+  assert.match(performanceLineEs(match(1, { assists: 2 })) ?? '', /2 de los 2 goles del Barcelona/);
+  assert.equal(performanceLineEs(match(2, { goals: null, minutes: 1 })), 'Lamine Yamal jugó 1 minuto.');
+  assert.equal(performanceLineEs(match(3, { minutes: null, assists: null })), null);
+  const totals = { goals: 1, assists: 1, contributions: 2, appearances: 1, minutes: 90, per90: 2 };
+  assert.equal(scoringLineEs(totals), '1 gol y 1 asistencia en 1 partido');
+  assert.equal(scoringLineEs({ ...totals, appearances: 2, goals: null }), '2 partidos');
 });
 
 test('links unfiltered pages to their own canonical URLs and walks every valid ID once', () => {

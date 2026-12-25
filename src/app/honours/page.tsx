@@ -5,6 +5,7 @@ import TeamCrest from '../components/TeamCrest';
 import { getHonourFinals } from './getHonourFinals';
 import { getTeamTitleCount, type TeamName } from './honoursData';
 import HonoursTimelineView from './HonoursTimelineView';
+import { localeAlternates } from '../lib/locale';
 
 const club = getTeamTitleCount('Barcelona');
 const country = getTeamTitleCount('Spain');
@@ -16,7 +17,7 @@ const description = `${summary} See each title by season, the finals he played a
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: '/honours' },
+  alternates: localeAlternates('/honours', 'en'),
   openGraph: {
     title,
     description,

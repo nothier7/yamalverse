@@ -1,4 +1,5 @@
 import { competitionKey } from './competitionKey.ts';
+import { teamEs, type Locale } from './locale.ts';
 import { normalizeOpponentName, opponentSearchNames } from './opponents.ts';
 import { getProgressionOptions, selectProgressionMatches, type ProgressionPeriod } from './progression.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
@@ -6,7 +7,10 @@ import type { MatchLogRow } from './queries/getMatchLog';
 export type MatchScope = 'all' | NonNullable<MatchLogRow['type']>;
 type SearchParams = Pick<URLSearchParams, 'get'>;
 const PAGE_SIZE = 20;
-const MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const MONTH = {
+  en: new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  es: new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+};
 
 export function positiveInteger(value: string | null) {
   if (!value || !/^\d+$/.test(value)) return null;
@@ -59,18 +63,21 @@ export function archiveParams({ scope, search, period, competition, page }: Arch
   return params;
 }
 
-export function archiveHref(filters: ArchiveFilters) {
+export function archiveHref(filters: ArchiveFilters, locale: Locale = 'en') {
   const params = archiveParams(filters);
-  return params.size ? `/matches?${params}` : '/matches';
+  const base = locale === 'es' ? '/es/partidos' : '/matches';
+  return params.size ? `${base}?${params}` : base;
 }
 
 export function getArchivePage(
   rows: readonly MatchLogRow[],
   { scope, search, period, competition, page }: ArchiveFilters,
+  locale: Locale = 'en',
 ) {
   const query = normalizeOpponentName(search);
   const withScope = rows.filter(({ type, opponent }) => (scope === 'all' || type === scope)
-    && (!query || (opponent !== null && opponentSearchNames(opponent, type).some((name) => name.includes(query)))));
+    && (!query || (opponent !== null && (normalizeOpponentName(teamEs(opponent)).includes(query)
+      || opponentSearchNames(opponent, type).some((name) => name.includes(query))))));
   const filtered = selectProgressionMatches(withScope, { period, competitions: competition ? [competition] : [] })
     .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -83,7 +90,7 @@ export function getArchivePage(
     if (group) group.matches.push(match);
     else {
       const date = new Date(match.date);
-      const label = Number.isNaN(date.getTime()) ? 'Date unavailable' : MONTH.format(date);
+      const label = Number.isNaN(date.getTime()) ? (locale === 'es' ? 'Sin fecha' : 'Date unavailable') : MONTH[locale].format(date);
       groups.set(key, { label, matches: [match] });
     }
   }
@@ -93,6 +100,7 @@ export function getArchivePage(
 export function getArchiveView(
   rows: readonly MatchLogRow[],
   query: Record<string, string | string[] | undefined>,
+  locale: Locale = 'en',
 ) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
@@ -107,7 +115,7 @@ export function getArchiveView(
     International: getArchiveOptions(matches, 'International'),
   };
   const filters = readArchiveFilters(params, options[matchScope(params.get('team'))]);
-  const archive = getArchivePage(matches, filters);
+  const archive = getArchivePage(matches, filters, locale);
   // A clamped page is useful for in-memory views, but must not publish copies of the last page.
   if (archive.page !== filters.page) return null;
 

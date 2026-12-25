@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { outcomeEs } from '../lib/archiveEs';
+import { competitionEs, dateEs, teamEs, type Locale } from '../lib/locale';
 import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../lib/matchSummary';
 import { competitionLabel } from '../lib/progression';
 import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
@@ -15,7 +17,11 @@ type FormProps = {
   error?: string | null;
 };
 
-export function TeamsAndScore({ match, featured = false }: { match: RecentMatchRow; featured?: boolean }) {
+export function TeamsAndScore({ match, featured = false, locale = 'en' }: {
+  match: Pick<RecentMatchRow, 'team' | 'opponent' | 'result_score'>;
+  featured?: boolean;
+  locale?: Locale;
+}) {
   const score = readMatchScore(match.result_score);
   const teams = [
     { side: 'team', name: match.team, goals: score?.teamScore },
@@ -29,7 +35,7 @@ export function TeamsAndScore({ match, featured = false }: { match: RecentMatchR
           className={`grid min-w-0 items-center gap-2 ${featured ? 'grid-cols-[20px_minmax(0,1fr)_2ch] text-base' : 'grid-cols-[16px_minmax(0,1fr)_2ch] text-sm'}`}>
           <TeamCrest team={name} size={featured ? 20 : 16} />
           <span className={side === 'team' ? 'font-semibold text-white' : 'text-slate-300'}>
-            {name?.trim() || 'Unknown team'}
+            {locale === 'es' ? teamEs(name) : name?.trim() || 'Unknown team'}
           </span>
           <span className="text-right font-semibold tabular-nums text-white">{goals ?? '–'}</span>
         </div>
@@ -79,21 +85,29 @@ export function LatestMatch({ match, loading, error }: {
   );
 }
 
-export function MatchRow({ match, archive = false }: { match: RecentMatchRow; archive?: boolean }) {
-  const outcome = getMatchOutcome(match.result_outcome);
+export function MatchRow({ match, archive = false, locale = 'en', stage }: {
+  match: Omit<RecentMatchRow, 'location' | 'yellow_cards' | 'red_cards'> & Partial<Pick<RecentMatchRow, 'yellow_cards' | 'red_cards'>>;
+  archive?: boolean;
+  locale?: Locale;
+  stage?: string;
+}) {
+  const es = locale === 'es';
+  const outcome = es ? outcomeEs(match.result_outcome) : getMatchOutcome(match.result_outcome);
+  const competition = match.competition && (es ? competitionEs(match.competition) : competitionLabel(match.competition));
   const logo = getCompetitionLogo(match.competition);
 
   return (
     <li className={styles.matchCard}>
-      <Link href={matchHref(match.id)} prefetch={false}
+      <Link href={es ? `/es/partidos/${match.id}` : matchHref(match.id)} prefetch={false}
         className={`grid items-center gap-3 px-2 py-2.5 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-300 sm:gap-4 sm:px-3 ${archive ? 'grid-cols-[4.5rem_minmax(0,1fr)_2.25rem] sm:grid-cols-[7rem_minmax(0,1fr)_2.25rem]' : 'grid-cols-[3rem_minmax(0,1fr)_2.25rem] sm:grid-cols-[3.5rem_minmax(0,1fr)_2.25rem]'}`}>
         <div className="grid justify-items-start gap-1 text-xs text-slate-400 tabular-nums">
-          <time dateTime={match.date}>{formatMatchDate(match.date)}</time>
-          {archive && match.competition ? <span className="text-xs leading-tight text-slate-300">{competitionLabel(match.competition)}</span> : null}
+          <time dateTime={match.date}>{es ? dateEs(match.date) : formatMatchDate(match.date)}</time>
+          {archive && competition ? <span className="text-xs leading-tight text-slate-300 [overflow-wrap:anywhere]">{competition}</span> : null}
+          {stage && <span className="text-xs text-slate-300">{stage}</span>}
           <div className="flex items-center gap-1.5">
             {logo && <Image src={logo} alt="" width={18} height={18} unoptimized={logo.startsWith('https://')}
               className="size-[18px] object-contain" />}
-            {!archive && match.competition ? <span className="sr-only">{competitionLabel(match.competition)}</span> : null}
+            {!archive && competition ? <span className="sr-only">{competition}</span> : null}
             {outcome && (
               <span className={`rounded px-1.5 py-0.5 text-[10px] leading-none font-semibold ${outcome.className}`}>
                 <span aria-hidden="true">{outcome.code}</span>
@@ -103,11 +117,11 @@ export function MatchRow({ match, archive = false }: { match: RecentMatchRow; ar
           </div>
         </div>
         <div className="min-w-0">
-          <TeamsAndScore match={match} />
-          <MatchEvents match={match} className="mt-1.5" />
+          <TeamsAndScore match={match} locale={locale} />
+          <MatchEvents match={match} locale={locale} className="mt-1.5" />
         </div>
-        <RatingBadge rating={match.rating} />
-        <span className="sr-only">Match details</span>
+        <RatingBadge rating={match.rating} locale={locale} />
+        <span className="sr-only">{es ? 'Ficha del partido' : 'Match details'}</span>
       </Link>
     </li>
   );

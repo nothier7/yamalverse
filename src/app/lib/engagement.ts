@@ -12,7 +12,9 @@ export function readEngagement(params: URLSearchParams) {
 
 export function track(action: typeof actions[number]) {
   if (window.location.origin !== SITE_ORIGIN || navigator.doNotTrack === '1') return;
-  const surface = surfaces.find(name => name === window.location.pathname.split('/')[1]) ?? 'other';
+  const [, section, subsection] = window.location.pathname.split('/');
+  const current = section === 'es' ? (subsection === 'partidos' ? 'matches' : subsection === 'rivales' ? 'opponents' : 'other') : section;
+  const surface = surfaces.find(name => name === current) ?? 'other';
   void fetch('/api/engagement?' + new URLSearchParams({ action, surface }), {
     method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'origin',
   }).catch(() => {});

@@ -1,0 +1,95 @@
+[
+  {
+    "id": 248,
+    "date": "2025-05-06",
+    "team": "Barcelona",
+    "opponent": "Inter",
+    "competition": "Champions Lg",
+    "score": "3-4",
+    "source": "https://www.sofascore.com/football/match/wqf3-wqf4/Xdbsrgb#id:13513416",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/126196-kto-zostal-wybrany-mvp-meczu-inter-mediolan-barcelona.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "fouls_drawn": 7
+    }
+  },
+  {
+    "id": 253,
+    "date": "2025-06-05",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Nations League",
+    "score": "5-4",
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/126938-lamine-yamal-wybrany-mvp-meczu-hiszpania-francja-wygrany-pojedynek-z-dembele-quoto-zlota-pilke-quot.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "penalties_won": 1
+    }
+  },
+  {
+    "id": 283,
+    "date": "2026-01-25",
+    "team": "Barcelona",
+    "opponent": "Real Oviedo",
+    "competition": "La Liga",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/news/laliga-matchday-21-review",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/132727-kto-zostal-wybrany-mvp-meczu-barcelona-real-oviedo.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 4,
+      "fouls_drawn": 4
+    }
+  },
+  {
+    "id": 284,
+    "date": "2026-01-28",
+    "team": "Barcelona",
+    "opponent": "FC Copenhagen",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/football/match/barcelona-fc-kobenhavn/JAsrgb#id:14566653",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/132817-kto-zostal-wybrany-mvp-meczu-barcelona-fc-kopenhaga-nota-10.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 3
+    }
+  },
+  {
+    "id": 285,
+    "date": "2026-01-31",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/news/laliga-matchday-22-review",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/132899-kto-zostal-mvp-meczu-z-elche.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 8
+    }
+  }
+]

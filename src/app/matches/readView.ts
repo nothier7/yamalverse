@@ -1,0 +1,25 @@
+import { unstable_cache } from 'next/cache';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import type { Locale } from '../lib/locale';
+import { getArchiveView } from '../lib/matchArchive';
+import { getMatchLog } from '../lib/queries/getMatchLog';
+
+export type MatchIndexProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+// Cache the underlying log, never a user-supplied search or filter combination.
+const cachedMatches = unstable_cache(async () => {
+  const rows = await getMatchLog();
+  if (rows === null) throw new Error('Match log unavailable');
+  return rows;
+}, ['match-archive-v1'], { revalidate: 300 });
+
+const readMatches = cache(() => cachedMatches().catch(() => null));
+
+export async function readView(searchParams: MatchIndexProps['searchParams'], locale: Locale) {
+  const [matches, query] = await Promise.all([readMatches(), searchParams]);
+  if (!matches) return null;
+  const view = getArchiveView(matches, query, locale);
+  if (!view) notFound();
+  return view;
+}

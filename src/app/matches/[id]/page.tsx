@@ -12,8 +12,10 @@ import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../lib/match
 import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
 import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
-import advanced3 from '../../../../scripts/backfills/advanced-003.json';
-import advanced4 from '../../../../scripts/backfills/advanced-004.json';
+import { advancedEvidence } from '../../lib/advancedEvidence';
+import { matchSocialImage } from '../../lib/matchCard';
+import { localeAlternates } from '../../lib/locale';
+import ShareMatch from '../ShareMatch';
 
 type MatchPageProps = { params: Promise<{ id: string }> };
 type Stat = { label: string; value: number | string | ReactElement | null };
@@ -41,11 +43,11 @@ export async function generateMetadata({ params }: MatchPageProps): Promise<Meta
     ? `${match.team} ${score.teamScore}–${score.opponentScore} ${match.opponent}` : matchTitle(match);
   const competition = match.competition ? `, ${competitionLabel(match.competition)}` : '';
   const description = `${fixture}${competition}, ${formatMatchDate(match.date, 'full')}. ${performanceLine(match) ?? 'See Lamine Yamal’s match stats.'}`;
-  const images = ['/og-image.jpeg'];
+  const images = [matchSocialImage(match, 'en')];
   return {
     title, description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, images },
+    alternates: localeAlternates(url, 'en'),
+    openGraph: { title, description, url, images, locale: 'en_US', alternateLocale: 'es_ES', siteName: 'Yamalverse' },
     twitter: { card: 'summary_large_image', title, description, images },
   };
 }
@@ -161,11 +163,14 @@ export default async function MatchPage({ params }: MatchPageProps) {
   const passes = completedOf(match.passes_completed, match.passes_attempted);
   const evidence = ratingEvidence(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
-  const report = [...advanced3, ...advanced4].find(row => row.id === match.id && row.source === match.advanced_stats_source_url);
+  const report = advancedEvidence(match);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
-      {back}
+      <div className="flex items-center justify-between gap-2">
+        {back}
+        <ShareMatch id={match.id} locale="en" />
+      </div>
       <header className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#111635]">
         <div className="px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300 sm:text-sm">
@@ -187,7 +192,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
               <h2 id="match-performance" className="font-semibold text-white">Lamine Yamal</h2>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300">
                 {match.start !== null ? <span>{match.start ? 'Starter' : 'Substitute'}</span> : null}
-                {match.position ? <span>{match.position}</span> : null}
+                {match.position && match.position !== '0' ? <span>{match.position}</span> : null}
                 {match.motm ? <span className="text-amber-200">Player of the match</span> : null}
               </div>
             </div>
