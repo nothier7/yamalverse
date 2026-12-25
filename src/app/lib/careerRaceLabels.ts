@@ -1,4 +1,4 @@
-import { ageLabel, type Metric, type Race, type Rival, type Scope } from './careerRace.ts';
+import { ageLabel, type Matchup, type Metric, type Race, type Rival, type Scope } from './careerRace.ts';
 import { dateEs, teamEs, type Locale } from './locale.ts';
 import { formatMatchDate, matchHref } from './matchSummary.ts';
 
@@ -7,21 +7,18 @@ export const names = {
   es: {ga:'Goles + asistencias', goals:'Goles', assists:'Asistencias'},
 } satisfies Record<Locale,Record<Metric,string>>;
 
-export const players = ['yamal','other'] as const;
 export const rivals = {
   messi: {first:'Lionel', name:'Messi', color:'#71d6ff'},
   ronaldo: {first:'Cristiano', name:'Ronaldo', color:'#ff8493'},
 } satisfies Record<Rival,{first:string;name:string;color:string}>;
 
-export function sides(rival:Rival) {
-  return {yamal:{first:'Lamine',name:'Yamal',color:'#ffda73'},other:rivals[rival]};
+export const labels = {yamal:{first:'Lamine',name:'Yamal',color:'#ffda73'},...rivals};
+
+export function racePath(rival:Matchup,locale:Locale) {
+  return (locale==='es'?'/es':'')+'/yamal-vs-'+(rival==='both'?'messi-vs-ronaldo':rival);
 }
 
-export function racePath(rival:Rival,locale:Locale) {
-  return (locale==='es'?'/es':'')+'/yamal-vs-'+rival;
-}
-
-export function teams(locale:Locale,rival:Rival): Record<Scope,string> {
+export function teams(locale:Locale,rival:Matchup): Record<Scope,string> {
   const club=rival==='messi'?'Barcelona':locale==='es'?'Solo clubes':'Clubs only';
   return locale==='es'
     ? {all:'Club y selección', club, international:'Selecciones'}
@@ -60,6 +57,15 @@ export function raceMatch(id:number, locale:Locale) {
 
 export function raceDate(date:string, locale:Locale) {
   return locale==='es' ? dateEs(date,'full') : formatMatchDate(date,'full');
+}
+
+const compact = {
+  en:new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}),
+  es:new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeZone:'UTC'}),
+};
+
+export function shortDate(date:string, locale:Locale) {
+  return compact[locale].format(new Date(date));
 }
 
 export function rate(value:number|null, locale:Locale) {

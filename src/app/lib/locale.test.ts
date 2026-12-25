@@ -11,6 +11,7 @@ test('language links pair only translated pages and preserve specific records an
     ['/matches', '/es/partidos'], ['/matches?page=11', '/es/partidos?page=11'],
     ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
     ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
+    ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],
     ['/matches/188', '/es/partidos/188'], ['/seasons', '/es/temporadas'],
     ['/seasons/spain-2025', '/es/temporadas/spain-2025'], ['/seasons/2024-25', '/es/temporadas/2024-25'],
   ]) {
@@ -53,6 +54,7 @@ test('language switch carries only the current page’s view, not tracking or un
     ['/big-games', 'team=club&period=season%3A2024%2F25&q=Atl%C3%A9tico&round=finals&top=20&view=ranked&page=2'],
     ['/yamal-vs-messi', 'mode=games&team=club&stat=goals&at=100'],
     ['/yamal-vs-ronaldo', 'mode=games&team=club&stat=goals&at=100'],
+    ['/yamal-vs-messi-vs-ronaldo', 'mode=games&team=club&stat=goals&at=100'],
     ['/matches', 'team=international&year=2025&q=Francia'],
     ['/opponents/real-madrid', 'stage=La+Liga'],
     ['/knockouts', 'split=Stage&group=Quarter-final'],

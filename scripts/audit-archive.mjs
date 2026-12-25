@@ -3,6 +3,8 @@ import { archiveHealth } from '../src/app/lib/archiveHealth.ts';
 import { competitionKey } from '../src/app/lib/competitionKey.ts';
 import { ratingSource } from '../src/app/lib/ratingSource.mjs';
 import { readMatchAdvancedStats } from '../src/app/lib/matchAdvancedStats.ts';
+import { matchIntegrity } from '../src/app/lib/matchIntegrity.ts';
+import verified from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 import { readdirSync, readFileSync } from 'node:fs';
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -39,6 +41,20 @@ for (const [team, competition, games, assists] of [
   }
 }
 const byId = new Map(rows.map(r => [r.id, r]));
+for (const evidence of verified) {
+  const { id, score, after, sources } = evidence;
+  const row = byId.get(id);
+  if (!row || ['date', 'team', 'opponent', 'competition'].some(key => row[key] !== evidence[key])
+    || row.result_score?.replace('–', '-') !== score) {
+    issues.push({ id, reason: 'Fixture differs from reviewed correction', sources });
+    continue;
+  }
+  // The shared preflight checks the official league round by fixture date.
+  for (const [field, expected] of Object.entries(after)) {
+    if (field === 'round' && row.competition === 'La Liga') continue;
+    if (row[field] !== expected) issues.push({ id, reason: 'Reviewed ' + field, expected, actual: row[field], sources });
+  }
+}
 // UEFA's full-time reports explicitly book Yamal, not another player in the XI.
 for (const [id, date, opponent, report] of [
   [274, '2025-12-09', 'Frankfurt', '2045995'], // 56'
@@ -74,9 +90,18 @@ for (const name of readdirSync(directory).filter(name => /^(sofascore-ratings|ad
     }
   }
 }
+const history = [];
+const review = new Map();
 for (const row of rows) {
-  for (const [part, total] of [['passes_completed', 'passes_attempted'], ['shots_on_target', 'shots_total'],
-    ['goals', 'shots_on_target'], ['penalty_goals', 'penalty_attempts'], ['penalty_goals', 'goals'], ['npxg', 'xg']]) {
+  const checks = matchIntegrity(row, history, verified);
+  for (const reason of checks.errors) issues.push({ id: row.id, reason });
+  for (const { code, reason } of checks.review) {
+    if (!review.has(code)) review.set(code, { code, reason, ids: [] });
+    review.get(code).ids.push(row.id);
+  }
+  history.push(row);
+  for (const [part, total] of [['shots_on_target', 'shots_total'],
+    ['penalty_goals', 'penalty_attempts'], ['penalty_goals', 'goals'], ['npxg', 'xg']]) {
     if (row[part] != null && row[total] != null && row[part] > row[total]) {
       issues.push({ id: row.id, reason: part + ' exceeds ' + total });
     }
@@ -87,7 +112,8 @@ for (const row of rows) {
 }
 const missing = (field) => rows.filter(row => row[field] == null).map(row => row.id);
 console.log(JSON.stringify({ latest: latest.date, ...coverage, issues,
-  reviewZeroXgWithShots: rows.filter(row => row.xg === 0 && row.shots_total > 0).map(row => row.id),
+  review: [...review.values()],
+  reviewZeroXgWithShots: review.get('zero-xg')?.ids ?? [],
   unrated: missing('rating').filter(id => !unavailable.has(id)),
   noProviderRating: missing('rating').filter(id => unavailable.has(id)),
   missingByColumn: Object.fromEntries(Object.keys(rows[0]).map(k => [k, missing(k).length]).filter(([,n]) => n)),

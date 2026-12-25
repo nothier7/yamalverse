@@ -10,6 +10,10 @@ export type Scope = 'all' | 'club' | 'international';
 export type Metric = 'ga' | 'goals' | 'assists';
 export type Selection = { mode: Mode; team: Scope; stat: Metric; at: number | null };
 export type Rival = 'messi' | 'ronaldo';
+export type Matchup = Rival | 'both';
+export type Opponents =
+  | { rival: Rival; archive: readonly Game[] }
+  | { rival: 'both'; archive: Record<Rival, readonly Game[]> };
 export type Player = 'yamal' | Rival;
 const born = {yamal:'2007-07-13', messi:'1987-06-24', ronaldo:'1985-02-05'};
 const day = 86_400_000;
@@ -88,20 +92,31 @@ function track(rows:readonly Game[], player:Player, mode: Mode, team: Scope) {
 }
 export type Track = ReturnType<typeof track>;
 
-export function buildRace(yamal: readonly Game[], archive: readonly Game[], mode:Mode, team:Scope, rival:Rival) {
-  const first=track(yamal,'yamal',mode,team);
-  const second=track(archive,rival,mode,team);
-  const latest= Math.max(0,...yamal.map(m=>ageDays('yamal',m.date)));
-  const requested = mode==='age' ? latest : first.length;
-  const available = mode==='age' ? Math.max(0,...archive.map(m=>positionAt(rival,m.date))) : second.length;
-  const max=Math.min(requested,available);
+export function buildMatchup(yamal:readonly Game[], opponents:Opponents, mode:Mode, team:Scope) {
+  function prepare(player:Player, games:readonly Game[]) {
+    const points=track(games,player,mode,team);
+    // A team filter changes the number of appearances, not the period covered by the archive.
+    const through=mode==='age'?Math.max(0,...games.map(m=>positionAt(player,m.date))):points.length;
+    return {player,points,through};
+  }
+  const first=prepare('yamal',yamal);
+  const rivals=opponents.rival==='both'
+    ? [prepare('messi',opponents.archive.messi),prepare('ronaldo',opponents.archive.ronaldo)]
+    : [prepare(opponents.rival,opponents.archive)];
+  const max=Math.min(first.through,...rivals.map(r=>r.through));
   const min=Math.min(max,mode==='age'?birthday(15):1);
+  const series=[first,...rivals].map(({player,points})=>({player,points:points.filter(p=>p.at<=max)}));
   return {
-    mode, team, rival, min, max, limited: max<requested,
-    yamal:first.filter(p=>p.at<=max), other:second.filter(p=>p.at<=max),
+    mode, team, rival:opponents.rival, min, max, limited:max<first.through, series,
+    limitedBy:rivals.filter(r=>r.through===max && max<first.through).map(r=>r.player),
   };
 }
-export type Race = ReturnType<typeof buildRace>;
+export type Race = ReturnType<typeof buildMatchup>;
+
+export function buildRace(yamal:readonly Game[], archive:readonly Game[], mode:Mode, team:Scope, rival:Rival) {
+  const race=buildMatchup(yamal,{rival,archive},mode,team);
+  return {...race,rival,yamal:race.series[0].points,other:race.series[1].points};
+}
 
 function lineAt(points: Track, at:number, mode:Mode, player:Player) {
   const point=points.findLast(p=>p.at<=at);
@@ -113,9 +128,7 @@ function lineAt(points: Track, at:number, mode:Mode, player:Player) {
 
 export function compareAt(race: Race, position:number | null) {
   const at=Math.max(race.min,Math.min(race.max,position??race.max));
-  return {
-    at, yamal:lineAt(race.yamal,at,race.mode,'yamal'),
-    other:lineAt(race.other,at,race.mode,race.rival),
-  };
+  const entries=race.series.map(({player,points})=>({player,points,line:lineAt(points,at,race.mode,player)}));
+  return {at,entries,yamal:entries[0].line,other:entries[1].line};
 }
 export type Score = ReturnType<typeof compareAt>;

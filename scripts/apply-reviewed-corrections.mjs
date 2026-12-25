@@ -1,0 +1,62 @@
+// Replay this reviewed batch only. Preflight every row before writing any changes.
+import assert from 'node:assert/strict';
+import updates from './backfills/reviewed-corrections-001.json' with { type: 'json' };
+
+const flags = process.argv.slice(2);
+assert.ok(!flags.length || (flags.length === 1 && flags[0] === '--write'), 'Use --write or omit for dry run');
+const write = flags.length !== 0;
+const readKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const writeKey = write && process.env.SUPABASE_SERVICE_ROLE_KEY;
+assert.ok(readKey && (!write || writeKey), 'Missing Supabase configuration');
+const url = new URL('/rest/v1/yamal_matches', process.env.NEXT_PUBLIC_SUPABASE_URL);
+assert.ok(url.protocol === 'https:' && url.hostname.endsWith('.supabase.co'), 'Unexpected project URL');
+
+const allowed = new Set(['round', 'location', 'minutes', 'passes_completed', 'passes_attempted',
+  'pass_completion_pct', 'touches', 'shots_total', 'shots_on_target', 'take_ons_successful', 'take_ons_attempted']);
+const matches = (row, values) => Object.entries(values).every(([key, value]) => row[key] === value);
+
+async function request(filter, patch) {
+  const target = new URL(url);
+  target.search = new URLSearchParams({select: '*', ...filter});
+  const key = patch ? writeKey : readKey;
+  const headers = {apikey: key};
+  if (key.split('.').length === 3) headers.Authorization = 'Bearer ' + key;
+  if (patch) Object.assign(headers, {'Content-Type':'application/json', Prefer:'return=representation'});
+  const response = await fetch(target, {
+    headers, method: patch ? 'PATCH' : 'GET', body: patch && JSON.stringify(patch),
+    redirect: 'error', signal: AbortSignal.timeout(15000),
+  });
+  assert.ok(response.ok, 'Supabase HTTP ' + response.status);
+  return response.json();
+}
+
+const ids = updates.map(item => item.id);
+assert.equal(new Set(ids).size, ids.length);
+const read = () => request({id:'in.(' + ids.join(',') + ')'});
+const rows = await read();
+const pending = [];
+for (const {id, team, date, opponent, competition, score, before, after, check = {}, sources} of updates) {
+  const row = rows.find(row => row.id === id);
+  const keys = Object.keys(after);
+  assert.ok(row && row.result_score.replace('–', '-') === score, 'Wrong score or missing #' + id);
+  const fixture = {id, team, date, opponent, competition, result_score:row.result_score, ...check};
+  assert.ok(matches(row,fixture), 'Fixture or dependencies changed: #' + id);
+  assert.deepEqual(keys.sort(), Object.keys(before).sort());
+  assert.ok(keys.length && keys.every(k => allowed.has(k)) && sources.length, 'Unreviewed patch: #' + id);
+  if (matches(row,after)) continue;
+  assert.ok(matches(row,before), 'Previous values changed: #' + id);
+  const filter = Object.fromEntries(Object.entries({...fixture,...before}).map(([k,v])=>[k,'eq.'+v]));
+  pending.push({id, filter, after});
+}
+console.log(write ? 'Saving verified corrections:' : 'Dry run:', pending.map(p=>p.id));
+if (write) {
+  for (const {id,filter,after} of pending) {
+    const result = await request(filter, after);
+    assert.ok(result.length === 1 && result[0].id === id && matches(result[0],after), 'Conflict: #' + id);
+  }
+  const saved = await read();
+  for (const {id,after} of updates) {
+    assert.ok(saved.some(row=>row.id === id && matches(row,after)), 'Readback failed: #' + id);
+  }
+  console.log('Confirmed via public read:', ids.length);
+}

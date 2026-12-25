@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { integrityFields, leagueWeek, matchIntegrity } from '../src/app/lib/matchIntegrity.ts';
+import verified from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 
 const competitions = {
   Barcelona: new Set(['La Liga', 'Champions Lg', 'Copa del Rey', 'Supercopa de Espana']),
@@ -60,7 +62,7 @@ function readText(value, field) {
 function readRound(value, competition) {
   const round = readText(value, 'round');
   if (competition === 'La Liga') {
-    const number = /^(?:Matchweek|Round) ([1-9]|[12]\d|3[0-8])$/i.exec(round)?.[1];
+    const number = leagueWeek(round);
     requireValue(number, 'Expected a La Liga matchweek from 1 to 38');
     return `Matchweek ${number}`;
   }
@@ -144,17 +146,42 @@ function parseMatch(input) {
   match.xa = readNumber(input.xa, 'xa', { integer: false });
   match.npxg = match.penalty_attempts === 0 ? match.xg : readNumber(input.npxg, 'npxg', { max: match.xg, integer: false });
   const { passes_completed: completed, passes_attempted: attempted } = match;
-  requireValue(completed <= attempted, 'Completed passes exceed attempts');
   const calculatedPercentage = attempted ? completed / attempted * 100 : 0;
   const percentage = input.pass_completion_pct ?? Number(calculatedPercentage.toFixed(2));
   match.pass_completion_pct = readNumber(percentage, 'pass completion percent', { max: 100, integer: false });
-  requireValue(Math.abs(percentage - calculatedPercentage) <= 0.5, 'Pass percentage disagrees with the pass count');
   return { match, sourceUrl: source.href };
 }
 
-async function saveMatch(match) {
+function preflight(match, history, notes, write) {
+  const { errors, review } = matchIntegrity(match, history ?? [], verified);
+  requireValue(!errors.length, errors.join('; '));
+  const result = { archiveChecked: history !== null, review };
+  if (write) {
+    requireValue(notes === undefined || (notes && typeof notes === 'object' && !Array.isArray(notes)
+      && Object.keys(notes).every(key => review.some(({ code }) => code === key))),
+    'Unexpected integrityReview. Supply only the exact review codes for this match.');
+    const unresolved = review.filter(({ code }) => {
+      const note = notes?.[code];
+      return note?.date !== match.date || typeof note.reason !== 'string' || note.reason.trim().length < 12;
+    });
+    requireValue(!unresolved.length,
+      'Review before publishing: ' + unresolved.map(({ code, reason }) => code + ' (' + reason + ')').join('; ')
+      + '. Correct the values or explain each one with at least 12 characters: '
+      + JSON.stringify({ integrityReview: Object.fromEntries(unresolved.map(({ code }) =>
+        [code, { date: match.date, reason: '' }])) }));
+    if (review.length) result.integrityReview = Object.fromEntries(review.map(({ code }) =>
+      [code, { date: match.date, reason: notes[code].reason.trim() }]));
+  }
+  return result;
+}
+
+async function importMatch(match, notes, write) {
   // The scheduler explicitly loads the workspace's .env file before invoking the script.
-  const { NEXT_PUBLIC_SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key } = process.env;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = write ? process.env.SUPABASE_SERVICE_ROLE_KEY : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!write && !(url && key)) {
+    return { status: 'dry_run', row: match, ...preflight(match, null, notes, false) };
+  }
   requireValue(url && key, 'Missing server-side Supabase configuration');
   const project = new URL(url);
   requireValue(project.protocol === 'https:' && project.hostname.endsWith('.supabase.co'), 'Unexpected Supabase project URL');
@@ -203,18 +230,43 @@ async function saveMatch(match) {
     return row;
   }
 
+  async function readHistory() {
+    const history = [];
+    // Page by ID until exhausted, even if the server caps pages below our limit.
+    for (;;) {
+      const page = await request('GET', {
+        select: ['id', ...integrityFields].join(','), order: 'id.desc', limit: '500',
+        ...(history.length ? { id: 'lt.' + history.at(-1).id } : {}),
+      });
+      requireValue(Array.isArray(page), 'Invalid archive response');
+      if (!page.length) break;
+      for (const row of page) {
+        requireValue(Number.isSafeInteger(row.id) && row.id > 0 && (!history.length || history.at(-1).id > row.id)
+          && integrityFields.every(field => Object.hasOwn(row, field)), 'Incomplete or unordered match archive');
+        history.push(row);
+      }
+    }
+    requireValue(history.length, 'Empty match archive; review access before importing');
+    return history;
+  }
+
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const [latest] = await request('GET', { select: 'id', order: 'id.desc', limit: '1' });
-    const id = (latest?.id ?? 0) + 1;
+    // Recheck against concurrent inserts before allocating the next ID on retry.
+    const history = await readHistory();
+    if (write) {
+      const existing = await findMatch();
+      if (existing) return { status: 'already_present', row: existing };
+    }
+    const checks = preflight(match, history, notes, write);
+    if (!write) return { status: 'dry_run', row: match, ...checks };
+    const id = history[0].id + 1;
     requireValue(Number.isSafeInteger(id) && id > 0 && id <= 2_147_483_647, 'Invalid next match ID');
-    const existing = await findMatch();
-    if (existing) return { status: 'already_present', row: existing };
 
     const inserted = await request('POST', { on_conflict: 'id' }, { ...match, id });
     if (inserted.length === 0) continue;
     const stored = await findMatch();
     requireValue(stored?.id === id, 'Could not read back the saved match');
-    return { status: 'inserted', row: stored };
+    return { status: 'inserted', row: stored, ...checks };
   }
   throw new Error('Could not allocate the next consecutive match ID after three attempts');
 }
@@ -222,8 +274,9 @@ async function saveMatch(match) {
 try {
   const flags = process.argv.slice(2);
   requireValue(flags.length === 0 || (flags.length === 1 && flags[0] === '--write'), 'Use no arguments for a dry run, or --write to save');
-  const { match, sourceUrl } = parseMatch(JSON.parse(readFileSync(0, 'utf8')));
-  const result = flags.length ? await saveMatch(match) : { status: 'dry_run', row: match };
+  const input = JSON.parse(readFileSync(0, 'utf8'));
+  const { match, sourceUrl } = parseMatch(input);
+  const result = await importMatch(match, input.integrityReview, flags.length === 1);
   process.stdout.write(`${JSON.stringify({ ...result, sourceUrl }, null, 2)}\n`);
 } catch (error) {
   process.stderr.write(`${error.message}\n`);

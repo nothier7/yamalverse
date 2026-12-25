@@ -4,13 +4,67 @@ import { cutoff, rate, raceDate, raceMatch, raceOpponent, racePath, teams } from
 import { languageHref } from './locale.ts';
 import { ronaldoArchive } from './ronaldoArchive.ts';
 import { messiArchive } from './messiArchive.ts';
-import { ageLabel, ageDays, birthday, buildRace, compareAt, per90, readSelection, selectionQuery, type Game } from './careerRace.ts';
+import { ageLabel, ageDays, birthday, buildMatchup, buildRace, compareAt, per90, readSelection, selectionQuery, type Game, type Opponents } from './careerRace.ts';
 
 function game(date: string, type: Game['type'] = 'Club'): Game {
   return { date, type, opponent: 'Opponent', goals: 1, assists: 1, minutes: 45 };
 }
 
 const yamal = [game('2023-04-29'), game('2023-09-08','International'), game('2026-12-02')];
+const both = {rival:'both',archive:{messi:messiArchive,ronaldo:ronaldoArchive}} satisfies Opponents;
+
+test('all three players share a calendar age, including leap days and pre-debut zeros',()=>{
+  const race=buildMatchup(yamal,both,'age','all');
+  assert.deepEqual(compareAt(race,birthday(17)).entries.map(({line})=>line.games),[2,0,0]);
+  assert.deepEqual(compareAt(race,birthday(19)+24).entries.map(({line})=>line.date),
+    ['2026-08-06','2006-07-18','2004-02-29']);
+  assert.deepEqual(compareAt(race,null).entries.map(({player,line})=>[player,line.date,line.games,line.ga]),[
+    ['yamal','2026-12-02',3,6],['messi','2006-11-13',61,22],['ronaldo','2004-06-26',82,24],
+  ]);
+});
+
+test('the shortest filtered archive limits scores and every plotted series',()=>{
+  for(const [team,count] of [['all',236],['club',193],['international',43]] as const) {
+    const games=Array.from({length:250},()=>game('2026-12-02',team==='international'?'International':'Club'));
+    const race=buildMatchup(games,both,'games',team);
+    assert.equal(race.max,count);
+    assert.deepEqual(race.limitedBy,['ronaldo']);
+    for (const {line,points} of compareAt(race,999).entries) {
+      assert.equal(line.games,count);
+      assert.equal(points.length,count);
+    }
+  }
+});
+
+test('a shorter Messi archive limits age even when the last match falls outside the chosen team',()=>{
+  const messi=[game('2005-01-01'),game('2006-06-24','International')];
+  const race=buildMatchup(yamal,{rival:'both',archive:{messi,ronaldo:ronaldoArchive}},'age','club');
+  const score=compareAt(race,999999);
+  assert.deepEqual(race.limitedBy,['messi']);
+  assert.equal(score.at,birthday(19));
+  assert.deepEqual(score.entries.map(({line})=>line.date),['2026-07-13','2006-06-24','2004-02-05']);
+  assert.equal(score.entries[1].line.games,1);
+});
+
+test('all three trajectories match the corresponding duels for the same first 100 games',()=>{
+  const games=Array.from({length:100},()=>game('2026-12-02'));
+  const score=compareAt(buildMatchup(games,both,'games','all'),100);
+  for(const {player,line} of score.entries) {
+    if(player==='yamal') continue;
+    const duel=buildRace(games,both.archive[player],'games','all',player);
+    assert.deepEqual(line,compareAt(duel,100).other);
+  }
+  assert.deepEqual(score.entries.map(({line})=>[line.games,line.goals]),[[100,100],[100,40],[100,17]]);
+});
+
+test('three-player links keep the selection and never label the club scope as Barcelona',()=>{
+  const query='mode=games&team=club&stat=assists&at=100';
+  const params=selectionQuery(readSelection(new URLSearchParams(query)));
+  assert.equal(languageHref(racePath('both','en'),params),'/yamal-vs-messi-vs-ronaldo?'+query);
+  assert.equal(languageHref(racePath('both','es'),params),'/es/yamal-vs-messi-vs-ronaldo?'+query);
+  assert.equal(teams('en','both').club,'Clubs only');
+  assert.equal(teams('es','both').club,'Solo clubes');
+});
 
 test('age aligns exact dates including birthday appearances and leap days', () => {
   const race = buildRace(yamal,messiArchive,'age','all','messi');

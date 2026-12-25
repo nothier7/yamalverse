@@ -1,0 +1,201 @@
+[
+  {
+    "id": 259,
+    "date": "2025-09-07",
+    "team": "Spain",
+    "opponent": "Turkey",
+    "competition": "WCQ",
+    "score": "6-0",
+    "before": {
+      "pass_completion_pct": 84
+    },
+    "after": {
+      "pass_completion_pct": 85.19
+    },
+    "sources": [
+      "https://totalodds.co.uk/matches/turkiye-vs-spain-7940888",
+      "https://rfef.es/es/node/106143"
+    ],
+    "note": "Derived percentage only: 23 / 27 in the saved match. The completed count is not independently verified.",
+    "check": {
+      "passes_completed": 23,
+      "passes_attempted": 27
+    }
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "before": {
+      "passes_completed": 26,
+      "passes_attempted": 32,
+      "pass_completion_pct": 84,
+      "shots_total": 6,
+      "touches": 59
+    },
+    "after": {
+      "passes_completed": 28,
+      "passes_attempted": 31,
+      "pass_completion_pct": 90,
+      "shots_total": 3,
+      "touches": 57
+    },
+    "sources": [
+      "https://www.uefa.com/newsfiles/UCL/2026/2045939_TPD.pdf",
+      "https://www.uefa.com/newsfiles/UCL/2026/2045939_SPS.pdf",
+      "https://www.statmuse.com/fc/ask/lamine-yamal-stats-vs-olympiacos-in-champions-league"
+    ]
+  },
+  {
+    "id": 264,
+    "date": "2025-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "before": {
+      "location": "Home",
+      "passes_attempted": 80
+    },
+    "after": {
+      "location": "Away",
+      "passes_attempted": 55
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-real-madrid-fc-barcelona-10",
+      "https://statedge.pl/en/mecze/10751",
+      "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025/2026"
+    ],
+    "check": {
+      "passes_completed": 44,
+      "pass_completion_pct": 80
+    }
+  },
+  {
+    "id": 271,
+    "date": "2025-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-1",
+    "before": {
+      "round": "Matchweek 15",
+      "minutes": 90,
+      "shots_total": 6,
+      "shots_on_target": 1,
+      "passes_completed": 26,
+      "passes_attempted": 32,
+      "pass_completion_pct": 83,
+      "touches": 99,
+      "take_ons_successful": 2,
+      "take_ons_attempted": 4
+    },
+    "after": {
+      "round": "Matchweek 19",
+      "minutes": 87,
+      "shots_total": 3,
+      "shots_on_target": 0,
+      "passes_completed": 37,
+      "passes_attempted": 54,
+      "pass_completion_pct": 69,
+      "touches": 85,
+      "take_ons_successful": 9,
+      "take_ons_attempted": 16
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-fc-barcelona-atletico-de-madrid-19",
+      "https://magazine.comunio.es/barcelona-atletico-analisis-de-las-notas-en-sofascore/",
+      "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025/2026",
+      "https://www.breakinglaliga.com/matches/2025-26/md-19/barcelona-vs-atletico-madrid/?stat_h2h=shots_22.5",
+      "https://www.statmuse.com/fc/match/12-2-2025-fcb-vs-atm-111426"
+    ]
+  },
+  {
+    "id": 273,
+    "date": "2025-12-06",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-3",
+    "before": {
+      "round": "Matchweek 16"
+    },
+    "after": {
+      "round": "Matchweek 15"
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-real-betis-fc-barcelona-15"
+    ]
+  },
+  {
+    "id": 275,
+    "date": "2025-12-13",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "2-0",
+    "before": {
+      "round": "Matchweek 17"
+    },
+    "after": {
+      "round": "Matchweek 16"
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-fc-barcelona-ca-osasuna-16"
+    ]
+  },
+  {
+    "id": 277,
+    "date": "2025-12-21",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-0",
+    "before": {
+      "round": "Matchweek 18"
+    },
+    "after": {
+      "round": "Matchweek 17"
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-villarreal-cf-fc-barcelona-17"
+    ]
+  },
+  {
+    "id": 278,
+    "date": "2026-01-03",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "before": {
+      "round": "Matchweek 19"
+    },
+    "after": {
+      "round": "Matchweek 18"
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-rcd-espanyol-de-barcelona-fc-barcelona-18"
+    ]
+  },
+  {
+    "id": 306,
+    "date": "2026-04-22",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "1-0",
+    "before": {
+      "round": "Matchweek 32"
+    },
+    "after": {
+      "round": "Matchweek 33"
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-fc-barcelona-rc-celta-33"
+    ]
+  }
+]

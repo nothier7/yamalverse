@@ -3,7 +3,7 @@ import { getMatchLog } from '../lib/queries/getMatchLog';
 import { messiArchive } from '../lib/messiArchive';
 import { ronaldoArchive } from '../lib/ronaldoArchive';
 import { rivals } from '../lib/careerRaceLabels';
-import { readSelection, type Game, type Rival } from '../lib/careerRace';
+import { readSelection, type Game, type Matchup } from '../lib/careerRace';
 import Comparison from './Comparison';
 import type { Locale } from '../lib/locale';
 
@@ -26,10 +26,11 @@ export type RacePageProps = {
   searchParams: Promise<Record<string,string | string[] | undefined>>;
 };
 
-export default async function RacePage({searchParams,locale,rival}: RacePageProps & {locale: Locale; rival: Rival}) {
-  const cr7=rival==='ronaldo';
-  const archive=cr7?ronaldoArchive:messiArchive;
-  const {first,name}=rivals[rival];
+export default async function RacePage({searchParams,locale,rival}: RacePageProps & {locale: Locale; rival: Matchup}) {
+  const matchup = rival === 'both'
+    ? { rival, archive: { messi: messiArchive, ronaldo: ronaldoArchive } } as const
+    : { rival, archive: rival === 'ronaldo' ? ronaldoArchive : messiArchive };
+  const title = rival === 'both' ? 'Lionel Messi vs Cristiano Ronaldo' : rivals[rival].first + ' ' + rivals[rival].name;
   const es = locale === 'es';
   const [rows,query]=await Promise.all([getMatchLog(),searchParams]);
   const params=new URLSearchParams();
@@ -41,28 +42,60 @@ export default async function RacePage({searchParams,locale,rival}: RacePageProp
   }
   return <main lang={locale} className="mx-auto max-w-6xl px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10">
     {games.length && games.length===rows?.length ?
-      <Comparison locale={locale} yamal={games} rival={rival} archive={archive} initial={readSelection(params)} key={rival+':'+params.toString()}/> :
-      <div><h1 className="text-3xl font-semibold">Lamine Yamal vs {first} {name}</h1>
+      <Comparison locale={locale} yamal={games} {...matchup} initial={readSelection(params)} key={rival+':'+params.toString()}/> :
+      <div><h1 className="text-3xl font-semibold">Lamine Yamal vs {title}</h1>
         <p role="alert" className="my-4">{es ? 'No se han podido cargar los partidos. Vuelve a intentarlo en unos minutos.' : 'The match archive is unavailable. Please try again shortly.'}</p></div>}
-    <section className="mt-10 max-w-3xl space-y-3 text-sm leading-6 text-slate-300">
-      {es ? <>
-      <h2 className="text-xl font-semibold text-white">Cómo se comparan los jugadores</h2>
-      <p>En «Misma edad» se cuentan todos los partidos hasta la edad seleccionada, incluida esa fecha. Se comparan los años cumplidos y los días transcurridos desde el último cumpleaños. El límite es la edad de Yamal en su último partido registrado, no su edad actual. En «Mismos partidos» se toma el mismo número de encuentros para cada jugador, desde su debut y tras aplicar el filtro de equipo.</p>
-      <p>Se incluyen los partidos oficiales {cr7?'del Barça, el Sporting CP y el Manchester United':'del primer equipo del Barça'} y los encuentros con las selecciones absolutas de España y {cr7?'Portugal':'Argentina'}, incluidos los amistosos. Se excluyen los amistosos de club, las categorías inferiores, los Juegos Olímpicos y los filiales. Salir desde el banquillo cuenta como un partido. Las cifras por 90 minutos se calculan con el total de minutos jugados. Una raya indica que faltan datos.</p>
-      <p>Los datos de Yamal proceden del <Link className="underline" href="/es/partidos">registro de partidos de Yamalverse</Link>. {cr7 ? <>Los primeros {archive.length} partidos de Ronaldo, hasta el 30 de diciembre de 2006, proceden de <a className="underline" href={sources.history}>Messi vs Ronaldo</a>. Contrastamos las fechas y los goles de Portugal con <a className="underline" href={sources.portugal}>RSSSF</a>.</> : <>Los primeros 362 partidos de Messi proceden del <a className="underline" href={sources.archive}>archivo de Raul Coelho</a> (<a className="underline" href={sources.license}>licencia</a>). Las fechas de los partidos de Argentina se contrastaron con <a className="underline" href={sources.rsssf}>RSSSF</a>.</>} El redondeo de los minutos en las sustituciones puede variar.</p>
-      <p id="asistencias" className="scroll-mt-20">Para ambos jugadores se usa la <Link className="underline" href="/methodology#assists">definición de asistencia de gol de Opta (en inglés)</Link>. Se acredita el último toque de un compañero que prepara el gol. Si un rival desvía el balón, solo cuenta si ya iba dirigido al goleador. No se cuentan los rechaces de un tiro, los penaltis o las faltas provocadas, los autogoles forzados ni el pase previo a la asistencia.</p>
-      <p>{cr7 ? <>El archivo independiente de Ronaldo <a className="underline" href={sources.criteria}>aplica el criterio de Opta</a>.</> : <>Las asistencias de Messi se contrastaron con el <a className="underline" href={sources.assists}>listado que aplica el criterio de Opta</a>.</>} Contrastamos los totales de Yamal en competición oficial con los registros de Opta Analyst para el <a className="underline" href={sources.barcelona}>Barcelona</a> y <a className="underline" href={sources.spain}>España</a> hasta el 2 de diciembre de 2026. La comparación también incluye los amistosos internacionales.</p>
-      <p>Fechas de nacimiento: <a className="underline" href={sources.yamal}>Yamal, 13 de julio de 2007</a> y <a className="underline" href={sources[rival]}>{cr7?'Ronaldo, 5 de febrero de 1985':'Messi, 24 de junio de 1987'}</a>.</p>
-      <Link className="inline-block font-medium text-indigo-200 hover:underline" href="/es/temporadas">Ver las temporadas de Yamal →</Link>
-    </> : <>
-      <h2 className="text-xl font-semibold text-white">How the comparison works</h2>
-      <p>Same age counts every game up to and including the selected age, measured in full years and days since each player’s birthday. The latest cutoff is Yamal’s last recorded appearance, not today. Same games takes the first N appearances for each player after filtering by team.</p>
-      <p>We count competitive first-team games for {cr7?'Barcelona, Sporting CP and Manchester United':'Barcelona'} and senior caps for Spain and {cr7?'Portugal':'Argentina'}, including international friendlies. Club friendlies, youth, Olympic and reserve matches are excluded. Substitute appearances count once. Per 90 uses total minutes. A dash means there isn’t enough data.</p>
-      <p>Yamal’s numbers come from the <Link href="/matches" className="underline">Yamalverse match log</Link>. {cr7 ? <>Ronaldo’s first {archive.length} appearances through 30 December 2006 come from <a className="underline" href={sources.history}>Messi vs Ronaldo</a>. We checked dates and goals for Portugal against <a className="underline" href={sources.portugal}>RSSSF</a>.</> : <>Messi’s first 362 appearances come from <a className="underline" href={sources.archive}>Raul Coelho’s match archive</a> (<a className="underline" href={sources.license}>license</a>), with Argentina dates checked against <a className="underline" href={sources.rsssf}>RSSSF</a>.</>} Substitution minutes may be rounded differently.</p>
-      <p>We use <Link className="underline" href="/methodology#assists">Opta’s Goal Assist definition</Link> for both players. {cr7 ? <>Ronaldo’s assists come from an independent archive that <a className="underline" href={sources.criteria}>applies Opta’s criteria</a>.</> : <>We checked Messi’s credits against the <a className="underline" href={sources.assists}>Opta-labeled assist list</a>.</>} We checked Yamal’s competitive totals against Opta Analyst’s <a className="underline" href={sources.barcelona}>Barcelona</a> and <a className="underline" href={sources.spain}>Spain</a> records through 2 December 2026. International friendlies count too.</p>
-      <p>Birth dates: <a className="underline" href={sources.yamal}>Yamal, 13 July 2007</a> and <a className="underline" href={sources[rival]}>{cr7?'Ronaldo, 5 February 1985':'Messi, 24 June 1987'}</a>.</p>
-      <Link className="inline-block font-medium text-indigo-200 hover:underline" href="/progression">Explore Yamal’s progression →</Link>
-      </>}
-    </section>
+    <Methodology locale={locale} rival={rival} />
   </main>;
+}
+
+function Methodology({ locale, rival }: { locale: Locale; rival: Matchup }) {
+  const es = locale === 'es';
+  const messi = rival !== 'ronaldo';
+  const ronaldo = rival !== 'messi';
+  const clubs = ronaldo ? (es ? 'Barcelona, Sporting CP y Manchester United' : 'Barcelona, Sporting CP and Manchester United') : 'Barcelona';
+  const countries = rival === 'both'
+    ? (es ? 'España, Argentina y Portugal' : 'Spain, Argentina and Portugal')
+    : (es ? 'España y ' : 'Spain and ') + (messi ? 'Argentina' : 'Portugal');
+  return (
+    <section className="mt-10 max-w-3xl space-y-3 text-sm leading-6 text-slate-300">
+      <h2 className="text-xl font-semibold text-white">{es ? 'Cómo se comparan los jugadores' : 'How the comparison works'}</h2>
+      {es ? <>
+        <p>«Misma edad» cuenta los partidos hasta la fecha elegida, incluida esa fecha. Comparamos los años cumplidos y los días desde el último cumpleaños. El punto de referencia es el último partido de Yamal, no la fecha de hoy.</p>
+        <p>«Mismos partidos» cuenta las primeras apariciones de cada jugador tras aplicar el filtro de equipo. El gráfico se limita al tramo con datos de todos los jugadores. Las cifras por 90 se calculan con los minutos jugados. Una raya indica que faltan datos.</p>
+        <p>Incluimos los partidos oficiales del primer equipo de cada club ({clubs}) y los de las selecciones absolutas ({countries}), incluidos los amistosos internacionales. Salir desde el banquillo cuenta como un partido. Se excluyen los amistosos de club, las categorías inferiores, los Juegos Olímpicos y los filiales.</p>
+        <p id="asistencias" className="scroll-mt-20">Seguimos la <Link className="underline" href="/methodology#assists">definición de asistencia de Opta (en inglés)</Link>. Cuenta el último toque de un compañero que prepara el gol. No cuentan los penaltis o faltas provocados, los rechaces de un tiro, los autogoles forzados ni el pase previo a la asistencia.</p>
+      </> : <>
+        <p>Same age includes games played on the selected date. We match completed years and days since each birthday. The reference point is Yamal’s last recorded game, not today.</p>
+        <p>Same games takes each player’s first appearances after filtering by team. The chart stops at the last point covered by every archive. Per 90 uses actual minutes played. A dash means there isn’t enough data.</p>
+        <p>We count competitive first-team games for {clubs} and senior appearances for {countries}, including international friendlies. Coming on as a substitute counts as one game. We exclude club friendlies, youth, Olympic and reserve matches.</p>
+        <p>We use <Link className="underline" href="/methodology#assists">Opta’s Goal Assist definition</Link> for every player. Winning a penalty or free kick, a rebound from a shot, a forced own goal or the pass before an assist does not count.</p>
+      </>}
+      <h3 className="pt-2 font-semibold text-white">{es ? 'Fuentes y cobertura' : 'Sources and coverage'}</h3>
+      <ul className="space-y-3 [&_a]:underline">
+        <li>
+          <a href={sources.yamal}>Lamine Yamal</a> ({es ? '13 de julio de 2007' : '13 July 2007'}) ·{' '}
+          <Link href={es ? '/es/partidos' : '/matches'}>{es ? 'Registro de Yamalverse' : 'Yamalverse match log'}</Link>.{' '}
+          {es ? 'Contrastamos los totales oficiales hasta el 2 de diciembre de 2026 con Opta Analyst: ' : 'We checked competitive totals through 2 December 2026 against Opta Analyst: '}
+          <a href={sources.barcelona}>Barcelona</a> {es ? 'y' : 'and'} <a href={sources.spain}>{es ? 'España' : 'Spain'}</a>.
+        </li>
+        {messi && <li>
+          <a href={sources.messi}>Lionel Messi</a> ({es ? '24 de junio de 1987' : '24 June 1987'}) ·{' '}
+          {es ? 'Primeros ' : 'First '}{messiArchive.length} {es ? 'partidos del archivo de' : 'games from'} <a href={sources.archive}>Raul Coelho</a> (<a href={sources.license}>{es ? 'licencia' : 'license'}</a>).{' '}
+          {es ? 'Fechas de Argentina contrastadas con' : 'Argentina dates checked against'} <a href={sources.rsssf}>RSSSF</a>.{' '}
+          <a href={sources.assists}>{es ? 'Asistencias según el criterio de Opta' : 'Opta-definition assist list'}</a>.
+        </li>}
+        {ronaldo && <li>
+          <a href={sources.ronaldo}>Cristiano Ronaldo</a> ({es ? '5 de febrero de 1985' : '5 February 1985'}) ·{' '}
+          {es ? 'Primeros ' : 'First '}{ronaldoArchive.length} {es ? 'partidos hasta el 30 de diciembre de 2006 según' : 'games through 30 December 2006 from'} <a href={sources.history}>Messi vs Ronaldo</a>.{' '}
+          {es ? 'Este archivo independiente aplica el' : 'This independent archive uses'} <a href={sources.criteria}>{es ? 'criterio de Opta' : 'Opta’s criteria'}</a>.{' '}
+          {es ? 'Fechas y goles de Portugal contrastados con' : 'Portugal dates and goals checked against'} <a href={sources.portugal}>RSSSF</a>.
+        </li>}
+      </ul>
+      <p>{es ? 'El redondeo de los minutos en las sustituciones puede variar.' : 'Sources may round substitution minutes differently.'}</p>
+      <Link className="inline-block font-medium text-indigo-200 hover:underline" href={es ? '/es/temporadas' : '/progression'}>
+        {es ? 'Ver las temporadas de Yamal →' : 'Explore Yamal’s progression →'}
+      </Link>
+    </section>
+  );
 }

@@ -36,6 +36,7 @@ const localized = new Map([
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
   ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
+  ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],
 ]);
 
 async function get(path, expectedStatus = 200) {
@@ -264,9 +265,13 @@ for (const path of paths) {
     assert.ok(/<tbody\b[^>]*>[\s\S]*?<td\b[^>]*>\d+<\/td>/i.test(body), `${path} server-rendered competition counts`);
     assert.ok(/All competitions/i.test(body), `${path} overall summary`);
   }
-  if (path === '/es') {
+  if (path === '/' || path === '/es') {
     const links = attributes(body, 'a').map(link => link.href);
-    for (const target of ['/es/grandes-partidos', '/es/yamal-vs-messi', '/es/yamal-vs-ronaldo', '/es/competiciones']) assert.ok(links.includes(target), target);
+    const prefix = path === '/' ? '' : '/es';
+    for (const target of ['/yamal-vs-messi', '/yamal-vs-ronaldo', '/yamal-vs-messi-vs-ronaldo']) {
+      assert.ok(links.includes(prefix + target), prefix + target);
+    }
+    if (prefix) for (const target of ['/es/grandes-partidos', '/es/competiciones']) assert.ok(links.includes(target), target);
   }
   if (path === '/es/grandes-partidos') {
     assert.match(body, /<h1[^>]*>Lamine Yamal en grandes partidos<\/h1>/i);
@@ -323,12 +328,17 @@ for (const [en, es] of [
   assert.deepEqual(matchIds(await filteredPage('/es/grandes-partidos?' + es), '/es/partidos/'), english, es);
 }
 
-for (const rival of ['messi', 'ronaldo']) for (const query of ['mode=age&at=6575&stat=assists', 'mode=games&team=club&at=100&stat=goals']) {
+const comparisons = {
+  messi: 'Lionel Messi',
+  ronaldo: 'Cristiano Ronaldo',
+  'messi-vs-ronaldo': 'Lionel Messi vs Cristiano Ronaldo',
+};
+for (const [rival, name] of Object.entries(comparisons)) for (const query of ['mode=age&at=6575&stat=assists', 'mode=games&team=club&at=100&stat=goals']) {
   const tables = [];
   for (const path of ['/yamal-vs-' + rival, '/es/yamal-vs-' + rival]) {
     const body = await filteredPage(path + '?' + query);
     const heading = body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]*>/g, '');
-    assert.equal(heading, 'Lamine Yamal vs ' + (rival === 'messi' ? 'Lionel Messi' : 'Cristiano Ronaldo'), path);
+    assert.equal(heading, 'Lamine Yamal vs ' + name, path);
     const table = body.match(/<table\b[^>]*>([\s\S]*?)<\/table>/i)?.[1] ?? '';
     const values = Array.from(table.matchAll(/<td\b[^>]*>([^<]+)<\/td>/gi), ([, value]) => {
       if (value === '—') return null;
@@ -336,8 +346,9 @@ for (const rival of ['messi', 'ronaldo']) for (const query of ['mode=age&at=6575
       assert.ok(Number.isFinite(number), path + ' stat: ' + value);
       return number;
     });
-    assert.equal(values.length, 16, path + ' comparison stats');
-    if (query.includes('mode=games')) assert.deepEqual(values.slice(0, 2), [100, 100]);
+    const columns = rival === 'messi-vs-ronaldo' ? 3 : 2;
+    assert.equal(values.length, columns * 8, path + ' comparison stats');
+    if (query.includes('mode=games')) assert.deepEqual(values.slice(0, columns), Array(columns).fill(100));
     tables.push(values);
   }
   assert.deepEqual(tables[0], tables[1], query);
