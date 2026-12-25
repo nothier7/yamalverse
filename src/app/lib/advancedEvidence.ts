@@ -7,11 +7,12 @@ import advanced8 from '../../../scripts/backfills/advanced-008.json';
 import advanced9 from '../../../scripts/backfills/advanced-009.json';
 import advanced10 from '../../../scripts/backfills/advanced-010.json';
 import advanced11 from '../../../scripts/backfills/advanced-011.json';
+import advanced12 from '../../../scripts/backfills/advanced-012.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 const reports = [
   ...advanced3, ...advanced4, ...advanced5, ...advanced6, ...advanced7,
-  ...advanced8, ...advanced9, ...advanced10, ...advanced11,
+  ...advanced8, ...advanced9, ...advanced10, ...advanced11, ...advanced12,
 ];
 
 export function advancedEvidence(match: MatchDetail) {

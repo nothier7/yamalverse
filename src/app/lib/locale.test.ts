@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { competitionEs, dateEs, englishPath, languageHref, localeAlternates, roundEs, spanishPath, teamEs } from './locale.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { RECORDS } from './competitionRecords.ts';
+import { OPPONENT_PROFILES } from './opponents.ts';
 
 test('language links pair only translated pages and preserve specific records and archive pages', () => {
   for (const [en, es] of [
@@ -20,10 +22,29 @@ test('language links pair only translated pages and preserve specific records an
   const filter = '?team=club&competition=Champions+Lg&season=2024%2F25';
   assert.equal(spanishPath('/matches' + filter), '/es/partidos' + filter);
   assert.equal(englishPath('/es/partidos' + filter), '/matches' + filter);
-  for (const path of ['/opponents/france', '/insights', '/matches/1/image', '/seasons/fake']) {
+  for (const path of ['/opponents/unlisted', '/insights', '/matches/1/image', '/seasons/fake']) {
     assert.equal(spanishPath(path), null);
   }
   assert.equal(englishPath('/es/partidos-no'), null);
+});
+
+test('every opponent and competition maps to a unique Spanish page with reciprocal alternates', () => {
+  const paths = [
+    '/competitions', ...RECORDS.map(page => '/' + page.slug),
+    ...OPPONENT_PROFILES.map(profile => '/opponents/' + profile.slug),
+  ];
+  const spanish = new Set<string>();
+  for (const en of paths) {
+    const es = spanishPath(en);
+    assert.ok(es && es.startsWith('/es/'));
+    assert.equal(englishPath(es), en);
+    assert.deepEqual(localeAlternates(en, 'es').languages, localeAlternates(en, 'en').languages);
+    spanish.add(es);
+  }
+  assert.equal(spanish.size, paths.length);
+  assert.equal(englishPath('/es/rivales/france'), null);
+  assert.equal(englishPath('/es/rivales/francia'), '/opponents/france');
+  assert.equal(englishPath('/es/finales/otro'), null);
 });
 
 test('language switch carries only the current page’s view, not tracking or unrelated settings', () => {
@@ -31,6 +52,9 @@ test('language switch carries only the current page’s view, not tracking or un
     ['/big-games', 'team=club&period=season%3A2024%2F25&q=Atl%C3%A9tico&round=finals&top=20&view=ranked&page=2'],
     ['/yamal-vs-messi', 'mode=games&team=club&stat=goals&at=100'],
     ['/matches', 'team=international&year=2025&q=Francia'],
+    ['/opponents/real-madrid', 'stage=La+Liga'],
+    ['/knockouts', 'split=Stage&group=Quarter-final'],
+    ['/champions-league', 'split=Season&group=2024%2F25'],
   ]) {
     const spanish = spanishPath(path);
     assert.ok(spanish);

@@ -5,13 +5,12 @@ import { notFound } from 'next/navigation';
 import RatingBadge from '../../../components/RatingBadge';
 import { TeamsAndScore } from '../../../components/RecentFormSection';
 import { outcomeEs, performanceLineEs } from '../../../lib/archiveEs';
-import { competitionEs, dateEs, localeAlternates, roundEs, spanishPath, teamEs } from '../../../lib/locale';
+import { competitionEs, dateEs, localeAlternates, roundEs, teamEs } from '../../../lib/locale';
+import { relatedRecords } from '../../../lib/matchArchiveContext';
 import { positiveInteger, validMatchId } from '../../../lib/matchArchive';
 import { matchSocialImage } from '../../../lib/matchCard';
 import { matchHref, readMatchScore } from '../../../lib/matchSummary';
 import { getMatchDetail, type MatchDetail } from '../../../lib/queries/getMatchDetail';
-import { seasonSlug } from '../../../lib/seasonArchive';
-import { teamMatchesHref } from '../../../lib/teamStats';
 import ShareMatch from '../../../matches/ShareMatch';
 import { textLink } from '../../../seasons/SeasonTable';
 import Estadisticas from './Estadisticas';
@@ -72,8 +71,7 @@ export default async function Partido({ params }: Props) {
   const { match } = result;
   const outcome = outcomeEs(match.result_outcome);
   const summary = performanceLineEs(match);
-  const slug = seasonSlug(match);
-  const competition = match.type && match.competition && spanishPath(teamMatchesHref(match.type, null, match.competition));
+  const records = relatedRecords(match, 'es');
   const stats = [
     ['Minutos', match.minutes], ['Goles', match.goals], ['Asistencias', match.assists], ['Regates', match.take_ons_successful],
   ] as const;
@@ -121,9 +119,7 @@ export default async function Partido({ params }: Props) {
         </section>
       </header>
       <nav aria-label="Más estadísticas" className="mt-3 flex flex-wrap gap-x-5 text-sm">
-        {slug && <Link href={`/es/temporadas/${slug}`} className={`py-2 ${textLink}`}>{teamEs(match.team)} {match.type === 'Club' ? match.season : match.year} →</Link>}
-        {match.opponent && <Link href={`/es/partidos?${new URLSearchParams({ q: match.opponent })}`} className={`py-2 ${textLink}`}>Contra {teamEs(match.opponent)} →</Link>}
-        {competition && <Link href={competition} className={`py-2 ${textLink}`}>{competitionEs(match.competition)} →</Link>}
+        {records.map(({ href, label }) => <Link key={href} href={href} className={`py-2 ${textLink}`}>{label} →</Link>)}
       </nav>
       <Estadisticas match={match} />
       <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">

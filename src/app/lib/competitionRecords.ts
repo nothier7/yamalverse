@@ -1,4 +1,6 @@
+import { scoringLineEs } from './archiveEs.ts';
 import { knockoutStage, summarizeBigGameRatings } from './bigGames.ts';
+import { competitionEs, roundEs, teamEs, type Locale } from './locale.ts';
 import { getMatchOutcome } from './matchSummary.ts';
 import { competitionLabel } from './progression.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
@@ -91,7 +93,43 @@ export function splitRecords(matches: readonly RecordMatch[], split: Split) {
     });
 }
 
-export function scoringLine({ goals, assists, appearances }: ReturnType<typeof summarizeTeamMatches>) {
+const splitNames = { Team: 'Equipo', Competition: 'Competición', Season: 'Temporada', Year: 'Año', Stage: 'Ronda' } satisfies Record<Split, string>;
+
+export function splitName(split: Split, locale: Locale) {
+  return locale === 'es' ? splitNames[split] : split;
+}
+
+export function recordGroupName(split: Split, group: ReturnType<typeof splitRecords>[number], locale: Locale) {
+  if (locale === 'en') return group.label;
+  const first = group.rows[0];
+  switch (split) {
+    case 'Competition': return first?.competition ? competitionEs(first.competition) : 'Competición sin especificar';
+    case 'Team': return first?.team ? teamEs(first.team) : 'Equipo sin especificar';
+    case 'Stage': return first?.round?.trim() ? roundEs(group.label) : 'Ronda sin especificar';
+    case 'Season': return first?.season || 'Temporada sin especificar';
+    case 'Year': return first?.year?.toString() ?? 'Año sin especificar';
+  }
+}
+
+export function recordView(page: RecordPage, matches: RecordMatch[], query: Pick<URLSearchParams, 'get'>) {
+  const splits = recordSplits(page);
+  const selected = splits.find(value => value === query.get('split'));
+  const split = selected ?? splits[0];
+  const groups = splitRecords(matches, split);
+  const active = selected ? groups.find(group => group.label === query.get('group')) : undefined;
+  return { splits, split, groups, active, rows: active?.rows ?? matches };
+}
+
+export function recordQuery(page: RecordPage, split: Split, group?: string) {
+  const params = new URLSearchParams();
+  if (group || split !== recordSplits(page)[0]) params.set('split', split);
+  if (group) params.set('group', group);
+  return params;
+}
+
+export function scoringLine(totals: ReturnType<typeof summarizeTeamMatches>, locale: Locale = 'en') {
+  if (locale === 'es') return scoringLineEs(totals);
+  const { goals, assists, appearances } = totals;
   const apps = `${appearances} ${appearances === 1 ? 'appearance' : 'appearances'}`;
   if (goals === null || assists === null) return apps;
   return `${goals} ${goals === 1 ? 'goal' : 'goals'} and ${assists} ${assists === 1 ? 'assist' : 'assists'} in ${apps}`;

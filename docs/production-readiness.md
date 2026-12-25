@@ -70,6 +70,12 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - #173 has one penalty won, not an extra assist. For #274 and #282 the Sofascore matchday reviews confirm the fixtures, and the linked reports quote the player numbers. The Frankfurt article's “big chance” does not specify creation, so only the three key passes were recorded. The 15 duels won against Real Sociedad were ground duels, not all duels.
 - Keep #230 and #259 on hold for dated primary evidence. The Turkey–Spain head-to-head page opens a different fixture. Check the score and date before relying on links with an event fragment.
 
+### Spanish head-to-head and competition pages
+
+- The Spanish opponent index links to the Real Madrid, Atlético, PSG, Bayern and France profiles. The competition index links to finals, knockouts and all seven tournament records. Match pages link back to the applicable records. Keep the five-minute cache window and check both language versions together.
+- Stage and group keys stay stable across languages. Check `/es/rivales/real-madrid?stage=Finals`, `/es/eliminatorias?split=Stage&group=Quarter-final` and `/es/champions-league?split=Season&group=2024%2F25`. The unfiltered pages are canonical. The SEO verifier checks paired server-rendered summaries, result counts and match IDs; verify selected filters, share links and PNGs in the browser.
+- [Advanced 012](../scripts/backfills/advanced-012.json) added three key passes and nine duels won in 14 attempts against Deportivo (#321). The report does not distinguish chances created from chances received. The big-chance field remains unknown.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

@@ -67,4 +67,8 @@ test('firsts use the oldest meeting, rating extrema preserve ties, and one ratin
     ['Highest rating (tie)', 3], ['Highest rating (tie)', 2], ['Lowest rating', 4],
   ]);
   assert.deepEqual(clasicoMilestones(report([game(1)])).map(row => row.label), ['Clásico debut']);
+  assert.deepEqual(clasicoMilestones(report(rows), 'es').map(({ label, match }) => [label, match.id]), [
+    ['Debut en el Clásico', 1], ['Primer gol', 2], ['Primera asistencia', 4],
+    ['Mejor valoración (empate)', 3], ['Mejor valoración (empate)', 2], ['Peor valoración', 4],
+  ]);
 });

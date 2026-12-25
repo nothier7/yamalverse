@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { HeadToHead } from '../../lib/headToHead';
+import { localeAlternates } from '../../lib/locale';
 import { OPPONENT_PROFILES, type OpponentProfile } from '../../lib/opponents';
 import { getMatchup } from '../../lib/queries/getRecords';
 import HeadToHeadView from '../ui/HeadToHeadView';
@@ -39,13 +40,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: url },
-    openGraph: { type: 'website', title, description, url, images },
+    alternates: localeAlternates(url, 'en'),
+    openGraph: { type: 'website', locale: 'en_US', alternateLocale: 'es_ES', title, description, url, images },
     twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
 export default async function OpponentPage({ params }: Props) {
   const { profile, report } = await getMatchup((await params).slug);
-  return <HeadToHeadView profile={profile} report={report} summary={describeRecord(profile, report.totals)} />;
+  return <HeadToHeadView locale="en" profile={profile} report={report} summary={describeRecord(profile, report.totals)} />;
 }

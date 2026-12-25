@@ -7,6 +7,7 @@ test('Spanish engagement counts use the existing feature categories without reta
   assert.equal(engagementSurface('/es/yamal-vs-messi'), 'yamal-vs-messi');
   assert.equal(engagementSurface('/es/partidos/194'), 'matches');
   assert.equal(engagementSurface('/es/rivales'), 'opponents');
+  assert.equal(engagementSurface('/es/rivales/francia'), 'opponents');
   assert.equal(engagementSurface('/es/unlisted'), 'other');
 });
 

@@ -38,6 +38,9 @@ const MORE_LINKS = [
 const MAS_LINKS = [
   { label: 'Temporadas', href: '/es/temporadas' },
   { label: 'Grandes partidos', href: '/es/grandes-partidos' },
+  { label: 'Finales', href: '/es/finales' },
+  { label: 'Eliminatorias', href: '/es/eliminatorias' },
+  { label: 'Competiciones', href: '/es/competiciones' },
   { label: 'Yamal vs. Messi', href: '/es/yamal-vs-messi' },
 ];
 
@@ -118,7 +121,7 @@ const Navbar = () => {
           </Link>
           {spanish ? (
             <Link href="/es/rivales" aria-current={pathname === '/es/rivales' ? 'page' : undefined}
-              className={`${navLink} aria-[current=page]:bg-white/10 aria-[current=page]:text-white`}>Rivales</Link>
+              className={`${navLink} ${pathname.startsWith('/es/rivales/') ? activeLink : ''} aria-[current=page]:bg-white/10 aria-[current=page]:text-white`}>Rivales</Link>
           ) : <Dropdown label="Stats" items={STATS_LINKS} pathname={pathname} />}
           <Link href={spanish ? '/es/palmares' : '/honours'} aria-current={(english ?? pathname) === '/honours' ? 'page' : undefined}
             className={`${navLink} aria-[current=page]:bg-white/10 aria-[current=page]:text-white`}>

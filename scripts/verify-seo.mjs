@@ -13,7 +13,25 @@ const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/cop
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
 const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
+const recordTranslations = new Map([
+  ['/opponents/real-madrid', '/es/rivales/real-madrid'],
+  ['/opponents/atletico-madrid', '/es/rivales/atletico-madrid'],
+  ['/opponents/psg', '/es/rivales/psg'],
+  ['/opponents/bayern-munich', '/es/rivales/bayern-munich'],
+  ['/opponents/france', '/es/rivales/francia'],
+  ['/competitions', '/es/competiciones'],
+  ['/finals', '/es/finales'],
+  ['/knockouts', '/es/eliminatorias'],
+  ['/champions-league', '/es/champions-league'],
+  ['/la-liga', '/es/la-liga'],
+  ['/copa-del-rey', '/es/copa-del-rey'],
+  ['/spanish-super-cup', '/es/supercopa-de-espana'],
+  ['/world-cup', '/es/mundial'],
+  ['/euros', '/es/eurocopa'],
+  ['/nations-league', '/es/liga-de-naciones'],
+]);
 const localized = new Map([
+  ...recordTranslations,
   ['/', '/es'], ['/matches', '/es/partidos'], ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
@@ -74,7 +92,7 @@ function checkPage(path, html) {
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
   } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
-  if (priorityPaths.includes(canonicalUrl.pathname) || ['/es/grandes-partidos', '/es/yamal-vs-messi', '/yamal-vs-messi'].includes(canonicalUrl.pathname)) {
+  if (priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname) || pair?.[0] === '/yamal-vs-messi') {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
     assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
     assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
@@ -104,6 +122,25 @@ for (const path of localized.keys()) assert.ok(paths.includes(path), 'missing or
 assert.ok(seasons.some(path => path.includes('spain-')) && seasons.some(path => path.startsWith('/seasons/20')));
 const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)]]);
 const archiveRows = [];
+const summaries = new Map();
+function recordSnapshot(path, body) {
+  const es = path.startsWith('/es/');
+  const section = body.match(/<section\b[^>]*aria-label="(?:Rendimiento total|Performance totals)"[^>]*>([\s\S]*?)<\/section>/i)?.[1];
+  assert.ok(section, path + ' totals');
+  const totals = Array.from(section.matchAll(/<dd\b[^>]*>([\s\S]*?)<\/dd>/gi), ([, value]) => {
+    if (value.includes('–')) return null;
+    const number = Number(es ? value.replaceAll('.', '').replace(',', '.') : value.replaceAll(',', ''));
+    assert.ok(Number.isFinite(number), path + ' stat: ' + value);
+    return number;
+  });
+  assert.ok(totals.length >= 9, path + ' missing stats or results');
+  const prefix = es ? '/es/partidos/' : '/matches/';
+  const ids = attributes(body, 'a').map(link => link.href).filter(href => href?.startsWith(prefix))
+    .map(href => href.slice(prefix.length)).sort();
+  assert.ok(ids.length, path + ' match links');
+  assert.match(body, /aria-haspopup="dialog"/, path + ' share');
+  return { totals, ids };
+}
 const spanishDetails = details.map(path => localized.get(path));
 for (const path of paths) {
   if (details.includes(path) && !samples.has(path) && !process.argv.includes('--all-matches')) continue;
@@ -111,6 +148,26 @@ for (const path of paths) {
   const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  if (path === '/es/competiciones' || path === '/es/rivales') {
+    const links = attributes(body, 'a').map(link => link.href);
+    for (const key of path === '/es/competiciones' ? records : matchups.keys()) {
+      assert.ok(links.includes(localized.get(key)), path + ' missing ' + key);
+    }
+  }
+  if (path === '/es/rivales/real-madrid') {
+    assert.match(titles.at(-1), /El Clásico/);
+    assert.match(body, /Filtrar partidos del Clásico/);
+  }
+  if (path.startsWith('/es/rivales/')) {
+    assert.match(body, /Último enfrentamiento/);
+    const heading = body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1].replace(/<[^>]+>/g, '');
+    assert.match(heading, /^Lamine Yamal vs\. .+/, path);
+    assert.ok(titles.at(-1).includes(heading), path + ' title and heading');
+  }
+  if (path !== '/competitions' && path !== '/es/competiciones' &&
+      (recordTranslations.has(path) || [...recordTranslations.values()].includes(path))) {
+    summaries.set(path, recordSnapshot(path, body));
+  }
   if (path === '/competitions' || path === '/insights') {
     const links = attributes(body, 'a').map(({ href }) => href);
     for (const target of path === '/competitions' ? records : articles) assert.ok(links.includes(target), target);
@@ -208,7 +265,7 @@ for (const path of paths) {
   }
   if (path === '/es') {
     const links = attributes(body, 'a').map(link => link.href);
-    for (const target of ['/es/grandes-partidos', '/es/yamal-vs-messi']) assert.ok(links.includes(target), target);
+    for (const target of ['/es/grandes-partidos', '/es/yamal-vs-messi', '/es/competiciones']) assert.ok(links.includes(target), target);
   }
   if (path === '/es/grandes-partidos') {
     assert.match(body, /<h1[^>]*>Lamine Yamal en grandes partidos<\/h1>/i);
@@ -222,7 +279,13 @@ for (const path of paths) {
   }
 }
 assert.equal(new Set(titles).size, titles.length, 'unique page titles');
+for (const [original, translated] of recordTranslations) {
+  if (original === '/competitions') continue;
+  assert.deepEqual(summaries.get(translated), summaries.get(original), translated + ' match links and totals');
+}
 await get('/opponents/unknown-opponent', 404);
+await get('/es/rivales/desconocido', 404);
+await get('/es/torneo-desconocido', 404);
 await get('/unknown-record', 404);
 await get('/insights/unknown-story', 404);
 await get('/seasons/unknown-season', 404);

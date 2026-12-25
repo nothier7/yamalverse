@@ -1,12 +1,31 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import type { RecordPage } from './competitionRecords';
 
 export type Locale = 'en' | 'es';
+
+const recordSlugs = {
+  'finals': 'finales',
+  'knockouts': 'eliminatorias',
+  'champions-league': 'champions-league',
+  'la-liga': 'la-liga',
+  'copa-del-rey': 'copa-del-rey',
+  'spanish-super-cup': 'supercopa-de-espana',
+  'world-cup': 'mundial',
+  'euros': 'eurocopa',
+  'nations-league': 'liga-de-naciones',
+} satisfies Record<RecordPage['slug'], string>;
 
 const routes = new Map([
   ['/', '/es'],
   ['/matches', '/es/partidos'],
   ['/seasons', '/es/temporadas'],
   ['/opponents', '/es/rivales'],
+  ['/opponents/real-madrid', '/es/rivales/real-madrid'],
+  ['/opponents/atletico-madrid', '/es/rivales/atletico-madrid'],
+  ['/opponents/psg', '/es/rivales/psg'],
+  ['/opponents/bayern-munich', '/es/rivales/bayern-munich'],
+  ['/opponents/france', '/es/rivales/francia'],
+  ['/competitions', '/es/competiciones'],
   ['/honours', '/es/palmares'],
   ['/big-games', '/es/grandes-partidos'],
   ['/yamal-vs-messi', '/es/yamal-vs-messi'],
@@ -16,7 +35,13 @@ const viewKeys = new Map([
   ['/matches', ['team', 'competition', 'season', 'year', 'q', 'page']],
   ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page']],
   ['/yamal-vs-messi', ['mode', 'team', 'stat', 'at']],
+  ['/opponents/real-madrid', ['stage']],
 ]);
+
+for (const [en, es] of Object.entries(recordSlugs)) {
+  routes.set('/' + en, '/es/' + es);
+  viewKeys.set('/' + en, ['split', 'group']);
+}
 
 function translatePath(path: string, target: Locale) {
   for (const [en, es] of routes) {

@@ -1,5 +1,5 @@
 import type { Locale } from '../lib/locale';
-import { CARD_FORMAT_ES, cardDecimal, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
+import { CARD_FORMAT_ES, cardDecimal, cardKindEs, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
 import { getTeamCrest } from '../components/teamCrests';
 
 const BLUE = '#76aaff';
@@ -110,7 +110,7 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat, t
   text('Lamine Yamal', 65, titleY, 950, story ? 126 : 105, WHITE, 'left', 700);
   const subtitleY = titleY + (story ? 104 : 94);
   const count = card.appearances;
-  const kind = es && card.kind === 'Big games' ? 'Grandes partidos' : card.kind;
+  const kind = es ? cardKindEs[card.kind] : card.kind;
   const appearances = es ? (count === 1 ? 'partido' : 'partidos') : (count === 1 ? 'appearance' : 'appearances');
   const subtitle = [kind, `${count} ${appearances}`, through].filter(Boolean).join('  /  ');
   text(subtitle, 65, subtitleY, 950, 40, MUTED, 'left', 500);

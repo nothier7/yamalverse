@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { matchupCard } from './bigGameCard.ts';
-import { buildHeadToHead } from './headToHead.ts';
+import { buildHeadToHead, describeMatchupEs } from './headToHead.ts';
 import { profileForOpponent } from './opponents.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
@@ -46,6 +46,19 @@ test('groups Spain matches within one season by calendar year and excludes clubs
   ]);
   assert.deepEqual(report?.periods.map(({ label, totals }) => [label, totals.appearances]), [['2026', 1], ['2025', 1]]);
   assert.equal(buildHeadToHead(france, [match(1)]), null);
+});
+
+test('Spanish summaries use the same totals and distinguish club seasons from national-team years', () => {
+  const club = buildHeadToHead(psg, [match(1, { goals: 1, assists: 2 })]);
+  assert.ok(club);
+  const intro = describeMatchupEs(psg, club.totals);
+  assert.match(intro.summary, /1 gol y 2 asistencias en 1 partido con el Barcelona ante el Paris Saint-Germain \(PSG\)/);
+  assert.match(intro.description, /por temporada/);
+  const country = buildHeadToHead(france, [match(2, { type: 'International', team: 'Spain', opponent: 'France', assists: null })]);
+  assert.ok(country);
+  const summary = describeMatchupEs(france, country.totals);
+  assert.match(summary.description, /1 partido con España ante Francia.*por año/);
+  assert.doesNotMatch(summary.summary, /0 (goles|asistencias)/);
 });
 
 test('averages only usable ratings and shows the top three, breaking ties by recency', () => {

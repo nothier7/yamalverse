@@ -11,9 +11,8 @@ const links = {
     ['/competitions', 'All competitions'], ['/top-right-lamine', 'Top Right Lamine'],
   ],
   es: [
-    ['/es/grandes-partidos?view=knockout&round=finals', 'Finales'],
-    ['/es/grandes-partidos?view=knockout', 'Eliminatorias'],
-    ['/es/partidos', 'Todos los partidos'], ['/es/rivales', 'Rivales'],
+    ['/es/finales', 'Finales'], ['/es/eliminatorias', 'Eliminatorias'],
+    ['/es/competiciones', 'Competiciones'], ['/es/rivales', 'Rivales'],
   ],
 };
 

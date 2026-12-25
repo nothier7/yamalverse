@@ -28,6 +28,7 @@ const englishLinks = [
 ];
 const spanishLinks = [
   ['/es/partidos', 'Partidos'], ['/es/temporadas', 'Temporadas'], ['/es/rivales', 'Rivales'],
+  ['/es/competiciones', 'Competiciones'],
   ['/es/palmares', 'Palmarés'], ['/methodology', 'Fuentes (EN)'], ['/support', 'Apoya el proyecto (EN)'],
 ];
 

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { dateEs, type Locale } from '../lib/locale';
-import { CARD_FORMAT_ES, cardDecimal, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
+import { CARD_FORMAT_ES, cardDecimal, cardKindEs, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
 import { formatMatchDate } from '../lib/matchSummary';
 import { track } from '../lib/engagement';
 
@@ -153,7 +153,9 @@ export default function ShareBigGames({ card, record, locale = 'en' }: { card: B
       <dialog ref={dialog} aria-labelledby={title} onClose={() => setOpen(false)}
         className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-slate-950 p-4 text-white backdrop:bg-black/75">
         <div className="flex items-center justify-between">
-          <h2 id={title} className="text-lg font-semibold">{es ? 'Compartir estadísticas de grandes partidos' : `Share ${card.kind === 'El Clásico' ? card.kind : card.kind.toLowerCase()} stats`}</h2>
+          <h2 id={title} className="text-lg font-semibold">
+            {es ? `Compartir estadísticas · ${cardKindEs[card.kind]}` : `Share ${card.kind === 'El Clásico' ? card.kind : card.kind.toLowerCase()} stats`}
+          </h2>
           <button type="button" aria-label={es ? 'Cerrar' : 'Close'} className={`${CONTROL} w-11 hover:bg-white/10`} onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" className="size-5" />
           </button>

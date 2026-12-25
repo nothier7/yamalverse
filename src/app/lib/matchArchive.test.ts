@@ -139,6 +139,11 @@ test('sitemap uses only distinct real match IDs and links to their team periods'
     ['/seasons/2026-27', '/opponents/real-madrid', '/champions-league', '/finals']);
   assert.deepEqual(relatedRecords(spain).map(link => link.href),
     ['/seasons/spain-2026', '/opponents/france', '/nations-league']);
+  assert.deepEqual(relatedRecords(club, 'es').map(link => link.href),
+    ['/es/temporadas/2026-27', '/es/rivales/real-madrid', '/es/champions-league', '/es/finales']);
+  assert.deepEqual(relatedRecords(spain, 'es').map(link => link.href),
+    ['/es/temporadas/spain-2026', '/es/rivales/francia', '/es/liga-de-naciones']);
+  assert.ok(relatedRecords(match(1, { opponent: 'A & B' }), 'es').some(link => link.href === '/es/partidos?q=A+%26+B'));
   assert.ok(relatedRecords(match(1, { opponent: 'A & B' })).some(link => link.href === '/matches?q=A+%26+B'));
 });
 

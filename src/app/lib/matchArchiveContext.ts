@@ -2,6 +2,7 @@ import { knockoutStage } from './bigGames.ts';
 import { competitionKey } from './competitionKey.ts';
 import { COMPETITIONS } from './competitionRecords.ts';
 import { validMatchId } from './matchArchive.ts';
+import { competitionEs, spanishPath, teamEs, type Locale } from './locale.ts';
 import { matchHref, readMatchScore } from './matchSummary.ts';
 import { profileForOpponent } from './opponents.ts';
 import { competitionLabel } from './progression.ts';
@@ -33,29 +34,33 @@ export function performanceLine({ team, result_score, minutes, goals, assists }:
   return `Lamine Yamal played ${duration}${team ? ` for ${team}` : ''}${without}.`;
 }
 
-export function relatedRecords(match: Context) {
+export function relatedRecords(match: Context, locale: Locale = 'en') {
+  const es = locale === 'es';
   const links: { href: string; label: string }[] = [];
   const { opponent, type, team } = match;
   const slug = seasonSlug(match);
   if (slug && team === (type === 'Club' ? 'Barcelona' : 'Spain')) {
-    links.push({ href: `/seasons/${slug}`, label: `${team} ${type === 'Club' ? match.season : match.year}` });
+    links.push({ href: `/seasons/${slug}`, label: `${es ? teamEs(team) : team} ${type === 'Club' ? match.season : match.year}` });
   }
   if (opponent) {
     const profile = profileForOpponent(opponent, type);
     links.push(profile
-      ? { href: `/opponents/${profile.slug}`, label: `Record vs ${profile.name}` }
-      : { href: `/matches?${new URLSearchParams({ q: opponent })}`, label: `Matches vs ${opponent}` });
+      ? { href: `/opponents/${profile.slug}`, label: es ? `Contra ${teamEs(profile.name)}` : `Record vs ${profile.name}` }
+      : { href: `/matches?${new URLSearchParams({ q: opponent })}`, label: es ? `Contra ${teamEs(opponent)}` : `Matches vs ${opponent}` });
   }
   if (match.competition && type) {
     const key = competitionKey(match.competition);
     const record = COMPETITIONS.find(item => item.key === key && item.type === type);
     links.push(record
-      ? { href: `/${record.slug}`, label: `${record.name} record` }
-      : { href: teamMatchesHref(type, null, key), label: `${competitionLabel(key)} matches` });
+      ? { href: `/${record.slug}`, label: es ? competitionEs(key) : `${record.name} record` }
+      : { href: teamMatchesHref(type, null, key), label: es ? competitionEs(key) : `${competitionLabel(key)} matches` });
   }
   const stage = knockoutStage(match);
   if (stage) links.push(stage === 'Final'
-    ? { href: '/finals', label: 'Finals' }
-    : { href: '/knockouts', label: 'Knockout games' });
-  return links;
+    ? { href: '/finals', label: es ? 'Finales' : 'Finals' }
+    : { href: '/knockouts', label: es ? 'Eliminatorias' : 'Knockout games' });
+  return es ? links.flatMap(({ href, label }) => {
+    const translated = spanishPath(href);
+    return translated ? [{ href: translated, label }] : [];
+  }) : links;
 }

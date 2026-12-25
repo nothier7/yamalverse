@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildBigGameCard, cardDecimal } from './bigGameCard.ts';
+import { buildBigGameCard, cardDecimal, cardKindEs, clasicoCard, matchupCard } from './bigGameCard.ts';
+import { buildHeadToHead } from './headToHead.ts';
+import { OPPONENT_PROFILES } from './opponents.ts';
+import { recordSummary } from './competitionRecords.ts';
 import { readBigGameRound, summarizeBigGameRatings, type BigGameMatch } from './bigGames.ts';
 import { summarizeTeamMatches } from './teamStats.ts';
 
@@ -16,6 +19,25 @@ function selection(matches: BigGameMatch[]): Parameters<typeof buildBigGameCard>
     view: 'all', scope: 'all', active: { kind: 'all' }, query: '', cutoff: 10, round: undefined,
   };
 }
+
+test('Spanish cards localize scope and opponent without changing the underlying totals', () => {
+  const match = { ...game, result_outcome: 'W' };
+  const finals = clasicoCard('Finals', recordSummary([match]), 'es');
+  assert.equal(finals.criteria, 'Finales · 90 minutos');
+  assert.equal(cardKindEs[finals.kind], 'El Clásico');
+  assert.equal(clasicoCard('All', recordSummary([]), 'es').criteria.startsWith('Todas las competiciones'), true);
+  const profile = OPPONENT_PROFILES.find(p => p.slug === 'france');
+  assert.ok(profile);
+  const report = buildHeadToHead(profile, [{ ...match, team: 'Spain', type: 'International', opponent: 'France' }]);
+  assert.ok(report);
+  const card = matchupCard(profile, report, 'es');
+  assert.equal(card.context, 'España');
+  assert.equal(card.opponent, 'vs. Francia');
+  assert.equal(card.criteria, 'Todas las competiciones');
+  assert.equal(cardKindEs[card.kind], 'Enfrentamientos');
+  assert.equal(card.contributions, matchupCard(profile, report).contributions);
+  assert.equal(card.crest, matchupCard(profile, report).crest);
+});
 
 test('the full selection includes partial ratings and resolves aliases to one crest', () => {
   const matches = Array.from({ length: 21 }, (_, id) => ({

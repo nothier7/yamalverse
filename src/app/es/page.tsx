@@ -53,6 +53,7 @@ export default async function HomeEs() {
       <nav aria-label="Explorar estadísticas" className="mt-3 flex flex-wrap gap-x-5">
         <Link className={link} href="/es/temporadas">Temporadas →</Link>
         <Link className={link} href="/es/rivales">Rivales →</Link>
+        <Link className={link} href="/es/competiciones">Competiciones →</Link>
         <Link className={link} href="/es/palmares">Palmarés →</Link>
         <Link className={link} href="/es/grandes-partidos">Grandes partidos →</Link>
         <Link className={link} href="/es/yamal-vs-messi">Yamal vs. Messi →</Link>

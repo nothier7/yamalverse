@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import TeamCrest from '../../components/TeamCrest';
-import { teamEs } from '../../lib/locale';
-import { normalizeOpponentName, type OpponentRecord } from '../../lib/opponents';
+import { spanishPath, teamEs } from '../../lib/locale';
+import { normalizeOpponentName, profileForOpponent, type OpponentRecord } from '../../lib/opponents';
 
 type Rival = Pick<OpponentRecord, 'key' | 'name' | 'names' | 'type'> & {
   games: number;
@@ -57,12 +57,14 @@ export default function Rivales({ rows }: { rows: Rival[] }) {
             <tbody className="divide-y divide-white/10 border-t border-white/10">
               {results.map(row => {
                 const name = teamEs(row.name);
+                const profile = profileForOpponent(row.name, row.type);
+                const detail = profile && spanishPath('/opponents/' + profile.slug);
                 const params = new URLSearchParams({ q: name });
                 if (row.type) params.set('team', row.type.toLowerCase());
                 return (
                   <tr key={row.key} className="transition-colors hover:bg-white/5">
                     <th className="pl-3 text-left font-medium" scope="row">
-                      <Link href={'/es/partidos?' + params} prefetch={false}
+                      <Link href={detail ?? '/es/partidos?' + params} prefetch={false}
                         className="flex min-h-12 items-center gap-2 py-2 text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
                         <TeamCrest team={row.name} size={20} className="shrink-0" />
                         <span className="[overflow-wrap:anywhere]">{name}</span>

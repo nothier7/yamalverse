@@ -1,0 +1,22 @@
+[
+  {
+    "id": 321,
+    "date": "2026-11-29",
+    "team": "Barcelona",
+    "opponent": "Deportivo Coruna",
+    "competition": "La Liga",
+    "score": "5-1",
+    "source": "https://www.sofascore.com/news/raphinha-scores-a-hat-trick-as-barcelona-beat-deportivo-5-1",
+    "quotedBy": [
+      {
+        "name": "IDN Times",
+        "url": "https://www.idntimes.com/sport/soccer/pemain-terbaik-pekan-ke-14-laliga-2026-2027-c1c2-01-r3jmw-p757ff"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 9,
+      "duels_attempted": 14
+    }
+  }
+]

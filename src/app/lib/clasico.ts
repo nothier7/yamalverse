@@ -1,5 +1,6 @@
 import { knockoutStage } from './bigGames.ts';
 import { recordSummary, type RecordMatch } from './competitionRecords.ts';
+import type { Locale } from './locale.ts';
 import type { HeadToHead } from './headToHead';
 import { summarizeTeamMatches } from './teamStats.ts';
 
@@ -33,23 +34,24 @@ export function clasicoAnalysis(matches: readonly RecordMatch[]) {
     other: matches.length - league.totals.appearances - finals.totals.appearances };
 }
 
-export function clasicoMilestones({ matches, rated }: HeadToHead) {
+export function clasicoMilestones({ matches, rated }: HeadToHead, locale: Locale = 'en') {
+  const es = locale === 'es';
   const rows: { label: string; match: RecordMatch }[] = [];
   function add(label: string, match: RecordMatch | undefined) {
     if (match) rows.push({ label, match });
   }
-  add('Clásico debut', matches.at(-1));
-  add('First goal', matches.findLast(match => (match.goals ?? 0) > 0));
-  add('First assist', matches.findLast(match => (match.assists ?? 0) > 0));
+  add(es ? 'Debut en el Clásico' : 'Clásico debut', matches.at(-1));
+  add(es ? 'Primer gol' : 'First goal', matches.findLast(match => (match.goals ?? 0) > 0));
+  add(es ? 'Primera asistencia' : 'First assist', matches.findLast(match => (match.assists ?? 0) > 0));
 
   if (rated.length >= 2) {
     const highest = rated[0].rating;
     const lowest = rated[rated.length - 1].rating;
-    const extremes = new Map([[highest, 'Highest rating'], [lowest, 'Lowest rating']]);
-    if (highest === lowest) extremes.set(highest, 'Equal rating');
+    const extremes = new Map([[highest, es ? 'Mejor valoración' : 'Highest rating'], [lowest, es ? 'Peor valoración' : 'Lowest rating']]);
+    if (highest === lowest) extremes.set(highest, es ? 'Misma valoración' : 'Equal rating');
     for (const [rating, label] of extremes) {
       const ties = rated.filter(entry => entry.rating === rating);
-      for (const { match } of ties) add(ties.length > 1 ? label + ' (tie)' : label, match);
+      for (const { match } of ties) add(ties.length > 1 ? label + (es ? ' (empate)' : ' (tie)') : label, match);
     }
   }
   return rows;

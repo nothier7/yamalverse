@@ -78,26 +78,31 @@ export function buildBigGameCard(selection: Selection, locale: Locale = 'en') {
   };
 }
 
-export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadToHead) {
+export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadToHead, locale: Locale = 'en') {
   const { appearances, goals, assists, contributions, per90 } = totals;
   return {
     kind: 'Head-to-head' as const,
-    context: contextLabel(profile.type, { kind: 'all' }),
-    criteria: 'Career · All competitions',
-    opponent: `vs ${profile.name}`,
+    context: contextLabel(profile.type, { kind: 'all' }, locale),
+    criteria: locale === 'es' ? 'Todas las competiciones' : 'Career · All competitions',
+    opponent: locale === 'es' ? `vs. ${teamEs(profile.name)}` : `vs ${profile.name}`,
     crest: getTeamCrest(profile.name),
     appearances, goals, assists, contributions, per90,
     average: ratings.average, rated: ratings.count,
   };
 }
 
-export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnType<typeof recordSummary>) {
-  const scope = filter === 'All' ? 'All competitions' : filter;
+const clasicoScopes = {
+  All: 'Todas las competiciones', 'La Liga': 'La Liga', Finals: 'Finales',
+} satisfies Record<ClasicoFilter, string>;
+
+export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnType<typeof recordSummary>, locale: Locale = 'en') {
+  const es = locale === 'es';
+  const scope = es ? clasicoScopes[filter] : filter === 'All' ? 'All competitions' : filter;
   return {
     kind: 'El Clásico' as const,
     context: 'Barcelona',
-    criteria: totals.minutes === null ? scope : `${scope} · ${totals.minutes} minutes`,
-    opponent: 'vs Real Madrid',
+    criteria: totals.minutes === null ? scope : `${scope} · ${totals.minutes} ${es ? 'minutos' : 'minutes'}`,
+    opponent: es ? 'vs. Real Madrid' : 'vs Real Madrid',
     crest: getTeamCrest('Real Madrid'),
     ...totals,
     average: ratings.average,
@@ -108,3 +113,12 @@ export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnTy
 export type BigGameCard = Omit<NonNullable<ReturnType<typeof buildBigGameCard>>, 'kind'> & {
   kind: 'Big games' | 'Head-to-head' | 'Finals' | 'Knockouts' | 'Competition' | 'El Clásico';
 };
+
+export const cardKindEs = {
+  'Big games': 'Grandes partidos',
+  'Head-to-head': 'Enfrentamientos',
+  'El Clásico': 'El Clásico',
+  Finals: 'Finales',
+  Knockouts: 'Eliminatorias',
+  Competition: 'Competición',
+} satisfies Record<BigGameCard['kind'], string>;
