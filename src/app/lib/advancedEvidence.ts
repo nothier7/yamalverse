@@ -16,15 +16,23 @@ import advanced17 from '../../../scripts/backfills/advanced-017.json';
 import advanced18 from '../../../scripts/backfills/advanced-018.json';
 import advanced19 from '../../../scripts/backfills/advanced-019.json';
 import advanced20 from '../../../scripts/backfills/advanced-020.json';
+import advanced21 from '../../../scripts/backfills/advanced-021.json';
+import advanced22 from '../../../scripts/backfills/advanced-022.json';
+import advanced23 from '../../../scripts/backfills/advanced-023.json';
+import advanced24 from '../../../scripts/backfills/advanced-024.json';
+import advanced25 from '../../../scripts/backfills/advanced-025.json';
+import advanced26 from '../../../scripts/backfills/advanced-026.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 
-const reports = [
+const reports = new Map([
   ...advanced3, ...advanced4, ...advanced5, ...advanced6, ...advanced7,
   ...advanced8, ...advanced9, ...advanced10, ...advanced11, ...advanced12,
   ...advanced13, ...advanced14, ...advanced15, ...advanced16, ...advanced17, ...advanced18,
-  ...advanced19, ...advanced20,
-];
+  ...advanced19, ...advanced20, ...advanced21, ...advanced22, ...advanced23, ...advanced24,
+  ...advanced25, ...advanced26,
+].map(report => [report.id, report]));
 
 export function advancedEvidence(match: MatchDetail) {
-  return reports.find(row => row.id === match.id && row.source === match.advanced_stats_source_url);
+  const row = reports.get(match.id);
+  return row && row.source === match.advanced_stats_source_url ? row : undefined;
 }

@@ -1,0 +1,882 @@
+[
+  {
+    "id": 128,
+    "date": "2023-04-29",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "4-0",
+    "source": "https://www.sofascore.com/football/match/fc-barcelona-real-betis/qgbsrgb#id:10408445",
+    "quotedBy": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2022%2F2023&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 0,
+      "duels_won": 0,
+      "duels_attempted": 3,
+      "fouls_drawn": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    }
+  },
+  {
+    "id": 129,
+    "date": "2023-08-13",
+    "team": "Barcelona",
+    "opponent": "Getafe",
+    "competition": "La Liga",
+    "score": "0-0",
+    "source": "https://www.sofascore.com/football/match/getafe-fc-barcelona/rgbsjhb#id:11369291",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-1/getafe-barcelona/"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 1,
+      "duels_attempted": 2,
+      "fouls_drawn": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    }
+  },
+  {
+    "id": 130,
+    "date": "2023-08-20",
+    "team": "Barcelona",
+    "opponent": "Cadiz",
+    "competition": "La Liga",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/cadiz-barcelona/rgbsNOb#id:11368595",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-2/barcelona-cadiz/"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 4,
+      "duels_attempted": 8,
+      "fouls_drawn": 0,
+      "crosses_completed": 1,
+      "crosses_attempted": 4
+    }
+  },
+  {
+    "id": 132,
+    "date": "2023-09-03",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/osasuna-fc-barcelona/rgbsvgb#id:11369302",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-4/osasuna-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-ca-osasuna-fc-barcelona-4"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 4,
+      "duels_attempted": 7,
+      "fouls_drawn": 2,
+      "key_passes": 0,
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    }
+  },
+  {
+    "id": 135,
+    "date": "2023-09-16",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-0",
+    "source": "https://www.sofascore.com/football/match/fc-barcelona-real-betis/qgbsrgb#id:11369306",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-5/barcelona-real-betis/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-real-betis-5"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 2,
+      "duels_attempted": 4,
+      "fouls_drawn": 1,
+      "key_passes": 0,
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    }
+  },
+  {
+    "id": 137,
+    "date": "2023-09-23",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "3-2",
+    "source": "https://www.sofascore.com/football/match/celta-vigo-fc-barcelona/rgbswgb#id:11369317",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-6/barcelona-celta-vigo/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-rc-celta-6"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 2,
+      "duels_attempted": 4,
+      "fouls_drawn": 2,
+      "key_passes": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    }
+  },
+  {
+    "id": 138,
+    "date": "2023-09-26",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "2-2",
+    "source": "https://www.sofascore.com/football/match/mallorca-barcelona/rgbsBgb#id:11369329",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-7/mallorca-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-rcd-mallorca-fc-barcelona-7"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 6,
+      "duels_attempted": 8,
+      "fouls_drawn": 2,
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    }
+  },
+  {
+    "id": 141,
+    "date": "2023-10-08",
+    "team": "Barcelona",
+    "opponent": "Granada",
+    "competition": "La Liga",
+    "score": "2-2",
+    "source": "https://www.sofascore.com/football/match/granada-barcelona/rgbsEAn#id:11369353",
+    "quotedBy": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 0,
+      "fouls_drawn": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    }
+  },
+  {
+    "id": 142,
+    "date": "2023-10-22",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/athletic-club-fc-barcelona/rgbsAgb#id:11369359",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-10/barcelona-athletic-club/"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 4,
+      "duels_attempted": 6,
+      "fouls_drawn": 0,
+      "crosses_completed": 1,
+      "crosses_attempted": 1
+    }
+  },
+  {
+    "id": 145,
+    "date": "2023-11-04",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/real-sociedad-fc-barcelona/rgbszgb#id:11369382",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-12/real-sociedad-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-real-sociedad-fc-barcelona-12"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 4,
+      "duels_attempted": 4,
+      "fouls_drawn": 1,
+      "key_passes": 0
+    }
+  },
+  {
+    "id": 147,
+    "date": "2023-11-12",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/deportivo-alaves-fc-barcelona/rgbsKhb#id:11369396",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-13/barcelona-alaves/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-deportivo-alaves-13"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 10,
+      "fouls_drawn": 2,
+      "key_passes": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 5
+    }
+  },
+  {
+    "id": 150,
+    "date": "2023-11-25",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "1-1",
+    "source": "https://www.sofascore.com/football/match/rayo-vallecano-fc-barcelona/rgbstgb#id:11369404",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-14/rayo-vallecano-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-rayo-vallecano-fc-barcelona-14"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 8,
+      "duels_attempted": 10,
+      "fouls_drawn": 1,
+      "crosses_completed": 1,
+      "crosses_attempted": 3
+    }
+  },
+  {
+    "id": 153,
+    "date": "2023-12-10",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "2-4",
+    "source": "https://www.sofascore.com/football/match/girona-fc-barcelona/rgbsoKj#id:11369420",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-16/barcelona-girona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-girona-fc-16"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 3,
+      "duels_attempted": 3,
+      "fouls_drawn": 1,
+      "crosses_completed": 3,
+      "crosses_attempted": 3
+    }
+  },
+  {
+    "id": 155,
+    "date": "2023-12-16",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "1-1",
+    "source": "https://www.sofascore.com/football/match/valencia-fc-barcelona/rgbsDgb#id:11369432",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-17/valencia-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-valencia-cf-fc-barcelona-17"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 1,
+      "duels_attempted": 2,
+      "fouls_drawn": 1,
+      "key_passes": 0
+    }
+  },
+  {
+    "id": 156,
+    "date": "2023-12-20",
+    "team": "Barcelona",
+    "opponent": "Almeria",
+    "competition": "La Liga",
+    "score": "3-2",
+    "source": "https://www.sofascore.com/football/match/almeria-barcelona/rgbsihb#id:11369445",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-18/barcelona-almeria/"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 2,
+      "duels_attempted": 2,
+      "key_passes": 0,
+      "fouls_drawn": 0
+    }
+  },
+  {
+    "id": 157,
+    "date": "2024-01-04",
+    "team": "Barcelona",
+    "opponent": "Las Palmas",
+    "competition": "La Liga",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/las-palmas-barcelona/rgbsCGc#id:11369452",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-19/las-palmas-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-ud-las-palmas-fc-barcelona-19"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 2,
+      "duels_attempted": 5,
+      "fouls_drawn": 1,
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    }
+  },
+  {
+    "id": 160,
+    "date": "2024-01-21",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "4-2",
+    "source": "https://www.sofascore.com/football/match/fc-barcelona-real-betis/qgbsrgb#id:11369473",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-21/real-betis-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-real-betis-fc-barcelona-21"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 11,
+      "duels_attempted": 15,
+      "fouls_drawn": 1,
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    }
+  },
+  {
+    "id": 163,
+    "date": "2024-01-31",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/osasuna-fc-barcelona/rgbsvgb#id:11369460",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-20/barcelona-osasuna/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-ca-osasuna-20"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 6,
+      "duels_attempted": 9,
+      "fouls_drawn": 1,
+      "crosses_completed": 2,
+      "crosses_attempted": 3
+    }
+  },
+  {
+    "id": 164,
+    "date": "2024-02-03",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/football/match/deportivo-alaves-fc-barcelona/rgbsKhb#id:11368765",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-23/alaves-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-deportivo-alaves-fc-barcelona-23"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 4,
+      "key_passes": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    }
+  },
+  {
+    "id": 165,
+    "date": "2024-02-11",
+    "team": "Barcelona",
+    "opponent": "Granada",
+    "competition": "La Liga",
+    "score": "3-3",
+    "source": "https://www.sofascore.com/football/match/granada-barcelona/rgbsEAn#id:11368755",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-24/barcelona-granada-cf/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-granada-cf-24"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 5,
+      "duels_attempted": 14,
+      "fouls_drawn": 2,
+      "crosses_completed": 1,
+      "crosses_attempted": 4
+    }
+  },
+  {
+    "id": 166,
+    "date": "2024-02-17",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/celta-vigo-fc-barcelona/rgbswgb#id:11368746",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-25/celta-vigo-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-rc-celta-fc-barcelona-25"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "fouls_drawn": 2,
+      "penalties_won": 1,
+      "crosses_completed": 0,
+      "crosses_attempted": 5
+    }
+  },
+  {
+    "id": 168,
+    "date": "2024-03-03",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "0-0",
+    "source": "https://www.sofascore.com/football/match/athletic-club-fc-barcelona/rgbsAgb#id:11368732",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-27/athletic-club-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-athletic-club-fc-barcelona-27"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 9,
+      "duels_attempted": 12,
+      "fouls_drawn": 3,
+      "key_passes": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    }
+  },
+  {
+    "id": 169,
+    "date": "2024-03-08",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/mallorca-barcelona/rgbsBgb#id:11368714",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-28/barcelona-mallorca/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-rcd-mallorca-28"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 6,
+      "duels_attempted": 15,
+      "fouls_drawn": 1,
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    }
+  },
+  {
+    "id": 174,
+    "date": "2024-03-30",
+    "team": "Barcelona",
+    "opponent": "Las Palmas",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/las-palmas-barcelona/rgbsCGc#id:11368704",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-30/barcelona-las-palmas/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-ud-las-palmas-30"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "duels_won": 3,
+      "duels_attempted": 12,
+      "fouls_drawn": 1,
+      "key_passes": 0,
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    }
+  },
+  {
+    "id": 176,
+    "date": "2024-04-13",
+    "team": "Barcelona",
+    "opponent": "Cadiz",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/cadiz-barcelona/rgbsNOb#id:11368685",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-31/cadiz-barcelona/"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 1,
+      "duels_attempted": 3,
+      "fouls_drawn": 0,
+      "crosses_completed": 1,
+      "crosses_attempted": 1
+    }
+  },
+  {
+    "id": 179,
+    "date": "2024-04-29",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "4-2",
+    "source": "https://www.sofascore.com/football/match/valencia-fc-barcelona/rgbsDgb#id:12264377",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-33/barcelona-valencia/"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 4,
+      "duels_attempted": 10,
+      "fouls_drawn": 0,
+      "crosses_completed": 1,
+      "crosses_attempted": 4
+    }
+  },
+  {
+    "id": 180,
+    "date": "2024-05-04",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "2-4",
+    "source": "https://www.sofascore.com/football/match/girona-fc-barcelona/rgbsoKj#id:11368667",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-34/girona-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-girona-fc-fc-barcelona-34"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 8,
+      "duels_attempted": 13,
+      "fouls_drawn": 4,
+      "penalties_won": 1,
+      "crosses_completed": 2,
+      "crosses_attempted": 4
+    }
+  },
+  {
+    "id": 181,
+    "date": "2024-05-13",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/real-sociedad-fc-barcelona/rgbszgb#id:11368630",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-35/barcelona-real-sociedad/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-real-sociedad-35"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 13,
+      "duels_attempted": 21,
+      "fouls_drawn": 5,
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    }
+  },
+  {
+    "id": 182,
+    "date": "2024-05-16",
+    "team": "Barcelona",
+    "opponent": "Almeria",
+    "competition": "La Liga",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/almeria-barcelona/rgbsihb#id:11368645",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-36/almeria-barcelona/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-ud-almeria-fc-barcelona-36"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 8,
+      "duels_attempted": 11,
+      "fouls_drawn": 1,
+      "crosses_completed": 4,
+      "crosses_attempted": 6
+    }
+  },
+  {
+    "id": 183,
+    "date": "2024-05-19",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/football/match/rayo-vallecano-fc-barcelona/rgbstgb#id:11368642",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-la-liga/2023-2024/spieltag-37/barcelona-rayo-vallecano/"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-rayo-vallecano-37"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 6,
+      "duels_attempted": 13,
+      "fouls_drawn": 1,
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    }
+  }
+]

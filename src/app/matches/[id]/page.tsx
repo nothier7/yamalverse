@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -112,9 +112,9 @@ function AdvancedMatchPerformance({ stats }: { stats: MatchAdvancedStats }) {
         <h2 id="advanced-match-performance" className="text-sm font-semibold text-white">
           {hasCreation ? 'Chance creation and duels' : 'Pressure and crossing'}
         </h2>
-        <a href={stats.advanced_stats_source_url} target="_blank" rel="noreferrer"
+        <a href="#match-sources"
           className="inline-flex min-h-9 items-center gap-1 rounded-sm text-xs font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">
-          Sofascore <ArrowUpRight aria-hidden="true" className="size-3" />
+          Sources <ArrowDown aria-hidden="true" className="size-3" />
         </a>
       </div>
       {hasCreation ? <AdvancedStatStrip rows={creation} /> : null}

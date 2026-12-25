@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import original from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
+import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
 
-const updates = [...original, ...recovered];
+const updates = [...original, ...recovered, ...touches];
 
 const flags = process.argv.slice(2);
 assert.ok(!flags.length || (flags.length === 1 && flags[0] === '--write'), 'Use --write or omit for dry run');
@@ -33,8 +34,9 @@ async function request(filter, patch) {
   return response.json();
 }
 
-const ids = updates.map(item => item.id);
-assert.equal(new Set(ids).size, ids.length);
+const ids = [...new Set(updates.map(item => item.id))];
+const fields = updates.flatMap(item => Object.keys(item.after).map(key => item.id + ':' + key));
+assert.equal(new Set(fields).size, fields.length, 'Overlapping corrections for the same match field');
 const read = () => request({id:'in.(' + ids.join(',') + ')'});
 const rows = await read();
 const pending = [];

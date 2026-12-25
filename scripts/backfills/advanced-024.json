@@ -1,0 +1,147 @@
+[
+  {
+    "id": 146,
+    "date": "2023-11-07",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "0-1",
+    "source": "https://www.sofascore.com/football/match/shakhtar-donetsk-barcelona/rgbsnqb",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2023-2024/group-h-4/shakhtar-donetsk-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 3,
+      "duels_attempted": 5
+    }
+  },
+  {
+    "id": 280,
+    "date": "2026-01-11",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "3-2",
+    "source": "https://www.sofascore.com/football/match/real-madrid-fc-barcelona/rgbsEgb",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-super-cup/2025-2026/final/barcelona-real-madrid/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 12,
+      "duels_attempted": 21,
+      "fouls_drawn": 5
+    }
+  },
+  {
+    "id": 281,
+    "date": "2026-01-15",
+    "team": "Barcelona",
+    "opponent": "R. Racing Club",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/real-racing-club-fc-barcelona/rgbsKgb",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2025-2026/round-of-16/racing-santander-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 6,
+      "duels_won": 7,
+      "duels_attempted": 17,
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 286,
+    "date": "2026-02-03",
+    "team": "Barcelona",
+    "opponent": "Albacete",
+    "competition": "Copa del Rey",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/albacete-balompie-barcelona/rgbsYgb",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2025-2026/quarter-finals/albacete-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 5,
+      "duels_won": 6,
+      "duels_attempted": 13,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 288,
+    "date": "2026-02-12",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "0-4",
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-fc-barcelona/rgbsLgb",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2025-2026/semi-finals/atletico-madrid-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 13,
+      "duels_attempted": 21,
+      "fouls_drawn": 5
+    }
+  },
+  {
+    "id": 297,
+    "date": "2026-03-18",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "7-2",
+    "source": "https://www.sofascore.com/news/barcelona-7-2-newcastle-united-raphinha-owns-the-night-in-the-champions-league",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2025-2026/round-of-16/barcelona-newcastle/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 7,
+      "duels_attempted": 9,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 336,
+    "date": "2026-11-03",
+    "team": "Barcelona",
+    "opponent": "Aston Villa",
+    "competition": "Champions Lg",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/news/barcelona-3-0-aston-villa-raphinha-brace-cancelo-stars",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2026-2027/league-stage-4/barcelona-aston-villa/"
+      }
+    ],
+    "stats": {
+      "duels_won": 9,
+      "duels_attempted": 23,
+      "fouls_drawn": 2
+    }
+  }
+]

@@ -1,0 +1,25 @@
+[
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "source": "https://www.sofascore.com/football/match/colombia-spain/YTbsvWb",
+    "quotedBy": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/en-GB/matches/spain-vs-colombia/1usj9h#4414345"
+      },
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/welt-freundschaftsspiele-laenderspiele/2024-2025/friendlies-1/spanien-kolumbien/"
+      }
+    ],
+    "stats": {
+      "duels_won": 0,
+      "duels_attempted": 1
+    }
+  }
+]

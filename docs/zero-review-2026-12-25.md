@@ -1,5 +1,7 @@
 # Review of 41 match records · 25 December 2026
 
+**Follow-up:** [corrections 003](../scripts/backfills/reviewed-corrections-003.json) recovered all ten remaining touch counts. The audit now has 47 flags on 39 matches: 37 xG and 10 xA, with overlap. #149 and #172 have no remaining zero flags. The tables below preserve the original review after batch 002.
+
 Of 208 appearances, 41 had at least one suspicious zero. Restoring 24 passing lines and 14 touch counts reduced the number of **field warnings from 95 to 57**. All 41 still have a question in at least one field. This is a dated investigation, not an instruction to suppress those warnings. Run `npm run audit:archive` for the current queue.
 
 | Check | Before | After |

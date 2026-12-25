@@ -6,6 +6,7 @@ import { readMatchAdvancedStats } from '../src/app/lib/matchAdvancedStats.ts';
 import { matchIntegrity } from '../src/app/lib/matchIntegrity.ts';
 import verified from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
+import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
 import { readdirSync, readFileSync } from 'node:fs';
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -42,7 +43,7 @@ for (const [team, competition, games, assists] of [
   }
 }
 const byId = new Map(rows.map(r => [r.id, r]));
-for (const evidence of [...verified, ...recovered]) {
+for (const evidence of [...verified, ...recovered, ...touches]) {
   const { id, score, after, sources } = evidence;
   const row = byId.get(id);
   if (!row || ['date', 'team', 'opponent', 'competition'].some(key => row[key] !== evidence[key])

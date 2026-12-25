@@ -1,0 +1,172 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 44
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4044566"
+    ]
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 61
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4044567"
+    ]
+  },
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 51
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4044569"
+    ]
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 33
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4044570"
+    ]
+  },
+  {
+    "id": 158,
+    "date": "2024-01-11",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 51
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4183718"
+    ]
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 21
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4380714"
+    ]
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 57
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4405511"
+    ]
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 11
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4414345"
+    ]
+  },
+  {
+    "id": 173,
+    "date": "2024-03-26",
+    "team": "Spain",
+    "opponent": "Brazil",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 65
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4401921"
+    ]
+  },
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "before": {
+      "touches": 0
+    },
+    "after": {
+      "touches": 40
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4462843"
+    ]
+  }
+]

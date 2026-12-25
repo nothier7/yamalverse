@@ -1,0 +1,285 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "source": "https://www.sofascore.com/football/match/georgia-spain/YTbsnVb#id:10752470",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-em-qualifikation/2023-2024/qualifying-round-5/georgien-spanien/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 4,
+      "duels_attempted": 11
+    }
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "source": "https://www.sofascore.com/football/match/spain-cyprus/HObsYTb#id:10752495",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-em-qualifikation/2023-2024/qualifying-round-6/spanien-zypern/"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 4,
+      "duels_attempted": 7
+    }
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/football/match/georgia-spain/YTbsnVb#id:10752581",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-em-qualifikation/2023-2024/qualifying-round-10/spanien-georgien/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 2,
+      "duels_attempted": 7
+    }
+  },
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "source": "https://www.sofascore.com/news/waiting-for-perfection-how-lamine-yamal-set-his-highest-ever-sofascore-rating-in-a-spanish-shirt",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/welt-freundschaftsspiele-laenderspiele/2024-2025/friendlies-1/spanien-nordirland/"
+      }
+    ],
+    "stats": {
+      "key_passes": 5,
+      "duels_won": 10,
+      "duels_attempted": 11,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 187,
+    "date": "2024-06-20",
+    "team": "Spain",
+    "opponent": "Italy",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/italy-spain/YTbshUb#id:11873901",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-europameisterschaft/2024-2025/group-b-2/spanien-italien-3376/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 5,
+      "duels_attempted": 9
+    }
+  },
+  {
+    "id": 192,
+    "date": "2024-07-14",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/england-spain/YTbsnUb#id:11874023",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-europameisterschaft/2024-2025/final/spanien-england-3299/"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 2,
+      "duels_attempted": 6
+    }
+  },
+  {
+    "id": 197,
+    "date": "2024-09-05",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "UEFA Nations League",
+    "score": "0-0",
+    "source": "https://www.sofascore.com/football/match/serbia-spain/YTbsfCc#id:12057882",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-nations-league/2024-2025/league-a-1/serbia-spanien/"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "duels_won": 10,
+      "duels_attempted": 16,
+      "fouls_drawn": 4
+    }
+  },
+  {
+    "id": 258,
+    "date": "2025-09-04",
+    "team": "Spain",
+    "opponent": "Bulgaria",
+    "competition": "WCQ",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/football/match/bulgaria-spain/YTbsqUb#id:13233457",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-wm-qualifikation-europa/2024-2025/group-stage-5/bulgarien-spanien/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 8,
+      "duels_attempted": 16
+    }
+  },
+  {
+    "id": 301,
+    "date": "2026-03-31",
+    "team": "Spain",
+    "opponent": "Egypt",
+    "competition": "Friendly",
+    "score": "0-0",
+    "source": "https://www.sofascore.com/football/match/egypt-spain/YTbsiVb",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/welt-freundschaftsspiele-laenderspiele/2026-2027/friendly-international/spanien-egypt/"
+      }
+    ],
+    "stats": {
+      "duels_won": 1,
+      "duels_attempted": 5
+    }
+  },
+  {
+    "id": 307,
+    "date": "2026-06-15",
+    "team": "Spain",
+    "opponent": "Cape Verde",
+    "competition": "FIFA World Cup",
+    "score": "0-0",
+    "source": "https://www.sofascore.com/news/spain-0-0-cabo-verde-goalkeeping-heroics-steal-the-show-in-group-h",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-weltmeisterschaft/2026-2027/group-stage-1/spanien-cape-verde-islands/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 2,
+      "duels_attempted": 6
+    }
+  },
+  {
+    "id": 309,
+    "date": "2026-06-26",
+    "team": "Spain",
+    "opponent": "Uruguay",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/news/uruguay-0-1-spain-baenas-first-half-strike-settles-tight-world-cup-group-h-clash",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-weltmeisterschaft/2026-2027/group-stage-3/uruguay-3449-spanien/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 7,
+      "duels_attempted": 17,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 311,
+    "date": "2026-07-06",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/news/spain-1-0-portugal-merino-seals-world-cup-win-in-stoppage-time",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-weltmeisterschaft/2026-2027/round-of-16/portugal-3300-spanien/"
+      }
+    ],
+    "stats": {
+      "duels_won": 10,
+      "duels_attempted": 21,
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 313,
+    "date": "2026-07-14",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "FIFA World Cup",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/news/spain-2-0-france-clinical-spain-win-semifinal-as-porro-shines",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-weltmeisterschaft/2026-2027/semi-finals/frankreich-spanien/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 2,
+      "duels_attempted": 9,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 328,
+    "date": "2026-10-03",
+    "team": "Spain",
+    "opponent": "Czechia",
+    "competition": "UEFA Nations League",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/football/match/czechia-spain/YTbsoUb",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-nations-league/2026-2027/league-a-3/spanien-tschechien/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 1,
+      "duels_attempted": 4
+    }
+  }
+]
