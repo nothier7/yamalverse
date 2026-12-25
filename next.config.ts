@@ -1,11 +1,15 @@
 import type { NextConfig } from "next";
 
+const previewFontFiles = ['./node_modules/@fontsource/geist/files/geist-latin-{500,800}-normal.woff'];
+
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
-    '/comparison-preview': ['./node_modules/@fontsource/geist/files/geist-latin-{500,800}-normal.woff'],
+    '/comparison-preview': previewFontFiles,
+    '/big-games-preview': previewFontFiles,
+    '/playmaking/chart': previewFontFiles,
     '/cards/match/*/*': [
       './public/crests/*.png', './public/spain.png', './public/yamal-logo.png',
-      './node_modules/@fontsource/geist/files/geist-latin-{500,800}-normal.woff',
+      ...previewFontFiles,
     ],
   },
   // Optimize barrel file imports - auto-transforms to direct imports at build time (bundle-barrel-imports)

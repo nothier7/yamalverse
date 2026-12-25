@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import reviewed from '../../../scripts/backfills/reviewed-corrections-001.json' with { type: 'json' };
 import { matchIntegrity, type MatchLine } from './matchIntegrity.ts';
 
 const girona: MatchLine = {
@@ -52,6 +53,17 @@ test('uses reviewed matchweeks and season-scoped uniqueness, never date or appea
   }
   for (const round of ['Round 1', 'Matchweek 38']) assert.deepEqual(check({ round }).errors, []);
   assert.deepEqual(check({ competition: 'Champions Lg', round: 'League Phase' }).errors, []);
+});
+
+test('the August 2026 reschedule uses official week numbers even on an empty archive', () => {
+  for (const [date, official, chronological] of [
+    ['2026-08-23', 'Matchweek 2', 'Matchweek 1'],
+    ['2026-08-27', 'Matchweek 1', 'Matchweek 2'],
+  ]) {
+    const match = { ...girona, season: '2026/27', date, round: official };
+    assert.deepEqual(matchIntegrity(match, [], reviewed).errors, []);
+    assert.match(matchIntegrity({ ...match, round: chronological }, [], reviewed).errors.join(), new RegExp('expected ' + official));
+  }
 });
 
 test('separates potentially rounded or placeholder zeroes from legitimate cameos and missing data', () => {

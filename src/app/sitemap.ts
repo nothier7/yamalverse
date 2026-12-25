@@ -14,6 +14,7 @@ const paths = [
   '/matches',
   '/seasons',
   '/big-games',
+  '/playmaking',
   '/top-right-lamine',
   '/yamal-vs-messi',
   '/yamal-vs-ronaldo',

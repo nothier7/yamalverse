@@ -1,4 +1,6 @@
+import { cache } from 'react';
 import { competitionKey } from '../competitionKey';
+import type { MatchAdvancedStats } from '../matchAdvancedStats';
 import supabase from '../supabaseClient';
 import { RECENT_MATCH_FIELDS, type RecentMatchRow } from './getRecentMatches';
 
@@ -12,17 +14,28 @@ export type MatchLogRow = RecentMatchRow & {
 };
 
 const FIELDS = `${RECENT_MATCH_FIELDS},type,season,year,round,take_ons_successful,take_ons_attempted`;
+const performanceFields = [
+  'key_passes', 'big_chances_created', 'duels_won', 'duels_attempted', 'fouls_drawn',
+  'crosses_completed', 'crosses_attempted',
+] as const satisfies readonly (keyof MatchAdvancedStats)[];
+export type PerformanceRow = MatchLogRow & Pick<MatchAdvancedStats, (typeof performanceFields)[number]>;
 const PAGE_SIZE = 500;
 
-export async function getMatchLog(): Promise<MatchLogRow[] | null> {
-  const matches: MatchLogRow[] = [];
+export function getMatchLog() {
+  return readLog<MatchLogRow>(FIELDS);
+}
+
+export const getPerformanceLog = cache(() => readLog<PerformanceRow>([FIELDS, ...performanceFields].join(',')));
+
+async function readLog<Row extends MatchLogRow>(fields: string): Promise<Row[] | null> {
+  const matches: Row[] = [];
   for (let start = 0; ; start += PAGE_SIZE) {
     const { data, error } = await supabase.from('yamal_matches')
-      .select(FIELDS)
+      .select(fields)
       .order('date')
       .order('id')
       .range(start, start + PAGE_SIZE - 1)
-      .returns<MatchLogRow[]>();
+      .returns<Row[]>();
 
     if (error) {
       console.error('Error loading match log:', error.message);

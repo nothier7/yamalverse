@@ -4,20 +4,33 @@ import original from './backfills/reviewed-corrections-001.json' with { type: 'j
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
 import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
 
-const updates = [...original, ...recovered, ...touches];
-
 const flags = process.argv.slice(2);
-assert.ok(!flags.length || (flags.length === 1 && flags[0] === '--write'), 'Use --write or omit for dry run');
-const write = flags.length !== 0;
+assert.ok(flags.every(flag => ['--write', '--supplemental'].includes(flag)) && new Set(flags).size === flags.length,
+  'Use --supplemental for additional stats; omit --write for a dry run');
+const write = flags.includes('--write');
+const supplement = flags.includes('--supplemental');
+const updates = supplement ? await bigChances() : [...original, ...recovered, ...touches];
 const readKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const writeKey = write && process.env.SUPABASE_SERVICE_ROLE_KEY;
 assert.ok(readKey && (!write || writeKey), 'Missing Supabase configuration');
 const url = new URL('/rest/v1/yamal_matches', process.env.NEXT_PUBLIC_SUPABASE_URL);
 assert.ok(url.protocol === 'https:' && url.hostname.endsWith('.supabase.co'), 'Unexpected project URL');
 
-const allowed = new Set(['round', 'location', 'minutes', 'passes_completed', 'passes_attempted',
+const allowed = new Set(supplement ? ['big_chances_created'] : ['round', 'location', 'minutes', 'passes_completed', 'passes_attempted',
   'pass_completion_pct', 'touches', 'shots_total', 'shots_on_target', 'take_ons_successful', 'take_ons_attempted']);
 const matches = (row, values) => Object.entries(values).every(([key, value]) => row[key] === value);
+
+async function bigChances() {
+  const { default: records } = await import('./backfills/supplemental-001.json', { with: { type: 'json' } });
+  return records.map(({ id, date, team, opponent, competition, score, stats, sources }) => {
+    assert.deepEqual(Object.keys(stats), ['big_chances_created']);
+    assert.ok(Number.isSafeInteger(stats.big_chances_created) && stats.big_chances_created >= 0);
+    const providers = new Set(sources.map(({ url }) => new URL(url).origin));
+    assert.ok(providers.has('https://footholics.com') && providers.has('https://www.statmuse.com'),
+      'Both reports required for #' + id);
+    return { id, date, team, opponent, competition, score, sources, before: { big_chances_created: null }, after: stats };
+  });
+}
 
 async function request(filter, patch) {
   const target = new URL(url);
@@ -46,11 +59,15 @@ for (const {id, team, date, opponent, competition, score, before, after, check =
   assert.ok(row && row.result_score.replace('–', '-') === score, 'Wrong score or missing #' + id);
   const fixture = {id, team, date, opponent, competition, result_score:row.result_score, ...check};
   assert.ok(matches(row,fixture), 'Fixture or dependencies changed: #' + id);
+  if (supplement) {
+    assert.ok(row.advanced_stats_source_url, 'Existing evidence required for #' + id);
+    fixture.advanced_stats_source_url = row.advanced_stats_source_url;
+  }
   assert.deepEqual(keys.sort(), Object.keys(before).sort());
   assert.ok(keys.length && keys.every(k => allowed.has(k)) && sources.length, 'Unreviewed patch: #' + id);
   if (matches(row,after)) continue;
   assert.ok(matches(row,before), 'Previous values changed: #' + id);
-  const filter = Object.fromEntries(Object.entries({...fixture,...before}).map(([k,v])=>[k,'eq.'+v]));
+  const filter = Object.fromEntries(Object.entries({...fixture,...before}).map(([k,v])=>[k, v === null ? 'is.null' : 'eq.'+v]));
   pending.push({id, filter, after});
 }
 console.log(write ? 'Saving verified corrections:' : 'Dry run:', pending.map(p=>p.id));

@@ -13,6 +13,7 @@ const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/cop
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
 const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
+const chartRoutes = new Map([['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview']]);
 const recordTranslations = new Map([
   ['/opponents/real-madrid', '/es/rivales/real-madrid'],
   ['/opponents/atletico-madrid', '/es/rivales/atletico-madrid'],
@@ -35,6 +36,7 @@ const localized = new Map([
   ['/', '/es'], ['/matches', '/es/partidos'], ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/methodology', '/es/metodologia'],
+  ['/playmaking', '/es/creacion-de-juego'],
   ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
   ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
   ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],
@@ -74,11 +76,12 @@ function checkPage(path, html) {
   assert.ok(meta('description')?.trim(), `${path} description`);
   assert.doesNotMatch(meta('robots') ?? '', /\bnoindex\b/i, path);
   const comparison = canonicalUrl.pathname.match(/\/yamal-vs-(messi|ronaldo|messi-vs-ronaldo)$/);
-  if (!comparison) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
   const spanish = canonicalUrl.pathname === '/es' || canonicalUrl.pathname.startsWith('/es/');
   const lang = spanish ? 'es' : 'en';
   assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
   const pair = [...localized].find(([en, es]) => canonicalUrl.pathname === en || canonicalUrl.pathname === es);
+  const chart = chartRoutes.get(pair?.[0]);
+  if (!comparison && !chart) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
   if (pair) {
     const urls = links.filter(l => l.rel === 'alternate').map(l => [l.hrefLang ?? l.hreflang, l.href]);
     const languages = new Map(urls);
@@ -94,6 +97,22 @@ function checkPage(path, html) {
     assert.equal(meta('og:image:width'), '1200');
     assert.equal(meta('og:image:height'), '630');
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
+  } else if (chart) {
+    const image = new URL(meta('og:image'));
+    const record = new URL(meta('og:url'));
+    assert.equal(image.origin + image.pathname, canonicalOrigin + chart, path);
+    assert.equal(record.origin + record.pathname, canonicalUrl.href, path);
+    assert.equal(image.searchParams.get('locale'), lang, path);
+    assert.equal(meta('twitter:image'), image.href, path);
+    assert.equal(meta('og:image:width'), '1200', path);
+    assert.equal(meta('og:image:height'), '630', path);
+    assert.ok(meta('og:image:alt')?.trim(), path + ' image alt');
+    const expected = new URL(path, canonicalOrigin).searchParams;
+    for (const key of ['page', 'utm_source', 'utm_medium']) expected.delete(key);
+    image.searchParams.delete('locale');
+    for (const actual of [image.searchParams, record.searchParams]) {
+      assert.deepEqual([...actual].sort(), [...expected].sort(), path + ' shared filters');
+    }
   } else if (comparison) {
     const incoming = new URL(path, canonicalOrigin).searchParams;
     const image = new URL(meta('og:image'));
@@ -118,7 +137,7 @@ function checkPage(path, html) {
     assert.equal(meta('twitter:description'), meta('og:description'));
   } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
-  if (priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname)) {
+  if (!chart && priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname)) {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
     assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
     assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
@@ -314,6 +333,13 @@ for (const path of paths) {
     assert.match(body, /href="\/es\/partidos\/\d+"/);
     assert.match(body, /Valoración:\s*<\/span>\s*<span[^>]*>\d/);
   }
+  if (path === '/big-games' || path === '/es/grandes-partidos') {
+    assert.match(body, /id="big-game-comparison"/, path + ' performance split');
+  }
+  if (path === '/playmaking' || path === '/es/creacion-de-juego') {
+    assert.match(body, /href="\/(matches|es\/partidos)\/\d+"/, path + ' creative match links');
+    assert.match(body, /Key passes|Pases clave/i, path + ' key passes');
+  }
   if (path === '/big-games') {
     assert.ok(/<h1[^>]*>Lamine Yamal vs big teams<\/h1>/i.test(body), 'Big Games heading');
     assert.ok(/href="\/matches\/\d+"/.test(body), 'Big Games server-rendered match links');
@@ -356,6 +382,18 @@ async function filteredPage(path) {
   const html = await get(path);
   checkPage(path, html);
   return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+}
+
+for (const [path, filters] of [
+  ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
+  ['/es/creacion-de-juego', 'team=international&stat=crosses'],
+  ['/big-games', 'team=club&view=ranked&top=15'],
+  ['/es/grandes-partidos', 'team=international&view=knockout&round=finals'],
+]) {
+  const body = await filteredPage(path + '?' + filters + '&utm_source=statcard&utm_medium=share');
+  const preview = attributes(body, 'meta').find(tag => tag.property === 'og:image');
+  const image = new URL(preview.content.replaceAll('&amp;', '&'));
+  await checkPreview(image.pathname + image.search);
 }
 
 for (const [en, es] of [

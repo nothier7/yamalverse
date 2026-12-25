@@ -51,6 +51,7 @@ export default function HomeClient({
         <SeasonSnapshot periods={snapshots} />
         <nav aria-label="Discover match records" className="flex flex-wrap items-center gap-x-6 text-sm font-medium text-indigo-200">
           <Link href="/seasons" className="py-2 hover:underline">By season</Link>
+          <Link href="/playmaking" className="py-2 hover:underline">Playmaking</Link>
           <Link href="/records#milestone-countdown" className="py-2 hover:underline">Next milestones</Link>
           <Link href="/yamal-vs-messi" className="py-2 hover:underline">Yamal vs Messi</Link>
           <Link href="/yamal-vs-ronaldo" className="py-2 hover:underline">Yamal vs Ronaldo</Link>
@@ -71,7 +72,7 @@ export default function HomeClient({
           <div>
             <h2 id="home-big-games-label" className="font-semibold text-white">Yamal vs. top teams</h2>
             <p id="home-big-games-description" className="mt-0.5 text-sm text-slate-300">
-              Goals, assists, and ratings against ranked opponents and in knockout games.
+              Compare his big-game performances with the rest of his matches.
             </p>
           </div>
           <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-indigo-200 group-hover:text-white" />

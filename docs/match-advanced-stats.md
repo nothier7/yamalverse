@@ -28,3 +28,7 @@ node --experimental-strip-types --env-file=.env scripts/enrich-yamal-match.mjs <
 Confirm the fixture and proposed stats, then add `--write` to the command. The command reads back the saved numbers using the public read key. It needs the server-side Supabase key only to save. If the source lists duels won but not the total, supply `duels_won` alone. Do not calculate the total from rounded percentages.
 
 Use `fouls_drawn` for fouls won and `penalties_won` for penalties the player drew, regardless of who took the kick. For Sofascore's “Crosses (accurate)” display, record the number outside parentheses as `crosses_attempted` and the number inside as `crosses_completed`.
+
+## Supplement an existing match
+
+`node --env-file=.env scripts/apply-reviewed-corrections.mjs --supplemental` preflights the reviewed big-chances batch separately from historical corrections. It requires both provider reports and an existing primary stat source. With `--write`, it updates only a null `big_chances_created` count on the exact fixture, never the source or other fields. Each update is conditional and read back publicly. After an interruption rerun without `--write` to see remaining IDs. Run `npm run audit:archive` after applying.

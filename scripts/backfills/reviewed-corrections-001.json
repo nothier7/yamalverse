@@ -197,5 +197,47 @@
     "sources": [
       "https://www.laliga.com/partido/temporada-2025-2026-laliga-ea-sports-fc-barcelona-rc-celta-33"
     ]
+  },
+  {
+    "id": 315,
+    "date": "2026-08-23",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "5-0",
+    "check": {
+      "season": "2026/27",
+      "location": "Away"
+    },
+    "before": {
+      "round": "Matchweek 1"
+    },
+    "after": {
+      "round": "Matchweek 2"
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2026-2027-laliga-ea-sports-elche-cf-fc-barcelona-2"
+    ]
+  },
+  {
+    "id": 316,
+    "date": "2026-08-27",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-0",
+    "check": {
+      "season": "2026/27",
+      "location": "Home"
+    },
+    "before": {
+      "round": "Matchweek 2"
+    },
+    "after": {
+      "round": "Matchweek 1"
+    },
+    "sources": [
+      "https://www.laliga.com/partido/temporada-2026-2027-laliga-ea-sports-fc-barcelona-athletic-club-1"
+    ]
   }
 ]

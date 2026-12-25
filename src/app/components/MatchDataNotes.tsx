@@ -2,7 +2,7 @@ import Link from 'next/link';
 import corrections from '../../../scripts/backfills/reviewed-corrections-001.json';
 import recovered from '../../../scripts/backfills/reviewed-corrections-002.json';
 import touches from '../../../scripts/backfills/reviewed-corrections-003.json';
-import { advancedEvidence } from '../lib/advancedEvidence';
+import { advancedEvidence, chanceEvidence } from '../lib/advancedEvidence';
 import type { Locale } from '../lib/locale';
 import type { readMatchAdvancedStats } from '../lib/matchAdvancedStats';
 import type { presentMatchStats } from '../lib/matchConfidence';
@@ -37,6 +37,7 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
   const es = locale === 'es';
   const rating = ratingEvidence(match);
   const report = advancedEvidence(match);
+  const chanceSources = chanceEvidence(match);
   const pairingOnly = report?.source.includes('/football/match/') && !report.source.includes('#id:');
   const reviewedSources = reviewed.filter(row => row.id === match.id && row.date === match.date &&
     row.team === match.team && row.opponent === match.opponent && row.competition === match.competition &&
@@ -68,9 +69,10 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
         { name: es ? rating.label.replace(' via ', ' vía ') : rating.label, url: rating.href },
       ]} />}
       {advanced.kind === 'recorded' && <Sources label={es ? 'Fuentes de estadísticas avanzadas' : 'Advanced stat sources'} items={[
-        ...(report?.quotedBy ?? []),
+        ...(report?.quotedBy ?? []).filter(item => !chanceSources.some(source => source.url === item.url)),
         ...(pairingOnly ? [] : [{ name: 'Sofascore', url: advanced.stats.advanced_stats_source_url }]),
       ]} />}
+      {chanceSources.length > 0 && <Sources label={es ? 'Grandes ocasiones creadas' : 'Big chances created'} items={chanceSources} />}
       {report && pairingOnly && <Sources label={es ? 'Historial entre equipos' : 'Head-to-head history'}
         items={[{ name: 'Sofascore', url: report.source }]} />}
       {reviewedSources.length > 0 && <Sources label={es ? 'Revisión del partido' : 'Match review'} items={reviewedSources.map(url => ({

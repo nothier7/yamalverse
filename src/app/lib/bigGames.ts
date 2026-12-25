@@ -2,14 +2,16 @@ import { matchScope, type MatchScope } from './matchArchive.ts';
 import { readMatchRating } from './matchSummary.ts';
 import { getOpponentPeriods, normalizeOpponentName, opponentSearchNames, profileForOpponent } from './opponents.ts';
 import type { ProgressionPeriod } from './progression.ts';
-import type { MatchLogRow } from './queries/getMatchLog';
+import type { MatchLogRow, PerformanceRow } from './queries/getMatchLog';
 import { shareUrl } from './engagement.ts';
 import { localeAlternates, teamEs, type Locale } from './locale.ts';
 
 export type BigGameMatch = Pick<MatchLogRow,
   'id' | 'date' | 'team' | 'type' | 'opponent' | 'competition' | 'round' | 'season' | 'year'
   | 'result_score' | 'minutes' | 'goals' | 'assists' | 'rating'
->;
+> & Partial<Pick<PerformanceRow,
+  'take_ons_successful' | 'key_passes' | 'big_chances_created' | 'fouls_drawn' | 'duels_won' | 'duels_attempted'
+>>;
 
 type SnapshotBase = {
   source: string;
@@ -139,7 +141,7 @@ export function getBigGameSelection(entries: readonly BigGameEntry[], params: UR
   });
   const filters: BigGameFilters = { scope, active, query, round, cutoff, view };
   return {
-    options, filters,
+    options, filters, pool: filtered,
     qualifying: selectBigGames(filtered, view, cutoff, round),
     rankedCounts: RANK_THRESHOLDS.map((top) => ({
       top, count: selectBigGames(filtered, 'ranked', top, round).length,

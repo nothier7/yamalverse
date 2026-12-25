@@ -21,6 +21,7 @@ const STATS_LINKS = [
   { label: 'Season archive', href: '/seasons' },
   { label: 'Opponents', href: '/opponents' },
   { label: 'Big Games', href: '/big-games' },
+  { label: 'Playmaking', href: '/playmaking' },
   { label: 'Finals', href: '/finals' },
   { label: 'Knockouts', href: '/knockouts' },
   { label: 'Competitions', href: '/competitions' },
@@ -40,6 +41,7 @@ const MORE_LINKS = [
 const MAS_LINKS = [
   { label: 'Temporadas', href: '/es/temporadas' },
   { label: 'Grandes partidos', href: '/es/grandes-partidos' },
+  { label: 'Creación de juego', href: '/es/creacion-de-juego' },
   { label: 'Finales', href: '/es/finales' },
   { label: 'Eliminatorias', href: '/es/eliminatorias' },
   { label: 'Competiciones', href: '/es/competiciones' },

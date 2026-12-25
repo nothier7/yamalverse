@@ -1,18 +1,9 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { comparisonPoster } from '../comparison/Preview';
 import { getRaceSnapshot } from '../comparison/raceData';
 import { parsePreviewParams } from '../lib/comparisonPreview';
+import { previewFonts } from '../lib/previewFonts';
 import { SITE_ORIGIN } from '../lib/siteOrigin';
-
-async function font(weight: 500 | 800) {
-  const data = await readFile(join(process.cwd(), 'node_modules/@fontsource/geist/files',
-    `geist-latin-${weight}-normal.woff`));
-  return { name: 'Geist', weight, data };
-}
-
-const fonts = Promise.all([font(500), font(800)]).catch(() => undefined);
 
 function fallback() {
   return new Response(null, {
@@ -26,7 +17,7 @@ export async function GET(request: Request) {
   if (!params) return new Response(null, { status: 400, headers: { 'Cache-Control': 'no-store' } });
   const { locale, rival, selection } = params;
   try {
-    const [snapshot, typefaces] = await Promise.all([getRaceSnapshot(rival, selection), fonts]);
+    const [snapshot, typefaces] = await Promise.all([getRaceSnapshot(rival, selection), previewFonts]);
     if (!snapshot) return fallback();
     const image = new ImageResponse(comparisonPoster({ ...snapshot, stat: selection.stat, locale }), {
       width: 1200, height: 630, fonts: typefaces,

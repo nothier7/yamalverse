@@ -10,6 +10,7 @@ test('language links pair only translated pages and preserve specific records an
     ['/', '/es'], ['/honours', '/es/palmares'], ['/opponents', '/es/rivales'],
     ['/matches', '/es/partidos'], ['/matches?page=11', '/es/partidos?page=11'],
     ['/methodology', '/es/metodologia'],
+    ['/playmaking', '/es/creacion-de-juego'],
     ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
     ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
     ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],
@@ -53,6 +54,7 @@ test('every opponent and competition maps to a unique Spanish page with reciproc
 test('language switch carries only the current page’s view, not tracking or unrelated settings', () => {
   for (const [path, query] of [
     ['/big-games', 'team=club&period=season%3A2024%2F25&q=Atl%C3%A9tico&round=finals&top=20&view=ranked&page=2'],
+    ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
     ['/yamal-vs-messi', 'mode=games&team=club&stat=goals&at=100'],
     ['/yamal-vs-ronaldo', 'mode=games&team=club&stat=goals&at=100'],
     ['/yamal-vs-messi-vs-ronaldo', 'mode=games&team=club&stat=goals&at=100'],

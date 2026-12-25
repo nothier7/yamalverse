@@ -22,6 +22,7 @@ import advanced23 from '../../../scripts/backfills/advanced-023.json';
 import advanced24 from '../../../scripts/backfills/advanced-024.json';
 import advanced25 from '../../../scripts/backfills/advanced-025.json';
 import advanced26 from '../../../scripts/backfills/advanced-026.json';
+import chanceReports from '../../../scripts/backfills/supplemental-001.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 const reports = new Map([
@@ -31,6 +32,16 @@ const reports = new Map([
   ...advanced19, ...advanced20, ...advanced21, ...advanced22, ...advanced23, ...advanced24,
   ...advanced25, ...advanced26,
 ].map(report => [report.id, report]));
+
+const chances = new Map(chanceReports.map(report => [report.id, report]));
+
+export function chanceEvidence(match: MatchDetail) {
+  const row = chances.get(match.id);
+  if (!row || row.stats.big_chances_created !== match.big_chances_created || row.date !== match.date ||
+    row.team !== match.team || row.opponent !== match.opponent || row.competition !== match.competition ||
+    row.score !== match.result_score?.replace('–', '-')) return [];
+  return row.sources;
+}
 
 export function advancedEvidence(match: MatchDetail) {
   const row = reports.get(match.id);

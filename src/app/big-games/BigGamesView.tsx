@@ -1,16 +1,16 @@
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import TeamCrest from '../components/TeamCrest';
-import { buildBigGameCard } from '../lib/bigGameCard';
+import type { BigGameReport } from '../lib/bigGameReport';
+import PerformanceComparison from './PerformanceComparison';
 import ShareBigGames from './ShareBigGames';
 import Link from 'next/link';
 import MatchEvents from '../components/MatchEvents';
 import RatingBadge from '../components/RatingBadge';
 import { competitionEs, dateEs, roundEs, teamEs, type Locale } from '../lib/locale';
-import { bigGameParams, bigGamesPath, bigGameRecordUrl, getBigGameSelection, summarizeBigGameRatings, type BigGameEntry, type RankThreshold } from '../lib/bigGames';
+import { bigGameParams, bigGamesPath, bigGameRecordUrl, type BigGameEntry, type RankThreshold } from '../lib/bigGames';
 import { positiveInteger } from '../lib/matchArchive';
 import { formatMatchDate, matchHref, readMatchScore } from '../lib/matchSummary';
 import { competitionLabel } from '../lib/progression';
-import { summarizeTeamMatches } from '../lib/teamStats';
 import BigGameFilters from './BigGameFilters';
 
 const PAGE_SIZE = 20;
@@ -68,20 +68,16 @@ function MatchRow({ entry, cutoff, locale }: { entry: BigGameEntry; cutoff: Rank
   );
 }
 
-export default function BigGamesView({ entries, params, locale }: { entries: BigGameEntry[]; params: URLSearchParams; locale: Locale }) {
+export default function BigGamesView({ report, requestedPage, locale }: { report: BigGameReport; requestedPage: string | null; locale: Locale }) {
   const es = locale === 'es';
   const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const { filters, options, qualifying, rankedCounts } = getBigGameSelection(entries, params);
+  const { filters, options, qualifying, rankedCounts, totals, ratings, card } = report;
   const { scope, active, cutoff, query } = filters;
   const preserved = bigGameParams(filters);
   const pages = Math.max(1, Math.ceil(qualifying.length / PAGE_SIZE));
-  const page = Math.min(pages, positiveInteger(params.get('page')) ?? 1);
+  const page = Math.min(pages, positiveInteger(requestedPage) ?? 1);
   const shown = qualifying.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const matches = qualifying.map(({ match }) => match);
-  const totals = summarizeTeamMatches(matches);
-  const ratings = summarizeBigGameRatings(matches);
-  const card = buildBigGameCard({ matches, totals, ratings, ...filters }, locale);
-  const through = matches[0]?.date;
+  const through = qualifying[0]?.match.date;
   const team = active.kind === 'season' || scope === 'Club' ? 'Barcelona'
     : active.kind === 'year' || scope === 'International' ? (es ? 'España' : 'Spain')
     : es ? 'Barcelona y España' : 'Barcelona & Spain';
@@ -127,6 +123,8 @@ export default function BigGamesView({ entries, params, locale }: { entries: Big
       </section>
 
       <BigGameFilters locale={locale} key={preserved.toString()} filters={filters} options={options} rankedCounts={rankedCounts} />
+
+      {card && <PerformanceComparison report={report} locale={locale} />}
 
       <section id="big-game-results" aria-labelledby="big-match-log" className="scroll-mt-20 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
         <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-3 sm:px-4">
