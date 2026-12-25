@@ -1,0 +1,22 @@
+[
+  {
+    "id": 173,
+    "date": "2024-03-26",
+    "team": "Spain",
+    "opponent": "Brazil",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "source": "https://www.sofascore.com/football/match/brazil-spain/YTbsYUb#id:12021308",
+    "quotedBy": [
+      {
+        "name": "Gazeta Esportiva",
+        "url": "https://www.gazetaesportiva.com/times/espanha/joia-da-espanha-lamine-yamal-se-destaca-em-empate-contra-brasil-veja-numeros/"
+      }
+    ],
+    "stats": {
+      "duels_won": 11,
+      "fouls_drawn": 4,
+      "penalties_won": 1
+    }
+  }
+]

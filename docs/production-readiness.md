@@ -64,6 +64,12 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - [Advanced 007](../scripts/backfills/advanced-007.json) and [008](../scripts/backfills/advanced-008.json) filled 21 blank fields across seven matches, including Spain against Croatia and Georgia at Euro 2024. After public readback, 52 of 208 matches have at least one advanced field and 201 have a rating. The six outstanding Spain ratings and one N/A above are unchanged.
 - #148 reports six duels won without an attempt count. Keep the denominator unknown. Keep the existing minutes and passing data on #219, final grade on #224 and dribbles on #186 pending reconciliation with the primary reports. Ground duels on #219, #224 and #266 are not all duels. No changes to Opta assists.
 
+### Additional match evidence
+
+- [009](../scripts/backfills/advanced-009.json), [010](../scripts/backfills/advanced-010.json) and [011](../scripts/backfills/advanced-011.json) added eight observations across Chelsea, Brazil, Frankfurt and Real Sociedad. Public readback and the archive audit confirmed 56 matches with advanced stats, 201 rated, 208 total. No ratings or assist credits changed.
+- #173 has one penalty won, not an extra assist. For #274 and #282 the Sofascore matchday reviews confirm the fixtures, and the linked reports quote the player numbers. The Frankfurt article's “big chance” does not specify creation, so only the three key passes were recorded. The 15 duels won against Real Sociedad were ground duels, not all duels.
+- Keep #230 and #259 on hold for dated primary evidence. The Turkey–Spain head-to-head page opens a different fixture. Check the score and date before relying on links with an event fragment.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

@@ -1,0 +1,21 @@
+[
+  {
+    "id": 269,
+    "date": "2025-11-25",
+    "team": "Barcelona",
+    "opponent": "Chelsea",
+    "competition": "Champions Lg",
+    "score": "0-3",
+    "source": "https://www.sofascore.com/football/match/barcelona-chelsea/Nrgb#id:14566580",
+    "quotedBy": [
+      {
+        "name": "tvOneNews",
+        "url": "https://www.tvonenews.com/bola/liga-internasional/392634-rating-para-pemain-barcelona-saat-dihajar-chelsea-di-liga-champions-ronald-araujo-terburuk-lamine-yamal-berapa"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "big_chances_created": 1
+    }
+  }
+]
