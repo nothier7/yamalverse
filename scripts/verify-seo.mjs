@@ -35,6 +35,7 @@ const localized = new Map([
   ['/', '/es'], ['/matches', '/es/partidos'], ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
+  ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
 ]);
 
 async function get(path, expectedStatus = 200) {
@@ -92,7 +93,7 @@ function checkPage(path, html) {
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
   } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
-  if (priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname) || pair?.[0] === '/yamal-vs-messi') {
+  if (priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname) || pair?.[0].startsWith('/yamal-vs-')) {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
     assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
     assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
@@ -265,7 +266,7 @@ for (const path of paths) {
   }
   if (path === '/es') {
     const links = attributes(body, 'a').map(link => link.href);
-    for (const target of ['/es/grandes-partidos', '/es/yamal-vs-messi', '/es/competiciones']) assert.ok(links.includes(target), target);
+    for (const target of ['/es/grandes-partidos', '/es/yamal-vs-messi', '/es/yamal-vs-ronaldo', '/es/competiciones']) assert.ok(links.includes(target), target);
   }
   if (path === '/es/grandes-partidos') {
     assert.match(body, /<h1[^>]*>Lamine Yamal en grandes partidos<\/h1>/i);
@@ -322,10 +323,12 @@ for (const [en, es] of [
   assert.deepEqual(matchIds(await filteredPage('/es/grandes-partidos?' + es), '/es/partidos/'), english, es);
 }
 
-for (const query of ['mode=age&at=6575&stat=assists', 'mode=games&team=club&at=100&stat=goals']) {
+for (const rival of ['messi', 'ronaldo']) for (const query of ['mode=age&at=6575&stat=assists', 'mode=games&team=club&at=100&stat=goals']) {
   const tables = [];
-  for (const path of ['/yamal-vs-messi', '/es/yamal-vs-messi']) {
+  for (const path of ['/yamal-vs-' + rival, '/es/yamal-vs-' + rival]) {
     const body = await filteredPage(path + '?' + query);
+    const heading = body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]*>/g, '');
+    assert.equal(heading, 'Lamine Yamal vs ' + (rival === 'messi' ? 'Lionel Messi' : 'Cristiano Ronaldo'), path);
     const table = body.match(/<table\b[^>]*>([\s\S]*?)<\/table>/i)?.[1] ?? '';
     const values = Array.from(table.matchAll(/<td\b[^>]*>([^<]+)<\/td>/gi), ([, value]) => {
       if (value === '—') return null;

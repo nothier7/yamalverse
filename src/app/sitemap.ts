@@ -16,6 +16,7 @@ const paths = [
   '/big-games',
   '/top-right-lamine',
   '/yamal-vs-messi',
+  '/yamal-vs-ronaldo',
   '/competitions',
   ...RECORDS.map(page => '/' + page.slug),
   '/insights',

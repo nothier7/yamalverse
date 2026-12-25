@@ -1,15 +1,13 @@
 import { useId } from 'react';
 import type { Locale } from '../lib/locale';
-import { names, cutoff } from '../lib/careerRaceLabels';
+import { names, cutoff, players, sides } from '../lib/careerRaceLabels';
 import { birthday, type Metric, type Race, type Score, type Track } from '../lib/careerRace';
-
-export const colors = { yamal: '#ffda73', messi: '#71d6ff' };
-export const players = ['yamal','messi'] as const;
 
 export type ChartProps = { race: Race; score: Score; stat: Metric; locale: Locale };
 
 export default function Timeline({race,score,stat,locale,onChange}:ChartProps & {onChange?:(at:number)=>void}) {
   const id=useId();
+  const labels=sides(race.rival);
   const {min,max,mode}=race;
   const left=43, right=555, top=15, bottom=244;
   const high=Math.max(0,...players.flatMap(p=>race[p].map(row=>row[stat]??0)));
@@ -32,7 +30,7 @@ export default function Timeline({race,score,stat,locale,onChange}:ChartProps & 
     }
     return d+'H'+x(max);
   }
-  const paths=players.map(player=><path key={player} d={path(race[player])} stroke={colors[player]}
+  const paths=players.map(player=><path key={player} d={path(race[player])} stroke={labels[player].color}
     fill="none" strokeLinejoin="round" strokeWidth="3"/>);
 
   function move(event:React.PointerEvent<SVGSVGElement>) {
@@ -42,7 +40,7 @@ export default function Timeline({race,score,stat,locale,onChange}:ChartProps & 
     onChange(Math.round(min+Math.min(1,Math.max(0,position))*(max-min)));
   }
   const missing = locale==='es' ? 'sin datos' : 'unavailable';
-  const label=names[locale][stat]+' · '+cutoff(mode,score.at,locale)+': Yamal '+(score.yamal[stat]??missing)+', Messi '+(score.messi[stat]??missing);
+  const label=names[locale][stat]+' · '+cutoff(mode,score.at,locale)+': Yamal '+(score.yamal[stat]??missing)+', '+labels.other.name+' '+(score.other[stat]??missing);
   return <svg role="img" aria-label={label} viewBox="0 0 576 284" width="100%" height={onChange?undefined:'100%'}
     style={onChange?{height:'auto',aspectRatio:'576 / 284',cursor:'crosshair',touchAction:'pan-y'}:undefined}
     onPointerDown={event=>{ if(onChange){ event.currentTarget.setPointerCapture(event.pointerId); move(event); } }}
@@ -63,8 +61,8 @@ export default function Timeline({race,score,stat,locale,onChange}:ChartProps & 
     <path d={'M'+cursor+' '+top+'V'+bottom} stroke="#dce3ff" opacity=".65" strokeDasharray="4 4"/>
     {players.map(p=>{
       const value=score[p][stat];
-      return value!==null && <circle key={p} cx={cursor} cy={y(value)} r={p==='yamal' && value===score.messi[stat]?9:5.5}
-        stroke="#0e1431" strokeWidth="2" fill={colors[p]}/>;
+      return value!==null && <circle key={p} cx={cursor} cy={y(value)} r={p==='yamal' && value===score.other[stat]?9:5.5}
+        stroke="#0e1431" strokeWidth="2" fill={labels[p].color}/>;
     })}
   </svg>;
 }

@@ -1,4 +1,4 @@
-import RacePage, { type RacePageProps } from '../../yamal-vs-messi/RacePage';
+import RacePage, { type RacePageProps } from '../../comparison/RacePage';
 import { spanishMetadata } from '../metadata';
 
 export const metadata = spanishMetadata(
@@ -8,5 +8,5 @@ export const metadata = spanishMetadata(
 );
 
 export default function Page({searchParams}: RacePageProps) {
-  return <RacePage searchParams={searchParams} locale="es" />;
+  return <RacePage rival="messi" searchParams={searchParams} locale="es" />;
 }

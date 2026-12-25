@@ -1,0 +1,40 @@
+[
+  {
+    "id": 261,
+    "date": "2025-10-01",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "source": "https://www.sofascore.com/football/match/barcelona-paris-saint-germain/UHsrgb#id:14566650",
+    "quotedBy": [
+      {
+        "name": "Meridiano",
+        "url": "https://meridiano.net/futbol/asi-fue-el-partido-de-lamine-yamal-contra-psg-en-champions-league-202510119480/amp"
+      }
+    ],
+    "stats": {
+      "key_passes": 2
+    }
+  },
+  {
+    "id": 271,
+    "date": "2025-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:14083215",
+    "quotedBy": [
+      {
+        "name": "Comunio",
+        "url": "https://magazine.comunio.es/barcelona-atletico-analisis-de-las-notas-en-sofascore/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 10,
+      "duels_attempted": 19
+    }
+  }
+]

@@ -29,12 +29,14 @@ const routes = new Map([
   ['/honours', '/es/palmares'],
   ['/big-games', '/es/grandes-partidos'],
   ['/yamal-vs-messi', '/es/yamal-vs-messi'],
+  ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
 ]);
 
 const viewKeys = new Map([
   ['/matches', ['team', 'competition', 'season', 'year', 'q', 'page']],
   ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page']],
   ['/yamal-vs-messi', ['mode', 'team', 'stat', 'at']],
+  ['/yamal-vs-ronaldo', ['mode', 'team', 'stat', 'at']],
   ['/opponents/real-madrid', ['stage']],
 ]);
 

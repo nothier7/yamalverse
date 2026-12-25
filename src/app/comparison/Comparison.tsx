@@ -6,17 +6,16 @@ import { shareUrl, track } from '../lib/engagement';
 import dynamic from 'next/dynamic';
 import { Check, ChevronLeft, ChevronRight, ImageDown, Link2 } from 'lucide-react';
 import { ageLabel, birthday, buildRace, compareAt, per90, selectionQuery,
-  type Game, type Metric, type Score, type Selection, type Track } from '../lib/careerRace';
+  type Game, type Metric, type Player, type Rival, type Score, type Selection, type Track } from '../lib/careerRace';
 import type { Locale } from '../lib/locale';
-import { cutoff, names, teams, raceDate, raceMatch, raceOpponent, rate } from '../lib/careerRaceLabels';
-import Timeline, { colors, players } from './Timeline';
+import { cutoff, names, players, racePath, rivals, sides, teams, raceDate, raceMatch, raceOpponent, rate } from '../lib/careerRaceLabels';
+import Timeline from './Timeline';
 
 const Share = dynamic(()=>import('./Share'));
 const button='inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-medium hover:bg-white/10';
 const switcher='flex rounded-lg bg-[#090e26] p-1';
 const option='flex-1 whitespace-nowrap rounded-md px-2 py-2 sm:px-3 text-sm font-medium text-slate-300 transition-colors hover:text-white aria-pressed:bg-[#33416c] aria-pressed:text-white';
 const numeric=(n:number|null, locale:Locale)=>n?.toLocaleString(locale==='es'?'es-ES':'en-US')??'—';
-const labels={yamal:'Lamine Yamal', messi:'Lionel Messi'};
 
 function metrics(row:Score['yamal'], locale:Locale) {
   return [
@@ -25,57 +24,60 @@ function metrics(row:Score['yamal'], locale:Locale) {
   ];
 }
 
-function Totals({score,stat,locale}:{score:Score;stat:Metric;locale:Locale}) {
+function Totals({score,stat,locale,rival}:{rival:Rival;score:Score;stat:Metric;locale:Locale}) {
   const es=locale==='es';
-  const a=metrics(score.yamal,locale), b=metrics(score.messi,locale);
+  const labels=sides(rival);
+  const a=metrics(score.yamal,locale), b=metrics(score.other,locale);
   const rows=es ? ['Partidos','Minutos','Goles','Asistencias','G+A','Goles / 90','Asistencias / 90','G+A / 90']
     : ['Games','Minutes','Goals','Assists','G+A','Goals / 90','Assists / 90','G+A / 90'];
   const highlight={goals:2,assists:3,ga:4}[stat];
   return <table className="w-full table-fixed text-center text-sm tabular-nums">
     <caption className="sr-only">{es?'Totales hasta el punto seleccionado':'Career totals at this cutoff'}</caption>
     <thead><tr className="text-sm sm:text-base">
-      <th scope="col" className="pb-3" style={{color:colors.yamal}}>Yamal</th>
+      <th scope="col" className="pb-3" style={{color:labels.yamal.color}}>Yamal</th>
       <th scope="col" className="pb-3 text-xs font-medium text-slate-300">{es?'Dato':'Stat'}</th>
-      <th scope="col" className="pb-3" style={{color:colors.messi}}>Messi</th>
+      <th scope="col" className="pb-3" style={{color:labels.other.color}}>{labels.other.name}</th>
     </tr></thead>
     <tbody>
       {rows.map((key,i)=><tr key={key}
         className={'border-t border-white/10 '+(i===highlight?'bg-white/5':'')}>
-        <td className="py-2 text-base font-semibold" style={{color:colors.yamal}}>{a[i]}</td>
+        <td className="py-2 text-base font-semibold" style={{color:labels.yamal.color}}>{a[i]}</td>
         <th scope="row" className="text-xs font-medium text-slate-200">{key}</th>
-        <td className="py-2 text-base font-semibold" style={{color:colors.messi}}>{b[i]}</td>
+        <td className="py-2 text-base font-semibold" style={{color:labels.other.color}}>{b[i]}</td>
       </tr>)}
     </tbody>
   </table>;
 }
 
-function Marker({point,locale}:{point?:Track[number];locale:Locale}) {
+function Marker({point,locale,player}:{player:Player;point?:Track[number];locale:Locale}) {
   const es=locale==='es';
   if(!point) return <span className="text-slate-400">{es?'Pendiente':'Not reached'}</span>;
   const {last,games,age}=point;
   const content=<>
-    <span className="font-semibold tabular-nums">{ageLabel(age,locale)}</span>
+    <span className="font-semibold tabular-nums">{ageLabel(age,locale,player)}</span>
     <span className="block text-xs text-slate-300">{es?'Partido':'Game'} {games} · {raceDate(last.date,locale)}</span>
     <span className="block text-xs text-slate-300">vs {raceOpponent(last.opponent,locale)}</span>
   </>;
   return last.id ? <Link className="hover:underline" href={raceMatch(last.id,locale)}>{content}</Link> : content;
 }
 
-export default function Comparison({yamal,messi,initial,locale}:{yamal:Game[]; messi:Game[]; initial:Selection; locale:Locale}) {
+export default function Comparison({yamal,archive,rival,initial,locale}:{yamal:Game[]; archive:readonly Game[]; rival:Rival; initial:Selection; locale:Locale}) {
   const es=locale==='es';
+  const labels=sides(rival);
+  const scopes=teams(locale,rival);
   const [choice,setChoice]=useState(initial);
   const [show,setShow]=useState(false);
   const [copy,setCopy]=useState<''|'copied'|'manual'>('');
   const {mode,team,stat}=choice;
-  const race=useMemo(()=>buildRace(yamal,messi,mode,team),[yamal,messi,mode,team]);
+  const race=useMemo(()=>buildRace(yamal,archive,mode,team,rival),[yamal,archive,mode,team,rival]);
   const score=compareAt(race,choice.at);
   const {at}=score;
   const age=mode==='age';
   const points=age?[16,17,18,19,20,21,22,23,24].map(birthday):
     race.max<50?[1,5,10,20,30]:[25,50,100,150,200,250,300];
   const title=cutoff(mode,at,locale);
-  const gap=age?score.yamal.games-score.messi.games:
-    score.yamal.minutes!==null && score.messi.minutes!==null ? score.yamal.minutes-score.messi.minutes : null;
+  const gap=age?score.yamal.games-score.other.games:
+    score.yamal.minutes!==null && score.other.minutes!==null ? score.yamal.minutes-score.other.minutes : null;
   // Keep the chart responsive without flooding browser history during a drag.
   useEffect(()=>{
     if(choice===initial) return;
@@ -118,9 +120,19 @@ export default function Comparison({yamal,messi,initial,locale}:{yamal:Game[]; m
     [es?'200 partidos':'200 games',(p:Track[number])=>p.games===200],
   ] as const;
   return <>
+    <nav aria-label={es?'Comparar con':'Compare with'} className="mb-4 flex gap-1 text-sm font-semibold">
+      {(['messi','ronaldo'] as const).map(id=>{
+        const active=rival===id;
+        const text='vs '+rivals[id].name;
+        return active
+          ? <span key={id} aria-current="page" className="rounded-lg bg-white/10 px-3 py-2" style={{color:rivals[id].color}}>{text}</span>
+          : <Link key={id} prefetch={false} href={racePath(id,locale)+'?'+selectionQuery(choice)}
+              className="rounded-lg px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white">{text}</Link>;
+      })}
+    </nav>
     <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl"><span className="sr-only sm:not-sr-only">Lamine </span>Yamal vs <span className="sr-only sm:not-sr-only">Lionel </span>Messi</h1>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl"><span className="sr-only sm:not-sr-only">Lamine </span>Yamal vs <span className="sr-only sm:not-sr-only">{labels.other.first} </span>{labels.other.name}</h1>
         <p className="mt-1.5 text-sm text-slate-300">{es?'Partidos de Yamal hasta el':'Yamal’s match log through'} {raceDate(yamal[yamal.length-1].date,locale)}</p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -141,7 +153,7 @@ export default function Comparison({yamal,messi,initial,locale}:{yamal:Game[]; m
         </div>
         <select aria-label={es?'Equipos':'Teams'} className="min-h-10 w-full rounded-lg border border-white/15 bg-[#171e40] px-3 text-sm font-medium sm:w-48"
           value={team} onChange={e=>change({team:e.target.value==='club'?'club':e.target.value==='international'?'international':'all',at:at===race.max?null:at})}>
-          {Object.entries(teams[locale]).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+          {Object.entries(scopes).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select>
       </div>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_375px]">
@@ -155,10 +167,10 @@ export default function Comparison({yamal,messi,initial,locale}:{yamal:Game[]; m
           </div>
           <div className="mb-2 grid grid-cols-2 gap-4">
             {players.map(p=><div key={p} className="last:text-right">
-              <p style={{color:colors[p]}} className="text-sm font-semibold">● {labels[p]}</p>
+              <p style={{color:labels[p].color}} className="text-sm font-semibold"><span aria-hidden="true">● </span><span className="max-[359px]:sr-only">{labels[p].first} </span>{labels[p].name}</p>
               <p className="my-1 text-xs text-slate-300"><strong className="mr-1 text-3xl font-semibold tabular-nums text-white">{numeric(score[p][stat],locale)}</strong>{stat==='ga'?'G+A':names[locale][stat]}</p>
               <p className="text-xs tabular-nums text-slate-300 sm:text-sm">
-                {age?score[p].games+(es?' partido':' game')+(score[p].games===1?'':'s'):ageLabel(score[p].age??0,locale)}
+                {age?score[p].games+(es?' partido':' game')+(score[p].games===1?'':'s'):ageLabel(score[p].age??0,locale,p==='yamal'?p:rival)}
                 {score[p].date && <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{raceDate(score[p].date,locale)}</span>}
               </p>
             </div>)}
@@ -177,20 +189,20 @@ export default function Comparison({yamal,messi,initial,locale}:{yamal:Game[]; m
           </div>
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-4 sm:p-6 lg:border-l lg:border-t-0">
-          <Totals locale={locale} score={score} stat={stat}/>
+          <Totals rival={rival} locale={locale} score={score} stat={stat}/>
           {gap!==null && gap!==0 && <p className="mt-4 text-sm leading-6 text-slate-200">
             {es?(age?'A esta edad, ':'Con el mismo número de partidos, '):(age?'At this age, ':'Over the same number of games, ')}
-            {gap>0?'Yamal':'Messi'} {es?'jugó':'played'} <strong className="text-white">
+            {gap>0?'Yamal':labels.other.name} {es?'jugó':'played'} <strong className="text-white">
               {numeric(Math.abs(gap),locale)} {es?(age?'partido':'minuto'):(age?'more game':'more minute')}{Math.abs(gap)===1?'':'s'}{es?' más':''}
-            </strong> {es?'que':'than'} {gap>0?'Messi':'Yamal'}.
+            </strong> {es?'que':'than'} {gap>0?labels.other.name:'Yamal'}.
           </p>}
           <h3 className="mt-5 border-t border-white/10 pt-4 text-sm font-semibold">{es?'Último partido incluido':'Last game counted'}</h3>
           {players.map(p=>{
             const last=score[p].last;
             const line=last?'vs '+raceOpponent(last.opponent,locale)+' · '+raceDate(last.date,locale)
               :es?'Aún no ha debutado':'No appearances yet';
-            return <p key={p} className="mt-2 grid grid-cols-[54px_1fr] text-xs leading-5 text-slate-200">
-              <span className="font-medium" style={{color:colors[p]}}>{p==='yamal'?'Yamal':'Messi'}</span>
+            return <p key={p} className="mt-2 grid grid-cols-[62px_1fr] text-xs leading-5 text-slate-200">
+              <span className="font-medium" style={{color:labels[p].color}}>{labels[p].name}</span>
               {last?.id?<Link href={raceMatch(last.id,locale)} className="hover:underline">{line} ↗</Link>:line}
             </p>;
           })}
@@ -200,28 +212,28 @@ export default function Comparison({yamal,messi,initial,locale}:{yamal:Game[]; m
     <p className="mt-3 text-xs leading-5 text-slate-300">
       {es ? <>
         {age?'Se incluyen los partidos disputados el día seleccionado.':'Se compara el número de partidos, no los minutos jugados.'} {at<race.max?'Las líneas tenues indican partidos posteriores. ':''}
-        {race.limited?'La comparación se limita a los partidos de Messi disponibles. ':''}<a href="#asistencias" className="underline">Las asistencias siguen el criterio de Opta.</a>
+        {race.limited?'La comparación se limita a los partidos de '+labels.other.name+' disponibles. ':''}<a href="#asistencias" className="underline">Las asistencias siguen el criterio de Opta.</a>
       </> : <>
       {age?'Same age includes matches played on the cutoff date.':'Same games compares appearances, not minutes played.'} {at<race.max?'Faded lines show later games. ':''}
-      {race.limited?'Limited to the available Messi archive. ':''}<Link href="/methodology#assists" className="underline">Assists follow Opta’s definition.</Link>
+      {race.limited?'Limited to the available '+labels.other.name+' archive. ':''}<Link href="/methodology#assists" className="underline">Assists follow Opta’s definition.</Link>
       </>}
     </p>
     <section className="mt-8">
       <h2 className="text-xl font-semibold">{es?'Hitos de sus carreras':'Career milestones'}</h2>
-      <p className="my-2 text-sm text-slate-300">{teams[locale][team]} · {es?'Hasta el punto seleccionado':'Through the selected cutoff'}</p>
+      <p className="my-2 text-sm text-slate-300">{scopes[team]} · {es?'Hasta el punto seleccionado':'Through the selected cutoff'}</p>
       <table className="w-full table-fixed text-left text-xs [overflow-wrap:anywhere] sm:text-sm">
         <thead><tr>
           <th scope="col" className="w-1/4 py-3 font-medium text-slate-300">{es?'Hito':'Milestone'}</th>
-          <th scope="col" style={{color:colors.yamal}}>Yamal</th><th scope="col" style={{color:colors.messi}}>Messi</th>
+          <th scope="col" style={{color:labels.yamal.color}}>Yamal</th><th scope="col" style={{color:labels.other.color}}>{labels.other.name}</th>
         </tr></thead>
         <tbody>{moments.map(([name,hit])=>{
           const a=race.yamal.find(p=>p.at<=at && hit(p));
-          const b=race.messi.find(p=>p.at<=at && hit(p));
+          const b=race.other.find(p=>p.at<=at && hit(p));
           if(!a && !b && name!=='Debut') return null;
           return <tr key={name} className="border-t border-white/10">
             <th scope="row" className="py-3 pr-1 font-medium">{name}</th>
-            <td className="py-3 pr-2"><Marker locale={locale} point={a}/></td>
-            <td className="py-3"><Marker locale={locale} point={b}/></td>
+            <td className="py-3 pr-2"><Marker locale={locale} player="yamal" point={a}/></td>
+            <td className="py-3"><Marker locale={locale} player={rival} point={b}/></td>
           </tr>;
         })}</tbody>
       </table>

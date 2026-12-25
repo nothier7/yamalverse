@@ -1,0 +1,20 @@
+[
+  {
+    "id": 201,
+    "date": "2024-09-22",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "5-1",
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:12437746",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2024-2025-laliga-ea-sports-villarreal-cf-fc-barcelona-6"
+      }
+    ],
+    "stats": {
+      "penalties_won": 1
+    }
+  }
+]

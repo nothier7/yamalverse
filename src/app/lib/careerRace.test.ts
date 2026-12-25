@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cutoff, rate, raceDate, raceMatch, raceOpponent } from './careerRaceLabels.ts';
+import { cutoff, rate, raceDate, raceMatch, raceOpponent, racePath, teams } from './careerRaceLabels.ts';
 import { languageHref } from './locale.ts';
+import { ronaldoArchive } from './ronaldoArchive.ts';
 import { messiArchive } from './messiArchive.ts';
 import { ageLabel, ageDays, birthday, buildRace, compareAt, per90, readSelection, selectionQuery, type Game } from './careerRace.ts';
 
@@ -12,48 +13,48 @@ function game(date: string, type: Game['type'] = 'Club'): Game {
 const yamal = [game('2023-04-29'), game('2023-09-08','International'), game('2026-12-02')];
 
 test('age aligns exact dates including birthday appearances and leap days', () => {
-  const race = buildRace(yamal,messiArchive,'age','all');
+  const race = buildRace(yamal,messiArchive,'age','all','messi');
   assert.equal(ageLabel(race.max),'19y 142d');
   assert.equal(ageDays('yamal','2024-02-29')+1,ageDays('yamal','2024-03-01'));
-  assert.equal(compareAt(race,birthday(17)).messi.games,0);
-  assert.equal(compareAt(race,birthday(19)-1).messi.games,43);
+  assert.equal(compareAt(race,birthday(17)).other.games,0);
+  assert.equal(compareAt(race,birthday(19)-1).other.games,43);
   const nineteen = compareAt(race,birthday(19));
-  assert.equal(nineteen.messi.games,44);
-  assert.equal(nineteen.messi.last?.opponent,'Mexico');
+  assert.equal(nineteen.other.games,44);
+  assert.equal(nineteen.other.last?.opponent,'Mexico');
   const end = compareAt(race,race.max);
-  assert.equal(end.messi.date,'2006-11-13');
-  assert.equal(end.messi.games,61);
+  assert.equal(end.other.date,'2006-11-13');
+  assert.equal(end.other.games,61);
   assert.equal(end.yamal.games,3);
-  assert.equal(end.messi.ga,22);
+  assert.equal(end.other.ga,22);
 });
 
 test('games are counted after filtering and sorting, including substitute appearances', () => {
-  const race=buildRace([...yamal].reverse(),messiArchive,'games','club');
+  const race=buildRace([...yamal].reverse(),messiArchive,'games','club','messi');
   assert.equal(race.max,2);
-  const {yamal:first,messi}=compareAt(race,1);
+  const {yamal:first,other:messi}=compareAt(race,1);
   assert.equal(first.last?.date,'2023-04-29');
   assert.equal(messi.minutes,7);
-  assert.equal(compareAt(race,200).messi.games,2);
-  const caps=buildRace(yamal,messiArchive,'games','international');
+  assert.equal(compareAt(race,200).other.games,2);
+  const caps=buildRace(yamal,messiArchive,'games','international','messi');
   assert.equal(caps.max,1);
-  assert.equal(compareAt(caps,1).messi.last?.opponent,'Hungary');
+  assert.equal(compareAt(caps,1).other.last?.opponent,'Hungary');
 });
 
 test('the historical sample is ordered, unique and matches known scoring landmarks', () => {
   assert.equal(messiArchive.length,362);
   assert.equal(messiArchive.filter(m=>m.type==='International').length,67);
   assert.ok(messiArchive.every((m,i)=>!i || messiArchive[i-1].date<m.date));
-  const all=buildRace(messiArchive,messiArchive,'games','all');
-  const club=buildRace(messiArchive,messiArchive,'games','club');
-  const hundred=compareAt(club,100).messi;
+  const all=buildRace(messiArchive,messiArchive,'games','all','messi');
+  const club=buildRace(messiArchive,messiArchive,'games','club','messi');
+  const hundred=compareAt(club,100).other;
   assert.deepEqual([hundred.goals,hundred.assists,hundred.last?.opponent],[41,15,'Valencia']);
-  assert.equal(compareAt(all,100).messi.goals,40);
-  assert.equal(compareAt(all,208).messi.ga,148);
+  assert.equal(compareAt(all,100).other.goals,40);
+  assert.equal(compareAt(all,208).other.ga,148);
 });
 
 test('missing input is not a zero and does not hide unrelated stats',()=>{
   const rows=[{...yamal[0],assists:null},yamal[1]];
-  const result=compareAt(buildRace(rows,messiArchive,'games','all'),2).yamal;
+  const result=compareAt(buildRace(rows,messiArchive,'games','all','messi'),2).yamal;
   assert.equal(result.goals,2);
   assert.equal(result.ga,null);
   assert.equal(per90(result.ga,result.minutes),null);
@@ -91,8 +92,8 @@ test('Spanish age and match labels distinguish birthdays, singulars and missing 
 });
 
 test('Spanish milestones use the same archive and link to the Spanish match log',()=>{
-  const debut=compareAt(buildRace(yamal,messiArchive,'games','international'),1);
-  assert.equal(raceOpponent(debut.messi.last?.opponent??null,'es'),'Hungría');
+  const debut=compareAt(buildRace(yamal,messiArchive,'games','international','messi'),1);
+  assert.equal(raceOpponent(debut.other.last?.opponent??null,'es'),'Hungría');
   assert.equal(raceDate(debut.yamal.last!.date,'es'),'8 de septiembre de 2023');
   assert.equal(raceMatch(42,'es'),'/es/partidos/42');
   assert.equal(raceMatch(42,'en'),'/matches/42');
@@ -104,5 +105,50 @@ test('switching comparison language keeps the exact cutoff, scope and metric',()
     const link=languageHref('/es/yamal-vs-messi',selectionQuery(choice));
     assert.equal(link,'/es/yamal-vs-messi?'+query);
     assert.deepEqual(readSelection(new URLSearchParams(link.split('?')[1])),choice);
+  }
+});
+
+test('Ronaldo cutoffs align birthdays, not days since birth in different leap cycles', () => {
+  const race=buildRace(yamal,ronaldoArchive,'age','all','ronaldo');
+  assert.equal(compareAt(race,birthday(18)).other.date,'2003-02-05');
+  assert.equal(compareAt(race,birthday(19)).other.date,'2004-02-05');
+  assert.equal(compareAt(race,birthday(19)+24).other.date,'2004-02-29');
+  const end=compareAt(race,null).other;
+  assert.equal(end.date,'2004-06-26');
+  assert.ok(end.age !== undefined);
+  assert.equal(ageLabel(end.age,'es','ronaldo'),'19 años y 142 días');
+  assert.deepEqual([end.games,end.goals,end.assists,end.minutes],[82,12,12,4289]);
+  const debut=birthday(17)+190;
+  assert.equal(compareAt(race,debut-1).other.games,0);
+  assert.equal(compareAt(race,debut).other.last?.opponent,'Inter Milan');
+});
+
+test('switching rival keeps the comparison filters but uses the right clubs and opponents', () => {
+  const query='mode=games&team=club&stat=goals&at=101';
+  const selection=readSelection(new URLSearchParams(query));
+  assert.equal(languageHref(racePath('ronaldo','es'),selectionQuery(selection)),'/es/yamal-vs-ronaldo?'+query);
+  assert.equal(teams('es','ronaldo').club,'Solo clubes');
+  assert.equal(teams('en','messi').club,'Barcelona');
+  const race=buildRace(yamal,ronaldoArchive,'games','international','ronaldo');
+  const debut=compareAt(race,1).other;
+  assert.equal(raceOpponent(debut.last?.opponent??null,'es'),'Kazajistán');
+  assert.equal(debut.date,'2003-08-20');
+});
+
+test('Ronaldo archive reconciles club and international appearances, minutes and Opta assists', () => {
+  assert.equal(ronaldoArchive.length,236);
+  assert.ok(ronaldoArchive.every((m,i)=>!i || ronaldoArchive[i-1].date<m.date));
+  const rows=Array.from({length:250},()=>game('2026-12-02'));
+  for(const [team,count,goals,assists,minutes] of [
+    ['all',100,17,19,5563], ['all',208,45,35,13667], ['all',236,59,41,16012],
+    ['club',31,5,4,1392], ['club',170,33,26,11060], ['club',193,44,31,13028],
+    ['international',38,12,9,2607], ['international',43,15,10,2984],
+  ] as const) {
+    const fixture=team==='international'?rows.map(()=>game('2026-12-02','International')):rows;
+    const race=buildRace(fixture,ronaldoArchive,'games',team,'ronaldo');
+    assert.equal(race.limited,true);
+    const row=compareAt(race,count).other;
+    assert.deepEqual([row.games,row.goals,row.assists,row.minutes],[count,goals,assists,minutes]);
+    assert.equal(compareAt(race,999).yamal.games,race.other.length);
   }
 });

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { localeAlternates } from '../lib/locale';
-import RacePage, { type RacePageProps } from './RacePage';
+import RacePage, { type RacePageProps } from '../comparison/RacePage';
 
 const title = 'Lamine Yamal vs Lionel Messi: Same Age & Same Games';
 const description = 'Compare Yamal and Messi at the exact same age or after the same number of matches. Explore goals, assists, playing time and milestones for Barça and country.';
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page({searchParams}: RacePageProps) {
-  return <RacePage searchParams={searchParams} locale="en" />;
+  return <RacePage rival="messi" searchParams={searchParams} locale="en" />;
 }

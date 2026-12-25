@@ -76,6 +76,14 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - Stage and group keys stay stable across languages. Check `/es/rivales/real-madrid?stage=Finals`, `/es/eliminatorias?split=Stage&group=Quarter-final` and `/es/champions-league?split=Season&group=2024%2F25`. The unfiltered pages are canonical. The SEO verifier checks paired server-rendered summaries, result counts and match IDs; verify selected filters, share links and PNGs in the browser.
 - [Advanced 012](../scripts/backfills/advanced-012.json) added three key passes and nine duels won in 14 attempts against Deportivo (#321). The report does not distinguish chances created from chances received. The big-chance field remains unknown.
 
+### Yamal vs Cristiano Ronaldo
+
+- The English and Spanish comparisons use [the first 236 senior appearances](../src/app/lib/ronaldoArchive.ts) through 30 December 2006. [Match history](https://www.messivsronaldo.app/match-histories/ronaldo-match-history/) uses the [Opta definition](https://www.messivsronaldo.app/assist-faqs/), not fantasy assists. [RSSSF](https://www.rsssf.org/miscellaneous/cronaldo-intlg.html) corroborates Portugal dates and goals. Totals: 193 club games (44 goals, 31 assists) and 43 caps (15 goals, 10 assists). No Olympics, reserves or club friendlies.
+- Extend the archive before Yamal reaches the shortest remaining window: 43 caps, 193 club appearances or 236 combined. Reconcile the appended dates, minutes, goals and assists, then update the dated source notes and tests. If either archive runs out, the chart caps both careers at the common cutoff.
+- Check both rivals and languages at the same age and after the same number of games. Ages use completed years plus days since the last birthday, not days since birth. Yamal on 2 December 2026 and Ronaldo on 26 June 2004 were both 19 years and 142 days old.
+- [Advanced 013](../scripts/backfills/advanced-013.json) adds two key passes each for #261 and #271, and 10 of 19 duels won for #271. The PSG report gives 7.5 vs the archived 7.6. Review minutes, shots, passes and dribbles for Atlético #271 separately; the report disagrees with the current row. No existing values were replaced.
+- [Advanced 014](../scripts/backfills/advanced-014.json) records one penalty won against Villarreal (#201) from LaLiga’s match log. It was missed and is not an assist. Public readback confirmed 60 of 208 appearances with advanced stats and 201 rated.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

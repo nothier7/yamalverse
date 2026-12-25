@@ -75,7 +75,7 @@ export default function Estadisticas({ match }: { match: MatchDetail }) {
         {advanced.kind === 'recorded' && (
           <p>Estadísticas avanzadas: <a href={advanced.stats.advanced_stats_source_url} target="_blank" rel="noreferrer" className={textLink}>Sofascore ↗</a>
             {report?.quotedBy.map(({ name, url }, i) => (
-              <span key={url}>{i === 0 ? ', según ' : ' y '}<a href={url} target="_blank" rel="noreferrer" className={textLink}>{name} ↗</a></span>
+              <span key={url}>{i === 0 ? ' · Crónica: ' : ' y '}<a href={url} target="_blank" rel="noreferrer" className={textLink}>{name} ↗</a></span>
             ))}
           </p>
         )}

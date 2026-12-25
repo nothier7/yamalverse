@@ -1,4 +1,4 @@
-import { ageLabel, type Metric, type Race, type Scope } from './careerRace.ts';
+import { ageLabel, type Metric, type Race, type Rival, type Scope } from './careerRace.ts';
 import { dateEs, teamEs, type Locale } from './locale.ts';
 import { formatMatchDate, matchHref } from './matchSummary.ts';
 
@@ -7,10 +7,26 @@ export const names = {
   es: {ga:'Goles + asistencias', goals:'Goles', assists:'Asistencias'},
 } satisfies Record<Locale,Record<Metric,string>>;
 
-export const teams = {
-  en: {all:'Club & country', club:'Barcelona', international:'National teams'},
-  es: {all:'Club y selección', club:'Barcelona', international:'Selecciones'},
-} satisfies Record<Locale,Record<Scope,string>>;
+export const players = ['yamal','other'] as const;
+export const rivals = {
+  messi: {first:'Lionel', name:'Messi', color:'#71d6ff'},
+  ronaldo: {first:'Cristiano', name:'Ronaldo', color:'#ff8493'},
+} satisfies Record<Rival,{first:string;name:string;color:string}>;
+
+export function sides(rival:Rival) {
+  return {yamal:{first:'Lamine',name:'Yamal',color:'#ffda73'},other:rivals[rival]};
+}
+
+export function racePath(rival:Rival,locale:Locale) {
+  return (locale==='es'?'/es':'')+'/yamal-vs-'+rival;
+}
+
+export function teams(locale:Locale,rival:Rival): Record<Scope,string> {
+  const club=rival==='messi'?'Barcelona':locale==='es'?'Solo clubes':'Clubs only';
+  return locale==='es'
+    ? {all:'Club y selección', club, international:'Selecciones'}
+    : {all:'Club & country', club, international:'National teams'};
+}
 
 export function cutoff(mode:Race['mode'], at:number, locale:Locale) {
   if (mode==='age') return (locale==='es'?'':'Age ')+ageLabel(at,locale);
@@ -19,6 +35,10 @@ export function cutoff(mode:Race['mode'], at:number, locale:Locale) {
 }
 
 const archiveNames = new Map(Object.entries({
+  Azerbaijan:'Azerbaiyán', Canada:'Canadá', Finland:'Finlandia', Iran:'Irán',
+  Kazakhstan:'Kazajistán', Latvia:'Letonia', Lithuania:'Lituania', Luxembourg:'Luxemburgo',
+  Poland:'Polonia', Russia:'Rusia', Slovakia:'Eslovaquia', Sweden:'Suecia',
+  'Partizan Belgrade':'Partizán de Belgrado',
   Alaves:'Alavés', 'Albacete Balompie':'Albacete Balompié', Algeria:'Argelia',
   'Deportivo La Coruna':'Deportivo de La Coruña', 'Dynamo Kyiv':'Dinamo de Kiev',
   'FC Basel':'Basilea', 'FC Porto':'Oporto', Gimnastic:'Gimnàstic', Greece:'Grecia',

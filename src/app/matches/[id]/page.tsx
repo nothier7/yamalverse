@@ -255,7 +255,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
       </p>}
       {report && advanced.kind === 'recorded' && (
         <p className="mt-2 text-sm text-slate-300">
-          Advanced stats: Sofascore as quoted by{' '}
+          Advanced stats report:{' '}
           {report.quotedBy.map(({ name, url }, i) => (
             <span key={url}>
               {i > 0 && ' and '}

@@ -15,6 +15,7 @@ const menuItem = 'flex min-h-10 items-center rounded-md px-3 text-sm text-slate-
 const STATS_LINKS = [
   { label: 'Top Right Lamine', href: '/top-right-lamine' },
   { label: 'Yamal vs Messi', href: '/yamal-vs-messi' },
+  { label: 'Yamal vs Ronaldo', href: '/yamal-vs-ronaldo' },
   { label: 'Progression', href: '/progression' },
   { label: 'Season archive', href: '/seasons' },
   { label: 'Opponents', href: '/opponents' },
@@ -42,6 +43,7 @@ const MAS_LINKS = [
   { label: 'Eliminatorias', href: '/es/eliminatorias' },
   { label: 'Competiciones', href: '/es/competiciones' },
   { label: 'Yamal vs. Messi', href: '/es/yamal-vs-messi' },
+  { label: 'Yamal vs. Ronaldo', href: '/es/yamal-vs-ronaldo' },
 ];
 
 const Dropdown = ({

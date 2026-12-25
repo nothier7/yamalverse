@@ -53,6 +53,7 @@ export default function HomeClient({
           <Link href="/seasons" className="py-2 hover:underline">By season</Link>
           <Link href="/records#milestone-countdown" className="py-2 hover:underline">Next milestones</Link>
           <Link href="/yamal-vs-messi" className="py-2 hover:underline">Yamal vs Messi</Link>
+          <Link href="/yamal-vs-ronaldo" className="py-2 hover:underline">Yamal vs Ronaldo</Link>
           <Link href="/top-right-lamine" className="py-2 hover:underline">Top Right Lamine</Link>
           <Link href="/insights" className="py-2 hover:underline">Yamalverse Insights →</Link>
           <Link href="/competitions" className="py-2 hover:underline">Competitions</Link>
