@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { getMatchLog } from '../lib/queries/getMatchLog';
+import { getRaceData } from './raceData';
+import { readRaceQuery, type RaceQuery } from '../lib/raceSocial';
 import { messiArchive } from '../lib/messiArchive';
 import { ronaldoArchive } from '../lib/ronaldoArchive';
 import { rivals } from '../lib/careerRaceLabels';
-import { readSelection, type Game, type Matchup } from '../lib/careerRace';
+import type { Matchup } from '../lib/careerRace';
 import Comparison from './Comparison';
 import type { Locale } from '../lib/locale';
 
@@ -23,26 +24,17 @@ const sources = {
 };
 
 export type RacePageProps = {
-  searchParams: Promise<Record<string,string | string[] | undefined>>;
+  searchParams: Promise<RaceQuery>;
 };
 
 export default async function RacePage({searchParams,locale,rival}: RacePageProps & {locale: Locale; rival: Matchup}) {
-  const matchup = rival === 'both'
-    ? { rival, archive: { messi: messiArchive, ronaldo: ronaldoArchive } } as const
-    : { rival, archive: rival === 'ronaldo' ? ronaldoArchive : messiArchive };
   const title = rival === 'both' ? 'Lionel Messi vs Cristiano Ronaldo' : rivals[rival].first + ' ' + rivals[rival].name;
   const es = locale === 'es';
-  const [rows,query]=await Promise.all([getMatchLog(),searchParams]);
-  const params=new URLSearchParams();
-  for(const [key,value] of Object.entries(query)) if(typeof value==='string') params.set(key,value);
-  const games:Game[]=[];
-  for(const {type,id,date,opponent,goals,assists,minutes} of rows??[]) {
-    if(!type || !Number.isFinite(Date.parse(date))) break;
-    games.push({type,id,date,opponent,goals,assists,minutes});
-  }
+  const [data, query] = await Promise.all([getRaceData(rival), searchParams]);
+  const initial = readRaceQuery(query);
   return <main lang={locale} className="mx-auto max-w-6xl px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10">
-    {games.length && games.length===rows?.length ?
-      <Comparison locale={locale} yamal={games} {...matchup} initial={readSelection(params)} key={rival+':'+params.toString()}/> :
+    {data ?
+      <Comparison locale={locale} yamal={data.yamal} {...data.opponents} initial={initial} key={rival+':'+JSON.stringify(initial)}/> :
       <div><h1 className="text-3xl font-semibold">Lamine Yamal vs {title}</h1>
         <p role="alert" className="my-4">{es ? 'No se han podido cargar los partidos. Vuelve a intentarlo en unos minutos.' : 'The match archive is unavailable. Please try again shortly.'}</p></div>}
     <Methodology locale={locale} rival={rival} />
@@ -64,7 +56,7 @@ function Methodology({ locale, rival }: { locale: Locale; rival: Matchup }) {
         <p>«Misma edad» cuenta los partidos hasta la fecha elegida, incluida esa fecha. Comparamos los años cumplidos y los días desde el último cumpleaños. El punto de referencia es el último partido de Yamal, no la fecha de hoy.</p>
         <p>«Mismos partidos» cuenta las primeras apariciones de cada jugador tras aplicar el filtro de equipo. El gráfico se limita al tramo con datos de todos los jugadores. Las cifras por 90 se calculan con los minutos jugados. Una raya indica que faltan datos.</p>
         <p>Incluimos los partidos oficiales del primer equipo de cada club ({clubs}) y los de las selecciones absolutas ({countries}), incluidos los amistosos internacionales. Salir desde el banquillo cuenta como un partido. Se excluyen los amistosos de club, las categorías inferiores, los Juegos Olímpicos y los filiales.</p>
-        <p id="asistencias" className="scroll-mt-20">Seguimos la <Link className="underline" href="/methodology#assists">definición de asistencia de Opta (en inglés)</Link>. Cuenta el último toque de un compañero que prepara el gol. No cuentan los penaltis o faltas provocados, los rechaces de un tiro, los autogoles forzados ni el pase previo a la asistencia.</p>
+        <p id="asistencias" className="scroll-mt-20">Seguimos la <Link className="underline" href="/es/metodologia#assists">definición de asistencia de Opta</Link>. Cuenta el último toque de un compañero que prepara el gol. No cuentan los penaltis o faltas provocados, los rechaces de un tiro, los autogoles forzados ni el pase previo a la asistencia.</p>
       </> : <>
         <p>Same age includes games played on the selected date. We match completed years and days since each birthday. The reference point is Yamal’s last recorded game, not today.</p>
         <p>Same games takes each player’s first appearances after filtering by team. The chart stops at the last point covered by every archive. Per 90 uses actual minutes played. A dash means there isn’t enough data.</p>

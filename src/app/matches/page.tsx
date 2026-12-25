@@ -30,6 +30,7 @@ export default async function MatchesPage({ searchParams }: MatchIndexProps) {
         <nav aria-label="Related match records" className="mt-2 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200">
           <Link href="/seasons" className="py-1 hover:underline">Browse seasons →</Link>
           <Link href="/big-games" className="py-1 hover:underline">Explore Big Games →</Link>
+          <Link href="/methodology#coverage" className="py-1 hover:underline">Stat coverage →</Link>
         </nav>
       </header>
       {view === null ? (

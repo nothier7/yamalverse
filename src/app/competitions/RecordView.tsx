@@ -83,7 +83,7 @@ export default async function RecordView({ slug, locale }: { slug: string; local
         <Link href={isUcl ? '/insights/champions-league-knockouts' : isFinals ? '/insights/finals' : '/insights'} className="hover:underline">
           {isUcl ? 'Read the Champions League analysis' : isFinals ? 'Read the finals analysis' : 'More analysis'} →
         </Link>}
-        <Link href="/methodology" className="hover:underline">{es ? 'Fuentes y cobertura (en inglés)' : 'Sources & coverage'}</Link>
+        <Link href={es ? '/es/metodologia' : '/methodology'} className="hover:underline">{es ? 'Fuentes y cobertura' : 'Sources & coverage'}</Link>
       </div>
     </main>
   );

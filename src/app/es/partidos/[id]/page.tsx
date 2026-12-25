@@ -122,10 +122,6 @@ export default async function Partido({ params }: Props) {
         {records.map(({ href, label }) => <Link key={href} href={href} className={`py-2 ${textLink}`}>{label} →</Link>)}
       </nav>
       <Estadisticas match={match} />
-      <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">
-        <p>Las asistencias siguen el criterio de Opta. Un guion indica que falta el dato.</p>
-        <Link className={`py-2 ${textLink}`} href={`/feedback?type=correction&match=${match.id}`}>Notificar un error (en inglés) →</Link>
-      </footer>
     </main>
   );
 }

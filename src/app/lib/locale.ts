@@ -18,6 +18,7 @@ const recordSlugs = {
 const routes = new Map([
   ['/', '/es'],
   ['/matches', '/es/partidos'],
+  ['/methodology', '/es/metodologia'],
   ['/seasons', '/es/temporadas'],
   ['/opponents', '/es/rivales'],
   ['/opponents/real-madrid', '/es/rivales/real-madrid'],

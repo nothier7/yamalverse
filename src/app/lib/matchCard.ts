@@ -1,5 +1,6 @@
 import { competitionEs, teamEs } from './locale.ts';
 import { cardPath, FORMATS, type CardLanguage } from './matchCardFormat.ts';
+import { presentTouches } from './matchConfidence.ts';
 import { readMatchRating, readMatchScore } from './matchSummary.ts';
 import { competitionLabel } from './progression.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
@@ -38,7 +39,7 @@ export function matchCard(row: Source, locale: CardLanguage) {
     { label: es ? 'Grandes ocasiones creadas' : 'Big chances created', value: row.big_chances_created },
     { label: es ? 'Faltas recibidas' : 'Fouls drawn', value: row.fouls_drawn },
     { label: es ? 'Remates' : 'Shots', value: row.shots_total },
-    { label: es ? 'Toques' : 'Touches', value: row.touches },
+    { label: es ? 'Toques' : 'Touches', value: presentTouches(row) },
   ].flatMap(({ label, value }) => value == null ? [] : [{ label, value }]);
   const ratingLabel = es ? 'Nota' : 'Rating';
   const alt = ['Lamine Yamal', team + ' ' + result + ' ' + opponent, competition, date,

@@ -29,6 +29,18 @@ test('both languages keep the team-first result, zero assists and unavailable gr
   assert.deepEqual(blank.details.map(x => x.label), ['Fouls drawn', 'Shots', 'Touches']);
 });
 
+test('localized cards omit missing touches but retain confirmed zeros and later backfills', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const label = lang === 'es' ? 'Toques' : 'Touches';
+    const touches = (id: number, value: number | null) =>
+      matchCard({ ...fixture, id, touches: value }, lang).details.find(detail => detail.label === label)?.value;
+    assert.equal(touches(133, 0), undefined);
+    assert.equal(touches(133, 42), 42);
+    assert.equal(touches(135, 0), 0);
+    assert.equal(touches(135, null), undefined);
+  }
+});
+
 test('match preview metadata points at a localized PNG with meaningful alt text', () => {
   for (const lang of ['en', 'es'] as const) {
     const picture = matchSocialImage(fixture, lang);

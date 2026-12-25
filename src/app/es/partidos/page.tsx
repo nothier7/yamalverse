@@ -20,6 +20,7 @@ export default async function Partidos({ searchParams }: MatchIndexProps) {
         <nav aria-label="Más estadísticas" className="mt-2 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200">
           <Link href="/es/temporadas" className="py-2 hover:underline">Por temporada →</Link>
           <Link href="/es/rivales" className="py-2 hover:underline">Por rival →</Link>
+          <Link href="/es/metodologia#coverage" className="py-2 hover:underline">Cobertura de datos →</Link>
         </nav>
       </header>
       {view === null ? (

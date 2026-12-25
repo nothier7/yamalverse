@@ -1,8 +1,7 @@
-import { advancedEvidence } from '../../../lib/advancedEvidence';
+import MatchDataNotes from '../../../components/MatchDataNotes';
+import { presentMatchStats } from '../../../lib/matchConfidence';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../../lib/matchAdvancedStats';
 import type { MatchDetail } from '../../../lib/queries/getMatchDetail';
-import { ratingEvidence } from '../../../lib/ratingEvidence';
-import { textLink } from '../../../seasons/SeasonTable';
 
 const decimal = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
 type Stat = [string, number | string | null];
@@ -44,22 +43,21 @@ function advancedStats(stats: MatchAdvancedStats) {
 }
 
 export default function Estadisticas({ match }: { match: MatchDetail }) {
-  const evidence = ratingEvidence(match);
+  const stats = presentMatchStats(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
-  const report = advancedEvidence(match);
   return (
     <>
       <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
         {advanced.kind === 'recorded' && <Stats title="Estadísticas avanzadas" rows={advancedStats(advanced.stats)} />}
         <Stats title="Remates" rows={[
           ['Remates totales', match.shots_total], ['A puerta', match.shots_on_target],
-          ['Goles esperados (xG)', match.xg], ['xG sin penaltis', match.npxg],
+          ['Goles esperados (xG)', stats.xg], ['xG sin penaltis', stats.npxg],
           ['Penaltis marcados', match.penalty_goals], ['Penaltis lanzados', match.penalty_attempts],
         ]} />
         <Stats title="Con balón" rows={[
-          ['Toques', match.touches], ['Pases acertados / intentados', completed(match.passes_completed, match.passes_attempted)],
+          ['Toques', stats.touches], ['Pases acertados / intentados', completed(match.passes_completed, match.passes_attempted)],
           ['Precisión de pase', match.pass_completion_pct === null ? null : decimal.format(match.pass_completion_pct) + ' %'],
-          ['Asistencias esperadas (xA)', match.xa], ['Regates completados / intentados', completed(match.take_ons_successful, match.take_ons_attempted)],
+          ['Asistencias esperadas (xA)', stats.xa], ['Regates completados / intentados', completed(match.take_ons_successful, match.take_ons_attempted)],
           ['Pases progresivos', match.progressive_passes], ['Conducciones progresivas', match.progressive_carries],
         ]} />
         <Stats title="Defensa y disciplina" rows={[
@@ -67,19 +65,7 @@ export default function Estadisticas({ match }: { match: MatchDetail }) {
           ['Tarjetas amarillas', match.yellow_cards], ['Tarjetas rojas', match.red_cards],
         ]} />
       </div>
-      <div className="mt-5 space-y-2 text-sm text-slate-300">
-        {match.xg === 0 && (match.shots_total ?? 0) > 0 && (
-          <p>Se registraron remates pero el xG figura como 0. No se ha podido confirmar si se redondeó el valor o si faltaba el dato.</p>
-        )}
-        {evidence && <p>Fuente de la nota: <a href={evidence.href} target="_blank" rel="noreferrer" className={textLink}>{evidence.label.replace(' via ', ' vía ')} ↗</a></p>}
-        {advanced.kind === 'recorded' && (
-          <p>Estadísticas avanzadas: <a href={advanced.stats.advanced_stats_source_url} target="_blank" rel="noreferrer" className={textLink}>Sofascore ↗</a>
-            {report?.quotedBy.map(({ name, url }, i) => (
-              <span key={url}>{i === 0 ? ' · Crónica: ' : ' y '}<a href={url} target="_blank" rel="noreferrer" className={textLink}>{name} ↗</a></span>
-            ))}
-          </p>
-        )}
-      </div>
+      <MatchDataNotes match={match} stats={stats} advanced={advanced} locale="es" />
     </>
   );
 }

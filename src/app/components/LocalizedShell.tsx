@@ -29,7 +29,7 @@ const englishLinks = [
 const spanishLinks = [
   ['/es/partidos', 'Partidos'], ['/es/temporadas', 'Temporadas'], ['/es/rivales', 'Rivales'],
   ['/es/competiciones', 'Competiciones'],
-  ['/es/palmares', 'Palmarés'], ['/methodology', 'Fuentes (EN)'], ['/support', 'Apoya el proyecto (EN)'],
+  ['/es/palmares', 'Palmarés'], ['/es/metodologia', 'Fuentes y cobertura'], ['/support', 'Apoya el proyecto (EN)'],
 ];
 
 export function Footer() {

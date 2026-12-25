@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
+    '/comparison-preview': ['./node_modules/@fontsource/geist/files/geist-latin-{500,800}-normal.woff'],
     '/cards/match/*/*': [
       './public/crests/*.png', './public/spain.png', './public/yamal-logo.png',
       './node_modules/@fontsource/geist/files/geist-latin-{500,800}-normal.woff',

@@ -58,7 +58,7 @@ export default async function CompetitionIndex({ locale }: { locale: Locale }) {
       })}
       <p className="mt-6 text-sm text-slate-300">
         {es ? 'Las fases de clasificación y los amistosos se abren en el registro de partidos.' : 'G+A is goals plus assists. Qualifiers and friendlies open in the match log.'}{' '}
-        <Link href="/methodology" className="text-indigo-200 hover:underline">{es ? 'Fuentes y cobertura (en inglés)' : 'Sources & coverage'} →</Link>
+        <Link href={es ? '/es/metodologia' : '/methodology'} className="text-indigo-200 hover:underline">{es ? 'Fuentes y cobertura' : 'Sources & coverage'} →</Link>
       </p>
     </main>
   );

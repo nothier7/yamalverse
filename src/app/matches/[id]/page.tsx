@@ -5,14 +5,14 @@ import { notFound } from 'next/navigation';
 import type { ReactElement } from 'react';
 import RatingBadge from '../../components/RatingBadge';
 import { TeamsAndScore } from '../../components/RecentFormSection';
-import { ratingEvidence } from '../../lib/ratingEvidence';
+import MatchDataNotes from '../../components/MatchDataNotes';
 import { positiveInteger, validMatchId } from '../../lib/matchArchive';
 import { performanceLine, relatedRecords } from '../../lib/matchArchiveContext';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../lib/matchAdvancedStats';
 import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
 import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
-import { advancedEvidence } from '../../lib/advancedEvidence';
+import { presentMatchStats } from '../../lib/matchConfidence';
 import { matchSocialImage } from '../../lib/matchCard';
 import { localeAlternates } from '../../lib/locale';
 import ShareMatch from '../ShareMatch';
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: MatchPageProps): Promise<Meta
 }
 
 function statValue(value: Stat['value']) {
-  if (value === null) return <><span aria-hidden="true">–</span><span className="sr-only">Not recorded</span></>;
+  if (value === null) return <><span aria-hidden="true">–</span><span className="sr-only">Unavailable</span></>;
   return typeof value === 'number' ? NUMBER.format(value) : value;
 }
 
@@ -161,9 +161,8 @@ export default async function MatchPage({ params }: MatchPageProps) {
   const passAccuracy = match.pass_completion_pct === null ? null : `${NUMBER.format(match.pass_completion_pct)}%`;
   const dribbleLine = completedOf(match.take_ons_successful, match.take_ons_attempted);
   const passes = completedOf(match.passes_completed, match.passes_attempted);
-  const evidence = ratingEvidence(match);
+  const stats = presentMatchStats(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
-  const report = advancedEvidence(match);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
@@ -223,16 +222,16 @@ export default async function MatchPage({ params }: MatchPageProps) {
         <StatGroup title="Shooting" rows={[
           { label: 'Shots', value: match.shots_total },
           { label: 'Shots on target', value: match.shots_on_target },
-          { label: 'Expected goals (xG)', value: match.xg },
-          { label: 'Non-penalty xG', value: match.npxg },
+          { label: 'Expected goals (xG)', value: stats.xg },
+          { label: 'Non-penalty xG', value: stats.npxg },
           { label: 'Penalty goals', value: match.penalty_goals },
           { label: 'Penalty attempts', value: match.penalty_attempts },
         ]} />
         <StatGroup title="On the ball" rows={[
-          { label: 'Touches', value: match.touches },
+          { label: 'Touches', value: stats.touches },
           { label: 'Passes completed / attempted', value: passes },
           { label: 'Pass accuracy', value: passAccuracy },
-          { label: 'Expected assists (xA)', value: match.xa },
+          { label: 'Expected assists (xA)', value: stats.xa },
           { label: 'Dribbles won / attempted', value: dribbleLine },
           { label: 'Progressive passes', value: match.progressive_passes },
           { label: 'Progressive carries', value: match.progressive_carries },
@@ -245,31 +244,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
           { label: 'Red cards', value: match.red_cards },
         ]} />
       </div>
-      {match.xg === 0 && (match.shots_total ?? 0) > 0 && (
-        <p className="mt-5 text-sm text-slate-300">
-          This record shows 0 xG despite a shot attempt. We haven’t verified whether the value was rounded or unavailable.
-        </p>
-      )}
-      {evidence && <p className="mt-5 text-sm text-slate-300">Rating source:{' '}
-        <a href={evidence.href} target="_blank" rel="noreferrer" className="text-indigo-200 hover:underline">{evidence.label} ↗</a>
-      </p>}
-      {report && advanced.kind === 'recorded' && (
-        <p className="mt-2 text-sm text-slate-300">
-          Advanced stats report:{' '}
-          {report.quotedBy.map(({ name, url }, i) => (
-            <span key={url}>
-              {i > 0 && ' and '}
-              <a href={url} target="_blank" rel="noreferrer" className="text-indigo-200 hover:underline">
-                {name} ↗
-              </a>
-            </span>
-          ))}.
-        </p>
-      )}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">
-        <p>A dash means the stat wasn’t recorded. <Link href="/methodology" className="text-indigo-200 hover:underline">Data guide</Link></p>
-        <Link className="py-2 text-indigo-200 hover:underline" href={`/feedback?type=correction&match=${match.id}`}>Report a correction →</Link>
-      </div>
+      <MatchDataNotes match={match} stats={stats} advanced={advanced} locale="en" />
     </main>
   );
 }

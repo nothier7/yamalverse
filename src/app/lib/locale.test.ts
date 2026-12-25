@@ -9,6 +9,7 @@ test('language links pair only translated pages and preserve specific records an
   for (const [en, es] of [
     ['/', '/es'], ['/honours', '/es/palmares'], ['/opponents', '/es/rivales'],
     ['/matches', '/es/partidos'], ['/matches?page=11', '/es/partidos?page=11'],
+    ['/methodology', '/es/metodologia'],
     ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
     ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
     ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],

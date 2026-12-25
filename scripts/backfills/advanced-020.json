@@ -1,0 +1,432 @@
+[
+  {
+    "id": 136,
+    "date": "2023-09-19",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "source": "https://www.sofascore.com/football/match/royal-antwerp-fc-barcelona/rgbsOhb#id:11605891",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2023-2024/group-h-1/barcelona-antwerp/"
+      }
+    ],
+    "stats": {
+      "duels_won": 3,
+      "duels_attempted": 4
+    }
+  },
+  {
+    "id": 139,
+    "date": "2023-09-29",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/barcelona-sevilla/rgbsIgb#id:11369337",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-sevilla-fc-8"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask/yamal-fouled-vs-sevilla?l=laliga"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 140,
+    "date": "2023-10-04",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/fc-porto-barcelona/rgbsckb#id:11605897",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2023-2024/group-h-2/fc-porto-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 2,
+      "duels_attempted": 4
+    }
+  },
+  {
+    "id": 151,
+    "date": "2023-11-28",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/fc-porto-barcelona/rgbsckb#id:11605976",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2023-2024/group-h-5/barcelona-fc-porto/"
+      }
+    ],
+    "stats": {
+      "duels_won": 1,
+      "duels_attempted": 2
+    }
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:11966053",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-super-cup/2023-2024/final/real-madrid-barcelona/"
+      }
+    ],
+    "stats": {
+      "duels_won": 4,
+      "duels_attempted": 8
+    }
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "source": "https://www.sofascore.com/football/match/athletic-club-barcelona/rgbsAgb#id:11987012",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2023-2024/quarter-finals/athletic-club-barcelona/"
+      }
+    ],
+    "stats": {
+      "duels_won": 6,
+      "duels_attempted": 14,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 177,
+    "date": "2024-04-16",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-4",
+    "source": "https://www.sofascore.com/football/match/barcelona-paris-saint-germain/UHsrgb#id:12173501",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2023-2024/quarter-finals/barcelona-paris-saint-germain/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 3,
+      "duels_attempted": 6
+    }
+  },
+  {
+    "id": 198,
+    "date": "2024-09-08",
+    "team": "Spain",
+    "opponent": "Switzerland",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/football/match/switzerland-spain/YTbsZTb#id:12057885",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-nations-league/2024-2025/league-a-2/schweiz-spanien/"
+      },
+      {
+        "name": "EnPelotas",
+        "url": "https://www.enpelotas.com/en/soccer/matches/switzerland-vs-spain-n-810476"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 8,
+      "duels_attempted": 10,
+      "fouls_drawn": 3,
+      "big_chances_created": 2
+    }
+  },
+  {
+    "id": 206,
+    "date": "2024-10-12",
+    "team": "Spain",
+    "opponent": "Denmark",
+    "competition": "UEFA Nations League",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/spain-denmark/BObsYTb#id:12057881",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-nations-league/2024-2025/league-a-3/spanien-danemark/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 8,
+      "duels_attempted": 14,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 211,
+    "date": "2024-11-06",
+    "team": "Barcelona",
+    "opponent": "Red Star",
+    "competition": "Champions Lg",
+    "score": "5-2",
+    "source": "https://www.sofascore.com/football/match/fk-crvena-zvezda-barcelona/rgbsZcc#id:12764209",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2024-2025/league-stage-4/fk-crvena-zvezda-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 3,
+      "duels_attempted": 11
+    }
+  },
+  {
+    "id": 217,
+    "date": "2025-01-08",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/athletic-club-barcelona/rgbsAgb#id:12748717",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-super-cup/2024-2025/semi-finals/athletic-club-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 5,
+      "duels_attempted": 8,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 218,
+    "date": "2025-01-12",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "5-2",
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-super-cup/2024-2025/final/real-madrid-barcelona/"
+      }
+    ],
+    "stats": {
+      "duels_won": 8,
+      "duels_attempted": 11,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 225,
+    "date": "2025-02-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "Copa del Rey",
+    "score": "5-0",
+    "source": "https://www.sofascore.com/football/match/valencia-barcelona/rgbsDgb#id:13363913",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2024-2025/quarter-finals/valencia-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 3,
+      "duels_attempted": 8
+    }
+  },
+  {
+    "id": 229,
+    "date": "2025-02-25",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "4-4",
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:13466608",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2024-2025/semi-finals/barcelona-atletico-madrid/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 11,
+      "duels_attempted": 22,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 231,
+    "date": "2025-03-05",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/benfica-barcelona/rgbsgkb#id:13511933",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2024-2025/round-of-16/benfica-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 1,
+      "duels_won": 3,
+      "duels_attempted": 5
+    }
+  },
+  {
+    "id": 232,
+    "date": "2025-03-11",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/football/match/benfica-barcelona/rgbsgkb#id:13511934",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2024-2025/round-of-16/barcelona-benfica/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 7,
+      "duels_attempted": 16
+    }
+  },
+  {
+    "id": 234,
+    "date": "2025-03-20",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "source": "https://www.sofascore.com/football/match/netherlands-spain/YTbsfUb#id:13157479",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-nations-league/2024-2025/quarter-finals/niederlande-spanien/"
+      }
+    ],
+    "stats": {
+      "duels_won": 3,
+      "duels_attempted": 5,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 235,
+    "date": "2025-03-23",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "3-3",
+    "source": "https://www.sofascore.com/football/match/netherlands-spain/YTbsfUb#id:13157480",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/europa-uefa-nations-league/2024-2025/quarter-finals/spanien-niederlande/"
+      }
+    ],
+    "stats": {
+      "duels_won": 6,
+      "duels_attempted": 14,
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 245,
+    "date": "2025-04-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-2",
+    "source": "https://www.sofascore.com/news/their-own-clasico-yamal-keeps-winning-the-big-knockout-duels-with-mbappe",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2024-2025/final/barcelona-real-madrid/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 6,
+      "duels_attempted": 19,
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 276,
+    "date": "2025-12-16",
+    "team": "Barcelona",
+    "opponent": "Guadalajara",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/guadalajara-barcelona/rgbsFLj#id:15200513",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-copa-del-rey/2025-2026/round-of-32/guadalajara-barcelona/"
+      }
+    ],
+    "stats": {
+      "key_passes": 2,
+      "duels_won": 12,
+      "duels_attempted": 19,
+      "fouls_drawn": 4
+    }
+  },
+  {
+    "id": 279,
+    "date": "2026-01-07",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "5-0",
+    "source": "https://www.sofascore.com/football/match/athletic-club-barcelona/rgbsAgb#id:14252104",
+    "quotedBy": [
+      {
+        "name": "RWE-Portal",
+        "url": "https://rwe-portal.de/spiel/spanien-super-cup/2025-2026/semi-finals/barcelona-athletic-club/"
+      }
+    ],
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 5,
+      "fouls_drawn": 1
+    }
+  }
+]

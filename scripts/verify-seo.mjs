@@ -34,6 +34,7 @@ const localized = new Map([
   ...recordTranslations,
   ['/', '/es'], ['/matches', '/es/partidos'], ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
+  ['/methodology', '/es/metodologia'],
   ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
   ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
   ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],
@@ -62,7 +63,7 @@ function checkPage(path, html) {
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const links = attributes(html, 'link');
   const tags = attributes(html, 'meta');
-  const meta = (key) => tags.find(({ name, property }) => name === key || property === key)?.content;
+  const meta = (key) => tags.find(({ name, property }) => name === key || property === key)?.content?.replaceAll('&amp;', '&');
 
   assert.deepEqual(
     links.filter(({ rel }) => rel === 'canonical').map(({ href }) => new URL(href).href),
@@ -72,7 +73,8 @@ function checkPage(path, html) {
   assert.equal(title?.match(/\bYamalverse\b/g)?.length, 1, `${path} title: ${title}`);
   assert.ok(meta('description')?.trim(), `${path} description`);
   assert.doesNotMatch(meta('robots') ?? '', /\bnoindex\b/i, path);
-  assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
+  const comparison = canonicalUrl.pathname.match(/\/yamal-vs-(messi|ronaldo|messi-vs-ronaldo)$/);
+  if (!comparison) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
   const spanish = canonicalUrl.pathname === '/es' || canonicalUrl.pathname.startsWith('/es/');
   const lang = spanish ? 'es' : 'en';
   assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
@@ -92,9 +94,31 @@ function checkPage(path, html) {
     assert.equal(meta('og:image:width'), '1200');
     assert.equal(meta('og:image:height'), '630');
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
+  } else if (comparison) {
+    const incoming = new URL(path, canonicalOrigin).searchParams;
+    const image = new URL(meta('og:image'));
+    assert.equal(image.origin + image.pathname, canonicalOrigin + '/comparison-preview');
+    const params = image.searchParams;
+    assert.equal(params.get('locale'), lang);
+    assert.equal(params.get('rival'), comparison[1] === 'messi-vs-ronaldo' ? 'both' : comparison[1]);
+    assert.equal(params.get('mode'), incoming.get('mode') ?? 'age');
+    assert.equal(params.get('team'), incoming.get('team') ?? 'all');
+    assert.equal(params.get('stat'), incoming.get('stat') ?? 'ga');
+    assert.match(params.get('at'), /^[1-9]\d*$/);
+    if (incoming.has('at')) assert.equal(params.get('at'), incoming.get('at'));
+    assert.equal(params.size, 6, 'No UTM or extra parameters in preview URL');
+    const shared = new URL(canonicalUrl);
+    if (incoming.has('mode')) for (const key of ['mode', 'team', 'stat', 'at']) shared.searchParams.set(key, params.get(key));
+    assert.equal(meta('og:url'), shared.href, path);
+    assert.equal(meta('twitter:image'), image.href);
+    assert.equal(meta('og:image:width'), '1200');
+    assert.equal(meta('og:image:height'), '630');
+    assert.match(meta('og:image:alt'), /Lamine Yamal/);
+    assert.equal(meta('og:description'), meta('og:image:alt'));
+    assert.equal(meta('twitter:description'), meta('og:description'));
   } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
-  if (priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname) || pair?.[0].startsWith('/yamal-vs-')) {
+  if (priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname)) {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
     assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
     assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
@@ -125,6 +149,7 @@ assert.ok(seasons.some(path => path.includes('spain-')) && seasons.some(path => 
 const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)]]);
 const archiveRows = [];
 const summaries = new Map();
+const coverage = new Map();
 function recordSnapshot(path, body) {
   const es = path.startsWith('/es/');
   const section = body.match(/<section\b[^>]*aria-label="(?:Rendimiento total|Performance totals)"[^>]*>([\s\S]*?)<\/section>/i)?.[1];
@@ -186,9 +211,20 @@ for (const path of paths) {
     assert.match(body, /href="\/matches\/\d+"/);
     assert.match(html, /"@type":"Article"/);
   }
-  if (path === '/methodology') {
-    assert.match(body, /Latest appearance on file/);
-    assert.match(body, /Player rating/);
+  if (path === '/methodology' || path === '/es/metodologia') {
+    const es = path.startsWith('/es/');
+    const section = body.match(/<section\b[^>]*id="coverage"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+    assert.match(section, es ? /Último partido:/ : /Latest match:/);
+    assert.match(section, es ? /href="\/es\/partidos\/\d+"/ : /href="\/matches\/\d+"/);
+    assert.match(section, es ? /Valoración/ : /Player rating/);
+    const counts = Array.from(section.replaceAll('<!-- -->', '').matchAll(/<dd\b[^>]*><span[^>]*>(\d+) \/ (\d+)<\/span>[\s\S]*?<strong[^>]*>([\d.,]+)%<\/strong>/g),
+      ([, n, total, pct]) => {
+        assert.ok(Number(total) > 0 && Number(n) <= Number(total));
+        assert.equal(Number(pct.replace(',', '.')), Math.round(1000 * Number(n) / Number(total)) / 10);
+        return [Number(n), Number(total)];
+      });
+    assert.equal(counts.length, 16);
+    coverage.set(path, counts);
   }
   if (path === '/honours') {
     assert.match(titles.at(-1), /Trophies: \d+ Titles/);
@@ -285,6 +321,7 @@ for (const path of paths) {
   }
 }
 assert.equal(new Set(titles).size, titles.length, 'unique page titles');
+assert.deepEqual(coverage.get('/methodology'), coverage.get('/es/metodologia'));
 for (const [original, translated] of recordTranslations) {
   if (original === '/competitions') continue;
   assert.deepEqual(summaries.get(translated), summaries.get(original), translated + ' match links and totals');
@@ -299,9 +336,8 @@ await get('/matches?page=999999', 404);
 await get('/es/partidos?page=999999', 404);
 await get('/cards/match/0/en-preview.png', 404);
 await get('/cards/match/123/en-unknown.png', 404);
-for (const lang of ['es', 'en']) {
-  const id = details[0].split('/').at(-1);
-  const png = await fetch(new URL('/cards/match/' + id + '/' + lang + '-preview.png', base));
+async function checkPreview(path) {
+  const png = await fetch(new URL(path, base), { redirect: 'error', signal: AbortSignal.timeout(20000) });
   assert.equal(png.status, 200);
   assert.equal(png.headers.get('content-type'), 'image/png');
   const bytes = Buffer.from(await png.arrayBuffer());
@@ -309,6 +345,11 @@ for (const lang of ['es', 'en']) {
   assert.equal(bytes.readUInt32BE(16), 1200);
   assert.equal(bytes.readUInt32BE(20), 630);
 }
+for (const lang of ['es', 'en']) {
+  const id = details[0].split('/').at(-1);
+  await checkPreview('/cards/match/' + id + '/' + lang + '-preview.png');
+}
+await get('/comparison-preview?locale=en&rival=both&stat=fake', 400);
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 async function filteredPage(path) {
@@ -336,7 +377,11 @@ const comparisons = {
 for (const [rival, name] of Object.entries(comparisons)) for (const query of ['mode=age&at=6575&stat=assists', 'mode=games&team=club&at=100&stat=goals']) {
   const tables = [];
   for (const path of ['/yamal-vs-' + rival, '/es/yamal-vs-' + rival]) {
-    const body = await filteredPage(path + '?' + query);
+    const body = await filteredPage(path + '?' + query + '&utm_source=statcard&utm_medium=share');
+    const tags = attributes(body, 'meta');
+    const property = key => tags.find(tag => tag.property === key)?.content?.replaceAll('&amp;', '&');
+    const preview = new URL(property('og:image'));
+    await checkPreview(preview.pathname + preview.search);
     const heading = body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]*>/g, '');
     assert.equal(heading, 'Lamine Yamal vs ' + name, path);
     const table = body.match(/<table\b[^>]*>([\s\S]*?)<\/table>/i)?.[1] ?? '';
@@ -349,6 +394,10 @@ for (const [rival, name] of Object.entries(comparisons)) for (const query of ['m
     const columns = rival === 'messi-vs-ronaldo' ? 3 : 2;
     assert.equal(values.length, columns * 8, path + ' comparison stats');
     if (query.includes('mode=games')) assert.deepEqual(values.slice(0, columns), Array(columns).fill(100));
+    const offset = (query.includes('stat=goals') ? 2 : 3) * columns;
+    ['Lamine Yamal', ...name.split(' vs ')].forEach((player, i) => {
+      assert.ok(property('og:description').includes(player + ' ' + (values[offset + i] ?? '—')), path + ' preview ' + player);
+    });
     tables.push(values);
   }
   assert.deepEqual(tables[0], tables[1], query);
