@@ -3,7 +3,8 @@ import { readMatchRating } from './matchSummary.ts';
 import { getOpponentPeriods, normalizeOpponentName, opponentSearchNames, profileForOpponent } from './opponents.ts';
 import type { ProgressionPeriod } from './progression.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
-import { SITE_ORIGIN } from './siteOrigin.ts';
+import { shareUrl } from './engagement.ts';
+import { localeAlternates, teamEs, type Locale } from './locale.ts';
 
 export type BigGameMatch = Pick<MatchLogRow,
   'id' | 'date' | 'team' | 'type' | 'opponent' | 'competition' | 'round' | 'season' | 'year'
@@ -24,11 +25,11 @@ export const RANK_THRESHOLDS = [10, 15, 20] as const;
 export type RankThreshold = (typeof RANK_THRESHOLDS)[number];
 export type BigGameView = 'all' | 'knockout' | 'ranked';
 export const ROUND_FILTERS = [
-  { value: 'quarter-finals', label: 'Quarter-finals only', group: 'exact', stages: ['Quarter-final'] },
-  { value: 'semi-finals', label: 'Semi-finals only', group: 'exact', stages: ['Semi-final'] },
-  { value: 'finals', label: 'Finals only', group: 'exact', stages: ['Final'] },
-  { value: 'quarter-finals-onward', label: 'Quarter-finals onward', group: 'onward', stages: ['Quarter-final', 'Semi-final', 'Final'] },
-  { value: 'semi-finals-onward', label: 'Semi-finals onward', group: 'onward', stages: ['Semi-final', 'Final'] },
+  { value: 'quarter-finals', label: 'Quarter-finals only', labelEs: 'Solo cuartos de final', group: 'exact', stages: ['Quarter-final'] },
+  { value: 'semi-finals', label: 'Semi-finals only', labelEs: 'Solo semifinales', group: 'exact', stages: ['Semi-final'] },
+  { value: 'finals', label: 'Finals only', labelEs: 'Solo finales', group: 'exact', stages: ['Final'] },
+  { value: 'quarter-finals-onward', label: 'Quarter-finals onward', labelEs: 'Desde cuartos de final', group: 'onward', stages: ['Quarter-final', 'Semi-final', 'Final'] },
+  { value: 'semi-finals-onward', label: 'Semi-finals onward', labelEs: 'Desde semifinales', group: 'onward', stages: ['Semi-final', 'Final'] },
 ] as const;
 type RoundFilter = (typeof ROUND_FILTERS)[number];
 
@@ -133,6 +134,7 @@ export function getBigGameSelection(entries: readonly BigGameEntry[], params: UR
     if (active.kind === 'season' && (match.type !== 'Club' || active.value !== match.season)) return false;
     if (active.kind === 'year' && (match.type !== 'International' || active.value !== match.year)) return false;
     return !search || (match.opponent !== null && (rankingTeamKey(match.opponent) === searchKey
+      || normalizeOpponentName(teamEs(profileForOpponent(match.opponent, match.type)?.name ?? match.opponent)).includes(search)
       || opponentSearchNames(match.opponent, match.type).some((name) => name.includes(search))));
   });
   const filters: BigGameFilters = { scope, active, query, round, cutoff, view };
@@ -156,11 +158,12 @@ export function bigGameParams({ scope, active, query, round, cutoff, view }: Big
   return params;
 }
 
-export function bigGameRecordUrl(filters: BigGameFilters) {
-  const params = bigGameParams(filters);
-  params.set('utm_source', 'statcard');
-  params.set('utm_medium', 'share');
-  return `${SITE_ORIGIN}/big-games?${params}`;
+export function bigGamesPath(locale: Locale) {
+  return localeAlternates('/big-games', locale).canonical;
+}
+
+export function bigGameRecordUrl(filters: BigGameFilters, locale: Locale = 'en') {
+  return shareUrl(bigGamesPath(locale), bigGameParams(filters));
 }
 
 export function summarizeBigGameRatings(matches: readonly Pick<BigGameMatch, 'rating'>[]) {

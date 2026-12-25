@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readEngagement, shareUrl } from './engagement.ts';
+import { engagementSurface, readEngagement, shareUrl } from './engagement.ts';
+
+test('Spanish engagement counts use the existing feature categories without retaining a route or ID', () => {
+  assert.equal(engagementSurface('/es/grandes-partidos'), 'big-games');
+  assert.equal(engagementSurface('/es/yamal-vs-messi'), 'yamal-vs-messi');
+  assert.equal(engagementSurface('/es/partidos/194'), 'matches');
+  assert.equal(engagementSurface('/es/rivales'), 'opponents');
+  assert.equal(engagementSurface('/es/unlisted'), 'other');
+});
 
 test('only accepts aggregate event dimensions and rejects extra fields', () => {
   const read = (query: string) => readEngagement(new URLSearchParams(query));

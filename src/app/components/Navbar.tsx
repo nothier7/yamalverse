@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import { englishPath, spanishPath } from '../lib/locale';
+import { englishPath, languageHref, spanishPath, viewParameters } from '../lib/locale';
 import { Menu } from '@headlessui/react';
 import { ChevronDownIcon } from 'lucide-react';
 
@@ -37,8 +37,8 @@ const MORE_LINKS = [
 ];
 const MAS_LINKS = [
   { label: 'Temporadas', href: '/es/temporadas' },
-  { label: 'Grandes citas (EN)', href: '/big-games' },
-  { label: 'Yamal vs. Messi (EN)', href: '/yamal-vs-messi' },
+  { label: 'Grandes partidos', href: '/es/grandes-partidos' },
+  { label: 'Yamal vs. Messi', href: '/es/yamal-vs-messi' },
 ];
 
 const Dropdown = ({
@@ -82,14 +82,9 @@ function LanguageLink({ href, spanish }: { href: string; spanish: boolean }) {
   );
 }
 
-function ArchiveLanguageLink({ href, spanish }: { href: string; spanish: boolean }) {
+function FilteredLanguageLink({ href, spanish }: { href: string; spanish: boolean }) {
   const search = useSearchParams();
-  const query = new URLSearchParams();
-  for (const key of ['team', 'competition', 'season', 'year', 'q', 'page']) {
-    const value = search.get(key);
-    if (value) query.set(key, value);
-  }
-  return <LanguageLink href={query.size ? href + '?' + query : href} spanish={spanish} />;
+  return <LanguageLink href={languageHref(href, search)} spanish={spanish} />;
 }
 
 const Navbar = () => {
@@ -130,9 +125,9 @@ const Navbar = () => {
             {spanish ? 'Palmarés' : 'Honours'}
           </Link>
           <Dropdown label={spanish ? 'Más' : 'More'} items={spanish ? MAS_LINKS : MORE_LINKS} pathname={pathname} />
-          {pathname === archive ? (
+          {viewParameters(translated) ? (
             <Suspense fallback={<LanguageLink href={translated} spanish={spanish} />}>
-              <ArchiveLanguageLink href={translated} spanish={spanish} />
+              <FilteredLanguageLink href={translated} spanish={spanish} />
             </Suspense>
           ) : <LanguageLink href={translated} spanish={spanish} />}
         </div>

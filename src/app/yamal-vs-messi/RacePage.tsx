@@ -1,0 +1,59 @@
+import Link from 'next/link';
+import { getMatchLog } from '../lib/queries/getMatchLog';
+import { messiArchive } from '../lib/messiArchive';
+import { readSelection, type Game } from '../lib/careerRace';
+import Comparison from './Comparison';
+import type { Locale } from '../lib/locale';
+
+const sources = {
+  archive: 'https://github.com/raulpcoelho/messi-stats/blob/745b0c919c4c9ebbfab1a7b4a0cb05de23c5be82/src/database/seeds/1732340454118-Matches.ts',
+  license: '/licenses/messi-stats.txt',
+  rsssf: 'https://www.rsssf.org/miscellaneous/messi-intlg.html',
+  assists: 'https://www.messivsronaldo.app/messi-all-assists/',
+  barcelona: 'https://theanalyst.com/players/1403/lamine-yamal/career',
+  spain: 'https://theanalyst.com/players/1403/lamine-yamal/national/career',
+  yamal: 'https://www.fcbarcelona.com/en/football/first-team/players/129404',
+  messi: 'https://players.fcbarcelona.com/en/player/548-messi-lionel-andres-messi-cuccitini',
+};
+
+export type RacePageProps = {
+  searchParams: Promise<Record<string,string | string[] | undefined>>;
+};
+
+export default async function RacePage({searchParams,locale}: RacePageProps & {locale: Locale}) {
+  const es = locale === 'es';
+  const [rows,query]=await Promise.all([getMatchLog(),searchParams]);
+  const params=new URLSearchParams();
+  for(const [key,value] of Object.entries(query)) if(typeof value==='string') params.set(key,value);
+  const games:Game[]=[];
+  for(const {type,id,date,opponent,goals,assists,minutes} of rows??[]) {
+    if(!type || !Number.isFinite(Date.parse(date))) break;
+    games.push({type,id,date,opponent,goals,assists,minutes});
+  }
+  return <main lang={locale} className="mx-auto max-w-6xl px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10">
+    {games.length && games.length===rows?.length ?
+      <Comparison locale={locale} yamal={games} messi={messiArchive} initial={readSelection(params)} key={params.toString()}/> :
+      <div><h1 className="text-3xl font-semibold">Lamine Yamal vs Lionel Messi</h1>
+        <p role="alert" className="my-4">{es ? 'No se han podido cargar los partidos. Vuelve a intentarlo en unos minutos.' : 'The match archive is unavailable. Please try again shortly.'}</p></div>}
+    <section className="mt-10 max-w-3xl space-y-3 text-sm leading-6 text-slate-300">
+      {es ? <>
+      <h2 className="text-xl font-semibold text-white">Cómo se comparan los jugadores</h2>
+      <p>En «Misma edad» se cuentan todos los partidos hasta el día seleccionado de la vida de cada jugador, incluido ese día. El límite es la edad de Yamal en su último partido registrado, no su edad actual. En «Mismos partidos» se toma el mismo número de encuentros para cada jugador, desde su debut y tras aplicar el filtro de equipo.</p>
+      <p>Se incluyen los partidos oficiales del primer equipo del Barça y los encuentros con las selecciones absolutas de España y Argentina, incluidos los amistosos. Se excluyen los amistosos de club, las categorías inferiores, los Juegos Olímpicos y los filiales. Salir desde el banquillo cuenta como un partido. Las cifras por 90 minutos se calculan con el total de minutos jugados. Una raya indica que faltan datos.</p>
+      <p>Los datos de Yamal proceden del <Link className="underline" href="/es/partidos">registro de partidos de Yamalverse</Link>. Los primeros 362 partidos de Messi proceden del <a className="underline" href={sources.archive}>archivo de Raul Coelho</a> (<a className="underline" href={sources.license}>licencia</a>). Las fechas de los partidos de Argentina se contrastaron con <a className="underline" href={sources.rsssf}>RSSSF</a>. El redondeo de los minutos en las sustituciones puede variar.</p>
+      <p id="asistencias" className="scroll-mt-20">Para ambos jugadores se usa la <Link className="underline" href="/methodology#assists">definición de asistencia de gol de Opta (en inglés)</Link>. Se acredita el último toque de un compañero que prepara el gol. Si un rival desvía el balón, solo cuenta si ya iba dirigido al goleador. No se cuentan los rechaces de un tiro, los penaltis o las faltas provocadas, los autogoles forzados ni el pase previo a la asistencia.</p>
+      <p>Las asistencias de Messi se contrastaron con el <a className="underline" href={sources.assists}>listado que aplica el criterio de Opta</a> y los totales de Yamal en competición oficial con los registros de Opta Analyst para el <a className="underline" href={sources.barcelona}>Barcelona</a> y <a className="underline" href={sources.spain}>España</a> hasta el 2 de diciembre de 2026. La comparación también incluye los amistosos internacionales.</p>
+      <p>Fechas de nacimiento: <a className="underline" href={sources.yamal}>Yamal, 13 de julio de 2007</a> y <a className="underline" href={sources.messi}>Messi, 24 de junio de 1987</a>.</p>
+      <Link className="inline-block font-medium text-indigo-200 hover:underline" href="/es/temporadas">Ver las temporadas de Yamal →</Link>
+    </> : <>
+      <h2 className="text-xl font-semibold text-white">How the comparison works</h2>
+      <p>Same age counts every game up to and including the selected day of each player’s life. The latest cutoff is Yamal’s last recorded appearance, not today. Same games takes the first N appearances for each player after filtering by team.</p>
+      <p>We count competitive Barcelona first-team matches and senior Spain or Argentina caps, including international friendlies. Club friendlies, youth, Olympic and reserve matches are excluded. Substitute appearances count once. Per 90 uses total minutes. A dash means there isn’t enough data.</p>
+      <p>Yamal’s numbers come from the <Link href="/matches" className="underline">Yamalverse match log</Link>. Messi’s first 362 appearances come from <a className="underline" href={sources.archive}>Raul Coelho’s match archive</a> (<a className="underline" href={sources.license}>license</a>), with Argentina dates checked against <a className="underline" href={sources.rsssf}>RSSSF</a>. Substitution minutes may be rounded differently.</p>
+      <p>We use <Link className="underline" href="/methodology#assists">Opta’s Goal Assist definition</Link> for both players. We checked Messi’s credits against the <a className="underline" href={sources.assists}>Opta-labeled assist list</a> and Yamal’s competitive totals against Opta Analyst’s <a className="underline" href={sources.barcelona}>Barcelona</a> and <a className="underline" href={sources.spain}>Spain</a> records through 2 December 2026. International friendlies count too.</p>
+      <p>Birth dates: <a className="underline" href={sources.yamal}>Yamal, 13 July 2007</a> and <a className="underline" href={sources.messi}>Messi, 24 June 1987</a>.</p>
+      <Link className="inline-block font-medium text-indigo-200 hover:underline" href="/progression">Explore Yamal’s progression →</Link>
+      </>}
+    </section>
+  </main>;
+}

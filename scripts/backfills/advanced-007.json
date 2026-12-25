@@ -1,0 +1,107 @@
+[
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "source": "https://www.sofascore.com/football/match/spain-cyprus/HObsYTb#id:10752557",
+    "quotedBy": [
+      {
+        "name": "Vivagoal",
+        "url": "https://vivagoal.com/aksi-lamine-yamal-permalukan-pemain-pemain-siprus-sebelum-cetak-gol/"
+      }
+    ],
+    "stats": {
+      "duels_won": 6
+    }
+  },
+  {
+    "id": 194,
+    "date": "2024-08-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/athletic-club-fc-barcelona/rgbsAgb#id:12437652",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/120313-kto-zostal-wybrany-mvp-meczu-barcelona-athletic.html"
+      }
+    ],
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 2,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 219,
+    "date": "2025-01-15",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "Copa del Rey",
+    "score": "5-1",
+    "source": "https://www.sofascore.com/football/match/barcelona-real-betis/qgbsrgb#id:13315898",
+    "quotedBy": [
+      {
+        "name": "Sempre Barca",
+        "url": "https://semprebarca.com/3-key-passes-2-g-a-barcelona-golden-boy-was-unplayable-against-real-betis/"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "crosses_completed": 1,
+      "crosses_attempted": 3
+    }
+  },
+  {
+    "id": 224,
+    "date": "2025-02-02",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/deportivo-alaves-fc-barcelona/rgbsKhb#id:12437743",
+    "quotedBy": [
+      {
+        "name": "Sempre Barca",
+        "url": "https://semprebarca.com/15-23-ground-duels-barcelona-youngster-puts-up-outrageous-numbers-in-scintillating-display-against-alaves/"
+      },
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/123967-kto-zostal-wybrany-mvp-meczu-barcelona-deportivo-alaves.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "big_chances_created": 1,
+      "crosses_completed": 1,
+      "crosses_attempted": 3,
+      "fouls_drawn": 3
+    }
+  },
+  {
+    "id": 266,
+    "date": "2025-11-05",
+    "team": "Barcelona",
+    "opponent": "Club Brugge",
+    "competition": "Champions Lg",
+    "score": "3-3",
+    "source": "https://www.sofascore.com/football/match/club-brugge-kv-barcelona/rgbsNhb#id:14566745",
+    "quotedBy": [
+      {
+        "name": "Sempre Barca",
+        "url": "https://semprebarca.com/4-key-passes-5-dribbles-barcelona-attacker-returns-to-his-very-best-against-club-brugge-opinion/"
+      }
+    ],
+    "stats": {
+      "key_passes": 4,
+      "big_chances_created": 1,
+      "crosses_completed": 0,
+      "crosses_attempted": 8
+    }
+  }
+]

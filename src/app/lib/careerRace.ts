@@ -1,3 +1,4 @@
+import type { Locale } from './locale';
 import type { MatchLogRow } from './queries/getMatchLog';
 
 export type Game = Pick<MatchLogRow,'date'|'opponent'|'goals'|'assists'|'minutes'> & {
@@ -18,10 +19,12 @@ function dateAtAge(player:Player, days:number) {
   return new Date(Date.parse(born[player]) + days * day).toISOString().slice(0,10);
 }
 
-export function ageLabel(days:number) {
+export function ageLabel(days:number, locale:Locale='en') {
   const date = dateAtAge('yamal',days);
   const years = Number(date.slice(0,4))-2007-(date.slice(5)<'07-13'?1:0);
-  return years+'y '+(days-birthday(years))+'d';
+  const rest = days - birthday(years);
+  if (locale === 'es') return years+' años'+(rest ? ' y '+rest+(rest===1?' día':' días') : '');
+  return years+'y '+rest+'d';
 }
 
 export function readSelection(params: URLSearchParams): Selection {

@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { englishPath } from './locale.ts';
 
 const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
   'arrival', 'match_open', 'support_click'] as const;
@@ -10,11 +11,14 @@ export function readEngagement(params: URLSearchParams) {
   return action && surface && params.size === 2 ? { action, surface } : null;
 }
 
+export function engagementSurface(pathname: string) {
+  const section = (englishPath(pathname) ?? pathname).split('/')[1];
+  return surfaces.find(name => name === section) ?? 'other';
+}
+
 export function track(action: typeof actions[number]) {
   if (window.location.origin !== SITE_ORIGIN || navigator.doNotTrack === '1') return;
-  const [, section, subsection] = window.location.pathname.split('/');
-  const current = section === 'es' ? (subsection === 'partidos' ? 'matches' : subsection === 'rivales' ? 'opponents' : 'other') : section;
-  const surface = surfaces.find(name => name === current) ?? 'other';
+  const surface = engagementSurface(window.location.pathname);
   void fetch('/api/engagement?' + new URLSearchParams({ action, surface }), {
     method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'origin',
   }).catch(() => {});

@@ -8,6 +8,14 @@ const routes = new Map([
   ['/seasons', '/es/temporadas'],
   ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'],
+  ['/big-games', '/es/grandes-partidos'],
+  ['/yamal-vs-messi', '/es/yamal-vs-messi'],
+]);
+
+const viewKeys = new Map([
+  ['/matches', ['team', 'competition', 'season', 'year', 'q', 'page']],
+  ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page']],
+  ['/yamal-vs-messi', ['mode', 'team', 'stat', 'at']],
 ]);
 
 function translatePath(path: string, target: Locale) {
@@ -15,7 +23,8 @@ function translatePath(path: string, target: Locale) {
     const [source, destination] = target === 'es' ? [en, es] : [es, en];
     if (!path.startsWith(source)) continue;
     const rest = path.slice(source.length);
-    if (!rest || (en === '/matches' && (rest.startsWith('?') || /^\/[1-9]\d*$/.test(rest))) ||
+    if (!rest || (rest.startsWith('?') && viewKeys.has(en)) ||
+      (en === '/matches' && /^\/[1-9]\d*$/.test(rest)) ||
       (en === '/seasons' && /^\/(?:spain-\d{4}|\d{4}-\d{2})$/.test(rest))) return destination + rest;
   }
   return null;
@@ -27,6 +36,19 @@ export function spanishPath(english: string) {
 
 export function englishPath(spanish: string) {
   return translatePath(spanish, 'en');
+}
+
+export function viewParameters(target: string) {
+  return viewKeys.get(englishPath(target) ?? target);
+}
+
+export function languageHref(target: string, search: Pick<URLSearchParams, 'get'>) {
+  const query = new URLSearchParams();
+  for (const key of viewParameters(target) ?? []) {
+    const value = search.get(key);
+    if (value) query.set(key, value);
+  }
+  return query.size ? target + '?' + query : target;
 }
 
 export function localeAlternates(english: string, lang: Locale) {
@@ -83,6 +105,11 @@ export function competitionEs(name: string | null) {
 const rounds = new Map(Object.entries({
   'group stage': 'Fase de grupos', 'league phase': 'Fase de liga', 'league a': 'Liga A',
   'first round': 'Primera ronda', 'second round': 'Segunda ronda', 'round of 32': 'Dieciseisavos de final',
+  'third round': 'Tercera ronda', 'fourth round': 'Cuarta ronda', 'fifth round': 'Quinta ronda',
+  'sixth round': 'Sexta ronda', 'round of 64': 'Treintaidosavos de final',
+  'round of 128': 'Ronda de 128', 'play-off': 'Repesca',
+  'knockout round': 'Eliminatoria', 'first knockout round': 'Primera eliminatoria',
+  'second knockout round': 'Segunda eliminatoria',
   'round of 16': 'Octavos de final', 'quarter-final': 'Cuartos de final', 'semi-final': 'Semifinal',
   'friendlies (m)': 'Amistoso', friendly: 'Amistoso', final: 'Final',
 }));

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
 import { track } from '../lib/engagement';
+import type { Locale } from '../lib/locale';
+
 async function png(svg: SVGSVGElement) {
   const markup = new XMLSerializer().serializeToString(svg);
   const src = URL.createObjectURL(new Blob([markup], {type:'image/svg+xml;charset=utf-8'}));
@@ -21,9 +23,11 @@ async function png(svg: SVGSVGElement) {
   }
 }
 
-export default function ShareChartDialog({filename, title, text, close, children}: {
+export default function ShareChartDialog({filename, title, text, close, children, locale='en'}: {
+  locale?: Locale;
   filename: string; title: string; text: string; close: () => void; children: React.ReactNode;
 }) {
+  const es = locale==='es';
   const dialog = useRef<HTMLDialogElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   useEffect(() => {
@@ -44,9 +48,9 @@ export default function ShareChartDialog({filename, title, text, close, children
     let active = true;
     if (svg.current) png(svg.current).then(blob => {
       if (active) setImage(new File([blob],filename,{type:'image/png'}));
-    }).catch(()=> { if (active) setMessage('Unable to render image. Reopen to retry.'); });
+    }).catch(()=> { if (active) setMessage(es?'No se ha podido generar la imagen. Vuelve a abrir la vista previa.':'Unable to render image. Reopen to retry.'); });
     return () => { active = false; };
-  },[filename]);
+  },[filename,es]);
 
   function save() {
     if (!image) return;
@@ -69,19 +73,19 @@ export default function ShareChartDialog({filename, title, text, close, children
       } else {
         await navigator.clipboard.write([new ClipboardItem({'image/png':image})]);
         track('copy_image');
-        setMessage('Image copied');
+        setMessage(es?'Imagen copiada':'Image copied');
       }
     } catch(error) {
       if (error instanceof Error && error.name === 'AbortError') return;
-      setMessage('Sharing unavailable. Use Save PNG.');
+      setMessage(es?'No se ha podido compartir. Usa «Guardar PNG».':'Sharing unavailable. Use Save PNG.');
     }
   }
 
-  return <dialog ref={dialog} onCancel={close} aria-label="Chart preview"
+  return <dialog ref={dialog} onCancel={close} aria-label={es?'Vista previa del gráfico':'Chart preview'}
     className="m-auto w-[min(94vw,75vh,640px)] rounded-2xl border border-white/15 bg-[#131c3d] p-3 text-white backdrop:bg-black/75">
     <header className="mb-3 flex items-center justify-between px-1">
-      <h2 className="font-semibold">Image preview</h2>
-      <button type="button" aria-label="Close preview" className="p-1" onClick={close}><X size={20}/></button>
+      <h2 className="font-semibold">{es?'Vista previa de la imagen':'Image preview'}</h2>
+      <button type="button" aria-label={es?'Cerrar vista previa':'Close preview'} className="p-1" onClick={close}><X size={20}/></button>
     </header>
     <svg ref={svg} width="720" height="720" viewBox="0 0 720 720"
       className="h-auto w-full" fontFamily="system-ui, sans-serif" fill="#fff" role="img" aria-label={title}>
@@ -92,11 +96,11 @@ export default function ShareChartDialog({filename, title, text, close, children
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={share} disabled={!image}
           className="flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold disabled:opacity-60">
-          <Share2 size={16}/>{image && navigator.canShare?.({files:[image]})?'Share':'Copy image'}
+          <Share2 size={16}/>{image && navigator.canShare?.({files:[image]})?(es?'Compartir':'Share'):(es?'Copiar imagen':'Copy image')}
         </button>
         <button type="button" onClick={save} disabled={!image}
           className="flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold disabled:opacity-60">
-          <Download size={16}/>Save PNG
+          <Download size={16}/>{es?'Guardar PNG':'Save PNG'}
         </button>
       </div>
     </div>

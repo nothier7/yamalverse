@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { competitionEs, dateEs, englishPath, localeAlternates, roundEs, spanishPath, teamEs } from './locale.ts';
+import { competitionEs, dateEs, englishPath, languageHref, localeAlternates, roundEs, spanishPath, teamEs } from './locale.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
 
 test('language links pair only translated pages and preserve specific records and archive pages', () => {
   for (const [en, es] of [
     ['/', '/es'], ['/honours', '/es/palmares'], ['/opponents', '/es/rivales'],
     ['/matches', '/es/partidos'], ['/matches?page=11', '/es/partidos?page=11'],
+    ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
     ['/matches/188', '/es/partidos/188'], ['/seasons', '/es/temporadas'],
     ['/seasons/spain-2025', '/es/temporadas/spain-2025'], ['/seasons/2024-25', '/es/temporadas/2024-25'],
   ]) {
@@ -23,6 +24,25 @@ test('language links pair only translated pages and preserve specific records an
     assert.equal(spanishPath(path), null);
   }
   assert.equal(englishPath('/es/partidos-no'), null);
+});
+
+test('language switch carries only the current page’s view, not tracking or unrelated settings', () => {
+  for (const [path, query] of [
+    ['/big-games', 'team=club&period=season%3A2024%2F25&q=Atl%C3%A9tico&round=finals&top=20&view=ranked&page=2'],
+    ['/yamal-vs-messi', 'mode=games&team=club&stat=goals&at=100'],
+    ['/matches', 'team=international&year=2025&q=Francia'],
+  ]) {
+    const spanish = spanishPath(path);
+    assert.ok(spanish);
+    const search = new URLSearchParams(query + '&utm_source=statcard&extra=drop');
+    assert.equal(languageHref(spanish, search), spanish + '?' + query);
+    assert.equal(languageHref(path, search), path + '?' + query);
+    assert.equal(englishPath(spanish + '?' + query), path + '?' + query);
+  }
+  assert.equal(languageHref('/es/yamal-vs-messi', new URLSearchParams('view=ranked&q=Francia')), '/es/yamal-vs-messi');
+  assert.equal(spanishPath('/big-games/other'), null);
+  assert.equal(roundEs('First knockout round'), 'Primera eliminatoria');
+  assert.equal(roundEs('ROUND OF 64'), 'Treintaidosavos de final');
 });
 
 test('Spanish labels normalize stored variants, not missing facts or unknown names', () => {

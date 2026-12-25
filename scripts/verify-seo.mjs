@@ -16,6 +16,7 @@ const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const localized = new Map([
   ['/', '/es'], ['/matches', '/es/partidos'], ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
+  ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
 ]);
 
 async function get(path, expectedStatus = 200) {
@@ -73,7 +74,7 @@ function checkPage(path, html) {
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
   } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
-  if (priorityPaths.includes(canonicalUrl.pathname)) {
+  if (priorityPaths.includes(canonicalUrl.pathname) || ['/es/grandes-partidos', '/es/yamal-vs-messi', '/yamal-vs-messi'].includes(canonicalUrl.pathname)) {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
     assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
     assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
@@ -99,6 +100,7 @@ const seasons = paths.filter(path => path.startsWith('/seasons/'));
 for (const path of details) localized.set(path, path.replace('/matches/', '/es/partidos/'));
 for (const path of seasons) localized.set(path, path.replace('/seasons/', '/es/temporadas/'));
 for (const path of localized.values()) assert.ok(paths.includes(path), 'missing translation: ' + path);
+for (const path of localized.keys()) assert.ok(paths.includes(path), 'missing original: ' + path);
 assert.ok(seasons.some(path => path.includes('spain-')) && seasons.some(path => path.startsWith('/seasons/20')));
 const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)]]);
 const archiveRows = [];
@@ -204,6 +206,15 @@ for (const path of paths) {
     assert.ok(/<tbody\b[^>]*>[\s\S]*?<td\b[^>]*>\d+<\/td>/i.test(body), `${path} server-rendered competition counts`);
     assert.ok(/All competitions/i.test(body), `${path} overall summary`);
   }
+  if (path === '/es') {
+    const links = attributes(body, 'a').map(link => link.href);
+    for (const target of ['/es/grandes-partidos', '/es/yamal-vs-messi']) assert.ok(links.includes(target), target);
+  }
+  if (path === '/es/grandes-partidos') {
+    assert.match(body, /<h1[^>]*>Lamine Yamal en grandes partidos<\/h1>/i);
+    assert.match(body, /href="\/es\/partidos\/\d+"/);
+    assert.match(body, /Valoración:\s*<\/span>\s*<span[^>]*>\d/);
+  }
   if (path === '/big-games') {
     assert.ok(/<h1[^>]*>Lamine Yamal vs big teams<\/h1>/i.test(body), 'Big Games heading');
     assert.ok(/href="\/matches\/\d+"/.test(body), 'Big Games server-rendered match links');
@@ -231,7 +242,39 @@ for (const lang of ['es', 'en']) {
 }
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
-const bigGamesFilter = '/big-games?top=20&view=ranked';
-checkPage(bigGamesFilter, await get(bigGamesFilter));
+async function filteredPage(path) {
+  const html = await get(path);
+  checkPage(path, html);
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+}
+
+for (const [en, es] of [
+  ['view=ranked&top=20&q=England', 'view=ranked&top=20&q=Inglaterra'],
+  ['view=knockout&round=semi-finals-onward', 'view=knockout&round=semi-finals-onward'],
+]) {
+  const matchIds = (body, prefix) => attributes(body, 'a').map(a => a.href)
+    .filter(href => href?.startsWith(prefix)).map(href => href.slice(prefix.length));
+  const english = matchIds(await filteredPage('/big-games?' + en), '/matches/');
+  assert.ok(english.length > 0, 'no matches for ' + en);
+  assert.deepEqual(matchIds(await filteredPage('/es/grandes-partidos?' + es), '/es/partidos/'), english, es);
+}
+
+for (const query of ['mode=age&at=6575&stat=assists', 'mode=games&team=club&at=100&stat=goals']) {
+  const tables = [];
+  for (const path of ['/yamal-vs-messi', '/es/yamal-vs-messi']) {
+    const body = await filteredPage(path + '?' + query);
+    const table = body.match(/<table\b[^>]*>([\s\S]*?)<\/table>/i)?.[1] ?? '';
+    const values = Array.from(table.matchAll(/<td\b[^>]*>([^<]+)<\/td>/gi), ([, value]) => {
+      if (value === '—') return null;
+      const number = Number(path.startsWith('/es') ? value.replaceAll('.', '').replace(',', '.') : value.replaceAll(',', ''));
+      assert.ok(Number.isFinite(number), path + ' stat: ' + value);
+      return number;
+    });
+    assert.equal(values.length, 16, path + ' comparison stats');
+    if (query.includes('mode=games')) assert.deepEqual(values.slice(0, 2), [100, 100]);
+    tables.push(values);
+  }
+  assert.deepEqual(tables[0], tables[1], query);
+}
 console.log('SEO verified:', paths.length, 'sitemap URLs,', titles.length, 'page metadata checks,',
   archiveRows.length, 'unique paginated match links,', seasons.length, 'season pages, robots and filter canonicals.');

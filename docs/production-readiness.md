@@ -58,6 +58,12 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - Match pages link to a public 1200 × 630 preview in each language. Check both `/matches/253` and `/es/partidos/253` with a crawler user agent. Inspect their returned PNGs and an unrated appearance. Page links and image URLs are distinct; social platforms may cache existing previews. The three downloadable formats load on demand. Test save, image copy and the native share sheet on a supporting phone.
 - The Spanish launch includes the home, opponents, honours, match archive, season archive and their individual matches/seasons. Keep English-only destinations marked. The SEO verifier checks both directions of each translation pair, including pagination, and decodes both preview headers.
 
+### Grandes partidos and Yamal vs Messi
+
+- Check `/es/grandes-partidos` with a translated search such as “Inglaterra” and a knockout round. On `/es/yamal-vs-messi`, check both age and appearance cutoffs. Switch languages after changing the slider, then copy the link and download the chart. Filters and numbers must survive the switch; number formatting, match links and labels should follow the destination language. The SEO verifier compares the server-rendered match IDs and comparison totals in both languages.
+- [Advanced 007](../scripts/backfills/advanced-007.json) and [008](../scripts/backfills/advanced-008.json) filled 21 blank fields across seven matches, including Spain against Croatia and Georgia at Euro 2024. After public readback, 52 of 208 matches have at least one advanced field and 201 have a rating. The six outstanding Spain ratings and one N/A above are unchanged.
+- #148 reports six duels won without an attempt count. Keep the denominator unknown. Keep the existing minutes and passing data on #219, final grade on #224 and dribbles on #186 pending reconciliation with the primary reports. Ground duels on #219, #224 and #266 are not all duels. No changes to Opta assists.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

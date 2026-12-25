@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildBigGameCard } from './bigGameCard.ts';
+import { buildBigGameCard, cardDecimal } from './bigGameCard.ts';
 import { readBigGameRound, summarizeBigGameRatings, type BigGameMatch } from './bigGames.ts';
 import { summarizeTeamMatches } from './teamStats.ts';
 
@@ -46,6 +46,21 @@ test('a multi-club search keeps the query, and only ranked rounds mention the cu
   assert.equal(card?.criteria, 'Quarter-finals onward');
   assert.equal(buildBigGameCard({ ...filters, view: 'ranked', cutoff: 20 })?.criteria,
     'Quarter-finals onward vs top 20 opponents');
+});
+
+test('Spanish cards translate the criteria and opponent without changing the crest or numbers', () => {
+  const filters = selection([{ ...game, team: 'Spain', type: 'International', opponent: 'France', rating: 8.2 }]);
+  filters.active = { kind: 'year', value: 2025 };
+  filters.round = readBigGameRound('semi-finals-onward');
+  filters.view = 'ranked';
+  const card = buildBigGameCard(filters, 'es');
+  assert.deepEqual(card, {
+    ...buildBigGameCard(filters),
+    context: 'España · 2025', criteria: 'Desde semifinales ante rivales del top 10', opponent: 'vs. Francia',
+  });
+  assert.equal(cardDecimal(card.average, 'es'), '8,20');
+  assert.equal(cardDecimal(0, 'es'), '0,00');
+  assert.equal(cardDecimal(null, 'es'), undefined);
 });
 
 test('empty selections have no card and unknown stats are not zeros', () => {

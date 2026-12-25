@@ -82,6 +82,24 @@ test('opponent and cutoff apply together; a live link reopens the same full reco
     'https://www.yamalverse.com/big-games?utm_source=statcard&utm_medium=share');
 });
 
+test('Spanish and English opponent searches select the same games and keep filters on a Spanish shared URL', () => {
+  const entries = classifyBigGames([
+    club(1, { opponent: 'FC Bayern München' }), spain(2), spain(3, { opponent: 'England', round: 'Final' }),
+  ], rankingSnapshots);
+  const search = (q: string) => getBigGameSelection(entries, new URLSearchParams({ q, top: '15' }));
+  assert.deepEqual(search('Bayern de Munich').qualifying.map(({ match }) => match.id), [1]);
+  assert.deepEqual(search('Francia').qualifying.map(({ match }) => match.id), [2]);
+  assert.deepEqual(search('Inglaterra').qualifying.map(({ match }) => match.id), [3]);
+  assert.deepEqual(search('Inglaterra').qualifying, search('England').qualifying);
+  const { filters } = getBigGameSelection(entries,
+    new URLSearchParams('team=international&period=year:2026&q=Inglaterra&round=finals&top=15&view=ranked&page=2'));
+  const link = new URL(bigGameRecordUrl(filters, 'es'));
+  assert.equal(link.pathname, '/es/grandes-partidos');
+  assert.equal(link.searchParams.get('utm_source'), 'statcard');
+  assert.equal(link.searchParams.has('page'), false);
+  assert.deepEqual(getBigGameSelection(entries, link.searchParams).filters, filters);
+});
+
 test('Spain ranks preserve ties and never use future releases or stale editions across gaps', () => {
   assert.equal(rankForMatch(spain(1, { date: '2024-06-20', opponent: 'Colombia' }), rankingSnapshots)?.rank, 12);
   assert.equal(rankForMatch(spain(2, { date: '2024-06-21', opponent: 'Colombia' }), rankingSnapshots)?.rank, 12);

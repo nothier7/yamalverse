@@ -1,19 +1,14 @@
 import { useId } from 'react';
-import { ageLabel, birthday, type Metric, type Race, type Score, type Track } from '../lib/careerRace';
+import type { Locale } from '../lib/locale';
+import { names, cutoff } from '../lib/careerRaceLabels';
+import { birthday, type Metric, type Race, type Score, type Track } from '../lib/careerRace';
 
 export const colors = { yamal: '#ffda73', messi: '#71d6ff' };
-export const names = { ga:'Goals + assists', goals:'Goals', assists:'Assists' };
-export const teams = { all:'Club & country', club:'Barcelona', international:'National teams' };
 export const players = ['yamal','messi'] as const;
 
-export function cutoff(race:Race, at:number) {
-  if (race.mode==='age') return 'Age '+ageLabel(at);
-  return at===1 ? 'First appearance' : 'First '+at+' games';
-}
+export type ChartProps = { race: Race; score: Score; stat: Metric; locale: Locale };
 
-export type ChartProps = { race: Race; score: Score; stat: Metric };
-
-export default function Timeline({race,score,stat,onChange}:ChartProps & {onChange?:(at:number)=>void}) {
+export default function Timeline({race,score,stat,locale,onChange}:ChartProps & {onChange?:(at:number)=>void}) {
   const id=useId();
   const {min,max,mode}=race;
   const left=43, right=555, top=15, bottom=244;
@@ -22,7 +17,7 @@ export default function Timeline({race,score,stat,onChange}:ChartProps & {onChan
   const x=(at:number)=>Number((left+(right-left)*(at-min)/Math.max(1,max-min)).toFixed(1));
   const y=(n:number)=>Number((bottom-(bottom-top)*n/(step*4)).toFixed(1));
   const cursor=x(score.at);
-  const years=Array.from({length:12},(_,i)=>({at:birthday(i+15),label:String(i+15)+'y'}));
+  const years=Array.from({length:12},(_,i)=>({at:birthday(i+15),label:String(i+15)+(locale==='es'?' a':'y')}));
   const interval=[1,2,5,10,20,25,40,50,75,100].find(s=>s*5>=max)??100;
   const games=Array.from({length:Math.floor(max/interval)+1},(_,i)=>({at:i*interval||1,label:''}));
   const ticks=mode==='age'?years.filter(t=>t.at<=max):games.filter((t,i)=>!i||t.at!==games[i-1].at);
@@ -46,7 +41,8 @@ export default function Timeline({race,score,stat,onChange}:ChartProps & {onChan
     const position=((event.clientX-rect.left)*576/rect.width-left)/(right-left);
     onChange(Math.round(min+Math.min(1,Math.max(0,position))*(max-min)));
   }
-  const label=names[stat]+' at '+cutoff(race,score.at)+': Yamal '+(score.yamal[stat]??'unavailable')+', Messi '+(score.messi[stat]??'unavailable');
+  const missing = locale==='es' ? 'sin datos' : 'unavailable';
+  const label=names[locale][stat]+' · '+cutoff(mode,score.at,locale)+': Yamal '+(score.yamal[stat]??missing)+', Messi '+(score.messi[stat]??missing);
   return <svg role="img" aria-label={label} viewBox="0 0 576 284" width="100%" height={onChange?undefined:'100%'}
     style={onChange?{height:'auto',aspectRatio:'576 / 284',cursor:'crosshair',touchAction:'pan-y'}:undefined}
     onPointerDown={event=>{ if(onChange){ event.currentTarget.setPointerCapture(event.pointerId); move(event); } }}

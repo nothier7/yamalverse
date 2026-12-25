@@ -1,0 +1,41 @@
+[
+  {
+    "id": 186,
+    "date": "2024-06-15",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Euro",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/football/match/croatia-spain/YTbspUb#id:11873907",
+    "quotedBy": [
+      {
+        "name": "Get Spanish Football News",
+        "url": "https://getfootballnewsspain.com/stats-lamine-yamal-vs-gvardiol-as-barca-starlet-gives-man-city-stopper-messi-flashbacks/"
+      }
+    ],
+    "stats": {
+      "key_passes": 3,
+      "big_chances_created": 2,
+      "duels_won": 5,
+      "duels_attempted": 11
+    }
+  },
+  {
+    "id": 189,
+    "date": "2024-06-30",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/football/match/georgia-spain/YTbsnVb#id:11874031",
+    "quotedBy": [
+      {
+        "name": "FCBarca.com",
+        "url": "https://www.fcbarca.com/119122-swietne-statystyki-lamine-yamala-na-euro.html"
+      }
+    ],
+    "stats": {
+      "key_passes": 6
+    }
+  }
+]

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { cutoff, rate, raceDate, raceMatch, raceOpponent } from './careerRaceLabels.ts';
+import { languageHref } from './locale.ts';
 import { messiArchive } from './messiArchive.ts';
 import { ageLabel, ageDays, birthday, buildRace, compareAt, per90, readSelection, selectionQuery, type Game } from './careerRace.ts';
 
@@ -74,4 +76,33 @@ test('shared selection round-trips, invalid filters revert to the default',()=>{
   assert.deepEqual(readSelection(selectionQuery(choice)),choice);
   assert.deepEqual(readSelection(new URLSearchParams('team=no&mode=bad&at=-1&stat=invalid')),
     {mode:'age',at:null,team:'all',stat:'ga'});
+});
+
+test('Spanish age and match labels distinguish birthdays, singulars and missing rates',()=>{
+  assert.equal(cutoff('age',birthday(18),'es'),'18 años');
+  assert.equal(cutoff('age',birthday(18)+1,'es'),'18 años y 1 día');
+  assert.equal(cutoff('age',birthday(19)+142,'es'),'19 años y 142 días');
+  assert.equal(cutoff('games',1,'es'),'Primer partido');
+  assert.equal(cutoff('games',100,'es'),'Primeros 100 partidos');
+  assert.equal(cutoff('games',1,'en'),'First appearance');
+  assert.equal(rate(per90(1,75),'es'),'1,20');
+  assert.equal(rate(per90(null,75),'es'),'—');
+  assert.equal(rate(per90(1,75),'en'),'1.20');
+});
+
+test('Spanish milestones use the same archive and link to the Spanish match log',()=>{
+  const debut=compareAt(buildRace(yamal,messiArchive,'games','international'),1);
+  assert.equal(raceOpponent(debut.messi.last?.opponent??null,'es'),'Hungría');
+  assert.equal(raceDate(debut.yamal.last!.date,'es'),'8 de septiembre de 2023');
+  assert.equal(raceMatch(42,'es'),'/es/partidos/42');
+  assert.equal(raceMatch(42,'en'),'/matches/42');
+});
+
+test('switching comparison language keeps the exact cutoff, scope and metric',()=>{
+  for (const query of ['mode=games&team=international&stat=assists&at=1','mode=age&team=club&stat=goals&at=6500']) {
+    const choice=readSelection(new URLSearchParams(query));
+    const link=languageHref('/es/yamal-vs-messi',selectionQuery(choice));
+    assert.equal(link,'/es/yamal-vs-messi?'+query);
+    assert.deepEqual(readSelection(new URLSearchParams(link.split('?')[1])),choice);
+  }
 });

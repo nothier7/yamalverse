@@ -54,6 +54,8 @@ export default async function HomeEs() {
         <Link className={link} href="/es/temporadas">Temporadas →</Link>
         <Link className={link} href="/es/rivales">Rivales →</Link>
         <Link className={link} href="/es/palmares">Palmarés →</Link>
+        <Link className={link} href="/es/grandes-partidos">Grandes partidos →</Link>
+        <Link className={link} href="/es/yamal-vs-messi">Yamal vs. Messi →</Link>
       </nav>
 
       <div className="mt-3 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
