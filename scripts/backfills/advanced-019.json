@@ -1,0 +1,208 @@
+[
+  {
+    "id": 131,
+    "date": "2023-08-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "4-3",
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:11368592",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-NG/match/temporada-2023-2024-laliga-easports-villarreal-cf-fc-barcelona-3"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 152,
+    "date": "2023-12-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "1-0",
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:11369412",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2023-2024-laliga-easports-fc-barcelona-atletico-de-madrid-15"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 162,
+    "date": "2024-01-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "3-5",
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:11369478",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2023-2024-laliga-easports-fc-barcelona-villarreal-cf-22"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 4
+    }
+  },
+  {
+    "id": 171,
+    "date": "2024-03-17",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-0",
+    "source": "https://www.sofascore.com/football/match/atletico-madrid-barcelona/rgbsLgb#id:11368701",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2023-2024-laliga-easports-atletico-de-madrid-fc-barcelona-29"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask/yamal-fouled-vs-atletico?l=laliga"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 0
+    }
+  },
+  {
+    "id": 178,
+    "date": "2024-04-21",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "2-3",
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:11368670",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2023-2024-laliga-easports-real-madrid-fc-barcelona-32"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 184,
+    "date": "2024-05-26",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "2-1",
+    "source": "https://www.sofascore.com/football/match/sevilla-barcelona/rgbsIgb#id:11368617",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2023-2024-laliga-easports-sevilla-fc-fc-barcelona-38"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 207,
+    "date": "2024-10-20",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "5-1",
+    "source": "https://www.sofascore.com/football/match/sevilla-barcelona/rgbsIgb#id:12437839",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-sevilla-fc-10"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 209,
+    "date": "2024-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "4-0",
+    "source": "https://www.sofascore.com/football/match/real-madrid-barcelona/rgbsEgb#id:12437616",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2024-2025-laliga-ea-sports-real-madrid-fc-barcelona-11"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask/yamal-fouled-vs-real-madrid"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 0
+    }
+  },
+  {
+    "id": 226,
+    "date": "2025-02-09",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "4-1",
+    "source": "https://www.sofascore.com/football/match/sevilla-barcelona/rgbsIgb#id:12437781",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2024-2025-laliga-ea-sports-sevilla-fc-fc-barcelona-23"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 2
+    }
+  },
+  {
+    "id": 251,
+    "date": "2025-05-18",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-3",
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:12437489",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-US/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-villarreal-cf-37"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  },
+  {
+    "id": 277,
+    "date": "2025-12-21",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-0",
+    "source": "https://www.sofascore.com/football/match/villarreal-barcelona/rgbsugb#id:14083190",
+    "quotedBy": [
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2025-2026-laliga-ea-sports-villarreal-cf-fc-barcelona-17"
+      }
+    ],
+    "stats": {
+      "fouls_drawn": 1
+    }
+  }
+]

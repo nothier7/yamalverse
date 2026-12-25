@@ -1,0 +1,570 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 19,
+      "passes_attempted": 24,
+      "pass_completion_pct": 79.17
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/638524504"
+    ]
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 39,
+      "passes_attempted": 43,
+      "pass_completion_pct": 90.7
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/638524504"
+    ]
+  },
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 33,
+      "passes_attempted": 36,
+      "pass_completion_pct": 91.67
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/638524504"
+    ]
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 23,
+      "passes_attempted": 25,
+      "pass_completion_pct": 92
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/638524504"
+    ]
+  },
+  {
+    "id": 158,
+    "date": "2024-01-11",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 30,
+      "passes_attempted": 34,
+      "pass_completion_pct": 88.24
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/719152365",
+      "https://rwe-portal.de/spiel/spanien-super-cup/2023-2024/semi-finals/barcelona-osasuna/"
+    ]
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 8,
+      "passes_attempted": 9,
+      "pass_completion_pct": 88.89
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/719152365",
+      "https://rwe-portal.de/spiel/spanien-super-cup/2023-2024/final/real-madrid-barcelona/"
+    ]
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 23,
+      "passes_attempted": 30,
+      "pass_completion_pct": 76.67
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/825059754",
+      "https://rwe-portal.de/spiel/spanien-copa-del-rey/2023-2024/quarter-finals/athletic-club-barcelona/"
+    ]
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 6,
+      "passes_attempted": 6,
+      "pass_completion_pct": 100
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/891365046"
+    ]
+  },
+  {
+    "id": 173,
+    "date": "2024-03-26",
+    "team": "Spain",
+    "opponent": "Brazil",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 25,
+      "passes_attempted": 29,
+      "pass_completion_pct": 86.21
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/891365046"
+    ]
+  },
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0
+    },
+    "after": {
+      "passes_completed": 19,
+      "passes_attempted": 22,
+      "pass_completion_pct": 86.36
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/891365046",
+      "https://www.enpelotas.com/en/soccer/matches/spain-vs-northern-ireland-n-311614"
+    ]
+  },
+  {
+    "id": 197,
+    "date": "2024-09-05",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "UEFA Nations League",
+    "score": "0-0",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 33,
+      "passes_attempted": 39,
+      "pass_completion_pct": 84.62,
+      "touches": 73
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/950023189"
+    ]
+  },
+  {
+    "id": 198,
+    "date": "2024-09-08",
+    "team": "Spain",
+    "opponent": "Switzerland",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 9,
+      "passes_attempted": 12,
+      "pass_completion_pct": 75,
+      "touches": 29
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/950023189",
+      "https://www.enpelotas.com/futbol/partidos/switzerland-vs-spain-n-810476"
+    ]
+  },
+  {
+    "id": 206,
+    "date": "2024-10-12",
+    "team": "Spain",
+    "opponent": "Denmark",
+    "competition": "UEFA Nations League",
+    "score": "1-0",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 37,
+      "passes_attempted": 44,
+      "pass_completion_pct": 84.09,
+      "touches": 69
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/950023189"
+    ]
+  },
+  {
+    "id": 217,
+    "date": "2025-01-08",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 10,
+      "passes_attempted": 18,
+      "pass_completion_pct": 55.56,
+      "touches": 37
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/1377600880",
+      "https://rwe-portal.de/spiel/spanien-super-cup/2024-2025/semi-finals/athletic-club-barcelona/"
+    ]
+  },
+  {
+    "id": 218,
+    "date": "2025-01-12",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "5-2",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 21,
+      "passes_attempted": 23,
+      "pass_completion_pct": 91.3,
+      "touches": 42
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/1377600880",
+      "https://rwe-portal.de/spiel/spanien-super-cup/2024-2025/final/real-madrid-barcelona/"
+    ]
+  },
+  {
+    "id": 219,
+    "date": "2025-01-15",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "Copa del Rey",
+    "score": "5-1",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 19,
+      "passes_attempted": 23,
+      "pass_completion_pct": 82.61,
+      "touches": 46
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/1682978008",
+      "https://semprebarca.com/3-key-passes-2-g-a-barcelona-golden-boy-was-unplayable-against-real-betis/"
+    ]
+  },
+  {
+    "id": 225,
+    "date": "2025-02-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "Copa del Rey",
+    "score": "5-0",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 50,
+      "passes_attempted": 60,
+      "pass_completion_pct": 83.33,
+      "touches": 76
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/1682978008",
+      "https://rwe-portal.de/spiel/spanien-copa-del-rey/2024-2025/quarter-finals/valencia-barcelona/"
+    ]
+  },
+  {
+    "id": 229,
+    "date": "2025-02-25",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "4-4",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 31,
+      "passes_attempted": 44,
+      "pass_completion_pct": 70.45,
+      "touches": 76
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/1682978008",
+      "https://www.enpelotas.com/en/soccer/matches/barcelona-vs-atletico-de-madrid-n-458744"
+    ]
+  },
+  {
+    "id": 234,
+    "date": "2025-03-20",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 19,
+      "passes_attempted": 28,
+      "pass_completion_pct": 67.86,
+      "touches": 38
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/950023189"
+    ]
+  },
+  {
+    "id": 235,
+    "date": "2025-03-23",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "3-3",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 35,
+      "passes_attempted": 45,
+      "pass_completion_pct": 77.78,
+      "touches": 74
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/950023189",
+      "https://www.enpelotas.com/en/soccer/matches/spain-vs-netherlands-n-810621"
+    ]
+  },
+  {
+    "id": 238,
+    "date": "2025-04-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "1-0",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 26,
+      "passes_attempted": 35,
+      "pass_completion_pct": 74.29,
+      "touches": 55
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/1682978008",
+      "https://www.sport5.co.il/articles.aspx?FolderID=4454&docID=502072",
+      "https://www.enpelotas.com/en/soccer/matches/atletico-de-madrid-vs-barcelona-n-458747"
+    ],
+    "note": "Use Sofascore (via Sport 5) for touches, 55 rather than Stats Room’s 57. The passing line is independently corroborated by EnPelotas."
+  },
+  {
+    "id": 245,
+    "date": "2025-04-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-2",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 37,
+      "passes_attempted": 43,
+      "pass_completion_pct": 86.05,
+      "touches": 71
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/1682978008",
+      "https://rwe-portal.de/spiel/spanien-copa-del-rey/2024-2025/final/barcelona-real-madrid/"
+    ]
+  },
+  {
+    "id": 253,
+    "date": "2025-06-05",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Nations League",
+    "score": "5-4",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 24,
+      "passes_attempted": 29,
+      "pass_completion_pct": 82.76,
+      "touches": 50
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/950023189"
+    ]
+  },
+  {
+    "id": 254,
+    "date": "2025-06-08",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "before": {
+      "passes_completed": 0,
+      "passes_attempted": 0,
+      "pass_completion_pct": 0,
+      "touches": 0
+    },
+    "after": {
+      "passes_completed": 44,
+      "passes_attempted": 50,
+      "pass_completion_pct": 88,
+      "touches": 81
+    },
+    "sources": [
+      "https://statsroom.com/player/lamine-yamal-37656179/950023189",
+      "https://statedge.pl/en/mecze/92033",
+      "https://www.uefa.com/newsfiles/UNL/2025/2044949_TPD.pdf"
+    ],
+    "note": "Use the Stats Room and StatEdge passing line (44/50), not UEFA’s alternative 44/51."
+  },
+  {
+    "id": 276,
+    "date": "2025-12-16",
+    "team": "Barcelona",
+    "opponent": "Guadalajara",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "before": {
+      "round": "Round of 16"
+    },
+    "after": {
+      "round": "Round of 32"
+    },
+    "sources": [
+      "https://www.fcbarcelona.com/en/matches/132859/deportivo-guadalajara-fc-barcelona-copa-del-rey-2025-2026",
+      "https://www.fcbarcelona.com/en/news/4420691/guadalajara-0-2-barca-through-to-the-last-16/amp"
+    ]
+  }
+]

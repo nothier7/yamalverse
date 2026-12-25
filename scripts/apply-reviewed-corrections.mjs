@@ -1,6 +1,9 @@
-// Replay this reviewed batch only. Preflight every row before writing any changes.
+// Preflight every reviewed fixture before writing any changes.
 import assert from 'node:assert/strict';
-import updates from './backfills/reviewed-corrections-001.json' with { type: 'json' };
+import original from './backfills/reviewed-corrections-001.json' with { type: 'json' };
+import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
+
+const updates = [...original, ...recovered];
 
 const flags = process.argv.slice(2);
 assert.ok(!flags.length || (flags.length === 1 && flags[0] === '--write'), 'Use --write or omit for dry run');

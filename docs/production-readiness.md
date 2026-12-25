@@ -100,7 +100,8 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 ### Match integrity and publication
 
 - [Advanced 018](../scripts/backfills/advanced-018.json) added 14 stats across seven games, including five UEFA reports, Atlético (#238) and Dortmund (#242). Readback: 80/208 matches with advanced data; 201 rated. Count explicit zeroes only; missing evidence is not zero.
-- Run `npm run audit:archive` after changes. Errors block the audit. Review flags are leads: the same 24 games have zero touches and pass attempts, 37 games have shots and zero xG and 10 have assists and zero xA. These sets overlap.
+- [Advanced 019](../scripts/backfills/advanced-019.json) added fouls drawn in 11 La Liga matches, including two confirmed zeros. Totals: 91/208 with advanced stats; 201 rated.
+- [Review of 41 flagged games](zero-review-2026-12-25.md): [corrections 002](../scripts/backfills/reviewed-corrections-002.json) recovered 24 passing lines and 14 touch counts and fixed Guadalajara's cup round. Public readback of both batches confirmed 109 field changes across 36 fixtures. Run `npm run audit:archive` after changes. Errors block the audit. The remaining 57 review flags overlap: 10 games have zero touches, 37 have shots and zero xG and 10 have assists and zero xA.
 - Run the match importer without `--write` first. Check `archiveChecked: true` and inspect the review codes. An offline dry run cannot detect copied lines. Fix incorrect values; only if the source confirms a flagged anomaly, provide a dated explanation per code, e.g. `"integrityReview":{"zero-xg":{"date":"YYYY-MM-DD","reason":"Provider rounds the single attempt to zero."}}`. The importer rechecks history before writing; notes cannot override math or matchweek errors. Keep the output with the source evidence.
 
 ## Search and funding experiment
