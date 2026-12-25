@@ -9,26 +9,42 @@ assert.ok(flags.every(flag => ['--write', '--supplemental'].includes(flag)) && n
   'Use --supplemental for additional stats; omit --write for a dry run');
 const write = flags.includes('--write');
 const supplement = flags.includes('--supplemental');
-const updates = supplement ? await bigChances() : [...original, ...recovered, ...touches];
+const updates = supplement ? await supplementalStats() : [...original, ...recovered, ...touches];
 const readKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const writeKey = write && process.env.SUPABASE_SERVICE_ROLE_KEY;
 assert.ok(readKey && (!write || writeKey), 'Missing Supabase configuration');
 const url = new URL('/rest/v1/yamal_matches', process.env.NEXT_PUBLIC_SUPABASE_URL);
 assert.ok(url.protocol === 'https:' && url.hostname.endsWith('.supabase.co'), 'Unexpected project URL');
 
-const allowed = new Set(supplement ? ['big_chances_created'] : ['round', 'location', 'minutes', 'passes_completed', 'passes_attempted',
+const allowed = new Set(supplement ? ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn']
+  : ['round', 'location', 'minutes', 'passes_completed', 'passes_attempted',
   'pass_completion_pct', 'touches', 'shots_total', 'shots_on_target', 'take_ons_successful', 'take_ons_attempted']);
 const matches = (row, values) => Object.entries(values).every(([key, value]) => row[key] === value);
 
-async function bigChances() {
-  const { default: records } = await import('./backfills/supplemental-001.json', { with: { type: 'json' } });
-  return records.map(({ id, date, team, opponent, competition, score, stats, sources }) => {
-    assert.deepEqual(Object.keys(stats), ['big_chances_created']);
-    assert.ok(Number.isSafeInteger(stats.big_chances_created) && stats.big_chances_created >= 0);
+async function supplementalStats() {
+  const { default: chances } = await import('./backfills/supplemental-001.json', { with: { type: 'json' } });
+  const { default: additional } = await import('./backfills/supplemental-002.json', { with: { type: 'json' } });
+  return [...chances, ...additional].map(({ id, date, team, opponent, competition, score, stats, sources, check = {} }) => {
+    const fields = Object.keys(stats);
     const providers = new Set(sources.map(({ url }) => new URL(url).origin));
-    assert.ok(providers.has('https://footholics.com') && providers.has('https://www.statmuse.com'),
-      'Both reports required for #' + id);
-    return { id, date, team, opponent, competition, score, sources, before: { big_chances_created: null }, after: stats };
+    const league = competition === 'La Liga';
+    assert.ok(league || (competition === 'Champions Lg' && fields.length === 1 && fields[0] === 'big_chances_created'));
+    const duel = 'duels_attempted' in stats;
+    const tube = providers.has('https://thefootballtube.com');
+    const partner = tube ? 'https://thefootballtube.com' : 'https://www.statmuse.com';
+    const partnerFields = tube ? ['duels_won', 'duels_attempted', 'fouls_drawn']
+      : ['big_chances_created', 'key_passes', 'fouls_drawn'];
+    assert.ok(fields.every(field => partnerFields.includes(field)), 'Unexpected source for #' + id);
+    assert.ok(sources.length === 2 && providers.has(league ? 'https://footholics.com' : 'https://www.fotmob.com')
+      && providers.has(partner), 'Both reports required for #' + id);
+    assert.ok(Object.values(stats).every(value => Number.isSafeInteger(value) && value >= 0));
+    assert.deepEqual(Object.keys(check), duel && !('duels_won' in stats) ? ['duels_won'] : []);
+    if (duel) {
+      const won = stats.duels_won ?? check.duels_won;
+      assert.ok(Number.isSafeInteger(won) && won >= 0 && won <= stats.duels_attempted, 'Invalid duel pair: #' + id);
+    } else assert.ok(!('duels_won' in stats));
+    const before = Object.fromEntries(fields.map(key => [key, null]));
+    return { id, date, team, opponent, competition, score, sources, check, before, after: stats };
   });
 }
 
@@ -70,7 +86,8 @@ for (const {id, team, date, opponent, competition, score, before, after, check =
   const filter = Object.fromEntries(Object.entries({...fixture,...before}).map(([k,v])=>[k, v === null ? 'is.null' : 'eq.'+v]));
   pending.push({id, filter, after});
 }
-console.log(write ? 'Saving verified corrections:' : 'Dry run:', pending.map(p=>p.id));
+console.log(write ? 'Saving verified corrections:' : 'Dry run:', [...new Set(pending.map(p => p.id))]);
+if (supplement) console.log('Pending fields:', pending.reduce((n, item) => n + Object.keys(item.after).length, 0));
 if (write) {
   for (const {id,filter,after} of pending) {
     const result = await request(filter, after);

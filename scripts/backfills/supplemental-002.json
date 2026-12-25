@@ -1,0 +1,1402 @@
+[
+  {
+    "id": 131,
+    "date": "2023-08-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "4-3",
+    "stats": {
+      "duels_won": 6,
+      "duels_attempted": 10
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2023-24"
+      }
+    ]
+  },
+  {
+    "id": 139,
+    "date": "2023-09-29",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "key_passes": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2023-09-29"
+      }
+    ]
+  },
+  {
+    "id": 139,
+    "date": "2023-09-29",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "duels_won": 4,
+      "duels_attempted": 7
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2023-24"
+      }
+    ]
+  },
+  {
+    "id": 144,
+    "date": "2023-10-28",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+fouls+drawn+on+2023-10-28"
+      }
+    ]
+  },
+  {
+    "id": 144,
+    "date": "2023-10-28",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "check": {
+      "duels_won": 1
+    },
+    "stats": {
+      "duels_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2023-24"
+      }
+    ]
+  },
+  {
+    "id": 145,
+    "date": "2023-11-04",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+BCC+vs+Real+Sociedad+on+November+4+2023"
+      }
+    ]
+  },
+  {
+    "id": 152,
+    "date": "2023-12-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2023-12-03"
+      }
+    ]
+  },
+  {
+    "id": 152,
+    "date": "2023-12-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "duels_won": 3,
+      "duels_attempted": 4
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2023-24"
+      }
+    ]
+  },
+  {
+    "id": 162,
+    "date": "2024-01-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "3-5",
+    "stats": {
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-01-27"
+      }
+    ]
+  },
+  {
+    "id": 171,
+    "date": "2024-03-17",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-0",
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-03-17"
+      }
+    ]
+  },
+  {
+    "id": 171,
+    "date": "2024-03-17",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-0",
+    "stats": {
+      "duels_won": 1,
+      "duels_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2023-24"
+      }
+    ]
+  },
+  {
+    "id": 178,
+    "date": "2024-04-21",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "2-3",
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-04-21"
+      }
+    ]
+  },
+  {
+    "id": 178,
+    "date": "2024-04-21",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "2-3",
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 13
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2023-24"
+      }
+    ]
+  },
+  {
+    "id": 184,
+    "date": "2024-05-26",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "key_passes": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-05-26"
+      }
+    ]
+  },
+  {
+    "id": 184,
+    "date": "2024-05-26",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 8
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2023%2F2024&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2023-24"
+      }
+    ]
+  },
+  {
+    "id": 194,
+    "date": "2024-08-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-08-24"
+      }
+    ]
+  },
+  {
+    "id": 194,
+    "date": "2024-08-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "duels_won": 8,
+      "duels_attempted": 16
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 199,
+    "date": "2024-09-15",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "4-1",
+    "stats": {
+      "duels_won": 10,
+      "duels_attempted": 16
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 201,
+    "date": "2024-09-22",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "5-1",
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 10,
+      "fouls_drawn": 4
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 207,
+    "date": "2024-10-20",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "5-1",
+    "stats": {
+      "duels_won": 7,
+      "duels_attempted": 12
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 208,
+    "date": "2024-10-23",
+    "team": "Barcelona",
+    "opponent": "Bayern Munich",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/matches/barcelona-vs-bayern-munchen/2tf6hw?player=1467236#4621509"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+October+23+2024"
+      }
+    ]
+  },
+  {
+    "id": 209,
+    "date": "2024-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "4-0",
+    "stats": {
+      "key_passes": 3
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-10-26"
+      }
+    ]
+  },
+  {
+    "id": 209,
+    "date": "2024-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "4-0",
+    "stats": {
+      "duels_won": 3,
+      "duels_attempted": 8
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 214,
+    "date": "2024-12-07",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "2-2",
+    "stats": {
+      "duels_won": 11,
+      "duels_attempted": 17
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 224,
+    "date": "2025-02-02",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "duels_won": 15,
+      "duels_attempted": 23
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 226,
+    "date": "2025-02-09",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "4-1",
+    "stats": {
+      "key_passes": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2025-02-09"
+      }
+    ]
+  },
+  {
+    "id": 226,
+    "date": "2025-02-09",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "4-1",
+    "stats": {
+      "duels_won": 6,
+      "duels_attempted": 10
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 232,
+    "date": "2025-03-11",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/matches/barcelona-vs-benfica/2sv14h?player=1467236#4737563"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+March+11+2025"
+      }
+    ]
+  },
+  {
+    "id": 233,
+    "date": "2025-03-16",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "4-2",
+    "stats": {
+      "duels_won": 11,
+      "duels_attempted": 21
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 249,
+    "date": "2025-05-11",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "4-3",
+    "stats": {
+      "duels_won": 6,
+      "duels_attempted": 11,
+      "fouls_drawn": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 250,
+    "date": "2025-05-15",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "stats": {
+      "duels_won": 13,
+      "duels_attempted": 24
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 251,
+    "date": "2025-05-18",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-3",
+    "stats": {
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2025-05-18"
+      }
+    ]
+  },
+  {
+    "id": 251,
+    "date": "2025-05-18",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-3",
+    "stats": {
+      "duels_won": 8,
+      "duels_attempted": 18
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2024%2F2025&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2024-25"
+      }
+    ]
+  },
+  {
+    "id": 255,
+    "date": "2025-08-16",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "3-0",
+    "stats": {
+      "duels_won": 9,
+      "duels_attempted": 16
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/matches/barcelona-vs-olympiacos/2gteoq?player=1467236#4947148"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+October+21+2025"
+      }
+    ]
+  },
+  {
+    "id": 264,
+    "date": "2025-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "stats": {
+      "fouls_drawn": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 271,
+    "date": "2025-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+fouls+drawn+on+2025-12-02"
+      }
+    ]
+  },
+  {
+    "id": 274,
+    "date": "2025-12-09",
+    "team": "Barcelona",
+    "opponent": "Frankfurt",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/matches/barcelona-vs-eintracht-frankfurt/2ta1eo?player=1467236#4947146"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+December+9+2025"
+      }
+    ]
+  },
+  {
+    "id": 277,
+    "date": "2025-12-21",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-0",
+    "stats": {
+      "duels_won": 13,
+      "duels_attempted": 19
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 282,
+    "date": "2026-01-18",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "1-2",
+    "stats": {
+      "duels_won": 15,
+      "duels_attempted": 23,
+      "fouls_drawn": 3
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 283,
+    "date": "2026-01-25",
+    "team": "Barcelona",
+    "opponent": "Real Oviedo",
+    "competition": "La Liga",
+    "score": "3-0",
+    "stats": {
+      "duels_won": 5,
+      "duels_attempted": 15
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 284,
+    "date": "2026-01-28",
+    "team": "Barcelona",
+    "opponent": "FC Copenhagen",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/matches/fc-kobenhavn-vs-barcelona/2eambf?player=1467236#4947152"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+January+28+2026"
+      }
+    ]
+  },
+  {
+    "id": 285,
+    "date": "2026-01-31",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "3-1",
+    "stats": {
+      "duels_won": 8,
+      "duels_attempted": 13,
+      "fouls_drawn": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 297,
+    "date": "2026-03-18",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "7-2",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/matches/barcelona-vs-newcastle-united/2yahjm?player=1467236#5205734"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+March+18+2026"
+      }
+    ]
+  },
+  {
+    "id": 304,
+    "date": "2026-04-11",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "4-1",
+    "stats": {
+      "fouls_drawn": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 306,
+    "date": "2026-04-22",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "key_passes": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2026-04-22"
+      }
+    ]
+  },
+  {
+    "id": 306,
+    "date": "2026-04-22",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "1-0",
+    "stats": {
+      "duels_won": 1,
+      "duels_attempted": 3,
+      "fouls_drawn": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2025-26"
+      }
+    ]
+  },
+  {
+    "id": 316,
+    "date": "2026-08-27",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-0",
+    "stats": {
+      "duels_won": 4,
+      "duels_attempted": 11,
+      "fouls_drawn": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 317,
+    "date": "2026-08-31",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "5-2",
+    "stats": {
+      "fouls_drawn": 3
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 318,
+    "date": "2026-09-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "5-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+fouls+drawn+on+2026-09-06"
+      }
+    ]
+  },
+  {
+    "id": 318,
+    "date": "2026-09-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "5-0",
+    "stats": {
+      "duels_won": 4,
+      "duels_attempted": 10
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 323,
+    "date": "2026-09-13",
+    "team": "Barcelona",
+    "opponent": "Levante",
+    "competition": "La Liga",
+    "score": "4-2",
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2026-09-13"
+      }
+    ]
+  },
+  {
+    "id": 323,
+    "date": "2026-09-13",
+    "team": "Barcelona",
+    "opponent": "Levante",
+    "competition": "La Liga",
+    "score": "4-2",
+    "stats": {
+      "fouls_drawn": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 324,
+    "date": "2026-09-16",
+    "team": "Barcelona",
+    "opponent": "R. Racing Club",
+    "competition": "La Liga",
+    "score": "7-2",
+    "check": {
+      "duels_won": 9
+    },
+    "stats": {
+      "duels_attempted": 16,
+      "fouls_drawn": 3
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 325,
+    "date": "2026-09-19",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "3-1",
+    "stats": {
+      "duels_won": 7,
+      "duels_attempted": 14,
+      "fouls_drawn": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 330,
+    "date": "2026-10-10",
+    "team": "Barcelona",
+    "opponent": "Getafe",
+    "competition": "La Liga",
+    "score": "3-0",
+    "stats": {
+      "duels_won": 1,
+      "duels_attempted": 2,
+      "fouls_drawn": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 332,
+    "date": "2026-10-17",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-2",
+    "check": {
+      "duels_won": 8
+    },
+    "stats": {
+      "duels_attempted": 10,
+      "fouls_drawn": 1
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 333,
+    "date": "2026-10-20",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "2-4",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/matches/barcelona-vs-paris-saint-germain/2toojk?player=1467236#6106234"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+October+20+2026"
+      }
+    ]
+  },
+  {
+    "id": 335,
+    "date": "2026-10-31",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "6-1",
+    "stats": {
+      "duels_won": 7,
+      "duels_attempted": 13,
+      "fouls_drawn": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 337,
+    "date": "2026-11-08",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "duels_won": 11,
+      "duels_attempted": 21,
+      "fouls_drawn": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 338,
+    "date": "2026-11-22",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "3-2",
+    "stats": {
+      "duels_won": 8,
+      "duels_attempted": 16
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 321,
+    "date": "2026-11-29",
+    "team": "Barcelona",
+    "opponent": "Deportivo Coruna",
+    "competition": "La Liga",
+    "score": "5-1",
+    "stats": {
+      "fouls_drawn": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  },
+  {
+    "id": 322,
+    "date": "2026-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": 322,
+    "date": "2026-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "check": {
+      "duels_won": 10
+    },
+    "stats": {
+      "duels_attempted": 22,
+      "fouls_drawn": 2
+    },
+    "sources": [
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2026%2F2027&v=partidos"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/la-liga-140/2026-27"
+      }
+    ]
+  }
+]

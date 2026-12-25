@@ -31,4 +31,6 @@ Use `fouls_drawn` for fouls won and `penalties_won` for penalties the player dre
 
 ## Supplement an existing match
 
-`node --env-file=.env scripts/apply-reviewed-corrections.mjs --supplemental` preflights the reviewed big-chances batch separately from historical corrections. It requires both provider reports and an existing primary stat source. With `--write`, it updates only a null `big_chances_created` count on the exact fixture, never the source or other fields. Each update is conditional and read back publicly. After an interruption rerun without `--write` to see remaining IDs. Run `npm run audit:archive` after applying.
+`node --env-file=.env scripts/apply-reviewed-corrections.mjs --supplemental` preflights reviewed additions separately from corrections. It requires two matching reports and an existing primary stat source. Each entry groups only fields supported by the same two reports. A match can have several entries, but no field can be repeated.
+
+With `--write`, only missing big chances created, key passes, fouls drawn and duel counts can be filled. Verify duel wins and attempts together; if wins are already recorded, put that exact value under `check.duels_won` and only attempts under `stats`. Every update is conditional on fixture identity, existing evidence, dependencies and null target fields. The script reads back the saved values publicly. After an interruption rerun without `--write` to see remaining fixtures and fields. Run `npm run audit:archive` after applying.

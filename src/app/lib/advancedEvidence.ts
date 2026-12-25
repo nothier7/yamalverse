@@ -23,6 +23,7 @@ import advanced24 from '../../../scripts/backfills/advanced-024.json';
 import advanced25 from '../../../scripts/backfills/advanced-025.json';
 import advanced26 from '../../../scripts/backfills/advanced-026.json';
 import chanceReports from '../../../scripts/backfills/supplemental-001.json';
+import additional from '../../../scripts/backfills/supplemental-002.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 const reports = new Map([
@@ -33,14 +34,28 @@ const reports = new Map([
   ...advanced25, ...advanced26,
 ].map(report => [report.id, report]));
 
-const chances = new Map(chanceReports.map(report => [report.id, report]));
+const fields = ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn'] as const;
+type Field = typeof fields[number];
+type Supplement = Omit<typeof chanceReports[number], 'stats'> & {
+  stats: Partial<Record<Field, number>>;
+  check?: { duels_won: number };
+};
+const supplements = new Map<number, Supplement[]>();
+for (const report of [...chanceReports, ...additional]) {
+  const list = supplements.get(report.id) ?? [];
+  list.push(report);
+  supplements.set(report.id, list);
+}
 
-export function chanceEvidence(match: MatchDetail) {
-  const row = chances.get(match.id);
-  if (!row || row.stats.big_chances_created !== match.big_chances_created || row.date !== match.date ||
-    row.team !== match.team || row.opponent !== match.opponent || row.competition !== match.competition ||
-    row.score !== match.result_score?.replace('–', '-')) return [];
-  return row.sources;
+export function supplementalEvidence(match: MatchDetail) {
+  return (supplements.get(match.id) ?? []).flatMap(row => {
+    if (row.date !== match.date || row.team !== match.team || row.opponent !== match.opponent ||
+      row.competition !== match.competition || row.score !== match.result_score?.replace('–', '-') ||
+      (row.check && row.check.duels_won !== match.duels_won)) return [];
+    const covered = fields.filter(key => row.stats[key] !== undefined);
+    if (!covered.length || covered.some(key => row.stats[key] !== match[key])) return [];
+    return [{ fields: covered.filter(key => key !== 'duels_won'), sources: row.sources }];
+  });
 }
 
 export function advancedEvidence(match: MatchDetail) {
