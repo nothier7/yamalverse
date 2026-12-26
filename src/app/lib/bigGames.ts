@@ -4,7 +4,9 @@ import { getOpponentPeriods, normalizeOpponentName, opponentSearchNames, profile
 import type { ProgressionPeriod } from './progression.ts';
 import type { MatchLogRow, PerformanceRow } from './queries/getMatchLog';
 import { shareUrl } from './engagement.ts';
-import { localeAlternates, teamEs, type Locale } from './locale.ts';
+import { extraLanguages } from './extraRoutes.ts';
+import { teamName } from './footballNames.ts';
+import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export type BigGameMatch = Pick<MatchLogRow,
   'id' | 'date' | 'team' | 'type' | 'opponent' | 'competition' | 'round' | 'season' | 'year'
@@ -27,11 +29,11 @@ export const RANK_THRESHOLDS = [10, 15, 20] as const;
 export type RankThreshold = (typeof RANK_THRESHOLDS)[number];
 export type BigGameView = 'all' | 'knockout' | 'ranked';
 export const ROUND_FILTERS = [
-  { value: 'quarter-finals', label: 'Quarter-finals only', labelEs: 'Solo cuartos de final', group: 'exact', stages: ['Quarter-final'] },
-  { value: 'semi-finals', label: 'Semi-finals only', labelEs: 'Solo semifinales', group: 'exact', stages: ['Semi-final'] },
-  { value: 'finals', label: 'Finals only', labelEs: 'Solo finales', group: 'exact', stages: ['Final'] },
-  { value: 'quarter-finals-onward', label: 'Quarter-finals onward', labelEs: 'Desde cuartos de final', group: 'onward', stages: ['Quarter-final', 'Semi-final', 'Final'] },
-  { value: 'semi-finals-onward', label: 'Semi-finals onward', labelEs: 'Desde semifinales', group: 'onward', stages: ['Semi-final', 'Final'] },
+  { value: 'quarter-finals', group: 'exact', stages: ['Quarter-final'] },
+  { value: 'semi-finals', group: 'exact', stages: ['Semi-final'] },
+  { value: 'finals', group: 'exact', stages: ['Final'] },
+  { value: 'quarter-finals-onward', group: 'onward', stages: ['Quarter-final', 'Semi-final', 'Final'] },
+  { value: 'semi-finals-onward', group: 'onward', stages: ['Semi-final', 'Final'] },
 ] as const;
 type RoundFilter = (typeof ROUND_FILTERS)[number];
 
@@ -116,6 +118,16 @@ export type BigGameFilters = {
   view: BigGameView;
 };
 
+const searchLanguages = ['es', ...extraLanguages] as const;
+
+function matchesOpponent(match: BigGameMatch, search: string, key: string) {
+  const { opponent, type } = match;
+  if (!opponent) return false;
+  if (rankingTeamKey(opponent) === key || opponentSearchNames(opponent, type).some(name => name.includes(search))) return true;
+  const name = profileForOpponent(opponent, type)?.name ?? opponent;
+  return searchLanguages.some(lang => normalizeOpponentName(teamName(name, lang)).includes(search));
+}
+
 export function getBigGameSelection(entries: readonly BigGameEntry[], params: URLSearchParams) {
   const options = getOpponentPeriods(entries.map(({ match }) => match), 'all');
   const scope = matchScope(params.get('team'));
@@ -135,9 +147,7 @@ export function getBigGameSelection(entries: readonly BigGameEntry[], params: UR
     if (scope !== 'all' && match.type !== scope) return false;
     if (active.kind === 'season' && (match.type !== 'Club' || active.value !== match.season)) return false;
     if (active.kind === 'year' && (match.type !== 'International' || active.value !== match.year)) return false;
-    return !search || (match.opponent !== null && (rankingTeamKey(match.opponent) === searchKey
-      || normalizeOpponentName(teamEs(profileForOpponent(match.opponent, match.type)?.name ?? match.opponent)).includes(search)
-      || opponentSearchNames(match.opponent, match.type).some((name) => name.includes(search))));
+    return !search || matchesOpponent(match, search, searchKey);
   });
   const filters: BigGameFilters = { scope, active, query, round, cutoff, view };
   return {
@@ -160,11 +170,13 @@ export function bigGameParams({ scope, active, query, round, cutoff, view }: Big
   return params;
 }
 
-export function bigGamesPath(locale: Locale) {
-  return localeAlternates('/big-games', locale).canonical;
+export function bigGamesPath(locale: SiteLanguage) {
+  const path = localizedPath('/big-games', locale);
+  if (!path) throw new Error('No Big Games path for ' + locale);
+  return path;
 }
 
-export function bigGameRecordUrl(filters: BigGameFilters, locale: Locale = 'en') {
+export function bigGameRecordUrl(filters: BigGameFilters, locale: SiteLanguage = 'en') {
   return shareUrl(bigGamesPath(locale), bigGameParams(filters));
 }
 

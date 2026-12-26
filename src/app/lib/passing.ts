@@ -1,4 +1,5 @@
 import type { Locale } from './locale';
+import type { SiteLanguage } from './siteLanguages';
 import { archivePasses } from './matchConfidence.ts';
 import type { PassingRow } from './queries/getMatchLog';
 import { reportParams, reportScope, type ReportFilters } from './reportScope.ts';
@@ -40,14 +41,20 @@ export function progressPair(row: ProgressionRow, source: Source): Pair | null {
   return count(passes) && count(carries) ? { passes, carries } : null;
 }
 
-export function matchProgression(row: ProgressionRow, locale: Locale) {
-  const es = locale === 'es';
+const progressionText = {
+  en: { passes: 'Progressive passes', carries: 'Progressive carries', archive: 'Archive' },
+  es: { passes: 'Pases progresivos', carries: 'Conducciones progresivas', archive: 'Archivo' },
+  fr: { passes: 'Passes progressives', carries: 'Courses progressives avec le ballon', archive: 'Archives' },
+  pt: { passes: 'Passes progressivos', carries: 'Conduções progressivas', archive: 'Arquivo' },
+  ca: { passes: 'Passades progressives', carries: 'Conduccions progressives', archive: 'Arxiu' },
+};
+
+export function matchProgression(row: ProgressionRow, locale: SiteLanguage) {
+  const { passes, carries } = progressionText[locale];
   const pitch = progressPair(row, 'pitchapi');
   const archive = archivePasses(row);
-  const passes = es ? 'Pases progresivos' : 'Progressive passes';
-  const carries = es ? 'Conducciones progresivas' : 'Progressive carries';
   const showArchive = !pitch || archive !== null || row.progressive_carries !== null;
-  const suffix = pitch ? (es ? ' · Archivo' : ' · Archive') : '';
+  const suffix = pitch ? ' · ' + progressionText[locale].archive : '';
   return [
     ...(pitch ? [
       { label: passes + ' · PitchAPI', value: pitch.passes },

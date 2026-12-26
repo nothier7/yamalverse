@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import DonationPrompt from "./components/DonationPrompt";
 import Navbar from "./components/Navbar";
 import { DocumentLanguage, Footer, SkipToContent } from "./components/LocalizedShell";
 import AnalyticsWrapper from "./components/AnalyticsWrapper";
@@ -79,6 +80,7 @@ export default function RootLayout({
         <div id="page-content" tabIndex={-1} className="scroll-mt-16 outline-none">{children}</div>
         {process.env.VERCEL_ENV === 'production' && <AnalyticsWrapper />}
         <Footer />
+        <DonationPrompt />
       </body>
     </DocumentLanguage>
   );

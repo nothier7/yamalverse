@@ -6,7 +6,9 @@ const MATCH_OUTCOMES = {
   L: { label: 'Loss', className: 'bg-rose-300/10 text-rose-200' },
 };
 
-export function getMatchOutcome(value: RecentMatchRow['result_outcome']) {
+export function getMatchOutcome(value: RecentMatchRow['result_outcome']): {
+  code: keyof typeof MATCH_OUTCOMES; label: string; className: string;
+} | null {
   const code = value?.toUpperCase();
   return code === 'W' || code === 'D' || code === 'L' ? { code, ...MATCH_OUTCOMES[code] } : null;
 }

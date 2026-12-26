@@ -1,36 +1,47 @@
 // Preflight every reviewed fixture before writing any changes.
+import { recoveryFields } from './recovery-fields.mjs';
 import assert from 'node:assert/strict';
 import { validateSupplement } from './validate-supplement.mjs';
 import original from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
 import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
+import defense from './backfills/reviewed-corrections-005.json' with { type: 'json' };
 import progression from './backfills/reviewed-corrections-004.json' with { type: 'json' };
 
 const flags = process.argv.slice(2);
-assert.ok(flags.every(flag => ['--write', '--supplemental'].includes(flag)) && new Set(flags).size === flags.length,
+assert.ok(flags.every(flag => ['--write', '--supplemental', '--recoveries', '--defense'].includes(flag)) && new Set(flags).size === flags.length,
   'Use --supplemental for additional stats; omit --write for a dry run');
 const write = flags.includes('--write');
 const supplement = flags.includes('--supplemental');
-const updates = supplement ? await supplementalStats() : [...original, ...recovered, ...touches, ...progression];
+const recoveries = flags.includes('--recoveries');
+const defensive = flags.includes('--defense');
+assert.ok([supplement, recoveries, defensive].filter(Boolean).length <= 1, 'Choose a single backfill');
+const updates = defensive ? defense : recoveries ? await recoveryStats() : supplement ? await supplementalStats() : [...original, ...recovered, ...touches, ...progression];
 const readKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const writeKey = write && process.env.SUPABASE_SERVICE_ROLE_KEY;
 assert.ok(readKey && (!write || writeKey), 'Missing Supabase configuration');
 const url = new URL('/rest/v1/yamal_matches', process.env.NEXT_PUBLIC_SUPABASE_URL);
 assert.ok(url.protocol === 'https:' && url.hostname.endsWith('.supabase.co'), 'Unexpected project URL');
 
-const allowed = new Set(supplement ? ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn',
+const allowed = new Set(defensive ? ['tackles', 'interceptions', 'blocks'] : recoveries ? ['ball_recoveries', 'ball_recoveries_source_url'] : supplement ? ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn',
   'crosses_completed', 'crosses_attempted', 'penalties_won']
   : ['round', 'location', 'minutes', 'passes_completed', 'passes_attempted', 'progressive_passes', 'progressive_carries',
   'pass_completion_pct', 'touches', 'shots_total', 'shots_on_target', 'take_ons_successful', 'take_ons_attempted']);
 const matches = (row, values) => Object.entries(values).every(([key, value]) => row[key] === value);
 
+async function recoveryStats() {
+  const { default: reports } = await import('./backfills/recoveries-fotmob.json', { with: { type: 'json' } });
+  assert.equal(new Set(reports.map(r => r.url)).size, reports.length, 'Duplicate recovery report');
+  return reports.map(({ id, date, team, opponent, competition, score, ball_recoveries, url }) => ({
+    id, date, team, opponent, competition, score, sources: [url],
+    before: { ball_recoveries: null, ball_recoveries_source_url: null },
+    after: recoveryFields(ball_recoveries, url),
+  }));
+}
+
 async function supplementalStats() {
-  const { default: chances } = await import('./backfills/supplemental-001.json', { with: { type: 'json' } });
-  const { default: additional } = await import('./backfills/supplemental-002.json', { with: { type: 'json' } });
-  const { default: coverage } = await import('./backfills/supplemental-003.json', { with: { type: 'json' } });
-  const { default: europe } = await import('./backfills/supplemental-004.json', { with: { type: 'json' } });
-  const { default: spain } = await import('./backfills/supplemental-005.json', { with: { type: 'json' } });
-  return [...chances, ...additional, ...coverage, ...europe, ...spain].map(report => {
+  const { supplementalReports } = await import('./backfills/supplements.mjs');
+  return supplementalReports.map(report => {
     validateSupplement(report);
     const { id, date, team, opponent, competition, score, stats, sources, check = {} } = report;
     const fields = Object.keys(stats);

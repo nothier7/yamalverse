@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import recoveryReports from './backfills/recoveries-fotmob.json' with { type: 'json' };
 
 const fo = 'https://footholics.com';
 const tube = 'https://thefootballtube.com';
@@ -6,6 +7,15 @@ const muse = 'https://www.statmuse.com';
 const alertFoot = 'https://www.lalertefoot.com';
 const fotmob = 'https://www.fotmob.com';
 const fox = 'https://www.foxsports.com';
+const espn = 'https://www.espn.com';
+const spainFoulReports = new Map([
+  ['UEFA Euro Qualifying', ['uefa.euroq', 'qualifications-euro']],
+  ['UEFA Euro', ['uefa.euro', 'euro']],
+  ['WCQ', ['fifa.worldq.uefa', 'qualifications-coupe-du-monde-europe']],
+  ['Friendly', ['fifa.friendly', 'matchs-amicaux']],
+  ['FIFA World Cup', ['fifa.world', 'coupe-du-monde']],
+  ['UEFA Nations League', ['uefa.nations', null]],
+]);
 
 export function validateSupplement({ id, date, team, competition, stats, sources, check = {} }) {
   const fields = Object.keys(stats);
@@ -43,6 +53,17 @@ export function validateSupplement({ id, date, team, competition, stats, sources
     return;
   }
   assert.equal(urls.length, 2, invalid);
+  if (team === 'Spain' && hosts.has(espn)) {
+    const reports = spainFoulReports.get(competition);
+    assert.ok(only('fouls_drawn') && reports, invalid);
+    const [code, slug] = reports;
+    const year = date.slice(0, 4);
+    const first = espn + '/soccer/player/matches/_/id/362150/type/' + code + '/season/' + year + '/team/164/lamine-yamal';
+    const second = slug ? alertFoot + '/joueur/lamine-yamal-386828/' + slug
+      : tube + '/en/players/lamine-yamal-52943/uefa-nations-league-5/2026-27?matchStats=discipline';
+    assert.ok((slug || year === '2026') && urls.some(u => u.href === first) && urls.some(u => u.href === second), invalid);
+    return;
+  }
   if (isEurope && only('fouls_drawn') && pair(alertFoot, muse)) {
     assert.ok(urls.some(url => url.origin === muse && url.searchParams.get('l') === 'ucl'
       && url.searchParams.get('q') === 'Lamine Yamal fouls drawn on ' + date), invalid);
@@ -56,6 +77,13 @@ export function validateSupplement({ id, date, team, competition, stats, sources
     return;
   }
   if ('big_chances_created' in stats) {
+    if (team === 'Spain') {
+      const report = recoveryReports.find(row => row.id === id && row.team === team && row.date === date && row.competition === competition);
+      assert.ok(only('big_chances_created') && report && pair(fotmob, 'https://www.footballtoday.net') &&
+        urls.some(url => url.href === report.url || url.href === report.url.split('?')[0]) &&
+        urls.some(url => url.origin === 'https://www.footballtoday.net' && /^\/livescore\/\d+-/.test(url.pathname)), invalid);
+      return;
+    }
     assert.ok(only('big_chances_created') && (isLeague || isEurope)
       && pair(isLeague ? fo : 'https://www.fotmob.com', muse), invalid);
     return;

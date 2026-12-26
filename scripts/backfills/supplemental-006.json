@@ -1,0 +1,338 @@
+[
+  {
+    "id": 173,
+    "date": "2024-03-26",
+    "team": "Spain",
+    "opponent": "Brazil",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4401921"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/7455543146575826518-spain-vs-brazil"
+      }
+    ]
+  },
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "stats": {
+      "big_chances_created": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4462843"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/3863236574756679322-spain-vs-northern-ireland"
+      }
+    ]
+  },
+  {
+    "id": 187,
+    "date": "2024-06-20",
+    "team": "Spain",
+    "opponent": "Italy",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043846"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/5301067962379200878-spain-vs-italy"
+      }
+    ]
+  },
+  {
+    "id": 189,
+    "date": "2024-06-30",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro",
+    "score": "4-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043972"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/1654317978832688404-spain-vs-georgia"
+      }
+    ]
+  },
+  {
+    "id": 190,
+    "date": "2024-07-05",
+    "team": "Spain",
+    "opponent": "Germany",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043979"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/5027828334539966521-spain-vs-germany"
+      }
+    ]
+  },
+  {
+    "id": 191,
+    "date": "2024-07-09",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043983"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/5781740090752345021-spain-vs-france"
+      }
+    ]
+  },
+  {
+    "id": 192,
+    "date": "2024-07-14",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043985"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/5816170046018183202-spain-vs-england"
+      }
+    ]
+  },
+  {
+    "id": 197,
+    "date": "2024-09-05",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "UEFA Nations League",
+    "score": "0-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4422026"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/1393546353732607521-serbia-vs-spain"
+      }
+    ]
+  },
+  {
+    "id": 253,
+    "date": "2025-06-05",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Nations League",
+    "score": "5-4",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679452"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/1267529737271123810-spain-vs-france"
+      }
+    ]
+  },
+  {
+    "id": 254,
+    "date": "2025-06-08",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679454"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/2058249427111109626-portugal-vs-spain"
+      }
+    ]
+  },
+  {
+    "id": 258,
+    "date": "2025-09-04",
+    "team": "Spain",
+    "opponent": "Bulgaria",
+    "competition": "WCQ",
+    "score": "3-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4689340"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/9003585776935192795-bulgaria-vs-spain"
+      }
+    ]
+  },
+  {
+    "id": 313,
+    "date": "2026-07-14",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "FIFA World Cup",
+    "score": "2-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653855"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/870506485830344122-france-vs-spain"
+      }
+    ]
+  },
+  {
+    "id": 326,
+    "date": "2026-09-26",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Nations League",
+    "score": "3-2",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181850"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/6023420846570399631-england-vs-spain"
+      }
+    ]
+  },
+  {
+    "id": 327,
+    "date": "2026-09-29",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181852"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/123784490354385367-spain-vs-croatia"
+      }
+    ]
+  },
+  {
+    "id": 329,
+    "date": "2026-10-06",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181855"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/3557821530118254829-croatia-vs-spain"
+      }
+    ]
+  },
+  {
+    "id": 320,
+    "date": "2026-11-15",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Nations League",
+    "score": "2-3",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181860"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/1603526378484622437-spain-vs-england"
+      }
+    ]
+  }
+]

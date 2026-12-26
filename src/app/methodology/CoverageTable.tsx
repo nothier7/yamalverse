@@ -19,6 +19,8 @@ const basics: Field[] = [
   ['xg', 'Expected goals (xG)', 'Goles esperados (xG)'],
   ['npxg', 'Non-penalty xG', 'xG sin penaltis'],
   ['xa', 'Expected assists (xA)', 'Asistencias esperadas (xA)'],
+  ['ballRecoveries', 'Ball recoveries', 'Recuperaciones de balón'],
+  ['blocks', 'Total blocks', 'Bloqueos totales'],
   ['advanced', 'At least one advanced stat', 'Algún dato avanzado'],
 ];
 const advanced: Field[] = [

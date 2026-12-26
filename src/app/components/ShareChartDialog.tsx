@@ -1,7 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
 import { track } from '../lib/engagement';
-import type { Locale } from '../lib/locale';
+import type { SiteLanguage } from '../lib/siteLanguages';
+
+const labels = {
+  en: {
+    dialog: 'Chart preview', preview: 'Image preview', close: 'Close preview',
+    save: 'Save PNG', share: 'Share', copy: 'Copy image', copied: 'Image copied',
+    failed: 'Unable to render image. Reopen to retry.', unavailable: 'Sharing unavailable. Use Save PNG.',
+  },
+  es: {
+    dialog: 'Vista previa del gráfico', preview: 'Vista previa de la imagen', close: 'Cerrar vista previa',
+    save: 'Guardar PNG', share: 'Compartir', copy: 'Copiar imagen', copied: 'Imagen copiada',
+    failed: 'No se ha podido generar la imagen. Vuelve a abrir la vista previa.',
+    unavailable: 'No se ha podido compartir. Usa «Guardar PNG».',
+  },
+  fr: {
+    dialog: 'Aperçu du graphique', preview: 'Aperçu de l’image', close: 'Fermer l’aperçu',
+    save: 'Enregistrer le PNG', share: 'Partager', copy: 'Copier l’image', copied: 'Image copiée',
+    failed: 'Impossible de générer l’image. Rouvrez l’aperçu pour réessayer.',
+    unavailable: 'Partage indisponible. Utilisez « Enregistrer le PNG ».',
+  },
+  pt: {
+    dialog: 'Prévia do gráfico', preview: 'Prévia da imagem', close: 'Fechar prévia',
+    save: 'Salvar PNG', share: 'Compartilhar', copy: 'Copiar imagem', copied: 'Imagem copiada',
+    failed: 'Não foi possível gerar a imagem. Abra a prévia novamente para tentar de novo.',
+    unavailable: 'Não foi possível compartilhar. Use “Salvar PNG”.',
+  },
+  ca: {
+    dialog: 'Vista prèvia del gràfic', preview: 'Vista prèvia de la imatge', close: 'Tanca la vista prèvia',
+    save: 'Desa el PNG', share: 'Comparteix', copy: 'Copia la imatge', copied: 'Imatge copiada',
+    failed: 'No s’ha pogut generar la imatge. Torna a obrir la vista prèvia.',
+    unavailable: 'No s’ha pogut compartir. Fes servir «Desa el PNG».',
+  },
+};
 
 async function png(svg: SVGSVGElement) {
   const markup = new XMLSerializer().serializeToString(svg);
@@ -24,10 +56,10 @@ async function png(svg: SVGSVGElement) {
 }
 
 export default function ShareChartDialog({filename, title, text, close, children, locale='en'}: {
-  locale?: Locale;
+  locale?: SiteLanguage;
   filename: string; title: string; text: string; close: () => void; children: React.ReactNode;
 }) {
-  const es = locale==='es';
+  const t = labels[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   useEffect(() => {
@@ -48,9 +80,9 @@ export default function ShareChartDialog({filename, title, text, close, children
     let active = true;
     if (svg.current) png(svg.current).then(blob => {
       if (active) setImage(new File([blob],filename,{type:'image/png'}));
-    }).catch(()=> { if (active) setMessage(es?'No se ha podido generar la imagen. Vuelve a abrir la vista previa.':'Unable to render image. Reopen to retry.'); });
+    }).catch(()=> { if (active) setMessage(t.failed); });
     return () => { active = false; };
-  },[filename,es]);
+  },[filename,t.failed]);
 
   function save() {
     if (!image) return;
@@ -73,19 +105,19 @@ export default function ShareChartDialog({filename, title, text, close, children
       } else {
         await navigator.clipboard.write([new ClipboardItem({'image/png':image})]);
         track('copy_image');
-        setMessage(es?'Imagen copiada':'Image copied');
+        setMessage(t.copied);
       }
     } catch(error) {
       if (error instanceof Error && error.name === 'AbortError') return;
-      setMessage(es?'No se ha podido compartir. Usa «Guardar PNG».':'Sharing unavailable. Use Save PNG.');
+      setMessage(t.unavailable);
     }
   }
 
-  return <dialog ref={dialog} onCancel={close} aria-label={es?'Vista previa del gráfico':'Chart preview'}
-    className="m-auto w-[min(94vw,75vh,640px)] rounded-2xl border border-white/15 bg-[#131c3d] p-3 text-white backdrop:bg-black/75">
+  return <dialog ref={dialog} onCancel={close} aria-label={t.dialog}
+    className="m-auto max-h-[94dvh] w-[min(94vw,75vh,640px)] overflow-y-auto rounded-2xl border border-white/15 bg-[#131c3d] p-3 text-white backdrop:bg-black/75">
     <header className="mb-3 flex items-center justify-between px-1">
-      <h2 className="font-semibold">{es?'Vista previa de la imagen':'Image preview'}</h2>
-      <button type="button" aria-label={es?'Cerrar vista previa':'Close preview'} className="p-1" onClick={close}><X size={20}/></button>
+      <h2 className="font-semibold">{t.preview}</h2>
+      <button type="button" aria-label={t.close} className="grid size-11 place-items-center rounded-md hover:bg-white/10" onClick={close}><X size={20}/></button>
     </header>
     <svg ref={svg} width="720" height="720" viewBox="0 0 720 720"
       className="h-auto w-full" fontFamily="system-ui, sans-serif" fill="#fff" role="img" aria-label={title}>
@@ -96,11 +128,11 @@ export default function ShareChartDialog({filename, title, text, close, children
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={share} disabled={!image}
           className="flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold disabled:opacity-60">
-          <Share2 size={16}/>{image && navigator.canShare?.({files:[image]})?(es?'Compartir':'Share'):(es?'Copiar imagen':'Copy image')}
+          <Share2 size={16}/>{image && navigator.canShare?.({files:[image]})?t.share:t.copy}
         </button>
         <button type="button" onClick={save} disabled={!image}
           className="flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold disabled:opacity-60">
-          <Download size={16}/>{es?'Guardar PNG':'Save PNG'}
+          <Download size={16}/>{t.save}
         </button>
       </div>
     </div>

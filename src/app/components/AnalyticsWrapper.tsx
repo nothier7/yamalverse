@@ -1,5 +1,6 @@
 'use client';
 
+import { canonicalPath } from '../lib/siteLanguages';
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { isReportFilter, track } from '../lib/engagement';
@@ -24,7 +25,7 @@ export default function AnalyticsWrapper() {
       const link = event.target.closest('a');
       if (!link?.href) return;
       if (link.closest('main') && isReportFilter(new URL(window.location.href), new URL(link.href))) track('filter');
-      if (link.origin === window.location.origin && /^\/(matches|es\/partidos)\/\d+$/.test(link.pathname)) track('match_open');
+      if (link.origin === window.location.origin && /^\/matches\/\d+$/.test(canonicalPath(link.pathname))) track('match_open');
       if (link.href === 'https://buymeacoffee.com/yamalverse') track('support_click');
     }
     document.addEventListener('click', follow, true);

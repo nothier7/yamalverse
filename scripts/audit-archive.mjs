@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { archiveHealth } from '../src/app/lib/archiveHealth.ts';
+import { archiveCoverage } from '../src/app/lib/archiveCoverage.ts';
 import { competitionKey } from '../src/app/lib/competitionKey.ts';
 import { ratingSource } from '../src/app/lib/ratingSource.mjs';
 import { readMatchAdvancedStats } from '../src/app/lib/matchAdvancedStats.ts';
@@ -9,11 +10,11 @@ import verified from './backfills/reviewed-corrections-001.json' with { type: 'j
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
 import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
 import progression from './backfills/reviewed-corrections-004.json' with { type: 'json' };
-import chances from './backfills/supplemental-001.json' with { type: 'json' };
-import additional from './backfills/supplemental-002.json' with { type: 'json' };
-import expandedStats from './backfills/supplemental-003.json' with { type: 'json' };
-import europe from './backfills/supplemental-004.json' with { type: 'json' };
-import spain from './backfills/supplemental-005.json' with { type: 'json' };
+import defense from './backfills/reviewed-corrections-005.json' with { type: 'json' };
+import recoveries from './backfills/recoveries-fotmob.json' with { type: 'json' };
+import blocks from './backfills/blocks-fbref.json' with { type: 'json' };
+import { recoveryFields } from './recovery-fields.mjs';
+import { supplementalReports } from './backfills/supplements.mjs';
 import { validateSupplement } from './validate-supplement.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -31,6 +32,11 @@ const { latest, issues, ...coverage } = archiveHealth(rows);
 // Opta Analyst club and senior national-team career tables, plus the friendly logs
 // linked in docs/production-readiness.md. Never overwrite a discrepancy here.
 const reviewed = rows.filter(row => row.date <= '2026-12-02');
+const { ballRecoveries, blocks: totalBlocks } = archiveCoverage(reviewed);
+if (ballRecoveries !== recoveries.length || totalBlocks !== blocks.length) {
+  issues.push({ reason: 'Check defensive coverage through 2026-12-02',
+    expected: { ballRecoveries: recoveries.length, totalBlocks: blocks.length }, actual: { ballRecoveries, totalBlocks } });
+}
 for (const [team, competition, games, assists] of [
   ['Barcelona','La Liga',116,40],
   ['Barcelona','Champions Lg',37,13],
@@ -51,11 +57,15 @@ for (const [team, competition, games, assists] of [
   }
 }
 const byId = new Map(rows.map(r => [r.id, r]));
-const supplements = [...chances, ...additional, ...expandedStats, ...europe, ...spain].map(row => {
+const supplements = supplementalReports.map(row => {
   validateSupplement(row);
   return { ...row, after: { ...row.check, ...row.stats } };
 });
-for (const evidence of [...verified, ...recovered, ...touches, ...progression, ...supplements]) {
+const defensiveStats = [
+  ...recoveries.map(row => ({ ...row, sources: [row.url], after: recoveryFields(row.ball_recoveries, row.url) })),
+  ...blocks.map(row => ({ ...row, sources: [row.url], after: { blocks: row.blocks } })),
+];
+for (const evidence of [...verified, ...recovered, ...touches, ...progression, ...defense, ...defensiveStats, ...supplements]) {
   const { id, score, after, sources } = evidence;
   const row = byId.get(id);
   if (!row || ['date', 'team', 'opponent', 'competition'].some(key => row[key] !== evidence[key])
@@ -133,6 +143,7 @@ if (reviewed.some(row => !Object.hasOwn(row, 'pitchapi_match_id')) ||
   issues.push({ reason: 'Check PitchAPI migration and progression sync through 2026-12-02' });
 }
 console.log(JSON.stringify({ latest: latest.date, ...coverage, issues,
+  defenseCoverage: { through: '2026-12-02', appearances: reviewed.length, ballRecoveries, totalBlocks },
   progression: { archive: archivePairs.length, pitchapi: providerPairs.length, covered: coveredIds.size,
     missing: rows.filter(row => !coveredIds.has(row.id)).map(row => row.id) },
   review: [...review.values()],

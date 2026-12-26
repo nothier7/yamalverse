@@ -22,11 +22,7 @@ import advanced23 from '../../../scripts/backfills/advanced-023.json';
 import advanced24 from '../../../scripts/backfills/advanced-024.json';
 import advanced25 from '../../../scripts/backfills/advanced-025.json';
 import advanced26 from '../../../scripts/backfills/advanced-026.json';
-import chanceReports from '../../../scripts/backfills/supplemental-001.json';
-import additional from '../../../scripts/backfills/supplemental-002.json';
-import coverage from '../../../scripts/backfills/supplemental-003.json';
-import europe from '../../../scripts/backfills/supplemental-004.json';
-import spain from '../../../scripts/backfills/supplemental-005.json';
+import { supplementalReports } from '../../../scripts/backfills/supplements.mjs';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 const reports = new Map([
@@ -40,12 +36,12 @@ const reports = new Map([
 const fields = ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn',
   'crosses_completed', 'crosses_attempted', 'penalties_won'] as const;
 type Field = typeof fields[number];
-type Supplement = Omit<typeof chanceReports[number], 'stats'> & {
+type Supplement = Omit<typeof supplementalReports[number], 'stats'> & {
   stats: Partial<Record<Field, number>>;
   check?: { duels_won: number };
 };
 const supplements = new Map<number, Supplement[]>();
-for (const report of [...chanceReports, ...additional, ...coverage, ...europe, ...spain]) {
+for (const report of supplementalReports) {
   const list = supplements.get(report.id) ?? [];
   list.push(report);
   supplements.set(report.id, list);

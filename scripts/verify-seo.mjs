@@ -15,9 +15,14 @@ const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
-  ['/passing', '/passing/chart'],
+  ['/passing', '/passing/chart'], ['/defense', '/defense/chart'],
   ['/shooting', '/shooting/chart'], ['/fouls-drawn', '/fouls-drawn/chart'],
 ]);
+const bigGames = { en: '/big-games', es: '/es/grandes-partidos', fr: '/fr/grands-matchs', 'pt-BR': '/pt/grandes-jogos', ca: '/ca/grans-partits' };
+const homeReports = ['/top-right-lamine', '/yamal-vs-messi', '/yamal-vs-ronaldo', '/yamal-vs-messi-vs-ronaldo'];
+const homes = { en: '/', es: '/es', fr: '/fr', 'pt-BR': '/pt', ca: '/ca' };
+const archives = { en: '/matches', es: '/es/partidos', fr: '/fr/matchs', 'pt-BR': '/pt/jogos', ca: '/ca/partits' };
+const defense = { en: '/defense', es: '/es/defensa', fr: '/fr/defense', 'pt-BR': '/pt/defesa', ca: '/ca/defensa' };
 const recordTranslations = new Map([
   ['/opponents/real-madrid', '/es/rivales/real-madrid'],
   ['/opponents/atletico-madrid', '/es/rivales/atletico-madrid'],
@@ -37,16 +42,13 @@ const recordTranslations = new Map([
 ]);
 const localized = new Map([
   ...recordTranslations,
-  ['/', '/es'], ['/matches', '/es/partidos'], ['/opponents', '/es/rivales'],
+  ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/methodology', '/es/metodologia'],
   ['/playmaking', '/es/creacion-de-juego'],
   ['/passing', '/es/pases'],
   ['/shooting', '/es/remates'],
   ['/fouls-drawn', '/es/faltas-recibidas'],
-  ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
-  ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
-  ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],
 ]);
 
 async function get(path, expectedStatus = 200) {
@@ -68,7 +70,8 @@ function attributes(html, tag) {
 
 function checkPage(path, html) {
   const canonicalUrl = new URL(path, canonicalOrigin);
-  if (!/^\/(matches|es\/partidos)\?page=\d+$/.test(path)) canonicalUrl.search = '';
+  const { lang, translations } = pages.get(canonicalUrl.pathname) ?? { lang: 'en' };
+  if (translations?.en !== '/matches' || !/^\?page=\d+$/.test(canonicalUrl.search)) canonicalUrl.search = '';
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const links = attributes(html, 'link');
   const tags = attributes(html, 'meta');
@@ -83,19 +86,14 @@ function checkPage(path, html) {
   assert.ok(meta('description')?.trim(), `${path} description`);
   assert.doesNotMatch(meta('robots') ?? '', /\bnoindex\b/i, path);
   const comparison = canonicalUrl.pathname.match(/\/yamal-vs-(messi|ronaldo|messi-vs-ronaldo)$/);
-  const spanish = canonicalUrl.pathname === '/es' || canonicalUrl.pathname.startsWith('/es/');
-  const lang = spanish ? 'es' : 'en';
   assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
-  const pair = [...localized].find(([en, es]) => canonicalUrl.pathname === en || canonicalUrl.pathname === es);
-  const chart = chartRoutes.get(pair?.[0]);
+  const chart = chartRoutes.get(translations?.en);
   if (!comparison && !chart) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
-  if (pair) {
-    const urls = links.filter(l => l.rel === 'alternate').map(l => [l.hrefLang ?? l.hreflang, l.href]);
-    const languages = new Map(urls);
-    for (const [language, target] of [['en', pair[0]], ['es', pair[1]], ['x-default', pair[0]]]) {
-      assert.equal(new URL(languages.get(language)).href, canonicalOrigin + target + canonicalUrl.search, path + ' alternate ' + language);
-    }
-  }
+  const languages = links.filter(l => l.rel === 'alternate' && (l.hrefLang || l.hreflang))
+    .map(l => [l.hrefLang ?? l.hreflang, new URL(l.href).href]);
+  const targets = translations ? { ...translations, 'x-default': translations.en } : {};
+  const expectedLanguages = Object.entries(targets).map(([tag, target]) => [tag, canonicalOrigin + target + canonicalUrl.search]);
+  assert.deepEqual(languages.sort(), expectedLanguages.sort(), path + ' alternate languages');
   const match = canonicalUrl.pathname.match(/^\/(?:matches|es\/partidos)\/(\d+)$/);
   if (match) {
     const expected = canonicalOrigin + '/cards/match/' + match[1] + '/' + lang + '-preview.png';
@@ -109,7 +107,7 @@ function checkPage(path, html) {
     const record = new URL(meta('og:url'));
     assert.equal(image.origin + image.pathname, canonicalOrigin + chart, path);
     assert.equal(record.origin + record.pathname, canonicalUrl.href, path);
-    assert.equal(image.searchParams.get('locale'), lang, path);
+    assert.equal(image.searchParams.get('locale'), lang === 'pt-BR' ? 'pt' : lang, path);
     assert.equal(meta('twitter:image'), image.href, path);
     assert.equal(meta('og:image:width'), '1200', path);
     assert.equal(meta('og:image:height'), '630', path);
@@ -125,7 +123,7 @@ function checkPage(path, html) {
     const image = new URL(meta('og:image'));
     assert.equal(image.origin + image.pathname, canonicalOrigin + '/comparison-preview');
     const params = image.searchParams;
-    assert.equal(params.get('locale'), lang);
+    assert.equal(params.get('locale'), lang === 'pt-BR' ? 'pt' : lang);
     assert.equal(params.get('rival'), comparison[1] === 'messi-vs-ronaldo' ? 'both' : comparison[1]);
     assert.equal(params.get('mode'), incoming.get('mode') ?? 'age');
     assert.equal(params.get('team'), incoming.get('team') ?? 'all');
@@ -144,7 +142,7 @@ function checkPage(path, html) {
     assert.equal(meta('twitter:description'), meta('og:description'));
   } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
-  if (!chart && priorityPaths.includes(pair?.[0] ?? canonicalUrl.pathname)) {
+  if (!chart && priorityPaths.includes(translations?.en ?? canonicalUrl.pathname)) {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
     assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
     assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
@@ -161,16 +159,30 @@ const paths = urls.map((url) => {
   assert.equal(url.href, `${canonicalOrigin}${url.pathname}`, 'canonical sitemap URL');
   return url.pathname;
 });
-for (const path of priorityPaths) assert.ok(paths.includes(path), `sitemap includes ${path}`);
+const sitemapPaths = new Set(paths);
+for (const path of priorityPaths) assert.ok(sitemapPaths.has(path), `sitemap includes ${path}`);
 
 const titles = [];
 const details = paths.filter(path => /^\/matches\/\d+$/.test(path));
 assert.ok(details.length > 0, 'no match detail URLs in sitemap');
 const seasons = paths.filter(path => path.startsWith('/seasons/'));
-for (const path of details) localized.set(path, path.replace('/matches/', '/es/partidos/'));
 for (const path of seasons) localized.set(path, path.replace('/seasons/', '/es/temporadas/'));
-for (const path of localized.values()) assert.ok(paths.includes(path), 'missing translation: ' + path);
-for (const path of localized.keys()) assert.ok(paths.includes(path), 'missing original: ' + path);
+const pages = new Map();
+function register(translations) {
+  for (const [lang, path] of Object.entries(translations)) {
+    assert.ok(sitemapPaths.has(path), 'missing sitemap URL: ' + path);
+    pages.set(path, { lang, translations });
+  }
+}
+for (const [en, es] of localized) register({ en, es });
+for (const translations of [homes, archives, defense, bigGames]) register(translations);
+for (const report of homeReports) {
+  register(Object.fromEntries(Object.entries(homes).map(([lang, home]) => [lang, (home === '/' ? '' : home) + report])));
+}
+for (const path of details) {
+  const id = path.split('/').at(-1);
+  register(Object.fromEntries(Object.entries(archives).map(([lang, archive]) => [lang, archive + '/' + id])));
+}
 assert.ok(seasons.some(path => path.includes('spain-')) && seasons.some(path => path.startsWith('/seasons/20')));
 const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)]]);
 const archiveRows = [];
@@ -194,10 +206,11 @@ function recordSnapshot(path, body) {
   assert.match(body, /aria-haspopup="dialog"/, path + ' share');
   return { totals, ids };
 }
-const spanishDetails = details.map(path => localized.get(path));
 for (const path of paths) {
-  if (details.includes(path) && !samples.has(path) && !process.argv.includes('--all-matches')) continue;
-  if (spanishDetails.includes(path) && !samples.has(path.replace('/es/partidos/', '/matches/')) && !process.argv.includes('--all-matches')) continue;
+  const { lang, translations } = pages.get(path) ?? {};
+  if (/^\/(es|fr|pt|ca)(\/|$)/.test(path)) assert.ok(translations, 'unexpected translation: ' + path);
+  const isDetail = translations?.en.startsWith('/matches/');
+  if (isDetail && !samples.has(translations.en) && !process.argv.includes('--all-matches')) continue;
   const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -243,13 +256,16 @@ for (const path of paths) {
     assert.match(section, es ? /Último partido:/ : /Latest match:/);
     assert.match(section, es ? /href="\/es\/partidos\/\d+"/ : /href="\/matches\/\d+"/);
     assert.match(section, es ? /Valoración/ : /Player rating/);
+    assert.match(section, es ? /Recuperaciones de balón/ : /Ball recoveries/);
+    assert.match(section, es ? /Bloqueos totales/ : /Total blocks/);
+    assert.ok(attributes(body, 'a').some(a => a.href === defense[lang]), path + ' defense link');
     const counts = Array.from(section.replaceAll('<!-- -->', '').matchAll(/<dd\b[^>]*><span[^>]*>(\d+) \/ (\d+)<\/span>[\s\S]*?<strong[^>]*>([\d.,]+)%<\/strong>/g),
       ([, n, total, pct]) => {
         assert.ok(Number(total) > 0 && Number(n) <= Number(total));
         assert.equal(Number(pct.replace(',', '.')), Math.round(1000 * Number(n) / Number(total)) / 10);
         return [Number(n), Number(total)];
       });
-    assert.equal(counts.length, 16);
+    assert.equal(counts.length, 18);
     coverage.set(path, counts);
   }
   if (path === '/honours') {
@@ -265,17 +281,26 @@ for (const path of paths) {
     assert.match(body, /href="\/matches\/\d+"/);
   }
   if (path === '/records') assert.match(body, /id="milestone-countdown"/);
-  if (details.includes(path)) assert.match(body, /aria-label="Related records"/);
-  if (details.includes(path) || spanishDetails.includes(path)) assert.match(body, /aria-haspopup="dialog"/);
-  if (path === '/matches' || path === '/es/partidos') {
-    const expected = path === '/matches' ? details : spanishDetails;
+  if (isDetail && lang === 'en') assert.match(body, /aria-label="Related records"/);
+  if (isDetail && (lang === 'en' || lang === 'es')) assert.match(body, /aria-haspopup="dialog"/);
+  if (translations?.en === '/' || translations?.en === '/defense') {
+    const links = attributes(body, 'a').map(a => a.href);
+    assert.ok(links.some(href => href?.startsWith(archives[lang] + '/') && pages.get(href)?.lang === lang),
+      path + ' localized match links');
+    if (translations.en === '/') {
+      assert.ok(links.includes(archives[lang]), path + ' archive link');
+      assert.ok(links.includes(defense[lang]), path + ' defense link');
+    }
+  }
+  if (translations?.en === '/matches') {
+    const expected = details.map(detail => pages.get(detail).translations[lang]);
     const rows = path === '/matches' ? archiveRows : [];
     let archive = body;
     let page = 1;
     while (true) {
       const links = attributes(archive, 'a');
       const matches = links.map(l => l.href).filter(href => href?.startsWith(path + '/') && /^\d+$/.test(href.slice(path.length + 1)));
-      assert.ok(matches.length > 0, 'missing SSR match links');
+      assert.ok(matches.length > 0, path + ' missing SSR match links on page ' + page);
       rows.push(...matches);
       assert.ok(rows.length <= expected.length, 'archive pagination repeated matches');
       const next = links.find(l => l.rel === 'next');
@@ -327,20 +352,20 @@ for (const path of paths) {
     assert.ok(/<tbody\b[^>]*>[\s\S]*?<td\b[^>]*>\d+<\/td>/i.test(body), `${path} server-rendered competition counts`);
     assert.ok(/All competitions/i.test(body), `${path} overall summary`);
   }
-  if (path === '/' || path === '/es') {
+  if (translations?.en === '/') {
     const links = attributes(body, 'a').map(link => link.href);
-    const prefix = path === '/' ? '' : '/es';
-    for (const target of ['/yamal-vs-messi', '/yamal-vs-ronaldo', '/yamal-vs-messi-vs-ronaldo']) {
-      assert.ok(links.includes(prefix + target), prefix + target);
+    for (const target of [...homeReports, '/big-games']) {
+      const expected = pages.get(target).translations[lang];
+      assert.ok(links.includes(expected), path + ' homepage link ' + expected);
     }
-    if (prefix) for (const target of ['/es/grandes-partidos', '/es/competiciones']) assert.ok(links.includes(target), target);
+    if (lang === 'es') assert.ok(links.includes('/es/competiciones'));
   }
   if (path === '/es/grandes-partidos') {
     assert.match(body, /<h1[^>]*>Lamine Yamal en grandes partidos<\/h1>/i);
     assert.match(body, /href="\/es\/partidos\/\d+"/);
     assert.match(body, /Valoración:\s*<\/span>\s*<span[^>]*>\d/);
   }
-  if (path === '/big-games' || path === '/es/grandes-partidos') {
+  if (translations?.en === '/big-games') {
     assert.match(body, /id="big-game-comparison"/, path + ' performance split');
   }
   if (path === '/playmaking' || path === '/es/creacion-de-juego') {
@@ -365,13 +390,12 @@ await get('/es/torneo-desconocido', 404);
 await get('/unknown-record', 404);
 await get('/insights/unknown-story', 404);
 await get('/seasons/unknown-season', 404);
-await get('/matches?page=999999', 404);
-await get('/es/partidos?page=999999', 404);
+for (const path of Object.values(archives)) await get(path + '?page=999999', 404);
 await get('/cards/match/0/en-preview.png', 404);
 await get('/cards/match/123/en-unknown.png', 404);
 async function checkPreview(path) {
   const png = await fetch(new URL(path, base), { redirect: 'error', signal: AbortSignal.timeout(20000) });
-  assert.equal(png.status, 200);
+  assert.equal(png.status, 200, path);
   assert.equal(png.headers.get('content-type'), 'image/png');
   const bytes = Buffer.from(await png.arrayBuffer());
   assert.equal(bytes.readUInt32BE(0), 0x89504e47);
@@ -383,6 +407,7 @@ for (const lang of ['es', 'en']) {
   await checkPreview('/cards/match/' + id + '/' + lang + '-preview.png');
 }
 await get('/comparison-preview?locale=en&rival=both&stat=fake', 400);
+await get('/defense/chart?locale=en&stat=fake', 400);
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 async function filteredPage(path) {
@@ -396,11 +421,12 @@ for (const [path, filters] of [
   ['/es/creacion-de-juego', 'team=international&stat=crosses'],
   ['/passing', 'team=club&period=season%3A2025%2F26&competition=La+Liga&source=pitchapi'],
   ['/es/pases', 'team=international&period=year%3A2024&source=archive'],
+  ...Object.values(defense).map(path => [path, 'team=club&period=season%3A2025%2F26&competition=La+Liga&stat=tackles&mode=per90']),
   ['/shooting', 'team=club&period=season%3A2024%2F25&competition=La+Liga&stat=accuracy'],
   ['/es/remates', 'team=international&stat=accuracy'],
   ['/fouls-drawn', 'min=90&opponent=real-madrid'],
   ['/es/faltas-recibidas', 'team=international&period=year%3A2024&min=90'],
-  ['/big-games', 'team=club&view=ranked&top=15'],
+  ...Object.values(bigGames).map(path => [path, 'team=club&view=ranked&top=15']),
   ['/es/grandes-partidos', 'team=international&view=knockout&round=finals'],
 ]) {
   const body = await filteredPage(path + '?' + filters + '&utm_source=statcard&utm_medium=share');
@@ -409,15 +435,18 @@ for (const [path, filters] of [
   await checkPreview(image.pathname + image.search);
 }
 
-for (const [en, es] of [
-  ['view=ranked&top=20&q=England', 'view=ranked&top=20&q=Inglaterra'],
-  ['view=knockout&round=semi-finals-onward', 'view=knockout&round=semi-finals-onward'],
-]) {
-  const matchIds = (body, prefix) => attributes(body, 'a').map(a => a.href)
-    .filter(href => href?.startsWith(prefix)).map(href => href.slice(prefix.length));
-  const english = matchIds(await filteredPage('/big-games?' + en), '/matches/');
-  assert.ok(english.length > 0, 'no matches for ' + en);
-  assert.deepEqual(matchIds(await filteredPage('/es/grandes-partidos?' + es), '/es/partidos/'), english, es);
+const countries = { en: 'England', es: 'Inglaterra', fr: 'Angleterre', 'pt-BR': 'Inglaterra', ca: 'Anglaterra' };
+for (const query of ['view=ranked&top=20&q=', 'view=knockout&round=semi-finals-onward']) {
+  let reference;
+  for (const [lang, path] of Object.entries(bigGames)) {
+    const filters = query.endsWith('&q=') ? query + countries[lang] : query;
+    const body = await filteredPage(path + '?' + filters);
+    const prefix = archives[lang] + '/';
+    const ids = attributes(body, 'a').map(a => a.href).filter(href => href?.startsWith(prefix)).map(href => href.slice(prefix.length));
+    assert.ok(ids.length > 0, 'no matches for ' + path + '?' + filters);
+    reference ??= ids;
+    assert.deepEqual(ids, reference, path + ' ' + filters);
+  }
 }
 
 const comparisons = {
@@ -427,7 +456,7 @@ const comparisons = {
 };
 for (const [rival, name] of Object.entries(comparisons)) for (const query of ['mode=age&at=6575&stat=assists', 'mode=games&team=club&at=100&stat=goals']) {
   const tables = [];
-  for (const path of ['/yamal-vs-' + rival, '/es/yamal-vs-' + rival]) {
+  for (const [lang, path] of Object.entries(pages.get('/yamal-vs-' + rival).translations)) {
     const body = await filteredPage(path + '?' + query + '&utm_source=statcard&utm_medium=share');
     const tags = attributes(body, 'meta');
     const property = key => tags.find(tag => tag.property === key)?.content?.replaceAll('&amp;', '&');
@@ -438,7 +467,8 @@ for (const [rival, name] of Object.entries(comparisons)) for (const query of ['m
     const table = body.match(/<table\b[^>]*>([\s\S]*?)<\/table>/i)?.[1] ?? '';
     const values = Array.from(table.matchAll(/<td\b[^>]*>([^<]+)<\/td>/gi), ([, value]) => {
       if (value === '—') return null;
-      const number = Number(path.startsWith('/es') ? value.replaceAll('.', '').replace(',', '.') : value.replaceAll(',', ''));
+      const digits = value.replace(/[\s\u202f\u00a0]/g, '');
+      const number = Number(lang === 'en' ? digits.replaceAll(',', '') : digits.replaceAll('.', '').replace(',', '.'));
       assert.ok(Number.isFinite(number), path + ' stat: ' + value);
       return number;
     });
@@ -451,7 +481,7 @@ for (const [rival, name] of Object.entries(comparisons)) for (const query of ['m
     });
     tables.push(values);
   }
-  assert.deepEqual(tables[0], tables[1], query);
+  for (const table of tables.slice(1)) assert.deepEqual(table, tables[0], rival + ' ' + query);
 }
 console.log('SEO verified:', paths.length, 'sitemap URLs,', titles.length, 'page metadata checks,',
   archiveRows.length, 'unique paginated match links,', seasons.length, 'season pages, robots and filter canonicals.');

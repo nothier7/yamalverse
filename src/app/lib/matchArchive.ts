@@ -1,5 +1,7 @@
 import { competitionKey } from './competitionKey.ts';
-import { teamEs, type Locale } from './locale.ts';
+import { extraLanguages } from './extraRoutes.ts';
+import { teamName } from './footballNames.ts';
+import { languageTag, localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import { normalizeOpponentName, opponentSearchNames } from './opponents.ts';
 import { getProgressionOptions, selectProgressionMatches, type ProgressionPeriod } from './progression.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
@@ -7,10 +9,8 @@ import type { MatchLogRow } from './queries/getMatchLog';
 export type MatchScope = 'all' | NonNullable<MatchLogRow['type']>;
 type SearchParams = Pick<URLSearchParams, 'get'>;
 const PAGE_SIZE = 20;
-const MONTH = {
-  en: new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
-  es: new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
-};
+const unknownDate = { en: 'Date unavailable', es: 'Sin fecha', fr: 'Date inconnue', pt: 'Sem data', ca: 'Sense data' };
+const searchLanguages: SiteLanguage[] = ['es', ...extraLanguages];
 
 export function positiveInteger(value: string | null) {
   if (!value || !/^\d+$/.test(value)) return null;
@@ -63,34 +63,35 @@ export function archiveParams({ scope, search, period, competition, page }: Arch
   return params;
 }
 
-export function archiveHref(filters: ArchiveFilters, locale: Locale = 'en') {
+export function archiveHref(filters: ArchiveFilters, locale: SiteLanguage = 'en') {
   const params = archiveParams(filters);
-  const base = locale === 'es' ? '/es/partidos' : '/matches';
+  const base = localizedPath('/matches', locale) ?? '/matches';
   return params.size ? `${base}?${params}` : base;
 }
 
 export function getArchivePage(
   rows: readonly MatchLogRow[],
   { scope, search, period, competition, page }: ArchiveFilters,
-  locale: Locale = 'en',
+  locale: SiteLanguage = 'en',
 ) {
   const query = normalizeOpponentName(search);
   const withScope = rows.filter(({ type, opponent }) => (scope === 'all' || type === scope)
-    && (!query || (opponent !== null && (normalizeOpponentName(teamEs(opponent)).includes(query)
-      || opponentSearchNames(opponent, type).some((name) => name.includes(query))))));
+    && (!query || (opponent !== null && (opponentSearchNames(opponent, type).some(name => name.includes(query))
+      || searchLanguages.some(lang => normalizeOpponentName(teamName(opponent, lang)).includes(query))))));
   const filtered = selectProgressionMatches(withScope, { period, competitions: competition ? [competition] : [] })
     .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(pageCount, page);
   const offset = (currentPage - 1) * PAGE_SIZE;
   const groups = new Map<string, { label: string; matches: MatchLogRow[] }>();
+  const month = new Intl.DateTimeFormat(languageTag[locale], { month: 'long', year: 'numeric', timeZone: 'UTC' });
   for (const match of filtered.slice(offset, offset + PAGE_SIZE)) {
     const key = match.date.slice(0, 7);
     const group = groups.get(key);
     if (group) group.matches.push(match);
     else {
       const date = new Date(match.date);
-      const label = Number.isNaN(date.getTime()) ? (locale === 'es' ? 'Sin fecha' : 'Date unavailable') : MONTH[locale].format(date);
+      const label = Number.isNaN(date.getTime()) ? unknownDate[locale] : month.format(date);
       groups.set(key, { label, matches: [match] });
     }
   }
@@ -100,7 +101,7 @@ export function getArchivePage(
 export function getArchiveView(
   rows: readonly MatchLogRow[],
   query: Record<string, string | string[] | undefined>,
-  locale: Locale = 'en',
+  locale: SiteLanguage = 'en',
 ) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {

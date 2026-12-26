@@ -53,6 +53,17 @@ test('uses recorded minutes per stat, weights duels by attempts and preserves kn
   assert.equal(performanceText('duels', 50, 'es'), '50,0%');
 });
 
+test('the headline, chart and preview use the same minutes for G+A per 90', () => {
+  for (const minutes of [null, 0]) {
+    const report = bigGameReport([fixture(1, 5), fixture(2, 6, { minutes })], new URLSearchParams(), 'en');
+    assert.deepEqual(report.selected.ga, { count: 1, value: 2 });
+    assert.equal(report.totals.goals, 2);
+    assert.equal(report.totals.per90, report.selected.ga.value);
+    assert.equal(report.card?.per90, report.selected.ga.value);
+    assert.match(bigGameSocial(report, 'en')?.summary ?? '', /G\+A per 90: 2\.00/);
+  }
+});
+
 test('every verified top-20 rank goes to one band, independent of the cutoff; no guessed band', () => {
   const entries = [1, 5, 6, 10, 11, 15, 16, 20, null].map((rank, i) => fixture(i, rank, { goals: i, assists: 0 }));
   const report = bigGameReport(entries, new URLSearchParams('view=ranked&top=10'), 'en');
@@ -83,5 +94,29 @@ test('preview requests reject noisy or repeated filters', () => {
   for (const params of ['top=20', 'locale=de', 'locale=en&top=12', 'locale=es&team=barca', 'locale=en&page=2',
     'locale=en&period=2026', 'locale=en&top=20&top=15', 'locale=es&q=' + 'a'.repeat(81)]) {
     assert.equal(readBigGamePreview(new URLSearchParams(params)), null);
+  }
+});
+
+test('translated opponent filters, shared links and previews retain the same selection in every language', () => {
+  const entries = [fixture(1, 4, { opponent: 'Germany', type: 'International', team: 'Spain', round: 'Final' })];
+  for (const [locale, path, name, goals] of [
+    ['en', '/big-games', 'Germany', 'Goals'],
+    ['es', '/es/grandes-partidos', 'Alemania', 'Goles'],
+    ['fr', '/fr/grands-matchs', 'Allemagne', 'Buts'],
+    ['pt', '/pt/grandes-jogos', 'Alemanha', 'Gols'],
+    ['ca', '/ca/grans-partits', 'Alemanya', 'Gols'],
+  ] as const) {
+    const params = new URLSearchParams({ team: 'international', q: name, round: 'finals' });
+    const report = bigGameReport(entries, params, locale);
+    const social = bigGameSocial(report, locale);
+    assert.ok(social);
+    assert.equal(report.totals.appearances, 1);
+    assert.equal(report.ratings.average, 8);
+    assert.equal(social.url, path + '?' + params);
+    assert.ok(social.summary.includes(name));
+    assert.ok(social.summary.includes(goals + ': 1'));
+    const image = new URL(social.image.url, 'https://www.yamalverse.com');
+    assert.equal(readBigGamePreview(image.searchParams)?.locale, locale);
+    assert.deepEqual(bigGameReport(entries, params, 'en').selected, report.selected);
   }
 });

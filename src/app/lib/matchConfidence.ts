@@ -14,6 +14,21 @@ export function archivePasses(row: Fixture & Pick<MatchDetail, 'progressive_pass
   return row.progressive_passes === 0 && uncertainProgressivePasses.has(row.id) ? null : row.progressive_passes;
 }
 
+// The old archive used zeros when FBref's total blocks field was blank.
+// Shot blocks alone don't include blocked passes. See docs/backfills/defense-audit.md.
+const unverifiedBlocks = new Set([
+  133, 134, 148, 149, 158, 159, 161, 172, 173, 185, 197, 198, 206, 217, 218,
+  219, 225, 229, 234, 235, 238, 245, 253, 254, 258, 259, 276, 279, 280, 281,
+  282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 297,
+  298, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313,
+  314, 315, 316, 317, 318, 319, 323, 324, 325, 326, 327, 328, 329, 330, 331,
+  332, 333, 334, 335, 336, 337, 320, 338, 321, 322,
+]);
+
+export function presentBlocks({ id, blocks }: Fixture & Pick<MatchDetail, 'blocks'>) {
+  return blocks === 0 && unverifiedBlocks.has(id) ? null : blocks;
+}
+
 // Frozen field-level findings in docs/zero-review-2026-12-25.md. Only hide the
 // original zeroes. Remove an ID from its set if a source confirms a genuine zero.
 const missingTouches = new Set([133, 134, 148, 149, 158, 159, 161, 172, 173, 185]);

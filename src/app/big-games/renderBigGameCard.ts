@@ -1,5 +1,6 @@
-import type { Locale } from '../lib/locale';
-import { CARD_FORMAT_ES, cardDecimal, cardKindEs, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
+import type { SiteLanguage } from '../lib/siteLanguages';
+import { statsText } from '../lib/bigGamesText';
+import { cardFormats, cardDecimal, cardKinds, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
 import { getTeamCrest } from '../components/teamCrests';
 
 const BLUE = '#76aaff';
@@ -62,8 +63,8 @@ function ring(ctx: CanvasRenderingContext2D, card: BigGameCard, x: number, y: nu
   }
 }
 
-export async function renderBigGameCard(card: BigGameCard, format: CardFormat, through?: string, locale: Locale = 'en'): Promise<File> {
-  const es = locale === 'es';
+export async function renderBigGameCard(card: BigGameCard, format: CardFormat, through?: string, locale: SiteLanguage = 'en'): Promise<File> {
+  const stats = statsText[locale];
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = CARD_HEIGHTS[format];
@@ -110,8 +111,8 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat, t
   text('Lamine Yamal', 65, titleY, 950, story ? 126 : 105, WHITE, 'left', 700);
   const subtitleY = titleY + (story ? 104 : 94);
   const count = card.appearances;
-  const kind = es ? cardKindEs[card.kind] : card.kind;
-  const appearances = es ? (count === 1 ? 'partido' : 'partidos') : (count === 1 ? 'appearance' : 'appearances');
+  const kind = cardKinds[locale][card.kind];
+  const appearances = count === 1 ? (locale === 'en' ? 'appearance' : stats.single) : stats.appearances.toLowerCase();
   const subtitle = [kind, `${count} ${appearances}`, through].filter(Boolean).join('  /  ');
   text(subtitle, 65, subtitleY, 950, 40, MUTED, 'left', 500);
   if (card.opponent) {
@@ -130,13 +131,13 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat, t
   const radius = story ? 249 : 217;
   ring(ctx, card, centerX, centerY, radius);
   text(String(card.contributions ?? '–'), centerX, centerY - 21, radius * 1.55, radius * 0.74, WHITE, 'center', 700);
-  text('G+A', centerX, centerY + radius * 0.36, 200, story ? 46 : 38, MUTED, 'center');
+  text(stats.ga, centerX, centerY + radius * 0.36, 200, story ? 46 : 38, MUTED, 'center');
 
-  const rating = es ? 'Nota media' : 'Avg rating';
+  const rating = locale === 'en' ? 'Avg rating' : stats.rating;
   const rows = [
-    [es ? 'Goles' : 'Goals', card.goals, BLUE],
-    [es ? 'Asistencias' : 'Assists', card.assists, PINK],
-    ['G+A / 90', cardDecimal(card.per90, locale), WHITE],
+    [stats.goals, card.goals, BLUE],
+    [stats.assists, card.assists, PINK],
+    [stats.ga + ' / 90', cardDecimal(card.per90, locale), WHITE],
     [card.rated && card.rated < count ? `${rating} (${card.rated}/${count})` : rating,
       cardDecimal(card.average, locale), WHITE],
   ] as const;
@@ -158,6 +159,6 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat, t
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
   });
   const name = card.kind === 'El Clásico' ? 'el-clasico-' + card.criteria.split(' · ')[0] : kind;
-  const suffix = es ? CARD_FORMAT_ES[format] : format;
+  const suffix = cardFormats[locale][format];
   return new File([png], `yamalverse-${name.toLowerCase().replaceAll(' ', '-')}-${suffix.toLowerCase()}.png`, { type: 'image/png' });
 }

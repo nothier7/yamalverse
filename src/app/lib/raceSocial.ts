@@ -1,6 +1,6 @@
 import { readSelection, selectionQuery, type Matchup, type Score, type Selection } from './careerRace.ts';
 import { cutoff, labels, names, racePath, teams } from './careerRaceLabels.ts';
-import type { Locale } from './locale';
+import type { SiteLanguage } from './siteLanguages';
 
 export type RaceQuery = Record<string, string | string[] | undefined>;
 
@@ -13,7 +13,7 @@ export function readRaceQuery(query: RaceQuery) {
   return readSelection(params);
 }
 
-export function comparisonSocial(score: Score, selection: Selection, rival: Matchup, locale: Locale) {
+export function comparisonSocial(score: Score, selection: Selection, rival: Matchup, locale: SiteLanguage) {
   const { mode, team, stat } = selection;
   const selected = selectionQuery({ ...selection, at: score.at });
   const query = new URLSearchParams({ locale, rival });

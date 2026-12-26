@@ -73,24 +73,24 @@ function score(player: Player, key: Metric, totals: boolean) {
   return totals ? player[key] : player[key] * 5400 / player.seconds;
 }
 
-export function radarProfile(group: Player[], player: Player, totals: boolean) {
+export function radarProfile(group: Player[], player: Player, totals: boolean, metrics = labels) {
   return radarAxes.map(metric => {
     const value = score(player,metric,totals);
     const below = group.filter(p => score(p,metric,totals) < value).length;
     const percentile = group.length < 2 ? 0 : below === group.length - 1
       ? 100 : Math.min(99.9, Math.round(1000 * below / (group.length - 1)) / 10);
-    return {metric, label: labels[metric], percentile, value};
+    return {metric, label: metrics[metric], percentile, value};
   });
 }
 
-function axis(metric: Metric, values: number[], cutoff: number, totals: boolean) {
+function axis(label: string, values: number[], cutoff: number, totals: boolean) {
   const sorted = values.sort((a, b) => b - a);
   const mid = Math.floor(sorted.length / 2);
   const ranks = new Map<number, number>();
   sorted.forEach((v, i) => { if (!ranks.has(v)) ranks.set(v, i + 1); });
   return {
-    label: labels[metric],
-    title: labels[metric] + (totals ? '' : ' / 90'),
+    label,
+    title: label + (totals ? '' : ' / 90'),
     median: sorted.length ? (sorted[mid] + sorted[sorted.length - 1 - mid]) / 2 : 0,
     max: sorted[0] ?? 0,
     threshold: sorted[cutoff - 1] ?? 0,
@@ -98,13 +98,13 @@ function axis(metric: Metric, values: number[], cutoff: number, totals: boolean)
   };
 }
 
-export function comparePlayers(players: Player[], focusId: string, view: View) {
+export function comparePlayers(players: Player[], focusId: string, view: View, display = { metrics: labels, locale: 'en' }) {
   const [horizontal, vertical] = pairs[view.pair];
   const eligible = players.filter(p => inGroup(p, view));
   const values = eligible.map(p => ({...p, x:score(p,horizontal,view.totals), y:score(p,vertical,view.totals)}));
   const cutoff = Math.ceil(values.length / 10);
-  const x = axis(horizontal, values.map(p => p.x), cutoff, view.totals);
-  const y = axis(vertical, values.map(p => p.y), cutoff, view.totals);
+  const x = axis(display.metrics[horizontal], values.map(p => p.x), cutoff, view.totals);
+  const y = axis(display.metrics[vertical], values.map(p => p.y), cutoff, view.totals);
   const showZone = values.length >= 50 && x.threshold > 0 && y.threshold > 0;
   const rows = values.map(p => ({
     ...p, rankX: x.rank(p.x), rankY: y.rank(p.y),
@@ -112,11 +112,14 @@ export function comparePlayers(players: Player[], focusId: string, view: View) {
   })).sort((a,b) => Math.max(a.rankX, a.rankY) - Math.max(b.rankX, b.rankY) ||
     a.rankX + a.rankY - b.rankX - b.rankY || a.name.localeCompare(b.name, 'en'));
   const focus = rows.find(p => p.id === focusId);
+  const decimal = new Intl.NumberFormat(display.locale, { useGrouping: false, maximumFractionDigits: 2 });
+  const per90 = new Intl.NumberFormat(display.locale, { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return {
     rows, focus, x, y, cutoff, showZone,
     inBox: rows.filter(p => p.inside),
     ahead: focus ? rows.filter(p => p.x > focus.x && p.y > focus.y) : [],
-    fmt: (n: number) => view.totals ? String(n) : n.toFixed(2),
+    tick: decimal.format,
+    fmt: view.totals ? decimal.format : per90.format,
   };
 }
 

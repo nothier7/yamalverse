@@ -53,6 +53,7 @@ export default function HomeClient({
           <Link href="/seasons" className="py-2 hover:underline">By season</Link>
           <Link href="/playmaking" className="py-2 hover:underline">Playmaking</Link>
           <Link href="/passing" className="py-2 hover:underline">Passing</Link>
+          <Link href="/defense" className="py-2 hover:underline">Defense</Link>
           <Link href="/shooting" className="py-2 hover:underline">Shooting</Link>
           <Link href="/fouls-drawn" className="py-2 hover:underline">Fouls drawn</Link>
           <Link href="/records#milestone-countdown" className="py-2 hover:underline">Next milestones</Link>

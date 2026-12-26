@@ -237,6 +237,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
           ...matchProgression(match, 'en'),
         ]} />
         <StatGroup title="Defending and discipline" rows={[
+          { label: 'Ball recoveries', value: match.ball_recoveries ?? null },
           { label: 'Tackles', value: match.tackles },
           { label: 'Interceptions', value: match.interceptions },
           { label: 'Blocks', value: match.blocks },

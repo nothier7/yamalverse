@@ -1,6 +1,7 @@
 import { bigGameParams, bigGamesPath, readBigGameRound } from './bigGames.ts';
 import { type BigGameReport, performanceText } from './bigGameReport.ts';
-import type { Locale } from './locale.ts';
+import { statsText } from './bigGamesText.ts';
+import { isSiteLanguage, type SiteLanguage } from './siteLanguages.ts';
 
 const keys = ['team', 'period', 'q', 'round', 'top', 'view'];
 export type BigGameQuery = Record<string, string | string[] | undefined>;
@@ -16,7 +17,7 @@ export function bigGameQuery(query: BigGameQuery) {
 
 export function readBigGamePreview(params: URLSearchParams) {
   const locale = params.get('locale');
-  if (locale !== 'es' && locale !== 'en') return null;
+  if (!isSiteLanguage(locale)) return null;
   const filters = new URLSearchParams();
   for (const [key, value] of params) {
     if (params.getAll(key).length !== 1) return null;
@@ -33,24 +34,30 @@ export function readBigGamePreview(params: URLSearchParams) {
   return { locale, filters } as const;
 }
 
-export function bigGameSocial(report: BigGameReport, locale: Locale) {
+export function bigGameSocial(report: BigGameReport, locale: SiteLanguage) {
   const { card, filters, selected, other, otherCount } = report;
   if (!card) return null;
   const params = bigGameParams(filters);
   const url = bigGamesPath(locale) + (params.size ? '?' + params : '');
-  const es = locale === 'es';
+  const text = statsText[locale];
+  const multiple = { en: 'Multiple opponents', es: 'Varios rivales', fr: 'Plusieurs adversaires',
+    pt: 'Vários adversários', ca: 'Diversos rivals' };
   // A multi-team search contains arbitrary user text. Only draw names from the archive.
-  const opponent = card.opponent?.startsWith('vs') ? card.opponent
-    : filters.query ? (es ? 'Varios rivales' : 'Multiple opponents') : null;
+  const opponent = card.opponent?.startsWith(text.vs + ' ') ? card.opponent
+    : filters.query ? multiple[locale] : null;
   const context = [card.context, opponent].filter(Boolean).join(' · ');
   const ga = performanceText('ga', selected.ga.value, locale);
   const rest = performanceText('ga', other.ga.value, locale);
+  const comparison = {
+    en: ` vs ${rest} in other matches`, es: ` frente a ${rest} en el resto`,
+    fr: ` contre ${rest} dans les autres matchs`, pt: ` contra ${rest} nos demais jogos`,
+    ca: ` en comparació amb ${rest} a la resta`,
+  };
   const summary = [context, card.criteria,
-    (es ? 'Partidos: ' : 'Games: ') + card.appearances,
-    (es ? 'Goles: ' : 'Goals: ') + (card.goals ?? '–'),
-    (es ? 'Asistencias: ' : 'Assists: ') + (card.assists ?? '–'),
-    (es ? 'G+A por 90: ' : 'G+A per 90: ') + ga +
-      (otherCount ? (es ? ' frente a ' + rest + ' en el resto' : ' vs ' + rest + ' in other matches') : ''),
+    `${locale === 'en' ? 'Games' : text.matches}: ${card.appearances}`,
+    `${text.goals}: ${card.goals ?? '–'}`,
+    `${text.assists}: ${card.assists ?? '–'}`,
+    `${text.per90}: ${ga}${otherCount ? comparison[locale] : ''}`,
   ].join(' · ');
   return {
     url, summary, context,

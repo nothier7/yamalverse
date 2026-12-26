@@ -54,3 +54,11 @@ test('the assists field means Opta goal assists, never a fantasy or secondary co
   assert.equal(standard.status, 0, standard.stderr);
   assert.equal(JSON.parse(standard.stdout).row.assists, 1);
 });
+
+test('recovery imports keep verified zero and require both source and count', () => {
+  const valid = { ball_recoveries: 0, ball_recoveries_source_url: 'https://www.fotmob.com/match/3918249?player=1467236' };
+  assert.equal(JSON.parse(dryRun(valid).stdout).row.ball_recoveries, 0);
+  for (const ball_recoveries of [-1, 0.1, null]) assert.notEqual(dryRun({ ...valid, ball_recoveries }).status, 0);
+  assert.notEqual(dryRun({ ball_recoveries: 0 }).status, 0);
+  assert.notEqual(dryRun({ ...valid, ball_recoveries_source_url: valid.ball_recoveries_source_url + '1' }).status, 0);
+});

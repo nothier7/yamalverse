@@ -1,0 +1,2082 @@
+[
+  {
+    "id": 128,
+    "date": "2023-04-29",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "4-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/3918249?player=1467236"
+  },
+  {
+    "id": 129,
+    "date": "2023-08-13",
+    "team": "Barcelona",
+    "opponent": "Getafe",
+    "competition": "La Liga",
+    "score": "0-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205349?player=1467236"
+  },
+  {
+    "id": 130,
+    "date": "2023-08-20",
+    "team": "Barcelona",
+    "opponent": "Cadiz",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4205354?player=1467236"
+  },
+  {
+    "id": 131,
+    "date": "2023-08-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "4-3",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4205369?player=1467236"
+  },
+  {
+    "id": 132,
+    "date": "2023-09-03",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4205380?player=1467236"
+  },
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4044566?player=1467236"
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4044567?player=1467236"
+  },
+  {
+    "id": 135,
+    "date": "2023-09-16",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4205384?player=1467236"
+  },
+  {
+    "id": 136,
+    "date": "2023-09-19",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4314984?player=1467236"
+  },
+  {
+    "id": 137,
+    "date": "2023-09-23",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "3-2",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4205395?player=1467236"
+  },
+  {
+    "id": 138,
+    "date": "2023-09-26",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "2-2",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4205407?player=1467236"
+  },
+  {
+    "id": 139,
+    "date": "2023-09-29",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4205415?player=1467236"
+  },
+  {
+    "id": 140,
+    "date": "2023-10-04",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4314986?player=1467236"
+  },
+  {
+    "id": 141,
+    "date": "2023-10-08",
+    "team": "Barcelona",
+    "opponent": "Granada",
+    "competition": "La Liga",
+    "score": "2-2",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4205429?player=1467236"
+  },
+  {
+    "id": 142,
+    "date": "2023-10-22",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4205435?player=1467236"
+  },
+  {
+    "id": 143,
+    "date": "2023-10-25",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "ball_recoveries": 10,
+    "url": "https://www.fotmob.com/match/4314988?player=1467236"
+  },
+  {
+    "id": 144,
+    "date": "2023-10-28",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4205445?player=1467236"
+  },
+  {
+    "id": 145,
+    "date": "2023-11-04",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205458?player=1467236"
+  },
+  {
+    "id": 146,
+    "date": "2023-11-07",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "0-1",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4314990?player=1467236"
+  },
+  {
+    "id": 147,
+    "date": "2023-11-12",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4205472?player=1467236"
+  },
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4044569?player=1467236"
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4044570?player=1467236"
+  },
+  {
+    "id": 150,
+    "date": "2023-11-25",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "1-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4205480?player=1467236"
+  },
+  {
+    "id": 151,
+    "date": "2023-11-28",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4314992?player=1467236"
+  },
+  {
+    "id": 152,
+    "date": "2023-12-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205488?player=1467236"
+  },
+  {
+    "id": 153,
+    "date": "2023-12-10",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "2-4",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205493?player=1467236"
+  },
+  {
+    "id": 154,
+    "date": "2023-12-13",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "2-3",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4314994?player=1467236"
+  },
+  {
+    "id": 155,
+    "date": "2023-12-16",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "1-1",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205508?player=1467236"
+  },
+  {
+    "id": 156,
+    "date": "2023-12-20",
+    "team": "Barcelona",
+    "opponent": "Almeria",
+    "competition": "La Liga",
+    "score": "3-2",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4205521?player=1467236"
+  },
+  {
+    "id": 157,
+    "date": "2024-01-04",
+    "team": "Barcelona",
+    "opponent": "Las Palmas",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205528?player=1467236"
+  },
+  {
+    "id": 158,
+    "date": "2024-01-11",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4183718?player=1467236"
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4380714?player=1467236"
+  },
+  {
+    "id": 160,
+    "date": "2024-01-21",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "4-2",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4205549?player=1467236"
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4405511?player=1467236"
+  },
+  {
+    "id": 162,
+    "date": "2024-01-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "3-5",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4205554?player=1467236"
+  },
+  {
+    "id": 163,
+    "date": "2024-01-31",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4205536?player=1467236"
+  },
+  {
+    "id": 164,
+    "date": "2024-02-03",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "3-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4205568?player=1467236"
+  },
+  {
+    "id": 165,
+    "date": "2024-02-11",
+    "team": "Barcelona",
+    "opponent": "Granada",
+    "competition": "La Liga",
+    "score": "3-3",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/4205574?player=1467236"
+  },
+  {
+    "id": 166,
+    "date": "2024-02-17",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4205588?player=1467236"
+  },
+  {
+    "id": 167,
+    "date": "2024-02-21",
+    "team": "Barcelona",
+    "opponent": "Napoli",
+    "competition": "Champions Lg",
+    "score": "1-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4384178?player=1467236"
+  },
+  {
+    "id": 168,
+    "date": "2024-03-03",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "0-0",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4205603?player=1467236"
+  },
+  {
+    "id": 169,
+    "date": "2024-03-08",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/4205614?player=1467236"
+  },
+  {
+    "id": 170,
+    "date": "2024-03-12",
+    "team": "Barcelona",
+    "opponent": "Napoli",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4384186?player=1467236"
+  },
+  {
+    "id": 171,
+    "date": "2024-03-17",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205623?player=1467236"
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4414345?player=1467236"
+  },
+  {
+    "id": 173,
+    "date": "2024-03-26",
+    "team": "Spain",
+    "opponent": "Brazil",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4401921?player=1467236"
+  },
+  {
+    "id": 174,
+    "date": "2024-03-30",
+    "team": "Barcelona",
+    "opponent": "Las Palmas",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4205634?player=1467236"
+  },
+  {
+    "id": 175,
+    "date": "2024-04-10",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "3-2",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4446285?player=1467236"
+  },
+  {
+    "id": 176,
+    "date": "2024-04-13",
+    "team": "Barcelona",
+    "opponent": "Cadiz",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4205650?player=1467236"
+  },
+  {
+    "id": 177,
+    "date": "2024-04-16",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-4",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4446286?player=1467236"
+  },
+  {
+    "id": 178,
+    "date": "2024-04-21",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "2-3",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205658?player=1467236"
+  },
+  {
+    "id": 179,
+    "date": "2024-04-29",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "4-2",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4205664?player=1467236"
+  },
+  {
+    "id": 180,
+    "date": "2024-05-04",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "2-4",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4205677?player=1467236"
+  },
+  {
+    "id": 181,
+    "date": "2024-05-13",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4205685?player=1467236"
+  },
+  {
+    "id": 182,
+    "date": "2024-05-16",
+    "team": "Barcelona",
+    "opponent": "Almeria",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4205693?player=1467236"
+  },
+  {
+    "id": 183,
+    "date": "2024-05-19",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4205705?player=1467236"
+  },
+  {
+    "id": 184,
+    "date": "2024-05-26",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4205720?player=1467236"
+  },
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4462843?player=1467236"
+  },
+  {
+    "id": 186,
+    "date": "2024-06-15",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Euro",
+    "score": "3-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4043843?player=1467236"
+  },
+  {
+    "id": 187,
+    "date": "2024-06-20",
+    "team": "Spain",
+    "opponent": "Italy",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4043846?player=1467236"
+  },
+  {
+    "id": 188,
+    "date": "2024-06-24",
+    "team": "Spain",
+    "opponent": "Albania",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4043848?player=1467236"
+  },
+  {
+    "id": 189,
+    "date": "2024-06-30",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro",
+    "score": "4-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4043972?player=1467236"
+  },
+  {
+    "id": 190,
+    "date": "2024-07-05",
+    "team": "Spain",
+    "opponent": "Germany",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4043979?player=1467236"
+  },
+  {
+    "id": 191,
+    "date": "2024-07-09",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4043983?player=1467236"
+  },
+  {
+    "id": 192,
+    "date": "2024-07-14",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4043985?player=1467236"
+  },
+  {
+    "id": 193,
+    "date": "2024-08-17",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4506750?player=1467236"
+  },
+  {
+    "id": 194,
+    "date": "2024-08-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4506764?player=1467236"
+  },
+  {
+    "id": 195,
+    "date": "2024-08-27",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4506771?player=1467236"
+  },
+  {
+    "id": 196,
+    "date": "2024-08-31",
+    "team": "Barcelona",
+    "opponent": "Valladolid",
+    "competition": "La Liga",
+    "score": "7-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4506777?player=1467236"
+  },
+  {
+    "id": 197,
+    "date": "2024-09-05",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "UEFA Nations League",
+    "score": "0-0",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4422026?player=1467236"
+  },
+  {
+    "id": 198,
+    "date": "2024-09-08",
+    "team": "Spain",
+    "opponent": "Switzerland",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4422028?player=1467236"
+  },
+  {
+    "id": 199,
+    "date": "2024-09-15",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "4-1",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/4506791?player=1467236"
+  },
+  {
+    "id": 200,
+    "date": "2024-09-19",
+    "team": "Barcelona",
+    "opponent": "Monaco",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4621541?player=1467236"
+  },
+  {
+    "id": 201,
+    "date": "2024-09-22",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "5-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4506802?player=1467236"
+  },
+  {
+    "id": 202,
+    "date": "2024-09-25",
+    "team": "Barcelona",
+    "opponent": "Getafe",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4506807?player=1467236"
+  },
+  {
+    "id": 203,
+    "date": "2024-09-28",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "2-4",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4506822?player=1467236"
+  },
+  {
+    "id": 204,
+    "date": "2024-10-01",
+    "team": "Barcelona",
+    "opponent": "Young Boys",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4621538?player=1467236"
+  },
+  {
+    "id": 205,
+    "date": "2024-10-06",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4506837?player=1467236"
+  },
+  {
+    "id": 206,
+    "date": "2024-10-12",
+    "team": "Spain",
+    "opponent": "Denmark",
+    "competition": "UEFA Nations League",
+    "score": "1-0",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/4422030?player=1467236"
+  },
+  {
+    "id": 207,
+    "date": "2024-10-20",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "5-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4506846?player=1467236"
+  },
+  {
+    "id": 208,
+    "date": "2024-10-23",
+    "team": "Barcelona",
+    "opponent": "Bayern Munich",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4621509?player=1467236"
+  },
+  {
+    "id": 209,
+    "date": "2024-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "4-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4506859?player=1467236"
+  },
+  {
+    "id": 210,
+    "date": "2024-11-03",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "3-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4506874?player=1467236"
+  },
+  {
+    "id": 211,
+    "date": "2024-11-06",
+    "team": "Barcelona",
+    "opponent": "Red Star",
+    "competition": "Champions Lg",
+    "score": "5-2",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4621539?player=1467236"
+  },
+  {
+    "id": 212,
+    "date": "2024-11-30",
+    "team": "Barcelona",
+    "opponent": "Las Palmas",
+    "competition": "La Liga",
+    "score": "1-2",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4506895?player=1467236"
+  },
+  {
+    "id": 213,
+    "date": "2024-12-03",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "5-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4506941?player=1467236"
+  },
+  {
+    "id": 214,
+    "date": "2024-12-07",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "2-2",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4506911?player=1467236"
+  },
+  {
+    "id": 215,
+    "date": "2024-12-11",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "3-2",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4621528?player=1467236"
+  },
+  {
+    "id": 216,
+    "date": "2024-12-15",
+    "team": "Barcelona",
+    "opponent": "Leganes",
+    "competition": "La Liga",
+    "score": "0-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4506916?player=1467236"
+  },
+  {
+    "id": 217,
+    "date": "2025-01-08",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4579037?player=1467236"
+  },
+  {
+    "id": 218,
+    "date": "2025-01-12",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "5-2",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4582241?player=1467236"
+  },
+  {
+    "id": 219,
+    "date": "2025-01-15",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "Copa del Rey",
+    "score": "5-1",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4707274?player=1467236"
+  },
+  {
+    "id": 220,
+    "date": "2025-01-18",
+    "team": "Barcelona",
+    "opponent": "Getafe",
+    "competition": "La Liga",
+    "score": "1-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4506950?player=1467236"
+  },
+  {
+    "id": 221,
+    "date": "2025-01-21",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "5-4",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4621537?player=1467236"
+  },
+  {
+    "id": 222,
+    "date": "2025-01-26",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "7-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4506957?player=1467236"
+  },
+  {
+    "id": 223,
+    "date": "2025-01-29",
+    "team": "Barcelona",
+    "opponent": "Atalanta",
+    "competition": "Champions Lg",
+    "score": "2-2",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4621536?player=1467236"
+  },
+  {
+    "id": 224,
+    "date": "2025-02-02",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4506974?player=1467236"
+  },
+  {
+    "id": 225,
+    "date": "2025-02-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "Copa del Rey",
+    "score": "5-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4717295?player=1467236"
+  },
+  {
+    "id": 226,
+    "date": "2025-02-09",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "4-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4506981?player=1467236"
+  },
+  {
+    "id": 227,
+    "date": "2025-02-17",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/4506986?player=1467236"
+  },
+  {
+    "id": 228,
+    "date": "2025-02-22",
+    "team": "Barcelona",
+    "opponent": "Las Palmas",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4507000?player=1467236"
+  },
+  {
+    "id": 229,
+    "date": "2025-02-25",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "4-4",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4731569?player=1467236"
+  },
+  {
+    "id": 230,
+    "date": "2025-03-02",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "4-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4507005?player=1467236"
+  },
+  {
+    "id": 231,
+    "date": "2025-03-05",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4737555?player=1467236"
+  },
+  {
+    "id": 232,
+    "date": "2025-03-11",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4737563?player=1467236"
+  },
+  {
+    "id": 233,
+    "date": "2025-03-16",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "4-2",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4507025?player=1467236"
+  },
+  {
+    "id": 234,
+    "date": "2025-03-20",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4679441?player=1467236"
+  },
+  {
+    "id": 235,
+    "date": "2025-03-23",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "3-3",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4679442?player=1467236"
+  },
+  {
+    "id": 236,
+    "date": "2025-03-27",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4507016?player=1467236"
+  },
+  {
+    "id": 237,
+    "date": "2025-03-30",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "4-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4507036?player=1467236"
+  },
+  {
+    "id": 238,
+    "date": "2025-04-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "1-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4731571?player=1467236"
+  },
+  {
+    "id": 239,
+    "date": "2025-04-05",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "1-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4507045?player=1467236"
+  },
+  {
+    "id": 240,
+    "date": "2025-04-09",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "4-0",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4737569?player=1467236"
+  },
+  {
+    "id": 241,
+    "date": "2025-04-12",
+    "team": "Barcelona",
+    "opponent": "Leganes",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4507060?player=1467236"
+  },
+  {
+    "id": 242,
+    "date": "2025-04-15",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "1-3",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4737573?player=1467236"
+  },
+  {
+    "id": 243,
+    "date": "2025-04-19",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "4-3",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4507066?player=1467236"
+  },
+  {
+    "id": 244,
+    "date": "2025-04-22",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4507078?player=1467236"
+  },
+  {
+    "id": 245,
+    "date": "2025-04-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-2",
+    "ball_recoveries": 11,
+    "url": "https://www.fotmob.com/match/4731604?player=1467236"
+  },
+  {
+    "id": 246,
+    "date": "2025-04-30",
+    "team": "Barcelona",
+    "opponent": "Inter",
+    "competition": "Champions Lg",
+    "score": "3-3",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4737576?player=1467236"
+  },
+  {
+    "id": 247,
+    "date": "2025-05-03",
+    "team": "Barcelona",
+    "opponent": "Valladolid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4507091?player=1467236"
+  },
+  {
+    "id": 248,
+    "date": "2025-05-06",
+    "team": "Barcelona",
+    "opponent": "Inter",
+    "competition": "Champions Lg",
+    "score": "3-4",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4737578?player=1467236"
+  },
+  {
+    "id": 249,
+    "date": "2025-05-11",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "4-3",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4507097?player=1467236"
+  },
+  {
+    "id": 250,
+    "date": "2025-05-15",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4507107?player=1467236"
+  },
+  {
+    "id": 251,
+    "date": "2025-05-18",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-3",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4507117?player=1467236"
+  },
+  {
+    "id": 252,
+    "date": "2025-05-25",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4507126?player=1467236"
+  },
+  {
+    "id": 253,
+    "date": "2025-06-05",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Nations League",
+    "score": "5-4",
+    "ball_recoveries": 10,
+    "url": "https://www.fotmob.com/match/4679452?player=1467236"
+  },
+  {
+    "id": 254,
+    "date": "2025-06-08",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4679454?player=1467236"
+  },
+  {
+    "id": 255,
+    "date": "2025-08-16",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4837114?player=1467236"
+  },
+  {
+    "id": 256,
+    "date": "2025-08-23",
+    "team": "Barcelona",
+    "opponent": "Levante",
+    "competition": "La Liga",
+    "score": "3-2",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4837124?player=1467236"
+  },
+  {
+    "id": 257,
+    "date": "2025-08-31",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "1-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4837136?player=1467236"
+  },
+  {
+    "id": 258,
+    "date": "2025-09-04",
+    "team": "Spain",
+    "opponent": "Bulgaria",
+    "competition": "WCQ",
+    "score": "3-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4689340?player=1467236"
+  },
+  {
+    "id": 259,
+    "date": "2025-09-07",
+    "team": "Spain",
+    "opponent": "Turkey",
+    "competition": "WCQ",
+    "score": "6-0",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4689342?player=1467236"
+  },
+  {
+    "id": 260,
+    "date": "2025-09-28",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4837171?player=1467236"
+  },
+  {
+    "id": 261,
+    "date": "2025-10-01",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4947145?player=1467236"
+  },
+  {
+    "id": 262,
+    "date": "2025-10-18",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4837192?player=1467236"
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4947148?player=1467236"
+  },
+  {
+    "id": 264,
+    "date": "2025-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4837206?player=1467236"
+  },
+  {
+    "id": 265,
+    "date": "2025-11-02",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "3-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4837212?player=1467236"
+  },
+  {
+    "id": 266,
+    "date": "2025-11-05",
+    "team": "Barcelona",
+    "opponent": "Club Brugge",
+    "competition": "Champions Lg",
+    "score": "3-3",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4947147?player=1467236"
+  },
+  {
+    "id": 267,
+    "date": "2025-11-09",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "4-2",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4837226?player=1467236"
+  },
+  {
+    "id": 268,
+    "date": "2025-11-22",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "4-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4837236?player=1467236"
+  },
+  {
+    "id": 269,
+    "date": "2025-11-25",
+    "team": "Barcelona",
+    "opponent": "Chelsea",
+    "competition": "Champions Lg",
+    "score": "0-3",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4947109?player=1467236"
+  },
+  {
+    "id": 270,
+    "date": "2025-11-29",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "3-1",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/4837246?player=1467236"
+  },
+  {
+    "id": 271,
+    "date": "2025-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-1",
+    "ball_recoveries": 9,
+    "url": "https://www.fotmob.com/match/4837294?player=1467236"
+  },
+  {
+    "id": 273,
+    "date": "2025-12-06",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-3",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4837254?player=1467236"
+  },
+  {
+    "id": 274,
+    "date": "2025-12-09",
+    "team": "Barcelona",
+    "opponent": "Frankfurt",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4947146?player=1467236"
+  },
+  {
+    "id": 275,
+    "date": "2025-12-13",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4837262?player=1467236"
+  },
+  {
+    "id": 276,
+    "date": "2025-12-16",
+    "team": "Barcelona",
+    "opponent": "Guadalajara",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/5091468?player=1467236"
+  },
+  {
+    "id": 277,
+    "date": "2025-12-21",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4837277?player=1467236"
+  },
+  {
+    "id": 278,
+    "date": "2026-01-03",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4837285?player=1467236"
+  },
+  {
+    "id": 279,
+    "date": "2026-01-07",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "5-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4889767?player=1467236"
+  },
+  {
+    "id": 280,
+    "date": "2026-01-11",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "3-2",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5039109?player=1467236"
+  },
+  {
+    "id": 281,
+    "date": "2026-01-15",
+    "team": "Barcelona",
+    "opponent": "R. Racing Club",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/5125326?player=1467236"
+  },
+  {
+    "id": 282,
+    "date": "2026-01-18",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "1-2",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4837308?player=1467236"
+  },
+  {
+    "id": 283,
+    "date": "2026-01-25",
+    "team": "Barcelona",
+    "opponent": "Real Oviedo",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4837312?player=1467236"
+  },
+  {
+    "id": 284,
+    "date": "2026-01-28",
+    "team": "Barcelona",
+    "opponent": "FC Copenhagen",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/4947152?player=1467236"
+  },
+  {
+    "id": 285,
+    "date": "2026-01-31",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "3-1",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4837326?player=1467236"
+  },
+  {
+    "id": 286,
+    "date": "2026-02-03",
+    "team": "Barcelona",
+    "opponent": "Albacete",
+    "competition": "Copa del Rey",
+    "score": "2-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/5144838?player=1467236"
+  },
+  {
+    "id": 287,
+    "date": "2026-02-07",
+    "team": "Barcelona",
+    "opponent": "Mallorca",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4837333?player=1467236"
+  },
+  {
+    "id": 288,
+    "date": "2026-02-12",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "0-4",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/5173360?player=1467236"
+  },
+  {
+    "id": 289,
+    "date": "2026-02-16",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "1-2",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4837347?player=1467236"
+  },
+  {
+    "id": 290,
+    "date": "2026-02-22",
+    "team": "Barcelona",
+    "opponent": "Levante",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4837353?player=1467236"
+  },
+  {
+    "id": 291,
+    "date": "2026-02-28",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "4-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4837360?player=1467236"
+  },
+  {
+    "id": 292,
+    "date": "2026-03-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-0",
+    "ball_recoveries": 7,
+    "url": "https://www.fotmob.com/match/5173361?player=1467236"
+  },
+  {
+    "id": 293,
+    "date": "2026-03-07",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4837370?player=1467236"
+  },
+  {
+    "id": 294,
+    "date": "2026-03-10",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "1-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/5205733?player=1467236"
+  },
+  {
+    "id": 295,
+    "date": "2026-03-15",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "5-2",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4837382?player=1467236"
+  },
+  {
+    "id": 297,
+    "date": "2026-03-18",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "7-2",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5205734?player=1467236"
+  },
+  {
+    "id": 298,
+    "date": "2026-03-22",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4837391?player=1467236"
+  },
+  {
+    "id": 300,
+    "date": "2026-03-27",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "Friendly",
+    "score": "3-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5249576?player=1467236"
+  },
+  {
+    "id": 301,
+    "date": "2026-03-31",
+    "team": "Spain",
+    "opponent": "Egypt",
+    "competition": "Friendly",
+    "score": "0-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/5137675?player=1467236"
+  },
+  {
+    "id": 302,
+    "date": "2026-04-04",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4837401?player=1467236"
+  },
+  {
+    "id": 303,
+    "date": "2026-04-08",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "0-2",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/5205793?player=1467236"
+  },
+  {
+    "id": 304,
+    "date": "2026-04-11",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "4-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4837411?player=1467236"
+  },
+  {
+    "id": 305,
+    "date": "2026-04-14",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "ball_recoveries": 9,
+    "url": "https://www.fotmob.com/match/5205794?player=1467236"
+  },
+  {
+    "id": 306,
+    "date": "2026-04-22",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "1-0",
+    "ball_recoveries": 0,
+    "url": "https://www.fotmob.com/match/4837431?player=1467236"
+  },
+  {
+    "id": 307,
+    "date": "2026-06-15",
+    "team": "Spain",
+    "opponent": "Cape Verde",
+    "competition": "FIFA World Cup",
+    "score": "0-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/4667798?player=1467236"
+  },
+  {
+    "id": 308,
+    "date": "2026-06-21",
+    "team": "Spain",
+    "opponent": "Saudi Arabia",
+    "competition": "FIFA World Cup",
+    "score": "4-0",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/4667801?player=1467236"
+  },
+  {
+    "id": 309,
+    "date": "2026-06-26",
+    "team": "Spain",
+    "opponent": "Uruguay",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4667802?player=1467236"
+  },
+  {
+    "id": 310,
+    "date": "2026-07-02",
+    "team": "Spain",
+    "opponent": "Austria",
+    "competition": "FIFA World Cup",
+    "score": "3-0",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/4653708?player=1467236"
+  },
+  {
+    "id": 311,
+    "date": "2026-07-06",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/4653844?player=1467236"
+  },
+  {
+    "id": 312,
+    "date": "2026-07-10",
+    "team": "Spain",
+    "opponent": "Belgium",
+    "competition": "FIFA World Cup",
+    "score": "2-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4653853?player=1467236"
+  },
+  {
+    "id": 313,
+    "date": "2026-07-14",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "FIFA World Cup",
+    "score": "2-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/4653855?player=1467236"
+  },
+  {
+    "id": 314,
+    "date": "2026-07-19",
+    "team": "Spain",
+    "opponent": "Argentina",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/4653858?player=1467236"
+  },
+  {
+    "id": 315,
+    "date": "2026-08-23",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "5-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5868024?player=1467236"
+  },
+  {
+    "id": 316,
+    "date": "2026-08-27",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "2-0",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/5868016?player=1467236"
+  },
+  {
+    "id": 317,
+    "date": "2026-08-31",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "5-2",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5868034?player=1467236"
+  },
+  {
+    "id": 318,
+    "date": "2026-09-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "5-0",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/5868049?player=1467236"
+  },
+  {
+    "id": 319,
+    "date": "2026-09-09",
+    "team": "Barcelona",
+    "opponent": "Feyenoord",
+    "competition": "Champions Lg",
+    "score": "5-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/6106264?player=1467236"
+  },
+  {
+    "id": 323,
+    "date": "2026-09-13",
+    "team": "Barcelona",
+    "opponent": "Levante",
+    "competition": "La Liga",
+    "score": "4-2",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/5868054?player=1467236"
+  },
+  {
+    "id": 324,
+    "date": "2026-09-16",
+    "team": "Barcelona",
+    "opponent": "R. Racing Club",
+    "competition": "La Liga",
+    "score": "7-2",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/5868066?player=1467236"
+  },
+  {
+    "id": 325,
+    "date": "2026-09-19",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "3-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5868078?player=1467236"
+  },
+  {
+    "id": 326,
+    "date": "2026-09-26",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Nations League",
+    "score": "3-2",
+    "ball_recoveries": 6,
+    "url": "https://www.fotmob.com/match/5181850?player=1467236"
+  },
+  {
+    "id": 327,
+    "date": "2026-09-29",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/5181852?player=1467236"
+  },
+  {
+    "id": 328,
+    "date": "2026-10-03",
+    "team": "Spain",
+    "opponent": "Czechia",
+    "competition": "UEFA Nations League",
+    "score": "3-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5181854?player=1467236"
+  },
+  {
+    "id": 329,
+    "date": "2026-10-06",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "2-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/5181855?player=1467236"
+  },
+  {
+    "id": 330,
+    "date": "2026-10-10",
+    "team": "Barcelona",
+    "opponent": "Getafe",
+    "competition": "La Liga",
+    "score": "3-0",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5868084?player=1467236"
+  },
+  {
+    "id": 331,
+    "date": "2026-10-13",
+    "team": "Barcelona",
+    "opponent": "Galatasaray",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/6106338?player=1467236"
+  },
+  {
+    "id": 332,
+    "date": "2026-10-17",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-2",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/5868091?player=1467236"
+  },
+  {
+    "id": 333,
+    "date": "2026-10-20",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "2-4",
+    "ball_recoveries": 10,
+    "url": "https://www.fotmob.com/match/6106234?player=1467236"
+  },
+  {
+    "id": 334,
+    "date": "2026-10-25",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "ball_recoveries": 4,
+    "url": "https://www.fotmob.com/match/5868105?player=1467236"
+  },
+  {
+    "id": 335,
+    "date": "2026-10-31",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "6-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/5868115?player=1467236"
+  },
+  {
+    "id": 336,
+    "date": "2026-11-03",
+    "team": "Barcelona",
+    "opponent": "Aston Villa",
+    "competition": "Champions Lg",
+    "score": "3-0",
+    "ball_recoveries": 8,
+    "url": "https://www.fotmob.com/match/6106263?player=1467236"
+  },
+  {
+    "id": 337,
+    "date": "2026-11-08",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 3,
+    "url": "https://www.fotmob.com/match/5868121?player=1467236"
+  },
+  {
+    "id": 320,
+    "date": "2026-11-15",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Nations League",
+    "score": "2-3",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5181860?player=1467236"
+  },
+  {
+    "id": 338,
+    "date": "2026-11-22",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "3-2",
+    "ball_recoveries": 1,
+    "url": "https://www.fotmob.com/match/5868133?player=1467236"
+  },
+  {
+    "id": 321,
+    "date": "2026-11-29",
+    "team": "Barcelona",
+    "opponent": "Deportivo Coruna",
+    "competition": "La Liga",
+    "score": "5-1",
+    "ball_recoveries": 5,
+    "url": "https://www.fotmob.com/match/5868143?player=1467236"
+  },
+  {
+    "id": 322,
+    "date": "2026-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "ball_recoveries": 2,
+    "url": "https://www.fotmob.com/match/5868237?player=1467236"
+  }
+]

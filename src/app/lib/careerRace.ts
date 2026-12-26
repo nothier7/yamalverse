@@ -1,4 +1,4 @@
-import type { Locale } from './locale';
+import type { SiteLanguage } from './siteLanguages';
 import type { MatchLogRow } from './queries/getMatchLog';
 
 export type Game = Pick<MatchLogRow,'date'|'opponent'|'goals'|'assists'|'minutes'> & {
@@ -44,10 +44,13 @@ function dateAtAge(player:Player, days:number) {
   return new Date(Math.min(target,anniversary(player,age.years+1)-day)).toISOString().slice(0,10);
 }
 
-export function ageLabel(days:number, locale:Locale='en', player:Player='yamal') {
+export function ageLabel(days:number, locale:SiteLanguage='en', player:Player='yamal') {
   const date = new Date(Date.parse(born[player])+days*day).toISOString().slice(0,10);
   const {years,days:rest}=careerAge(player,date);
   if (locale === 'es') return years+' años'+(rest ? ' y '+rest+(rest===1?' día':' días') : '');
+  if (locale === 'fr') return years+' ans'+(rest ? ' et '+rest+(rest===1?' jour':' jours') : '');
+  if (locale === 'pt') return years+' anos'+(rest ? ' e '+rest+(rest===1?' dia':' dias') : '');
+  if (locale === 'ca') return years+' anys'+(rest ? ' i '+rest+(rest===1?' dia':' dies') : '');
   return years+'y '+rest+'d';
 }
 

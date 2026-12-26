@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     '/big-games-preview': previewFontFiles,
     '/playmaking/chart': previewFontFiles,
     '/passing/chart': previewFontFiles,
+    '/defense/chart': previewFontFiles,
     '/shooting/chart': previewFontFiles,
     '/fouls-drawn/chart': previewFontFiles,
     '/cards/match/*/*': [

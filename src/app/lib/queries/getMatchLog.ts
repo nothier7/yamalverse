@@ -30,6 +30,9 @@ const passingFields = [
 ] as const satisfies readonly (keyof MatchDetail)[];
 export type PassingRow = MatchLogRow & Pick<MatchDetail, (typeof passingFields)[number]>;
 export const getPassingLog = cache(() => readLog<PassingRow>([FIELDS, ...passingFields].join(',')));
+const defenseFields = ['tackles', 'interceptions', 'blocks', 'ball_recoveries', 'ball_recoveries_source_url'] as const;
+export type DefenseRow = MatchLogRow & Pick<MatchDetail, (typeof defenseFields)[number]>;
+export const getDefenseLog = cache(() => readLog<DefenseRow>([FIELDS, ...defenseFields].join(',')));
 const PAGE_SIZE = 500;
 
 export function getMatchLog() {

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { comparePlayers, radarProfile, readView, viewQuery, type Player } from './topRight.ts';
+import { languageTag, siteAlternates, siteLanguages } from './siteLanguages.ts';
+import { shareUrl } from './engagement.ts';
+import { topRightCopy } from './topRightCopy.ts';
 
 function player(i: number, changes: Partial<Player> = {}): Player {
   return { id: String(i), name: 'Player ' + i, team: 'Spain', seconds: 450 * 60,
@@ -46,4 +49,31 @@ test('share links preserve filters and pins; invalid views fall back to defaults
   const custom = {...view, attackers:true, totals:true, pair:'shots', minutes:270, pin:'p_12', chart:'radar', season:'2025', league:'La Liga'} as const;
   assert.deepEqual(readView(viewQuery(custom)),custom);
   assert.deepEqual(readView(new URLSearchParams('pair=constructor&minutes=-9&group=bad')),view);
+});
+
+test('translated charts retain the same player rankings, percentiles and share filters', () => {
+  const custom = readView(new URLSearchParams('chart=radar&season=2025&pair=progression&group=attackers&minutes=270&pin=p_12&league=La+Liga'));
+  const base = comparePlayers(players, '58', custom);
+  const expected = radarProfile(base.rows, players[58], false).map(a => a.percentile);
+  for (const lang of siteLanguages) {
+    const { metrics, axes } = topRightCopy[lang];
+    const chart = comparePlayers(players, '58', custom, { metrics, locale: languageTag[lang] });
+    assert.deepEqual(chart.rows, base.rows);
+    assert.equal(chart.x.title, metrics.carries + ' / 90');
+    assert.equal(chart.y.title, metrics.passes + ' / 90');
+    assert.equal(chart.fmt(0.6), lang === 'en' ? '0.60' : '0,60');
+    assert.equal(chart.tick(0.25), lang === 'en' ? '0.25' : '0,25');
+    const profile = radarProfile(chart.rows, players[58], false, metrics);
+    assert.deepEqual(profile.map(a => a.percentile), expected);
+    for (const axis of profile) {
+      assert.equal(axis.label, metrics[axis.metric]);
+      assert.ok(axes[axis.metric]);
+    }
+    const {canonical} = siteAlternates('/top-right-lamine', lang);
+    const link = new URL(shareUrl(canonical, viewQuery(custom)));
+    assert.equal(link.pathname, (lang === 'en' ? '' : '/' + lang) + '/top-right-lamine');
+    assert.equal(link.searchParams.get('utm_source'), 'statcard');
+    assert.equal(link.searchParams.get('utm_medium'), 'share');
+    assert.deepEqual(readView(link.searchParams), custom);
+  }
 });

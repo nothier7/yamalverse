@@ -6,7 +6,10 @@ import { ronaldoArchive } from '../lib/ronaldoArchive';
 import { rivals } from '../lib/careerRaceLabels';
 import type { Matchup } from '../lib/careerRace';
 import Comparison from './Comparison';
-import type { Locale } from '../lib/locale';
+import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
+import { teamName } from '../lib/footballNames';
+import { notes } from './notes';
+import { copy } from './copy';
 
 const sources = {
   ronaldo:'https://www.fpf.pt/Portals/0/Documentos/Noticias/Sele%C3%A7%C3%B5es/Sele%C3%A7%C3%A3o%20A/Mundial%202014/Media%20Guide/MediaGuide%20v1306.pdf#page=16',
@@ -27,66 +30,66 @@ export type RacePageProps = {
   searchParams: Promise<RaceQuery>;
 };
 
-export default async function RacePage({searchParams,locale,rival}: RacePageProps & {locale: Locale; rival: Matchup}) {
+export default async function RacePage({searchParams,locale,rival}: RacePageProps & {locale: SiteLanguage; rival: Matchup}) {
   const title = rival === 'both' ? 'Lionel Messi vs Cristiano Ronaldo' : rivals[rival].first + ' ' + rivals[rival].name;
-  const es = locale === 'es';
   const [data, query] = await Promise.all([getRaceData(rival), searchParams]);
   const initial = readRaceQuery(query);
-  return <main lang={locale} className="mx-auto max-w-6xl px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10">
+  return <main lang={languageTag[locale]} className="mx-auto max-w-6xl px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10">
     {data ?
       <Comparison locale={locale} yamal={data.yamal} {...data.opponents} initial={initial} key={rival+':'+JSON.stringify(initial)}/> :
       <div><h1 className="text-3xl font-semibold">Lamine Yamal vs {title}</h1>
-        <p role="alert" className="my-4">{es ? 'No se han podido cargar los partidos. Vuelve a intentarlo en unos minutos.' : 'The match archive is unavailable. Please try again shortly.'}</p></div>}
+        <p role="alert" className="my-4">{notes[locale].error}</p></div>}
     <Methodology locale={locale} rival={rival} />
   </main>;
 }
 
-function Methodology({ locale, rival }: { locale: Locale; rival: Matchup }) {
-  const es = locale === 'es';
+function Methodology({ locale, rival }: { locale: SiteLanguage; rival: Matchup }) {
+  const t = notes[locale];
   const messi = rival !== 'ronaldo';
   const ronaldo = rival !== 'messi';
-  const clubs = ronaldo ? (es ? 'Barcelona, Sporting CP y Manchester United' : 'Barcelona, Sporting CP and Manchester United') : 'Barcelona';
+  const and = copy[locale].and;
+  const barcelona = teamName('Barcelona', locale);
+  const spain = teamName('Spain', locale);
+  const argentina = teamName('Argentina', locale);
+  const clubs = ronaldo ? `${barcelona}, Sporting CP ${and} Manchester United` : barcelona;
   const countries = rival === 'both'
-    ? (es ? 'España, Argentina y Portugal' : 'Spain, Argentina and Portugal')
-    : (es ? 'España y ' : 'Spain and ') + (messi ? 'Argentina' : 'Portugal');
+    ? `${spain}, ${argentina} ${and} Portugal`
+    : `${spain} ${and} ${messi ? argentina : 'Portugal'}`;
+  const methodology = localizedPath('/methodology', locale);
+  const progression = localizedPath(locale === 'es' ? '/seasons' : '/progression', locale);
+  const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : languageTag[locale], { dateStyle:'long', timeZone:'UTC' });
   return (
     <section className="mt-10 max-w-3xl space-y-3 text-sm leading-6 text-slate-300">
-      <h2 className="text-xl font-semibold text-white">{es ? 'Cómo se comparan los jugadores' : 'How the comparison works'}</h2>
-      {es ? <>
-        <p>«Misma edad» cuenta los partidos hasta la fecha elegida, incluida esa fecha. Comparamos los años cumplidos y los días desde el último cumpleaños. El punto de referencia es el último partido de Yamal, no la fecha de hoy.</p>
-        <p>«Mismos partidos» cuenta las primeras apariciones de cada jugador tras aplicar el filtro de equipo. El gráfico se limita al tramo con datos de todos los jugadores. Las cifras por 90 se calculan con los minutos jugados. Una raya indica que faltan datos.</p>
-        <p>Incluimos los partidos oficiales del primer equipo de cada club ({clubs}) y los de las selecciones absolutas ({countries}), incluidos los amistosos internacionales. Salir desde el banquillo cuenta como un partido. Se excluyen los amistosos de club, las categorías inferiores, los Juegos Olímpicos y los filiales.</p>
-        <p id="asistencias" className="scroll-mt-20">Seguimos la <Link className="underline" href="/es/metodologia#assists">definición de asistencia de Opta</Link>. Cuenta el último toque de un compañero que prepara el gol. No cuentan los penaltis o faltas provocados, los rechaces de un tiro, los autogoles forzados ni el pase previo a la asistencia.</p>
-      </> : <>
-        <p>Same age includes games played on the selected date. We match completed years and days since each birthday. The reference point is Yamal’s last recorded game, not today.</p>
-        <p>Same games takes each player’s first appearances after filtering by team. The chart stops at the last point covered by every archive. Per 90 uses actual minutes played. A dash means there isn’t enough data.</p>
-        <p>We count competitive first-team games for {clubs} and senior appearances for {countries}, including international friendlies. Coming on as a substitute counts as one game. We exclude club friendlies, youth, Olympic and reserve matches.</p>
-        <p>We use <Link className="underline" href="/methodology#assists">Opta’s Goal Assist definition</Link> for every player. Winning a penalty or free kick, a rebound from a shot, a forced own goal or the pass before an assist does not count.</p>
-      </>}
-      <h3 className="pt-2 font-semibold text-white">{es ? 'Fuentes y cobertura' : 'Sources and coverage'}</h3>
+      <h2 className="text-xl font-semibold text-white">{t.heading}</h2>
+      <p>{t.age}</p>
+      <p>{t.games}</p>
+      <p>{t.scope(clubs, countries)}</p>
+      <p id={locale === 'es' ? 'asistencias' : 'assists'} className="scroll-mt-20">
+        {t.opta} <Link className="underline" href={(methodology ?? '/methodology')+'#assists'}>
+          {t.definition}{methodology ? '' : ' (EN)'}
+        </Link>{t.exclusions}
+      </p>
+      <h3 className="pt-2 font-semibold text-white">{t.sources}</h3>
       <ul className="space-y-3 [&_a]:underline">
         <li>
-          <a href={sources.yamal}>Lamine Yamal</a> ({es ? '13 de julio de 2007' : '13 July 2007'}) ·{' '}
-          <Link href={es ? '/es/partidos' : '/matches'}>{es ? 'Registro de Yamalverse' : 'Yamalverse match log'}</Link>.{' '}
-          {es ? 'Contrastamos los totales oficiales hasta el 2 de diciembre de 2026 con Opta Analyst: ' : 'We checked competitive totals through 2 December 2026 against Opta Analyst: '}
-          <a href={sources.barcelona}>Barcelona</a> {es ? 'y' : 'and'} <a href={sources.spain}>{es ? 'España' : 'Spain'}</a>.
+          <a href={sources.yamal}>Lamine Yamal</a> ({date.format(new Date('2007-07-13'))}) ·{' '}
+          <Link href={localizedPath('/matches', locale) ?? '/matches'}>{t.log}</Link>. {t.verified}{' '}
+          <a href={sources.barcelona}>{barcelona}</a> {and} <a href={sources.spain}>{spain}</a>.
         </li>
         {messi && <li>
-          <a href={sources.messi}>Lionel Messi</a> ({es ? '24 de junio de 1987' : '24 June 1987'}) ·{' '}
-          {es ? 'Primeros ' : 'First '}{messiArchive.length} {es ? 'partidos del archivo de' : 'games from'} <a href={sources.archive}>Raul Coelho</a> (<a href={sources.license}>{es ? 'licencia' : 'license'}</a>).{' '}
-          {es ? 'Fechas de Argentina contrastadas con' : 'Argentina dates checked against'} <a href={sources.rsssf}>RSSSF</a>.{' '}
-          <a href={sources.assists}>{es ? 'Asistencias según el criterio de Opta' : 'Opta-definition assist list'}</a>.
+          <a href={sources.messi}>Lionel Messi</a> ({date.format(new Date('1987-06-24'))}) ·{' '}
+          {t.messi(messiArchive.length)} <a href={sources.archive}>Raul Coelho</a> (<a href={sources.license}>{t.license}</a>).{' '}
+          {t.argentina} <a href={sources.rsssf}>RSSSF</a>. <a href={sources.assists}>{t.assists}</a>.
         </li>}
         {ronaldo && <li>
-          <a href={sources.ronaldo}>Cristiano Ronaldo</a> ({es ? '5 de febrero de 1985' : '5 February 1985'}) ·{' '}
-          {es ? 'Primeros ' : 'First '}{ronaldoArchive.length} {es ? 'partidos hasta el 30 de diciembre de 2006 según' : 'games through 30 December 2006 from'} <a href={sources.history}>Messi vs Ronaldo</a>.{' '}
-          {es ? 'Este archivo independiente aplica el' : 'This independent archive uses'} <a href={sources.criteria}>{es ? 'criterio de Opta' : 'Opta’s criteria'}</a>.{' '}
-          {es ? 'Fechas y goles de Portugal contrastados con' : 'Portugal dates and goals checked against'} <a href={sources.portugal}>RSSSF</a>.
+          <a href={sources.ronaldo}>Cristiano Ronaldo</a> ({date.format(new Date('1985-02-05'))}) ·{' '}
+          {t.ronaldo(ronaldoArchive.length)} <a href={sources.history}>Messi vs Ronaldo</a>.{' '}
+          {t.independent} <a href={sources.criteria}>{t.criteria}</a>. {t.portugal} <a href={sources.portugal}>RSSSF</a>.
         </li>}
       </ul>
-      <p>{es ? 'El redondeo de los minutos en las sustituciones puede variar.' : 'Sources may round substitution minutes differently.'}</p>
-      <Link className="inline-block font-medium text-indigo-200 hover:underline" href={es ? '/es/temporadas' : '/progression'}>
-        {es ? 'Ver las temporadas de Yamal →' : 'Explore Yamal’s progression →'}
+      <p>{t.rounding}</p>
+      <Link className="inline-block font-medium text-indigo-200 hover:underline" href={progression ?? '/progression'}>
+        {t.progression}{progression ? '' : ' (EN)'} →
       </Link>
     </section>
   );

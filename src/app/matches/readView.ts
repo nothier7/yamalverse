@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import type { Locale } from '../lib/locale';
+import type { SiteLanguage } from '../lib/siteLanguages';
 import { getArchiveView } from '../lib/matchArchive';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 
@@ -16,7 +16,7 @@ const cachedMatches = unstable_cache(async () => {
 
 const readMatches = cache(() => cachedMatches().catch(() => null));
 
-export async function readView(searchParams: MatchIndexProps['searchParams'], locale: Locale) {
+export async function readView(searchParams: MatchIndexProps['searchParams'], locale: SiteLanguage) {
   const [matches, query] = await Promise.all([readMatches(), searchParams]);
   if (!matches) return null;
   const view = getArchiveView(matches, query, locale);

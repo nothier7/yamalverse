@@ -18,7 +18,7 @@ test('preview parameters accept canonical selections and refuse extraneous or am
   assert.deepEqual(parse(link), { locale: 'es', rival: 'both',
     selection: { mode: 'games', team: 'club', stat: 'goals', at: 100 } });
   assert.equal(parse('locale=en&rival=messi')?.selection.at, null);
-  for (const invalid of ['locale=fr&rival=both', 'locale=en&rival=none', link + '&at=99',
+  for (const invalid of ['locale=de&rival=both', 'locale=pt-BR&rival=both', 'locale=en&rival=none', link + '&at=99',
     link + '&title=Fake', link.replace('at=100', 'at=-1'), link.replace('club', 'fakes')]) {
     assert.equal(parse(invalid), null);
   }

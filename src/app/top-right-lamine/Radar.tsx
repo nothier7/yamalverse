@@ -1,15 +1,16 @@
-import { radarProfile, type Comparison, type Point } from '../lib/topRight';
+import type { TopRightCopy } from '../lib/topRightCopy';
+import { radarAxes, radarProfile, type Comparison, type Point } from '../lib/topRight';
 import { gold, blue } from './Plot';
 
-const labels = ['Goals','Assists','Chances','Prog. passes','Prog. carries','Dribbles'];
 const steps = [20,40,60,80,100];
 
-export default function Radar({ data, pinned, totals, compact = false }: {
-  data: Comparison; pinned?: Point; totals: boolean; compact?: boolean;
+export default function Radar({ t, data, pinned, totals, compact = false }: {
+  t: TopRightCopy; data: Comparison; pinned?: Point; totals: boolean; compact?: boolean;
 }) {
   if (!data.focus) return null;
-  const focus = radarProfile(data.rows, data.focus, totals);
-  const peer = pinned ? radarProfile(data.rows, pinned, totals) : null;
+  const labels = radarAxes.map(axis => t.axes[axis]);
+  const focus = radarProfile(data.rows, data.focus, totals, t.metrics);
+  const peer = pinned ? radarProfile(data.rows, pinned, totals, t.metrics) : null;
   const width = compact ? 428 : 620;
   const height = compact ? 380 : 416;
   const radius = compact ? 117 : 141;
@@ -28,7 +29,7 @@ export default function Radar({ data, pinned, totals, compact = false }: {
     }).join(' ');
   }
   return <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="100%" role="img"
-    aria-label="Six attacking percentiles. The outer ring represents 100. Exact values are listed beside the chart.">
+    aria-label={t.radarLabel}>
     {steps.map(step => <polygon key={step} points={shape(Array(6).fill(step))}
       stroke={step === 100 ? '#667299' : '#364262'} fill="none" />)}
     {labels.map((label,i) => {
@@ -56,7 +57,7 @@ export default function Radar({ data, pinned, totals, compact = false }: {
       return <g key={label} textAnchor="middle" fontSize={compact ? 14 : 16} fontWeight="600">
         <text x={x} y={y} fill="#e6ecff">{label}</text>
         <text x={x} y={y+22} fontSize={compact && peer ? 15 : 18} fill={gold}>
-          {focus[i].percentile}{peer && <><tspan fill="#94a3b8"> / </tspan><tspan fill={blue}>{peer[i].percentile}</tspan></>}
+          {data.tick(focus[i].percentile)}{peer && <><tspan fill="#94a3b8"> / </tspan><tspan fill={blue}>{data.tick(peer[i].percentile)}</tspan></>}
         </text>
       </g>;
     })}

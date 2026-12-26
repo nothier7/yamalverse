@@ -5,7 +5,9 @@ import type { ClasicoFilter } from './clasico';
 import type { recordSummary } from './competitionRecords';
 import type { OpponentProfile } from './opponents';
 import type { MatchScope } from './matchArchive';
-import { teamEs, type Locale } from './locale.ts';
+import { teamName } from './footballNames.ts';
+import { languageTag, type SiteLanguage } from './siteLanguages.ts';
+import { roundText, statsText } from './bigGamesText.ts';
 import { profileForOpponent } from './opponents.ts';
 import type { ProgressionPeriod } from './progression';
 import type { summarizeTeamMatches } from './teamStats';
@@ -15,8 +17,8 @@ export type CardFormat = keyof typeof CARD_HEIGHTS;
 
 export const CARD_FORMAT_ES: Record<CardFormat, string> = { Square: 'Cuadrado', Portrait: 'Vertical', Story: 'Historia' };
 
-export function cardDecimal(value: number | null, locale: Locale) {
-  return value?.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export function cardDecimal(value: number | null, locale: SiteLanguage) {
+  return value?.toLocaleString(languageTag[locale], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 type Selection = {
@@ -31,31 +33,50 @@ type Selection = {
   query: string;
 };
 
-function contextLabel(scope: MatchScope, active: ProgressionPeriod, locale: Locale = 'en') {
-  const spain = locale === 'es' ? 'España' : 'Spain';
-  if (active.kind === 'season') return `Barcelona · ${active.value}`;
+function contextLabel(scope: MatchScope, active: ProgressionPeriod, locale: SiteLanguage = 'en') {
+  const club = teamName('Barcelona', locale);
+  const spain = teamName('Spain', locale);
+  if (active.kind === 'season') return `${club} · ${active.value}`;
   if (active.kind === 'year') return `${spain} · ${active.value}`;
-  if (scope === 'all') return locale === 'es' ? 'Todas las competiciones' : 'All competitions';
-  return scope === 'Club' ? 'Barcelona' : spain;
+  if (scope === 'all') return statsText[locale].all;
+  return scope === 'Club' ? club : spain;
 }
 
-function criteriaLabel({ view, cutoff, round }: Selection, locale: Locale) {
-  if (locale === 'es') {
-    if (round) return view === 'ranked' ? `${round.labelEs} ante rivales del top ${cutoff}` : round.labelEs;
-    if (view === 'ranked') return `Rivales del top ${cutoff}`;
-    return view === 'knockout' ? 'Eliminatorias' : `Eliminatorias o rivales del top ${cutoff}`;
+function criteriaLabel({ view, cutoff, round }: Selection, locale: SiteLanguage) {
+  const stage = round && roundText[locale][round.value];
+  if (stage && view !== 'ranked') return stage;
+  const ranked = view === 'ranked';
+  const knockout = view === 'knockout';
+  switch (locale) {
+    case 'en':
+      if (stage) return `${stage} vs top ${cutoff} opponents`;
+      if (ranked) return `Top ${cutoff} opponents`;
+      return knockout ? 'Knockout games' : `Knockouts or top ${cutoff} opponents`;
+    case 'es':
+      if (stage) return `${stage} ante rivales del top ${cutoff}`;
+      if (ranked) return `Rivales del top ${cutoff}`;
+      return knockout ? 'Eliminatorias' : `Eliminatorias o rivales del top ${cutoff}`;
+    case 'fr':
+      if (stage) return `${stage} face au top ${cutoff}`;
+      if (ranked) return `Adversaires du top ${cutoff}`;
+      return knockout ? 'Matchs à élimination directe' : `Élimination directe ou adversaires du top ${cutoff}`;
+    case 'pt':
+      if (stage) return `${stage} contra o top ${cutoff}`;
+      if (ranked) return `Adversários do top ${cutoff}`;
+      return knockout ? 'Mata-mata' : `Mata-mata ou adversários do top ${cutoff}`;
+    case 'ca':
+      if (stage) return `${stage} contra rivals del top ${cutoff}`;
+      if (ranked) return `Rivals del top ${cutoff}`;
+      return knockout ? 'Eliminatòries' : `Eliminatòries o rivals del top ${cutoff}`;
   }
-  if (round) return view === 'ranked' ? `${round.label} vs top ${cutoff} opponents` : round.label;
-  if (view === 'ranked') return `Top ${cutoff} opponents`;
-  return view === 'knockout' ? 'Knockout games' : `Knockouts or top ${cutoff} opponents`;
 }
 
 function opponentName({ opponent, type }: BigGameMatch) {
   return opponent && (profileForOpponent(opponent, type)?.name ?? opponent);
 }
 
-export function buildBigGameCard(selection: Selection, locale: Locale = 'en') {
-  const es = locale === 'es';
+export function buildBigGameCard(selection: Selection, locale: SiteLanguage = 'en') {
+  const text = statsText[locale];
   const { matches, totals, ratings, scope, active, query } = selection;
   const first = matches[0];
   if (!first) return null;
@@ -69,8 +90,8 @@ export function buildBigGameCard(selection: Selection, locale: Locale = 'en') {
     kind: 'Big games' as const,
     context: contextLabel(scope, active, locale),
     criteria: criteriaLabel(selection, locale),
-    opponent: single ? (es ? `vs. ${teamEs(name)}` : `vs ${name}`)
-      : query ? `${es ? 'Búsqueda' : 'Search'}: ${query}` : null,
+    opponent: single ? `${text.vs} ${teamName(name, locale)}`
+      : query ? `${text.search}: ${query}` : null,
     crest: single ? getTeamCrest(name) : null,
     appearances, goals, assists, contributions, per90,
     average: ratings.average,
@@ -78,31 +99,27 @@ export function buildBigGameCard(selection: Selection, locale: Locale = 'en') {
   };
 }
 
-export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadToHead, locale: Locale = 'en') {
+export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadToHead, locale: SiteLanguage = 'en') {
   const { appearances, goals, assists, contributions, per90 } = totals;
   return {
     kind: 'Head-to-head' as const,
     context: contextLabel(profile.type, { kind: 'all' }, locale),
-    criteria: locale === 'es' ? 'Todas las competiciones' : 'Career · All competitions',
-    opponent: locale === 'es' ? `vs. ${teamEs(profile.name)}` : `vs ${profile.name}`,
+    criteria: locale === 'en' ? 'Career · All competitions' : statsText[locale].all,
+    opponent: `${statsText[locale].vs} ${teamName(profile.name, locale)}`,
     crest: getTeamCrest(profile.name),
     appearances, goals, assists, contributions, per90,
     average: ratings.average, rated: ratings.count,
   };
 }
 
-const clasicoScopes = {
-  All: 'Todas las competiciones', 'La Liga': 'La Liga', Finals: 'Finales',
-} satisfies Record<ClasicoFilter, string>;
-
-export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnType<typeof recordSummary>, locale: Locale = 'en') {
-  const es = locale === 'es';
-  const scope = es ? clasicoScopes[filter] : filter === 'All' ? 'All competitions' : filter;
+export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnType<typeof recordSummary>, locale: SiteLanguage = 'en') {
+  const text = statsText[locale];
+  const scope = filter === 'All' ? text.all : filter === 'Finals' ? cardKinds[locale].Finals : filter;
   return {
     kind: 'El Clásico' as const,
-    context: 'Barcelona',
-    criteria: totals.minutes === null ? scope : `${scope} · ${totals.minutes} ${es ? 'minutos' : 'minutes'}`,
-    opponent: es ? 'vs. Real Madrid' : 'vs Real Madrid',
+    context: teamName('Barcelona', locale),
+    criteria: totals.minutes === null ? scope : `${scope} · ${totals.minutes} ${text.minutes.toLowerCase()}`,
+    opponent: `${text.vs} Real Madrid`,
     crest: getTeamCrest('Real Madrid'),
     ...totals,
     average: ratings.average,
@@ -122,3 +139,23 @@ export const cardKindEs = {
   Knockouts: 'Eliminatorias',
   Competition: 'Competición',
 } satisfies Record<BigGameCard['kind'], string>;
+
+export const cardKinds = {
+  en: { 'Big games': 'Big games', 'Head-to-head': 'Head-to-head', 'El Clásico': 'El Clásico',
+    Finals: 'Finals', Knockouts: 'Knockouts', Competition: 'Competition' },
+  es: cardKindEs,
+  fr: { 'Big games': 'Grands matchs', 'Head-to-head': 'Face-à-face', 'El Clásico': 'El Clásico',
+    Finals: 'Finales', Knockouts: 'Élimination directe', Competition: 'Compétition' },
+  pt: { 'Big games': 'Grandes jogos', 'Head-to-head': 'Confrontos diretos', 'El Clásico': 'El Clásico',
+    Finals: 'Finais', Knockouts: 'Mata-mata', Competition: 'Competição' },
+  ca: { 'Big games': 'Grans partits', 'Head-to-head': 'Enfrontaments', 'El Clásico': 'El Clàssic',
+    Finals: 'Finals', Knockouts: 'Eliminatòries', Competition: 'Competició' },
+} satisfies Record<SiteLanguage, Record<BigGameCard['kind'], string>>;
+
+export const cardFormats = {
+  en: { Square: 'Square', Portrait: 'Portrait', Story: 'Story' },
+  es: CARD_FORMAT_ES,
+  fr: { Square: 'Carré', Portrait: 'Portrait', Story: 'Story' },
+  pt: { Square: 'Quadrado', Portrait: 'Vertical', Story: 'Story' },
+  ca: { Square: 'Quadrat', Portrait: 'Vertical', Story: 'Història' },
+} satisfies Record<SiteLanguage, Record<CardFormat, string>>;

@@ -1,3 +1,4 @@
+import { presentBlocks } from '../matchConfidence';
 import { cache } from 'react';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
 import supabase from '../supabaseClient';
@@ -14,6 +15,7 @@ export type MatchDetail = RecentMatchRow
   & Pick<MatchLogRow, 'type' | 'season' | 'year'>
   & Record<MatchCountField, number | null>
   & Partial<Omit<MatchAdvancedStats, 'advanced_stats_source_url'>>
+  & { ball_recoveries?: number | null; ball_recoveries_source_url?: string | null }
   & { advanced_stats_source_url?: string | null }
   & { round: string | null; position: string | null; motm: boolean | null; start: boolean | null };
 
@@ -28,5 +30,5 @@ export const getMatchDetail = cache(async (id: number): Promise<DetailResult> =>
     console.error('Error loading match details:', error.message);
     return { kind: 'unavailable' };
   }
-  return data ? { kind: 'match', match: data } : { kind: 'missing' };
+  return data ? { kind: 'match', match: { ...data, blocks: presentBlocks(data) } } : { kind: 'missing' };
 });

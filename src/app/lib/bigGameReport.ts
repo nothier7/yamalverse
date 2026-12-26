@@ -2,7 +2,7 @@ import { buildBigGameCard } from './bigGameCard.ts';
 import {
   getBigGameSelection, selectBigGames, summarizeBigGameRatings, type BigGameEntry, type BigGameMatch,
 } from './bigGames.ts';
-import type { Locale } from './locale.ts';
+import { languageTag, type SiteLanguage } from './siteLanguages.ts';
 import { summarizeTeamMatches } from './teamStats.ts';
 
 function per90(matches: readonly BigGameMatch[], field: (match: BigGameMatch) => number | null | undefined) {
@@ -43,11 +43,12 @@ function performance(matches: readonly BigGameMatch[]) {
   };
 }
 
-export function bigGameReport(entries: readonly BigGameEntry[], params: URLSearchParams, locale: Locale) {
+export function bigGameReport(entries: readonly BigGameEntry[], params: URLSearchParams, locale: SiteLanguage) {
   const selection = getBigGameSelection(entries, params);
   const { qualifying, pool, filters } = selection;
   const matches = qualifying.map(entry => entry.match);
-  const totals = summarizeTeamMatches(matches);
+  const selected = performance(matches);
+  const totals = { ...summarizeTeamMatches(matches), per90: selected.ga.value };
   const ratings = summarizeBigGameRatings(matches);
   const card = buildBigGameCard({ matches, totals, ratings, ...filters }, locale);
   const chosen = new Set(qualifying);
@@ -61,17 +62,17 @@ export function bigGameReport(entries: readonly BigGameEntry[], params: URLSearc
   });
   return {
     ...selection, totals, ratings, card, bands,
-    selected: performance(matches), other: performance(rest), otherCount: rest.length,
+    selected, other: performance(rest), otherCount: rest.length,
   };
 }
 
 export type BigGameReport = ReturnType<typeof bigGameReport>;
 export type BigGameMetric = keyof BigGameReport['selected'];
 
-export function performanceText(key: BigGameMetric, value: number | null, locale: Locale) {
+export function performanceText(key: BigGameMetric, value: number | null, locale: SiteLanguage) {
   if (value === null) return '–';
   const percent = key === 'duels';
-  return value.toLocaleString(locale, {
+  return value.toLocaleString(languageTag[locale], {
     minimumFractionDigits: percent ? 1 : 2, maximumFractionDigits: percent ? 1 : 2,
   }) + (percent ? '%' : '');
 }

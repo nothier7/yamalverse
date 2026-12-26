@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ageLabel } from '../lib/careerRace';
-import { cutoff, labels, names, teams } from '../lib/careerRaceLabels';
+import { copy } from './copy';
+import { cutoff, gameCount, labels, names, teams, yearSuffix } from '../lib/careerRaceLabels';
 import { plot, previewPlot } from '../lib/comparisonPreview';
 import type { ChartProps } from './Timeline';
 
@@ -27,13 +28,13 @@ function chart({ race, score, stat, locale }: ChartProps) {
     {levels.map(level => <div key={level.value} style={{ ...tick, top: level.y - 16, left: -10, width: 46,
       justifyContent: 'flex-end' }}>{level.value}</div>)}
     {ticks.map(t => <div key={t.value} style={{ ...tick, top: bottom + 18, left: t.x - 35, width: 70,
-      justifyContent: 'center' }}>{t.value}{race.mode === 'age' ? (locale === 'es' ? ' a' : 'y') : ''}</div>)}
+      justifyContent: 'center' }}>{t.value}{race.mode === 'age' ? yearSuffix[locale] : ''}</div>)}
   </div>;
 }
 
 export function comparisonPoster(props: ChartProps) {
   const { race, score, stat, locale } = props;
-  const es = locale === 'es';
+  const t = copy[locale];
   const trio = race.rival === 'both';
   const sources = ['Yamalverse'];
   if (race.rival !== 'ronaldo') sources.push('messi-stats');
@@ -57,7 +58,7 @@ export function comparisonPoster(props: ChartProps) {
           const { color, first, name } = labels[player];
           const context = race.mode === 'games' && line.age !== undefined
             ? ageLabel(line.age, locale, player)
-            : line.games + (es ? line.games === 1 ? ' partido' : ' partidos' : line.games === 1 ? ' game' : ' games');
+            : gameCount(line.games, locale);
           return <div key={player} style={{ ...row, height: trio ? 119 : 144,
             borderTop: i ? '2px solid #344568' : 'none' }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -70,8 +71,8 @@ export function comparisonPoster(props: ChartProps) {
       </div>
     </div>
     <div style={{ ...row, borderTop: '2px solid #344568', paddingTop: 17, color: secondary, fontSize: 20 }}>
-      <div style={{ display: 'flex' }}>{es ? 'Fuentes: ' : 'Sources: '}{sources.join(' · ')}</div>
-      <div style={{ display: 'flex' }}>{es ? 'Asistencias según el criterio de Opta' : 'Assists follow Opta’s definition'}</div>
+      <div style={{ display: 'flex' }}>{t.sources} {sources.join(' · ')}</div>
+      <div style={{ display: 'flex' }}>{t.opta}</div>
     </div>
   </div>;
 }

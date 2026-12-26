@@ -1,9 +1,9 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
-import { englishPath } from './locale.ts';
+import { canonicalPath } from './siteLanguages.ts';
 
 const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
   'arrival', 'match_open', 'support_click'] as const;
-const reports = ['playmaking', 'shooting', 'passing', 'fouls-drawn'] as const;
+const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn'] as const;
 export const engagementSurfaces = [
   'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
   'yamal-vs-messi-vs-ronaldo', 'top-right-lamine', ...reports, 'support', 'other',
@@ -16,7 +16,7 @@ export function readEngagement(params: URLSearchParams) {
 }
 
 export function engagementSurface(pathname: string) {
-  const section = (englishPath(pathname) ?? pathname).split('/')[1];
+  const section = canonicalPath(pathname).split('/')[1];
   return engagementSurfaces.find(name => name === section) ?? 'other';
 }
 

@@ -62,6 +62,7 @@ export default function Estadisticas({ match }: { match: MatchDetail }) {
           ...matchProgression(match, 'es').map(({ label, value }): Stat => [label, value]),
         ]} />
         <Stats title="Defensa y disciplina" rows={[
+          ['Recuperaciones', match.ball_recoveries ?? null],
           ['Entradas', match.tackles], ['Intercepciones', match.interceptions], ['Bloqueos', match.blocks],
           ['Tarjetas amarillas', match.yellow_cards], ['Tarjetas rojas', match.red_cards],
         ]} />

@@ -1,0 +1,32 @@
+export const gameLabels = {
+  fr: {
+    home: 'Accueil', trail: 'Fil d’Ariane', archive: 'Matchs', title: 'Matchs de Lamine Yamal',
+    description: 'Retrouvez les matchs de Lamine Yamal avec le Barça et l’Espagne, du plus récent au plus ancien. Consultez les scores, les notes, les buts et les passes décisives.',
+    page: 'Page', more: 'Autres statistiques', defense: 'Statistiques défensives', coverage: 'Sources et couverture',
+    error: 'Impossible de charger les données. Actualisez la page pour réessayer.',
+    detail: 'Fiche du match', minutes: 'Minutes', goals: 'Buts', assists: 'Passes décisives', dribbles: 'Dribbles réussis',
+    starter: 'Titulaire', substitute: 'Remplaçant', motm: 'Homme du match', versus: 'Adversaire',
+    locations: { Home: 'À domicile', Away: 'À l’extérieur', Neutral: 'Terrain neutre' },
+    positions: { AM: 'Milieu offensif', FW: 'Attaquant', LW: 'Ailier gauche', RM: 'Milieu droit', RW: 'Ailier droit', WB: 'Piston' },
+  },
+  pt: {
+    home: 'Início', trail: 'Caminho de navegação', archive: 'Jogos', title: 'Jogos de Lamine Yamal',
+    description: 'Confira os jogos de Lamine Yamal pelo Barcelona e pela Espanha, do mais recente ao mais antigo. Veja placares, notas, gols e assistências.',
+    page: 'Página', more: 'Mais estatísticas', defense: 'Estatísticas defensivas', coverage: 'Fontes e cobertura',
+    error: 'Não foi possível carregar os dados. Atualize a página para tentar novamente.',
+    detail: 'Ficha do jogo', minutes: 'Minutos', goals: 'Gols', assists: 'Assistências', dribbles: 'Dribles certos',
+    starter: 'Titular', substitute: 'Reserva', motm: 'Melhor em campo', versus: 'Adversário',
+    locations: { Home: 'Em casa', Away: 'Fora de casa', Neutral: 'Campo neutro' },
+    positions: { AM: 'Meia-atacante', FW: 'Atacante', LW: 'Ponta esquerda', RM: 'Meia pela direita', RW: 'Ponta direita', WB: 'Ala' },
+  },
+  ca: {
+    home: 'Inici', trail: 'Fil d’Ariadna', archive: 'Partits', title: 'Partits de Lamine Yamal',
+    description: 'Consulta els partits de Lamine Yamal amb el Barça i la selecció espanyola, del més recent al més antic. Hi trobaràs resultats, notes, gols i assistències.',
+    page: 'Pàgina', more: 'Més estadístiques', defense: 'Estadístiques defensives', coverage: 'Fonts i cobertura',
+    error: 'No s’han pogut carregar les dades. Torna a carregar la pàgina.',
+    detail: 'Fitxa del partit', minutes: 'Minuts', goals: 'Gols', assists: 'Assistències', dribbles: 'Regats reeixits',
+    starter: 'Titular', substitute: 'Suplent', motm: 'Millor jugador del partit', versus: 'Rival',
+    locations: { Home: 'A casa', Away: 'A fora', Neutral: 'Camp neutral' },
+    positions: { AM: 'Mitjapunta', FW: 'Davanter', LW: 'Extrem esquerre', RM: 'Migcampista dret', RW: 'Extrem dret', WB: 'Carriler' },
+  },
+};

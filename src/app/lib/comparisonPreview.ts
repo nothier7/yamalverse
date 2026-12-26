@@ -1,9 +1,10 @@
 import { birthday, readSelection, selectionQuery, type Metric, type Race, type Score } from './careerRace.ts';
+import { isSiteLanguage } from './siteLanguages.ts';
 
 export function parsePreviewParams(params: URLSearchParams) {
   const locale = params.get('locale');
   const rival = params.get('rival');
-  if ((locale !== 'en' && locale !== 'es') || (rival !== 'messi' && rival !== 'ronaldo' && rival !== 'both')) return null;
+  if (!isSiteLanguage(locale) || (rival !== 'messi' && rival !== 'ronaldo' && rival !== 'both')) return null;
 
   // Pages normalize noisy shared links. Only render known parameters on the image endpoint.
   const selection = readSelection(params);

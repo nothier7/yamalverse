@@ -5,6 +5,8 @@ import { archiveHref, getArchiveOptions, getArchivePage, getArchiveView, matchSc
 import { archivePaths, performanceLine, relatedRecords } from './matchArchiveContext.ts';
 import { getMatchOutcome, readMatchScore } from './matchSummary.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
+import { siteAlternates } from './siteLanguages.ts';
+import { gameDate, gameHref, gameOutcome } from '../localizedGames/matchText.ts';
 
 function match(id: number, overrides: Partial<MatchLogRow> = {}): MatchLogRow {
   return {
@@ -60,6 +62,34 @@ test('Spanish and English archives share opponent aliases and preserve filters w
     assert.equal(archiveHref(es.filters, 'es'), `/es/partidos?team=international&q=${q}&page=2`);
   }
   assert.equal(getArchiveView([match(1, { opponent: 'Bayern Munich' })], { q: 'bayern de munich' }, 'es')?.archive.total, 1);
+});
+
+test('translated archive filters, dates, links and results survive changing language on the second page', () => {
+  const rows = Array.from({ length: 21 }, (_, index) =>
+    match(index + 1, { team: 'Spain', type: 'International', opponent: 'Germany', competition: 'UEFA Euro' }));
+  const languages = [
+    ['fr', '/fr/matchs', 'Allemagne', 'août', 'Victoire'],
+    ['pt', '/pt/jogos', 'Alemanha', 'agosto', 'Vitória'],
+    ['ca', '/ca/partits', 'Alemanya', 'agost', 'Victòria'],
+  ] as const;
+  for (const [lang, base, q, month, victory] of languages) {
+    const view = getArchiveView(rows, { page: '2' }, lang);
+    assert.ok(view);
+    assert.equal(siteAlternates(view.canonical, lang).canonical, base + '?page=2');
+    assert.ok(view.archive.groups[0].label.includes(month));
+    assert.ok(gameDate(rows[0].date, lang, true).includes(month));
+    assert.equal(gameHref(1, lang), base + '/1');
+    assert.equal(gameOutcome('W', lang)?.label, victory);
+    for (const locale of ['en', 'es', 'fr', 'pt', 'ca'] as const) {
+      const filters = { team: 'international', year: '2026', competition: 'UEFA Euro', q, page: '2' };
+      const filtered = getArchiveView(rows, filters, locale);
+      assert.ok(filtered);
+      assert.equal(filtered.canonical, '/matches');
+      assert.equal(filtered.archive.groups[0].matches[0].id, 1);
+      assert.equal(archiveHref(filtered.filters, lang), base + '?' + new URLSearchParams(filters));
+      assert.equal(getArchiveView(rows, { ...filters, page: '3' }, locale), null);
+    }
+  }
 });
 
 test('paginates newest first, breaks date ties by ID, and clamps out-of-range pages', () => {

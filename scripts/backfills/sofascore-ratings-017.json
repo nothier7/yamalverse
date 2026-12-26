@@ -1,0 +1,62 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "rating": 6.8,
+    "source": "https://www.sofascore.com/football/match/georgia-spain/YTbsnVb#id:10752470"
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "rating": 7.6,
+    "source": "https://www.sofascore.com/football/match/spain-cyprus/HObsYTb#id:10752495"
+  },
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "rating": 7.4,
+    "source": "https://www.sofascore.com/football/match/spain-cyprus/HObsYTb#id:10752557"
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "rating": 6.9,
+    "source": "https://www.sofascore.com/football/match/georgia-spain/YTbsnVb#id:10752581"
+  },
+  {
+    "id": 197,
+    "date": "2024-09-05",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "UEFA Nations League",
+    "score": "0-0",
+    "rating": 8.5,
+    "source": "https://www.sofascore.com/football/match/serbia-spain/YTbsfCc#id:12057882"
+  },
+  {
+    "id": 258,
+    "date": "2025-09-04",
+    "team": "Spain",
+    "opponent": "Bulgaria",
+    "competition": "WCQ",
+    "score": "3-0",
+    "rating": 7.9,
+    "source": "https://www.sofascore.com/football/match/bulgaria-spain/YTbsqUb#id:13233457"
+  }
+]

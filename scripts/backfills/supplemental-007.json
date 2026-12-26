@@ -1,0 +1,275 @@
+[
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.euroq/season/2023/team/164/lamine-yamal"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/qualifications-euro"
+      }
+    ]
+  },
+  {
+    "id": 154,
+    "date": "2023-12-13",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "2-3",
+    "stats": {
+      "key_passes": 1
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2023-24"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 186,
+    "date": "2024-06-15",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Euro",
+    "score": "3-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.euro/season/2024/team/164/lamine-yamal"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/euro"
+      }
+    ]
+  },
+  {
+    "id": 187,
+    "date": "2024-06-20",
+    "team": "Spain",
+    "opponent": "Italy",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.euro/season/2024/team/164/lamine-yamal"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/euro"
+      }
+    ]
+  },
+  {
+    "id": 204,
+    "date": "2024-10-01",
+    "team": "Barcelona",
+    "opponent": "Young Boys",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "stats": {
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2024-25"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 208,
+    "date": "2024-10-23",
+    "team": "Barcelona",
+    "opponent": "Bayern Munich",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "stats": {
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2024-25"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 240,
+    "date": "2025-04-09",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "4-0",
+    "stats": {
+      "key_passes": 3
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2024-25"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 258,
+    "date": "2025-09-04",
+    "team": "Spain",
+    "opponent": "Bulgaria",
+    "competition": "WCQ",
+    "score": "3-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/fifa.worldq.uefa/season/2025/team/164/lamine-yamal"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/qualifications-coupe-du-monde-europe"
+      }
+    ]
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "stats": {
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2025-26"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 301,
+    "date": "2026-03-31",
+    "team": "Spain",
+    "opponent": "Egypt",
+    "competition": "Friendly",
+    "score": "0-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/fifa.friendly/season/2026/team/164/lamine-yamal"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/matchs-amicaux"
+      }
+    ]
+  },
+  {
+    "id": 307,
+    "date": "2026-06-15",
+    "team": "Spain",
+    "opponent": "Cape Verde",
+    "competition": "FIFA World Cup",
+    "score": "0-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/fifa.world/season/2026/team/164/lamine-yamal"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/coupe-du-monde"
+      }
+    ]
+  },
+  {
+    "id": 310,
+    "date": "2026-07-02",
+    "team": "Spain",
+    "opponent": "Austria",
+    "competition": "FIFA World Cup",
+    "score": "3-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/fifa.world/season/2026/team/164/lamine-yamal"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/coupe-du-monde"
+      }
+    ]
+  },
+  {
+    "id": 329,
+    "date": "2026-10-06",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "2-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.nations/season/2026/team/164/lamine-yamal"
+      },
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-nations-league-5/2026-27?matchStats=discipline"
+      }
+    ]
+  }
+]

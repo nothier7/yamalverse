@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { extraLanguages, extraPath, fromExtra } from './extraRoutes.ts';
 import type { RecordPage } from './competitionRecords';
 
 export type Locale = 'en' | 'es';
@@ -29,8 +30,10 @@ const routes = new Map([
   ['/competitions', '/es/competiciones'],
   ['/honours', '/es/palmares'],
   ['/big-games', '/es/grandes-partidos'],
+  ['/top-right-lamine', '/es/top-right-lamine'],
   ['/playmaking', '/es/creacion-de-juego'],
   ['/passing', '/es/pases'],
+  ['/defense', '/es/defensa'],
   ['/shooting', '/es/remates'],
   ['/fouls-drawn', '/es/faltas-recibidas'],
   ['/yamal-vs-messi', '/es/yamal-vs-messi'],
@@ -41,8 +44,10 @@ const routes = new Map([
 const viewKeys = new Map([
   ['/matches', ['team', 'competition', 'season', 'year', 'q', 'page']],
   ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page']],
+  ['/top-right-lamine', ['season', 'chart', 'pair', 'league', 'minutes', 'group', 'mode', 'pin']],
   ['/playmaking', ['team', 'period', 'stat', 'top', 'mode']],
   ['/passing', ['team', 'period', 'competition', 'source']],
+  ['/defense', ['team', 'period', 'competition', 'stat', 'mode']],
   ['/shooting', ['team', 'period', 'competition', 'stat']],
   ['/fouls-drawn', ['team', 'period', 'competition', 'min', 'opponent']],
   ['/yamal-vs-messi', ['mode', 'team', 'stat', 'at']],
@@ -77,14 +82,14 @@ export function englishPath(spanish: string) {
 }
 
 export function viewParameters(target: string) {
-  return viewKeys.get(englishPath(target) ?? target);
+  return viewKeys.get(englishPath(target) ?? fromExtra(target) ?? target);
 }
 
-export function languageHref(target: string, search: Pick<URLSearchParams, 'get'>) {
+export function languageHref(target: string, search: Pick<URLSearchParams, 'getAll'>) {
   const query = new URLSearchParams();
   for (const key of viewParameters(target) ?? []) {
-    const value = search.get(key);
-    if (value) query.set(key, value);
+    const values = search.getAll(key);
+    if (values.length === 1 && values[0]) query.set(key, values[0]);
   }
   return query.size ? target + '?' + query : target;
 }
@@ -93,9 +98,14 @@ export function localeAlternates(english: string, lang: Locale) {
   const spanish = spanishPath(english);
   if (!spanish) throw new Error('Unknown translation for ' + english);
   const en = SITE_ORIGIN + english;
+  const extra: Record<string, string> = {};
+  for (const lang of extraLanguages) {
+    const path = extraPath(english, lang);
+    if (path) extra[lang === 'pt' ? 'pt-BR' : lang] = SITE_ORIGIN + path;
+  }
   return {
     canonical: lang === 'es' ? spanish : english,
-    languages: { en, es: SITE_ORIGIN + spanish, 'x-default': en },
+    languages: { en, es: SITE_ORIGIN + spanish, ...extra, 'x-default': en },
   };
 }
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { integrityFields, leagueWeek, matchIntegrity } from '../src/app/lib/matchIntegrity.ts';
+import { recoveryFields } from './recovery-fields.mjs';
 import verified from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 
 const competitions = {
@@ -116,7 +117,10 @@ function parseMatch(input) {
     'Only Opta goal assists are supported. Review the scoring events before importing.');
   const position = readText(input.position, 'position').split(',').map(value => value.trim().toUpperCase());
   requireValue(position.every(value => positions.has(value)), 'Expected an existing position code, such as RW');
+  const recoveries = input.ball_recoveries == null && input.ball_recoveries_source_url == null
+    ? {} : recoveryFields(input.ball_recoveries, input.ball_recoveries_source_url);
   const match = {
+    ...recoveries,
     date, season, year, team, competition, location,
     type: team === 'Barcelona' ? 'Club' : 'International',
     opponent: readOpponent(input.opponent),

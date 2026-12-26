@@ -1,3 +1,4 @@
+import type { TopRightCopy } from '../lib/topRightCopy';
 import type { PointerEvent } from 'react';
 import type { Comparison, Point } from '../lib/topRight';
 
@@ -16,6 +17,7 @@ function shortName(name: string) {
 }
 
 type Props = {
+  t: TopRightCopy;
   data: Comparison;
   pinned?: Point;
   hover?: Point;
@@ -25,7 +27,7 @@ type Props = {
   onPin?: (point: Point) => void;
 };
 
-export default function Plot({data, pinned, hover, width, height, onHover, onPin}: Props) {
+export default function Plot({t, data, pinned, hover, width, height, onHover, onPin}: Props) {
   const {x, y, rows, focus, showZone} = data;
   const small = width < 500;
   const left = small ? 32 : 40, top = 40, right = width - 19, bottom = height - 54;
@@ -83,7 +85,7 @@ export default function Plot({data, pinned, hover, width, height, onHover, onPin
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}
       style={onPin ? {width:'100%', height:'auto', display:'block', cursor:hover ? 'pointer' : undefined} : undefined}
-      role="img" aria-label={`${x.title} versus ${y.title} for ${rows.length} players. Values available in the table below.`}
+      role="img" aria-label={t.plotLabel.replace('{x}', x.title).replace('{y}', y.title).replace('{n}', String(rows.length))}
       onPointerMove={e => { if (onHover && e.pointerType !== 'touch') onHover(nearest(e)); }}
       onPointerLeave={() => onHover?.(undefined)}
       onPointerUp={e => { const p = nearest(e); if (p) onPin?.(p); }}>
@@ -92,8 +94,8 @@ export default function Plot({data, pinned, hover, width, height, onHover, onPin
           const u = t * maxX / 4, v = t * maxY / 4;
           return <g key={t}>
             <path d={`M${left} ${Y(v)}H${right} M${X(u)} ${top}V${bottom}`} stroke="#293353" />
-            <text x={left - 9} y={Y(v) + 4} textAnchor="end">{+v.toFixed(2)}</text>
-            <text x={X(u)} y={bottom + 20} textAnchor="middle">{+u.toFixed(2)}</text>
+            <text x={left - 9} y={Y(v) + 4} textAnchor="end">{data.tick(v)}</text>
+            <text x={X(u)} y={bottom + 20} textAnchor="middle">{data.tick(u)}</text>
           </g>;
         })}
         <g fill="#e0e6ff" fontWeight="600" fontSize={small ? 12 : 14}>

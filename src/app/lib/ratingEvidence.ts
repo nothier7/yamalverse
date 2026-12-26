@@ -14,12 +14,13 @@ import batch13 from '../../../scripts/backfills/sofascore-ratings-013.json';
 import batch14 from '../../../scripts/backfills/sofascore-ratings-014.json';
 import batch15 from '../../../scripts/backfills/sofascore-ratings-015.json';
 import batch16 from '../../../scripts/backfills/sofascore-ratings-016.json';
+import batch17 from '../../../scripts/backfills/sofascore-ratings-017.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 import { ratingSource } from './ratingSource.mjs';
 
 const evidence = [
   batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12, batch13, batch14,
-  batch15, batch16,
+  batch15, batch16, batch17,
 ].flat();
 
 export function ratingEvidence(match: MatchDetail) {

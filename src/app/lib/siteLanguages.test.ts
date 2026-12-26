@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { languageHref } from './locale.ts';
+import { engagementSurface } from './engagement.ts';
+import { reportLinks } from './reportLinks.ts';
+import { canonicalPath, isSiteLanguage, ogAlternates, ogLocale, siteLanguages, localizedPath, siteAlternates, siteLanguage } from './siteLanguages.ts';
+import { SITE_ORIGIN } from './siteOrigin.ts';
+
+test('all defense languages round trip, preserve filters and exclude unrelated parameters', () => {
+  const query = 'team=club&stat=blocks&mode=per90';
+  for (const [lang, path] of [['en','/defense'], ['es','/es/defensa'], ['fr','/fr/defense'],
+    ['pt','/pt/defesa'], ['ca','/ca/defensa']] as const) {
+    assert.equal(canonicalPath(path + '?' + query), '/defense');
+    assert.equal(localizedPath('/defense', lang), path);
+    assert.equal(siteLanguage(path), lang);
+    assert.equal(languageHref(path, new URLSearchParams(query + '&utm_source=x&other=y')), path + '?' + query);
+    const info = siteAlternates('/defense', lang);
+    assert.equal(info.canonical, path);
+    assert.equal(info.languages.en, SITE_ORIGIN + '/defense');
+    assert.equal(Object.keys(info.languages).length, 6);
+  }
+});
+
+test('all report links round trip across languages without leaking tracking parameters', () => {
+  for (const lang of ['fr','pt','ca'] as const) {
+    const { items } = reportLinks(lang);
+    assert.equal(items.length, 5);
+    for (const item of items) {
+      const path = canonicalPath(item.href);
+      const query = path === '/top-right-lamine' ? 'season=2025&chart=radar&pair=shots&league=La+Liga&minutes=450&group=attackers&mode=totals&pin=p_other'
+        : path === '/big-games' ? 'team=club&top=15&view=ranked' : 'mode=games&team=club&stat=goals&at=100';
+      assert.equal(siteLanguage(item.href), lang);
+      assert.equal(engagementSurface(item.href), path.slice(1));
+      for (const language of siteLanguages) {
+        const href = localizedPath(path, language);
+        assert.ok(href);
+        assert.equal(languageHref(href, new URLSearchParams(query + '&utm_source=bad')), href + '?' + query);
+        assert.equal(canonicalPath(href), path);
+        assert.equal(ogAlternates(language).length, 4);
+        assert.ok(!ogAlternates(language).includes(ogLocale[language]));
+      }
+    }
+  }
+  for (const invalid of ['pt-BR', 'de', '', undefined, 'constructor']) assert.equal(isSiteLanguage(invalid), false);
+});
+
+test('partial translations never claim an unrelated route as an alternate', () => {
+  assert.equal(localizedPath('/honours', 'ca'), null);
+  assert.equal(localizedPath('/matches/141/preview', 'pt'), null);
+  assert.equal(canonicalPath('/fr/matchs/141/'), '/matches/141');
+  assert.equal(canonicalPath('/ca/partits/abc'), '/ca/partits/abc');
+  assert.equal(siteLanguage('/france'), 'en');
+});

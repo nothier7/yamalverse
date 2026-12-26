@@ -1,7 +1,7 @@
 import { Gift, Timer } from 'lucide-react';
 import Image from 'next/image';
 import { getMatchMetrics } from '../lib/matchSummary';
-import type { Locale } from '../lib/locale';
+import type { SiteLanguage } from '../lib/siteLanguages';
 
 const ICONS = {
   goals: <Image src="/goal.svg" alt="" width={14} height={14} className="shrink-0 invert opacity-80" />,
@@ -19,18 +19,34 @@ const metricEs = {
   red_cards: ['tarjeta roja', 'tarjetas rojas'],
 };
 
+const translated = {
+  es: metricEs,
+  fr: {
+    goals: ['but', 'buts'], assists: ['passe décisive', 'passes décisives'], minutes: ['minute jouée', 'minutes jouées'],
+    yellow_cards: ['carton jaune', 'cartons jaunes'], red_cards: ['carton rouge', 'cartons rouges'],
+  },
+  pt: {
+    goals: ['gol', 'gols'], assists: ['assistência', 'assistências'], minutes: ['minuto jogado', 'minutos jogados'],
+    yellow_cards: ['cartão amarelo', 'cartões amarelos'], red_cards: ['cartão vermelho', 'cartões vermelhos'],
+  },
+  ca: {
+    goals: ['gol', 'gols'], assists: ['assistència', 'assistències'], minutes: ['minut jugat', 'minuts jugats'],
+    yellow_cards: ['targeta groga', 'targetes grogues'], red_cards: ['targeta vermella', 'targetes vermelles'],
+  },
+};
+
 export default function MatchEvents({ match, showCards = true, className = '', locale = 'en' }: {
   match: Parameters<typeof getMatchMetrics>[0];
   showCards?: boolean;
   className?: string;
-  locale?: Locale;
+  locale?: SiteLanguage;
 }) {
   const metrics = getMatchMetrics(match, showCards);
   if (!metrics.length) return null;
   return (
     <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-slate-300 ${className}`}>
       {metrics.map(({ kind, count, label }) => {
-        const description = locale === 'es' ? `${count} ${metricEs[kind][count === 1 ? 0 : 1]}` : label;
+        const description = locale === 'en' ? label : `${count} ${translated[locale][kind][count === 1 ? 0 : 1]}`;
         return (
           <span key={kind} title={description} className="inline-flex items-center gap-1 whitespace-nowrap">
             {ICONS[kind]}

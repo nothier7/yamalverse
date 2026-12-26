@@ -4,10 +4,119 @@ import { Copy, Download, Link2, Share2, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import { dateEs, type Locale } from '../lib/locale';
-import { CARD_FORMAT_ES, cardDecimal, cardKindEs, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
-import { formatMatchDate } from '../lib/matchSummary';
+import type { SiteLanguage } from '../lib/siteLanguages';
+import { statsText } from '../lib/bigGamesText';
+import { cardFormats, cardDecimal, cardKinds, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
+import { gameDate } from '../localizedGames/matchText';
 import { track } from '../lib/engagement';
+
+const shareText = {
+  en: {
+    link: 'Copy live record link',
+    copied: 'Link copied.',
+    manual: 'Select and copy the link below.',
+    latest: 'Opens the latest stats with these filters.',
+    url: 'Live record link',
+    failed: 'Couldn’t create the image. Reopen to retry.',
+    loading: 'Preparing image…',
+    image: 'Image copied.',
+    shareError: 'Couldn’t share the image. Try downloading it instead.',
+    copyError: 'Couldn’t copy the image. Try downloading it instead.',
+    unknown: 'unknown',
+    unrated: 'unrated',
+    download: 'Download',
+    copy: 'Copy',
+    share: 'Share',
+    support: 'Help keep these cards free',
+    title: 'Share',
+    close: 'Close',
+    format: 'Image format',
+  },
+  es: {
+    link: 'Copiar enlace a las estadísticas',
+    copied: 'Enlace copiado.',
+    manual: 'Selecciona y copia el enlace de abajo.',
+    latest: 'Abre las estadísticas actualizadas con estos filtros.',
+    url: 'Enlace a las estadísticas',
+    failed: 'No se pudo crear la imagen. Vuelve a abrir la ventana para reintentarlo.',
+    loading: 'Preparando imagen…',
+    image: 'Imagen copiada.',
+    shareError: 'No se pudo compartir la imagen. Prueba a descargarla.',
+    copyError: 'No se pudo copiar la imagen. Prueba a descargarla.',
+    unknown: 'sin datos',
+    unrated: 'sin nota',
+    download: 'Descargar',
+    copy: 'Copiar',
+    share: 'Compartir',
+    support: 'Ayúdanos a mantener estas tarjetas gratis (en inglés)',
+    title: 'Compartir estadísticas',
+    close: 'Cerrar',
+    format: 'Formato de imagen',
+  },
+  fr: {
+    link: 'Copier le lien des statistiques',
+    copied: 'Lien copié.',
+    manual: 'Sélectionnez et copiez le lien ci-dessous.',
+    latest: 'Ouvre les statistiques à jour avec ces filtres.',
+    url: 'Lien des statistiques',
+    failed: 'Impossible de créer l’image. Rouvrez la fenêtre pour réessayer.',
+    loading: 'Préparation de l’image…',
+    image: 'Image copiée.',
+    shareError: 'Impossible de partager l’image. Essayez de la télécharger.',
+    copyError: 'Impossible de copier l’image. Essayez de la télécharger.',
+    unknown: 'sans données',
+    unrated: 'sans note',
+    download: 'Télécharger',
+    copy: 'Copier',
+    share: 'Partager',
+    support: 'Aidez-nous à garder ces cartes gratuites (en anglais)',
+    title: 'Partager les statistiques',
+    close: 'Fermer',
+    format: 'Format de l’image',
+  },
+  pt: {
+    link: 'Copiar link das estatísticas',
+    copied: 'Link copiado.',
+    manual: 'Selecione e copie o link abaixo.',
+    latest: 'Abre as estatísticas atualizadas com esses filtros.',
+    url: 'Link das estatísticas',
+    failed: 'Não foi possível criar a imagem. Reabra a janela para tentar de novo.',
+    loading: 'Preparando imagem…',
+    image: 'Imagem copiada.',
+    shareError: 'Não foi possível compartilhar a imagem. Tente baixá-la.',
+    copyError: 'Não foi possível copiar a imagem. Tente baixá-la.',
+    unknown: 'sem dados',
+    unrated: 'sem nota',
+    download: 'Baixar',
+    copy: 'Copiar',
+    share: 'Compartilhar',
+    support: 'Ajude a manter estes cards gratuitos (em inglês)',
+    title: 'Compartilhar estatísticas',
+    close: 'Fechar',
+    format: 'Formato da imagem',
+  },
+  ca: {
+    link: 'Copia l’enllaç a les estadístiques',
+    copied: 'Enllaç copiat.',
+    manual: 'Selecciona i copia l’enllaç de sota.',
+    latest: 'Obre les estadístiques actualitzades amb aquests filtres.',
+    url: 'Enllaç a les estadístiques',
+    failed: 'No s’ha pogut crear la imatge. Torna a obrir la finestra per provar-ho de nou.',
+    loading: 'S’està preparant la imatge…',
+    image: 'Imatge copiada.',
+    shareError: 'No s’ha pogut compartir la imatge. Prova de baixar-la.',
+    copyError: 'No s’ha pogut copiar la imatge. Prova de baixar-la.',
+    unknown: 'sense dades',
+    unrated: 'sense nota',
+    download: 'Baixa',
+    copy: 'Copia',
+    share: 'Comparteix',
+    support: 'Ajuda’ns a mantenir aquestes targetes gratuïtes (en anglès)',
+    title: 'Comparteix les estadístiques',
+    close: 'Tanca',
+    format: 'Format de la imatge',
+  },
+};
 
 const FORMATS: CardFormat[] = ['Square', 'Portrait', 'Story'];
 const CONTROL = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
@@ -15,8 +124,8 @@ const SECONDARY = `${CONTROL} border border-white/10 bg-white/5 hover:bg-white/1
 
 type LiveRecord = { url: string; through: string };
 
-function CopyLiveRecord({ url, locale }: { url: string; locale: Locale }) {
-  const es = locale === 'es';
+function CopyLiveRecord({ url, locale }: { url: string; locale: SiteLanguage }) {
+  const text = shareText[locale];
   const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
 
   async function copyLink() {
@@ -32,21 +141,20 @@ function CopyLiveRecord({ url, locale }: { url: string; locale: Locale }) {
   return (
     <div className="mt-2">
       <button type="button" onClick={copyLink} className={`${SECONDARY} w-full`}>
-        <Link2 aria-hidden="true" className="size-4" /> {es ? 'Copiar enlace a las estadísticas' : 'Copy live record link'}
+        <Link2 aria-hidden="true" className="size-4" /> {text.link}
       </button>
       <p role="status" className="mt-1 text-center text-xs text-slate-300">
-        {status === 'copied' ? (es ? 'Enlace copiado.' : 'Link copied.')
-          : status === 'manual' ? (es ? 'Selecciona y copia el enlace de abajo.' : 'Select and copy the link below.')
-          : es ? 'Abre las estadísticas actualizadas con estos filtros.' : 'Opens the latest stats with these filters.'}
+        {status === 'copied' ? text.copied : status === 'manual' ? text.manual : text.latest}
       </p>
-      {status === 'manual' && <input aria-label={es ? 'Enlace a las estadísticas' : 'Live record link'} readOnly value={url} onFocus={(event) => event.target.select()}
+      {status === 'manual' && <input aria-label={text.url} readOnly value={url} onFocus={(event) => event.target.select()}
         className="mt-2 min-h-11 w-full rounded-lg border border-white/20 px-2 text-sm" />}
     </div>
   );
 }
 
-function Preview({ card, format, through, locale }: { card: BigGameCard; format: CardFormat; through?: string; locale: Locale }) {
-  const es = locale === 'es';
+function Preview({ card, format, through, locale }: { card: BigGameCard; format: CardFormat; through?: string; locale: SiteLanguage }) {
+  const text = shareText[locale];
+  const stats = statsText[locale];
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState('');
@@ -74,8 +182,7 @@ function Preview({ card, format, through, locale }: { card: BigGameCard; format:
   if (!image) {
     return (
       <p role="status" className="py-20 text-center text-sm text-slate-300">
-        {failed ? (es ? 'No se pudo crear la imagen. Vuelve a abrir la ventana para reintentarlo.' : 'Couldn’t create the image. Reopen to retry.')
-          : es ? 'Preparando imagen…' : 'Preparing image…'}
+        {failed ? text.failed : text.loading}
       </p>
     );
   }
@@ -94,12 +201,11 @@ function Preview({ card, format, through, locale }: { card: BigGameCard; format:
       } else {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
         track('copy_image');
-        setStatus(es ? 'Imagen copiada.' : 'Image copied.');
+        setStatus(text.image);
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
-      setStatus(es ? `No se pudo ${action === 'share' ? 'compartir' : 'copiar'} la imagen. Prueba a descargarla.`
-        : `Couldn’t ${action} the image. Try downloading it instead.`);
+      setStatus(action === 'share' ? text.shareError : text.copyError);
     }
   }
 
@@ -107,31 +213,31 @@ function Preview({ card, format, through, locale }: { card: BigGameCard; format:
     <>
       <Image src={url} unoptimized width={1080} height={CARD_HEIGHTS[format]}
         alt={[`Lamine Yamal · ${card.context}`, card.opponent, card.criteria, through,
-          es ? `Partidos: ${card.appearances}` : `Appearances: ${card.appearances}`,
-          es ? `Goles: ${card.goals ?? 'sin datos'}` : `Goals: ${card.goals ?? 'unknown'}`,
-          es ? `Asistencias: ${card.assists ?? 'sin datos'}` : `Assists: ${card.assists ?? 'unknown'}`,
-          `${es ? 'G+A por 90' : 'G+A per 90'}: ${cardDecimal(card.per90, locale) ?? (es ? 'sin datos' : 'unknown')}`,
-          `${es ? 'Nota media' : 'Average rating'}: ${cardDecimal(card.average, locale) ?? (es ? 'sin nota' : 'unrated')}`].filter(Boolean).join(' · ')}
+          `${stats.appearances}: ${card.appearances}`,
+          `${stats.goals}: ${card.goals ?? text.unknown}`,
+          `${stats.assists}: ${card.assists ?? text.unknown}`,
+          `${stats.per90}: ${cardDecimal(card.per90, locale) ?? text.unknown}`,
+          `${locale === 'en' ? 'Average rating' : stats.rating}: ${cardDecimal(card.average, locale) ?? text.unrated}`].filter(Boolean).join(' · ')}
         className="mx-auto max-h-[min(52dvh,520px)] w-auto max-w-full rounded-lg object-contain" />
       <p role="status" className="my-2 text-center text-xs text-slate-300">{status || `PNG · 1080 × ${CARD_HEIGHTS[format]}`}</p>
       <div className="flex flex-wrap gap-2">
         <a href={url} download={file.name} onClick={() => track('download')} className={`${CONTROL} grow bg-indigo-500 text-white hover:bg-indigo-600`}>
-          <Download aria-hidden="true" className="size-4" /> {es ? 'Descargar' : 'Download'}
+          <Download aria-hidden="true" className="size-4" /> {text.download}
         </a>
         {canCopy && <button type="button" onClick={() => send('copy')} className={`${SECONDARY} grow`}>
-          <Copy aria-hidden="true" className="size-4" /> {es ? 'Copiar' : 'Copy'}
+          <Copy aria-hidden="true" className="size-4" /> {text.copy}
         </button>}
         {canShare && <button type="button" onClick={() => send('share')} className={`${SECONDARY} grow`}>
-          <Share2 aria-hidden="true" className="size-4" /> {es ? 'Compartir' : 'Share'}
+          <Share2 aria-hidden="true" className="size-4" /> {text.share}
         </button>}
       </div>
-      <Link href="/support" className="mx-auto mt-3 block w-fit py-1 text-xs text-indigo-200 hover:underline">{es ? 'Ayúdanos a mantener estas tarjetas gratis (en inglés)' : 'Help keep these cards free'}</Link>
+      <Link href="/support" className="mx-auto mt-3 block w-fit py-1 text-xs text-indigo-200 hover:underline">{text.support}</Link>
     </>
   );
 }
 
-export default function ShareBigGames({ card, record, locale = 'en' }: { card: BigGameCard; record?: LiveRecord; locale?: Locale }) {
-  const es = locale === 'es';
+export default function ShareBigGames({ card, record, locale = 'en' }: { card: BigGameCard; record?: LiveRecord; locale?: SiteLanguage }) {
+  const text = shareText[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [open, setOpen] = useState(false);
@@ -148,29 +254,30 @@ export default function ShareBigGames({ card, record, locale = 'en' }: { card: B
     <>
       <button type="button" aria-haspopup="dialog" className={`${SECONDARY} px-3 text-white`}
         onClick={() => { dialog.current?.showModal(); setOpen(true); track('preview'); }}>
-        <Share2 aria-hidden="true" className="size-4" /> {es ? 'Compartir' : 'Share'}
+        <Share2 aria-hidden="true" className="size-4" /> {text.share}
       </button>
       <dialog ref={dialog} aria-labelledby={title} onClose={() => setOpen(false)}
         className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-slate-950 p-4 text-white backdrop:bg-black/75">
         <div className="flex items-center justify-between">
           <h2 id={title} className="text-lg font-semibold">
-            {es ? `Compartir estadísticas · ${cardKindEs[card.kind]}` : `Share ${card.kind === 'El Clásico' ? card.kind : card.kind.toLowerCase()} stats`}
+            {locale === 'en' ? `Share ${card.kind === 'El Clásico' ? card.kind : card.kind.toLowerCase()} stats`
+              : `${text.title} · ${cardKinds[locale][card.kind]}`}
           </h2>
-          <button type="button" aria-label={es ? 'Cerrar' : 'Close'} className={`${CONTROL} w-11 hover:bg-white/10`} onClick={() => dialog.current?.close()}>
+          <button type="button" aria-label={text.close} className={`${CONTROL} w-11 hover:bg-white/10`} onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
         {open && record && <CopyLiveRecord locale={locale} url={record.url} />}
-        <div role="group" aria-label={es ? 'Formato de imagen' : 'Image format'} className="mt-2 mb-4 grid grid-cols-3 rounded-xl bg-white/5 p-1">
+        <div role="group" aria-label={text.format} className="mt-2 mb-4 grid grid-cols-3 rounded-xl bg-white/5 p-1">
           {FORMATS.map((size) => (
             <button type="button" key={size} aria-pressed={format === size} onClick={() => setFormat(size)}
               className={`${CONTROL} text-slate-300 hover:text-white aria-pressed:bg-slate-700 aria-pressed:text-white`}>
-              {es ? CARD_FORMAT_ES[size] : size}
+              {cardFormats[locale][size]}
             </button>
           ))}
         </div>
         {open && <Preview locale={locale} key={format} card={card} format={format}
-          through={record && (es ? `Hasta el ${dateEs(record.through, 'full')}` : `Through ${formatMatchDate(record.through, 'full')}`)} />}
+          through={record && `${statsText[locale].through} ${gameDate(record.through, locale, true)}`} />}
       </dialog>
     </>
   );

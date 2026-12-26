@@ -1,0 +1,40 @@
+export const extraLanguages = ['fr', 'pt', 'ca'] as const;
+export type ExtraLanguage = typeof extraLanguages[number];
+
+function sharedSlug(slug: string) {
+  return { fr: '/fr/' + slug, pt: '/pt/' + slug, ca: '/ca/' + slug };
+}
+
+export const extraRoutes = {
+  '/': { fr: '/fr', pt: '/pt', ca: '/ca' },
+  '/matches': { fr: '/fr/matchs', pt: '/pt/jogos', ca: '/ca/partits' },
+  '/defense': { fr: '/fr/defense', pt: '/pt/defesa', ca: '/ca/defensa' },
+  '/big-games': { fr: '/fr/grands-matchs', pt: '/pt/grandes-jogos', ca: '/ca/grans-partits' },
+  '/top-right-lamine': sharedSlug('top-right-lamine'),
+  '/yamal-vs-messi': sharedSlug('yamal-vs-messi'),
+  '/yamal-vs-ronaldo': sharedSlug('yamal-vs-ronaldo'),
+  '/yamal-vs-messi-vs-ronaldo': sharedSlug('yamal-vs-messi-vs-ronaldo'),
+} satisfies Record<string, Record<ExtraLanguage, string>>;
+
+function translate(path: string, lang: ExtraLanguage, reverse: boolean) {
+  for (const [en, localized] of Object.entries(extraRoutes)) {
+    const from = reverse ? localized[lang] : en;
+    const to = reverse ? en : localized[lang];
+    if (!path.startsWith(from)) continue;
+    const suffix = path.slice(from.length);
+    if (!suffix || (en === '/matches' && /^(?:\/[1-9]\d*|\?page=[1-9]\d*)$/.test(suffix))) return to + suffix;
+  }
+  return null;
+}
+
+export function extraPath(english: string, lang: ExtraLanguage) {
+  return translate(english, lang, false);
+}
+
+export function fromExtra(path: string) {
+  for (const lang of extraLanguages) {
+    const english = translate(path, lang, true);
+    if (english) return english;
+  }
+  return null;
+}

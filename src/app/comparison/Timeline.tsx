@@ -1,9 +1,10 @@
 import { useId } from 'react';
-import type { Locale } from '../lib/locale';
-import { names, cutoff, labels } from '../lib/careerRaceLabels';
+import type { SiteLanguage } from '../lib/siteLanguages';
+import { copy } from './copy';
+import { names, cutoff, labels, yearSuffix } from '../lib/careerRaceLabels';
 import { birthday, type Metric, type Race, type Score, type Track } from '../lib/careerRace';
 
-export type ChartProps = { race: Race; score: Score; stat: Metric; locale: Locale };
+export type ChartProps = { race: Race; score: Score; stat: Metric; locale: SiteLanguage };
 
 export default function Timeline({race,score,stat,locale,onChange}:ChartProps & {onChange?:(at:number)=>void}) {
   const id=useId();
@@ -14,7 +15,7 @@ export default function Timeline({race,score,stat,locale,onChange}:ChartProps & 
   const x=(at:number)=>Number((left+(right-left)*(at-min)/Math.max(1,max-min)).toFixed(1));
   const y=(n:number)=>Number((bottom-(bottom-top)*n/(step*4)).toFixed(1));
   const cursor=x(score.at);
-  const years=Array.from({length:12},(_,i)=>({at:birthday(i+15),label:String(i+15)+(locale==='es'?' a':'y')}));
+  const years=Array.from({length:12},(_,i)=>({at:birthday(i+15),label:String(i+15)+yearSuffix[locale]}));
   const interval=[1,2,5,10,20,25,40,50,75,100].find(s=>s*5>=max)??100;
   const games=Array.from({length:Math.floor(max/interval)+1},(_,i)=>({at:i*interval||1,label:''}));
   const ticks=mode==='age'?years.filter(t=>t.at<=max):games.filter((t,i)=>!i||t.at!==games[i-1].at);
@@ -38,7 +39,7 @@ export default function Timeline({race,score,stat,locale,onChange}:ChartProps & 
     const position=((event.clientX-rect.left)*576/rect.width-left)/(right-left);
     onChange(Math.round(min+Math.min(1,Math.max(0,position))*(max-min)));
   }
-  const missing = locale==='es' ? 'sin datos' : 'unavailable';
+  const missing = copy[locale].missing;
   const values=score.entries.map(({player,line})=>labels[player].name+' '+(line[stat]??missing));
   const label=names[locale][stat]+' · '+cutoff(mode,score.at,locale)+': '+values.join(', ');
   return <svg role="img" aria-label={label} viewBox="0 0 576 284" width="100%" height={onChange?undefined:'100%'}

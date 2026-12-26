@@ -1,0 +1,32 @@
+export const statLabels = {
+  fr: {
+    advanced: 'Statistiques avancées', key: 'Passes clés', chances: 'Grosses occasions créées', duels: 'Duels gagnés',
+    duelsTotal: 'Duels gagnés / disputés', fouls: 'Fautes subies', penalties: 'Penalties obtenus',
+    crosses: 'Centres réussis', crossesTotal: 'Centres réussis / tentés', shooting: 'Tirs', shots: 'Total des tirs',
+    target: 'Tirs cadrés', xg: 'Buts attendus (xG)', npxg: 'xG hors penalties', scored: 'Penalties marqués',
+    attempts: 'Penalties tirés', possession: 'Avec le ballon', touches: 'Ballons touchés', passes: 'Passes réussies / tentées',
+    accuracy: 'Précision des passes', xa: 'Passes décisives attendues (xA)', dribbles: 'Dribbles réussis / tentés',
+    defense: 'Défense et discipline', tackles: 'Tacles', interceptions: 'Interceptions', blocks: 'Contres',
+    recoveries: 'Récupérations', yellow: 'Cartons jaunes', red: 'Cartons rouges', missing: 'Non disponible',
+  },
+  pt: {
+    advanced: 'Estatísticas avançadas', key: 'Passes-chave', chances: 'Grandes chances criadas', duels: 'Duelos ganhos',
+    duelsTotal: 'Duelos ganhos / disputados', fouls: 'Faltas sofridas', penalties: 'Pênaltis sofridos',
+    crosses: 'Cruzamentos certos', crossesTotal: 'Cruzamentos certos / tentados', shooting: 'Finalizações', shots: 'Total de finalizações',
+    target: 'No alvo', xg: 'Gols esperados (xG)', npxg: 'xG sem pênaltis', scored: 'Pênaltis convertidos',
+    attempts: 'Pênaltis cobrados', possession: 'Com a bola', touches: 'Toques na bola', passes: 'Passes certos / tentados',
+    accuracy: 'Precisão dos passes', xa: 'Assistências esperadas (xA)', dribbles: 'Dribles certos / tentados',
+    defense: 'Defesa e disciplina', tackles: 'Desarmes', interceptions: 'Interceptações', blocks: 'Bloqueios',
+    recoveries: 'Recuperações', yellow: 'Cartões amarelos', red: 'Cartões vermelhos', missing: 'Sem dados',
+  },
+  ca: {
+    advanced: 'Estadístiques avançades', key: 'Passades clau', chances: 'Grans ocasions creades', duels: 'Duels guanyats',
+    duelsTotal: 'Duels guanyats / disputats', fouls: 'Faltes rebudes', penalties: 'Penals provocats',
+    crosses: 'Centrades bones', crossesTotal: 'Centrades bones / intentades', shooting: 'Xuts', shots: 'Xuts totals',
+    target: 'A porteria', xg: 'Gols esperats (xG)', npxg: 'xG sense penals', scored: 'Penals marcats',
+    attempts: 'Penals llançats', possession: 'Amb pilota', touches: 'Tocs de pilota', passes: 'Passades bones / intentades',
+    accuracy: 'Precisió de passada', xa: 'Assistències esperades (xA)', dribbles: 'Regats reeixits / intentats',
+    defense: 'Defensa i disciplina', tackles: 'Entrades', interceptions: 'Intercepcions', blocks: 'Bloquejos',
+    recoveries: 'Recuperacions', yellow: 'Targetes grogues', red: 'Targetes vermelles', missing: 'Sense dades',
+  },
+};
