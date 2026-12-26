@@ -3,7 +3,8 @@ import TeamCrest from '../../components/TeamCrest';
 import { teamEs } from '../../lib/locale';
 import { getRecordArchive } from '../../lib/queries/getRecords';
 import { buildSeasonArchive } from '../../lib/seasonArchive';
-import SeasonTable, { textLink } from '../../seasons/SeasonTable';
+import { textLink } from '../../seasons/SeasonTable';
+import SeasonIndex from '../../seasons/SeasonIndex';
 import { spanishMetadata } from '../metadata';
 
 export const revalidate = 300;
@@ -29,7 +30,7 @@ export default async function Temporadas() {
             <h2 className="mb-2 flex items-center gap-2.5 text-lg font-semibold tracking-tight sm:text-xl">
               <TeamCrest team={team} size={28} /> {teamEs(team)}
             </h2>
-            <SeasonTable locale="es" heading={scope === 'Club' ? 'Temporada' : 'Año natural'}
+            <SeasonIndex locale="es" heading={scope === 'Club' ? 'Temporada' : 'Año natural'}
               rows={periods.map(({ label, slug, totals }) => ({ label, totals, href: `/es/temporadas/${slug}` }))} />
           </section>
         );

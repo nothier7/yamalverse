@@ -39,7 +39,8 @@ test('stat cards preserve explicit zeros and withhold missing or unverified numb
 test('a changed fixture fills missing slots without duplicates or accepting arbitrary fields', () => {
   const metrics = studioMetrics(row, 'en');
   assert.deepEqual(selectCard({ stats: 'touches.key.key.bad', format: 'preview', style: ['ink'] }, metrics),
-    { stats: ['key', 'goals', 'assists', 'minutes'], format: 'square', style: 'paper' });
+    { stats: ['key', 'goals', 'assists', 'minutes'], format: 'square', style: 'ink' });
+  assert.equal(selectCard({ style: 'paper' }, metrics).style, 'paper');
   for (const value of ['style=ink', 'style=ink&stats=fake', 'style=x&stats=goals', 'style=club&stats=goals.goals',
     'style=club&stats=goals&goals=100', 'style=ink&stats=goals.minutes.assists.dribbles.key']) {
     assert.equal(readDesign(new URLSearchParams(value)), null);

@@ -1,0 +1,65 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.euroq/season/2023/team/164/lamine-yamal"
+      },
+      {
+        "name": "FBref",
+        "url": "https://fbref.com/en/players/82ec26c1/matchlogs/2024/misc/Lamine-Yamal-Match-Logs"
+      }
+    ]
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.euroq/season/2023/team/164/lamine-yamal"
+      },
+      {
+        "name": "FBref",
+        "url": "https://fbref.com/en/players/82ec26c1/matchlogs/2024/misc/Lamine-Yamal-Match-Logs"
+      }
+    ]
+  },
+  {
+    "id": 328,
+    "date": "2026-10-03",
+    "team": "Spain",
+    "opponent": "Czechia",
+    "competition": "UEFA Nations League",
+    "score": "3-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.nations/season/2026/team/164/lamine-yamal"
+      },
+      {
+        "name": "FBref",
+        "url": "https://fbref.com/en/players/82ec26c1/matchlogs/2026-2027/c677/summary/Lamine-Yamal-Match-Logs"
+      }
+    ]
+  }
+]

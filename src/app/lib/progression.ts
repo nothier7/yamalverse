@@ -12,10 +12,10 @@ export type ProgressionMatch = Pick<RecentMatchRow,
 type MatchPeriodRow = Pick<ProgressionMatch, 'season' | 'year' | 'competition'>;
 
 export const PROGRESSION_METRICS = {
-  ga: { label: 'Goals + assists', short: 'G+A', color: '#a5b4fc' },
-  goals: { label: 'Goals', short: 'Goals', color: '#5eead4' },
-  assists: { label: 'Assists', short: 'Assists', color: '#93c5fd' },
-  dribbles: { label: 'Successful dribbles', short: 'Dribbles', color: '#c4b5fd' },
+  ga: { label: 'Goals + assists', short: 'G+A' },
+  goals: { label: 'Goals', short: 'Goals' },
+  assists: { label: 'Assists', short: 'Assists' },
+  dribbles: { label: 'Successful dribbles', short: 'Dribbles' },
 };
 
 export type ProgressionMetric = keyof typeof PROGRESSION_METRICS;

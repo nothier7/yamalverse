@@ -13,7 +13,7 @@ import TeamStatsComparison, { statNumber } from './TeamStatsComparison';
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const SEGMENT = `min-h-10 rounded-md px-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 aria-pressed:bg-indigo-300/15 aria-pressed:text-indigo-100 sm:px-3 ${FOCUS}`;
-const SELECT = `min-h-11 min-w-0 rounded-lg border border-white/10 bg-slate-950/60 px-3 text-sm text-slate-100 scheme-dark ${FOCUS}`;
+const SELECT = `min-h-11 min-w-0 rounded-lg border border-white/10 bg-[#121d33] px-2 text-sm text-slate-100 scheme-dark ${FOCUS}`;
 const OVERVIEW_STATS = [
   ['appearances', 'Apps'],
   ['minutes', 'Minutes'],
@@ -31,6 +31,7 @@ const COLUMNS = [
 
 function setStatsParams(values: Record<string, string | null>) {
   const url = new URL(window.location.href);
+  if (!('metric' in values || 'through' in values)) url.searchParams.delete('through');
   for (const [name, value] of Object.entries(values)) {
     if (value === null) url.searchParams.delete(name);
     else url.searchParams.set(name, value);
@@ -152,7 +153,7 @@ export default function TeamStatsExplorer({ matches, scope }: { matches: TeamSta
 
       {comparison && first && second ? (
         <>
-          <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-white/10 bg-slate-950/50 p-3 sm:p-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 rounded-t-xl border border-white/10 bg-[#101630] p-3 sm:p-4">
             <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:w-auto sm:gap-3">
               <label className="grid gap-1 text-xs font-medium text-slate-300">
                 {scope === 'Club' ? 'Season' : 'Year'}
@@ -174,7 +175,8 @@ export default function TeamStatsExplorer({ matches, scope }: { matches: TeamSta
                 onClick={() => setStatsParams({ align: 'appearances' })}>Same appearances</button>
             </div>
           </div>
-          <TeamStatsComparison comparison={comparison} />
+          <TeamStatsComparison comparison={comparison} scope={scope} metric={params.get('metric')}
+            through={params.get('through')} onChange={setStatsParams} />
         </>
       ) : <Overview scope={scope} period={allTime ? null : first?.label ?? null} matches={allTime ? matches : first?.matches ?? matches} />}
     </>

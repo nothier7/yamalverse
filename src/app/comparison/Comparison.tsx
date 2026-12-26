@@ -11,11 +11,15 @@ import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
 import { copy as translations } from './copy';
 import { cutoff, gameCount, labels, names, racePath, teams, raceDate, raceMatch, raceOpponent, rate, shortDate } from '../lib/careerRaceLabels';
 import Timeline from './Timeline';
+import { playerStyle } from '../lib/raceGraphic';
+import { chartColors as c } from '../lib/chartColors';
 
 const Share = dynamic(()=>import('./Share'));
 const button='inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-medium hover:bg-white/10';
 const switcher='flex rounded-lg bg-[#090e26] p-1';
 const option='flex-1 sm:whitespace-nowrap rounded-md px-2 py-2 sm:px-3 text-sm font-medium text-slate-300 transition-colors hover:text-white aria-pressed:bg-[#33416c] aria-pressed:text-white';
+const jump = 'min-h-10 rounded-md px-2 text-sm font-semibold text-slate-300 hover:bg-white/10 aria-pressed:bg-blue-400/15 aria-pressed:text-blue-200 sm:px-3';
+const step = 'grid size-10 shrink-0 place-items-center rounded-lg border border-white/15 text-slate-200 enabled:hover:bg-white/10 disabled:opacity-40';
 const numeric=(n:number|null, locale:SiteLanguage)=>n?.toLocaleString(languageTag[locale])??'—';
 
 function metrics(row:Score['yamal'], locale:SiteLanguage) {
@@ -27,7 +31,7 @@ function metrics(row:Score['yamal'], locale:SiteLanguage) {
 
 function Totals({score,stat,locale}:{score:Score;stat:Metric;locale:SiteLanguage}) {
   const t=translations[locale];
-  const players=score.entries.map(({player,line})=>({...labels[player],values:metrics(line,locale)}));
+  const players=score.entries.map(({player,line})=>({name:labels[player].name,color:playerStyle[player].color,values:metrics(line,locale)}));
   const columns=players.length===3?[null,...players]:[players[0],null,players[1]];
   const {goals,assists}=names[locale];
   const rows=[t.games,t.minutes,goals,assists,t.ga,goals+' / 90',assists+' / 90',t.ga+' / 90'];
@@ -43,7 +47,7 @@ function Totals({score,stat,locale}:{score:Score;stat:Metric;locale:SiteLanguage
       {rows.map((key,i)=><tr key={key}
         className={'border-t border-white/10 '+(i===highlight?'bg-white/5':'')}>
         {columns.map(column=>column
-          ? <td key={column.name} className="py-2 text-sm font-semibold sm:text-base" style={{color:column.color}}>{column.values[i]}</td>
+          ? <td key={column.name} className="py-2 text-sm font-semibold sm:text-base" style={{color:i===highlight?column.color:'white'}}>{column.values[i]}</td>
           : <th key="stat" scope="row" className="text-xs font-medium text-slate-200 [overflow-wrap:anywhere]">{key}</th>)}
       </tr>)}
     </tbody>
@@ -131,7 +135,7 @@ export default function Comparison(props:ComparisonProps) {
         const text=id==='both'?t.allThree:'vs '+labels[id].name;
         const tab='rounded-lg px-2 py-2 sm:px-3';
         return active
-          ? <span key={id} aria-current="page" className={tab+' bg-white/10'} style={{color:id==='both'?labels.yamal.color:labels[id].color}}>{text}</span>
+          ? <span key={id} aria-current="page" className={tab+' bg-white/10'} style={{color:id==='both'?playerStyle.yamal.color:playerStyle[id].color}}>{text}</span>
           : <Link key={id} prefetch={false} href={racePath(id,locale)+'?'+selectionQuery(choice)}
               className={tab+' text-slate-300 hover:bg-white/10 hover:text-white'}>{text}</Link>;
       })}
@@ -159,42 +163,49 @@ export default function Comparison(props:ComparisonProps) {
           <button className={option} aria-pressed={age} onClick={()=>!age && change({mode:'age',at:null})}>{t.age}</button>
           <button className={option} aria-pressed={!age} onClick={()=>age && change({mode:'games',at:null})}>{t.appearances}</button>
         </div>
-        <select aria-label={t.teams} className="min-h-10 w-full rounded-lg border border-white/15 bg-[#171e40] px-3 text-sm font-medium sm:w-48"
+        <div className={switcher+' w-full sm:w-auto'}>
+          {(['ga','goals','assists'] as const).map(k=><button className={option} key={k} aria-pressed={stat===k}
+            onClick={()=>change({stat:k})}>{k==='ga'?t.ga:names[locale][k]}</button>)}
+        </div>
+        <select aria-label={t.teams} className="min-h-10 w-full rounded-lg border border-white/15 bg-[#171e40] scheme-dark px-3 text-sm font-medium sm:w-auto"
           value={team} onChange={e=>change({team:e.target.value==='club'?'club':e.target.value==='international'?'international':'all',at:at===race.max?null:at})}>
           {Object.entries(scopes).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select>
       </div>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_375px]">
-        <div className="min-w-0 px-3 py-5 sm:px-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold tabular-nums sm:text-2xl" aria-live="polite">{title}</h2>
-            <div className={switcher}>
-              {(['ga','goals','assists'] as const).map(k=><button className={option} key={k} aria-pressed={stat===k}
-                onClick={()=>change({stat:k})}>{k==='ga'?t.ga:names[locale][k]}</button>)}
-            </div>
+        <div className="min-w-0 px-3 py-5 sm:px-6" style={{backgroundColor:c.sheet,color:c.title}}>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/10 pb-3">
+            <h2 className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl" aria-live="polite">{title}</h2>
+            <p className="text-sm font-semibold text-slate-300">{names[locale][stat]}</p>
           </div>
-          <div className={'mb-2 grid '+(trio?'grid-cols-3 gap-1 text-center':'grid-cols-2 gap-4')}>
-            {score.entries.map(({player,line})=><div key={player} className="first:text-left last:text-right">
-              <p style={{color:labels[player].color}} className="text-sm font-semibold"><span aria-hidden="true">● </span><span className={trio?'max-sm:sr-only':'max-[359px]:sr-only'}>{labels[player].first} </span>{labels[player].name}</p>
-              <p className="my-1 text-xs text-slate-300"><strong className={'mr-1 text-3xl font-semibold tabular-nums text-white '+(trio?'max-sm:block':'')}>{numeric(line[stat],locale)}</strong>{stat==='ga'?t.ga:names[locale][stat]}</p>
+          <div className={'mb-3 grid '+(trio?'grid-cols-3 gap-1 text-center':'grid-cols-2 gap-3')}>
+            {score.entries.map(({player,line})=><div key={player} className="min-w-0 first:text-left last:text-right">
+              <p style={{color:playerStyle[player].color}} className="text-xs font-bold min-[380px]:text-sm sm:text-base">
+                <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true" className="mr-1 inline-block w-4 align-middle sm:mr-2 sm:w-6">
+                  <path d="M1.5 4H23" strokeLinecap="round" stroke="currentColor" strokeWidth="3" strokeDasharray={playerStyle[player].dash}/>
+                </svg>
+                <span className={trio?'max-sm:sr-only':'max-[400px]:sr-only'}>{labels[player].first} </span>{labels[player].name}
+              </p>
+              <p className="my-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl" style={{color:playerStyle[player].color}}>
+                {numeric(line[stat],locale)}
+              </p>
               <p className="text-xs tabular-nums text-slate-300 sm:text-sm">
                 {age?gameCount(line.games,locale):line.age===undefined?'—':ageLabel(line.age,locale,player)}
-                {line.date && (trio?<time className="block" dateTime={line.date}>{shortDate(line.date,locale)}</time>
-                  :<span className="block sm:inline"><span className="hidden sm:inline"> · </span>{raceDate(line.date,locale)}</span>)}
+                {line.date && <time className="block" dateTime={line.date}>{shortDate(line.date,locale)}</time>}
               </p>
             </div>)}
           </div>
           <Timeline locale={locale} race={race} score={score} stat={stat} onChange={position=>move(position,true)}/>
-          <div className="mt-1 flex items-center gap-3">
-            <button className={button+' disabled:opacity-40'} disabled={at<=race.min} aria-label={age?t.prevDay:t.prevGame} onClick={()=>move(at-1)}><ChevronLeft size={16}/></button>
+          <div className="mt-1 flex items-center gap-3 border-t border-white/10 pt-3">
+            <button className={step} disabled={at<=race.min} aria-label={age?t.prevDay:t.prevGame} onClick={()=>move(at-1)}><ChevronLeft size={16}/></button>
             <input type="range" aria-label={age?t.days:t.count} aria-valuetext={title}
-              className="h-10 w-full min-w-0 cursor-pointer accent-indigo-300" min={race.min} max={race.max} value={at} onChange={e=>move(e.target.valueAsNumber,true)}/>
-            <button className={button+' disabled:opacity-40'} disabled={at>=race.max} aria-label={age?t.nextDay:t.nextGame} onClick={()=>move(at+1)}><ChevronRight size={16}/></button>
+              className="h-10 w-full min-w-0 cursor-pointer scheme-dark" style={{accentColor:c.focus}} min={race.min} max={race.max} value={at} onChange={e=>move(e.target.valueAsNumber,true)}/>
+            <button className={step} disabled={at>=race.max} aria-label={age?t.nextDay:t.nextGame} onClick={()=>move(at+1)}><ChevronRight size={16}/></button>
           </div>
           <div className="mt-2 flex flex-wrap justify-center gap-1">
-            {points.filter(n=>n<race.max).map(n=><button key={n} className={option+' flex-none px-2'} aria-pressed={at===n}
+            {points.filter(n=>n<race.max).map(n=><button key={n} className={jump} aria-pressed={at===n}
               onClick={()=>move(n)}>{age?(locale==='en'?ageLabel(n).split(' ')[0]:ageLabel(n,locale)):n}</button>)}
-            <button className={option+' flex-none'} aria-pressed={at===race.max} onClick={()=>move(race.max)}>{t.latest}</button>
+            <button className={jump} aria-pressed={at===race.max} onClick={()=>move(race.max)}>{t.latest}</button>
           </div>
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-4 sm:p-6 lg:border-l lg:border-t-0">
@@ -210,7 +221,7 @@ export default function Comparison(props:ComparisonProps) {
             const line=last?'vs '+raceOpponent(last.opponent,locale)+' · '+raceDate(last.date,locale)
               :t.none;
             return <p key={player} className="mt-2 grid grid-cols-[62px_1fr] text-xs leading-5 text-slate-200">
-              <span className="font-medium" style={{color:labels[player].color}}>{labels[player].name}</span>
+              <span className="font-medium" style={{color:playerStyle[player].color}}>{labels[player].name}</span>
               {last?.id?<Link href={raceMatch(last.id,locale)} className="hover:underline">{line} ↗</Link>:line}
             </p>;
           })}
@@ -231,7 +242,7 @@ export default function Comparison(props:ComparisonProps) {
       <table className={'w-full table-fixed text-left text-xs [overflow-wrap:anywhere] sm:text-sm '+(trio?'max-sm:[&_tr]:grid max-sm:[&_tr]:grid-cols-3 max-sm:[&_tr]:gap-x-2':'')}>
         <thead><tr>
           <th scope="col" className={'w-1/4 py-3 font-medium text-slate-300 '+(trio?'max-sm:sr-only':'')}>{t.milestone}</th>
-          {race.series.map(({player})=><th key={player} scope="col" className="py-3" style={{color:labels[player].color}}>{labels[player].name}</th>)}
+          {race.series.map(({player})=><th key={player} scope="col" className="py-3" style={{color:playerStyle[player].color}}>{labels[player].name}</th>)}
         </tr></thead>
         <tbody>{moments.map(([name,hit])=>{
           const marks=race.series.map(({player,points})=>({player,point:points.find(p=>p.at<=at && hit(p))}));

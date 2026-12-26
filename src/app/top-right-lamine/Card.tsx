@@ -4,7 +4,8 @@ import ShareChartDialog from '../components/ShareChartDialog';
 import Radar from './Radar';
 import { seasons, type Comparison, type Point, type View } from '../lib/topRight';
 import Plot from './Plot';
-import { chartColors as c, shortName } from './graphics';
+import { chartColors as c } from '../lib/chartColors';
+import { shortName } from './graphics';
 
 export default function Card({lang, t, data, pinned, view, date, chartUrl, close}: {
   lang: SiteLanguage; t: TopRightCopy; chartUrl: string;
@@ -17,7 +18,7 @@ export default function Card({lang, t, data, pinned, view, date, chartUrl, close
   return <ShareChartDialog filename={filename} title={t.heading} locale={lang}
     text={t.heading+' · Lamine Yamal · '+seasons[view.season]+' · '+chartUrl} close={close}>
       <rect width="720" height="720" fill={c.sheet}/>
-      <rect width="720" height="118" fill={c.title}/>
+      <rect width="720" height="118" fill={c.header}/>
       <path d="M32 36l15-15h10L42 36z" fill={c.gold}/>
       <path d="M48 36l15-15h10L58 36z" fill="#699eff"/>
       <text x="83" y="36" fontSize="17" fontWeight="700">{view.league === 'La Liga' ? view.league : t.shortLeagues} · {seasons[view.season]}</text>
@@ -41,7 +42,7 @@ export default function Card({lang, t, data, pinned, view, date, chartUrl, close
         <path d="M32 519h22" stroke={c.muted} strokeDasharray="4 3" strokeWidth="2"/>
         <text x="62" y="524" fontSize="15" fill={c.muted}>{t.median}</text>
         {data.showZone && <>
-          <rect x="155" y="513" width="12" height="12" fill="#fff1bf" stroke={c.box}/>
+          <rect x="155" y="513" width="12" height="12" fill={c.gold} fillOpacity=".12" stroke={c.box}/>
           <text x="174" y="524" fontSize="15" fill={c.muted}>{t.box}</text>
         </>}
         <path d="M32 544H688" stroke={c.grid}/>

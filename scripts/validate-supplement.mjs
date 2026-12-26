@@ -24,8 +24,11 @@ const leagueKeys = new Map([
   [207, '/en-ES/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-sevilla-fc-10'],
 ]);
 const crossingReports = new Map([
-  [253, ['estadisticas-lamine-yamal-hoy-vs-francia', 1, 1]],
-  [258, ['lamine-yamal-como-jugo-vs-bulgaria', 2, 7]],
+  [197, ['https://www.enpelotas.com/en/soccer/matches/serbia-vs-spain-n-810450', 3, 10]],
+  [235, ['https://www.enpelotas.com/en/soccer/matches/spain-vs-netherlands-n-810621', 1, 3]],
+  [253, ['https://www.365scores.com/es/news/estadisticas-lamine-yamal-hoy-vs-francia/', 1, 1]],
+  [258, ['https://www.365scores.com/es/news/lamine-yamal-como-jugo-vs-bulgaria/', 2, 7]],
+  [327, ['https://www.enpelotas.com/futbol/partidos/spain-vs-croatia-n-810337', 1, 3]],
 ]);
 const spainFoulReports = new Map([
   ['UEFA Euro Qualifying', ['uefa.euroq', 'qualifications-euro']],
@@ -65,18 +68,18 @@ export function validateSupplement({ id, date, team, competition, stats, sources
     const fixture = recoveryReports.find(r => r.id === id && r.date === date && r.team === team && r.competition === competition);
     const has = href => urls.some(u => u.href === href);
     assert.ok(fixture && has(fixture.url), invalid);
-    if (leagueKeys.has(id)) {
+    if (only('key_passes') && leagueKeys.has(id)) {
       assert.ok(urls.length === 3 && has('https://www.laliga.com' + leagueKeys.get(id)) &&
         has(muse + '/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+' + date), invalid);
       assert.deepEqual(check, { assists: 1 }, invalid);
       assert.deepEqual(stats, { key_passes: id === 131 ? 0 : 2 }, invalid);
-    } else if (nonLeagueKeys.has(id)) {
+    } else if (only('key_passes')) {
       assert.ok(urls.length === 2 && has(nonLeagueKeys.get(id)), invalid);
       assert.deepEqual(check, { assists: 0 }, invalid);
       assert.deepEqual(stats, { key_passes: 0 }, invalid);
     } else {
-      const [slug, completed, attempted] = crossingReports.get(id);
-      assert.ok(urls.length === 2 && has('https://www.365scores.com/es/news/' + slug + '/'), invalid);
+      const [report, completed, attempted] = crossingReports.get(id);
+      assert.ok(urls.length === 2 && has(report), invalid);
       assert.deepEqual(check, {}, invalid);
       assert.deepEqual(stats, { crosses_completed: completed, crosses_attempted: attempted }, invalid);
     }
@@ -195,6 +198,14 @@ export function validateSupplement({ id, date, team, competition, stats, sources
     const [code, slug] = reports;
     const year = date.slice(0, 4);
     const first = espn + '/soccer/player/matches/_/id/362150/type/' + code + '/season/' + year + '/team/164/lamine-yamal';
+    if (pair(espn, 'https://fbref.com')) {
+      const fixture = recoveryReports.find(r => r.id === id && r.date === date && r.team === team && r.competition === competition);
+      const log = id === 328 ? '2026-2027/c677/summary' : [133, 134].includes(id) ? '2024/misc' : null;
+      const second = 'https://fbref.com/en/players/82ec26c1/matchlogs/' + log + '/Lamine-Yamal-Match-Logs';
+      assert.ok(fixture && log && urls.some(u => u.href === first) && urls.some(u => u.href === second), invalid);
+      assert.deepEqual(stats, { fouls_drawn: 0 }, invalid);
+      return;
+    }
     const second = slug ? alertFoot + '/joueur/lamine-yamal-386828/' + slug
       : tube + '/en/players/lamine-yamal-52943/uefa-nations-league-5/2026-27?matchStats=discipline';
     assert.ok((slug || year === '2026') && urls.some(u => u.href === first) && urls.some(u => u.href === second), invalid);

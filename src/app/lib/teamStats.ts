@@ -21,7 +21,7 @@ export type TeamComparison = {
 );
 
 const SEASON = /^\d{4}\/\d{2}$/;
-const MS_PER_DAY = 86_400_000;
+export const MS_PER_DAY = 86_400_000;
 
 export function getTeamPeriods(matches: readonly TeamStatsMatch[], scope: TeamStatsScope) {
   const byLabel = new Map<string, TeamPeriod>();
@@ -65,7 +65,7 @@ export function summarizeCompetitions(matches: readonly TeamStatsMatch[]) {
     .sort((a, b) => b.appearances - a.appearances || (a.competition ?? '').localeCompare(b.competition ?? ''));
 }
 
-function shiftMatchYear(isoDate: string, years: number) {
+export function shiftMatchYear(isoDate: string, years: number) {
   if (!years) return isoDate;
   const [year, month, day] = isoDate.split('-').map(Number);
   const shiftedYear = year + years;
@@ -98,14 +98,29 @@ export function compareTeamPeriods(first: TeamPeriod, second: TeamPeriod, basis:
 
 type PacePoint = { x: number; value: number };
 
-export function getComparisonPace(comparison: TeamComparison) {
+export const paceMetrics = { contributions: 'G+A', goals: 'Goals', assists: 'Assists', minutes: 'Minutes' };
+export type PaceMetric = keyof typeof paceMetrics;
+
+// A leap-day match is not included in a non-leap year's Feb 28 cutoff.
+function timelineDate(date: string, years: number) {
+  const shifted = shiftMatchYear(date, years);
+  const advance = date.endsWith('-02-29') && shifted.endsWith('-02-28');
+  return Date.parse(shifted) + (advance ? MS_PER_DAY : 0);
+}
+
+export function getComparisonPace(comparison: TeamComparison, metric: PaceMetric = 'contributions') {
   const { first, second } = comparison;
-  const top = comparison.kind === 'date' ? Date.parse(comparison.firstCutoff) : comparison.count;
-  const shift = first.period.startYear - second.period.startYear;
+  // Keep the timeline unchanged when the reader swaps the periods.
+  const latestYear = Math.max(first.period.startYear, second.period.startYear);
+  const shiftA = latestYear - first.period.startYear;
+  const shiftB = latestYear - second.period.startYear;
+  const top = comparison.kind === 'date'
+    ? Date.parse(shiftA ? comparison.secondCutoff : comparison.firstCutoff) : comparison.count;
   const firstDate = first.matches[0]?.date;
   const secondDate = second.matches[0]?.date;
   const start = comparison.kind === 'date'
-    ? Math.min(top, firstDate ? Date.parse(firstDate) : top, secondDate ? Date.parse(shiftMatchYear(secondDate, shift)) : top) - MS_PER_DAY
+    ? Math.min(top, firstDate ? timelineDate(firstDate, shiftA) : top,
+      secondDate ? timelineDate(secondDate, shiftB) : top) - MS_PER_DAY
     : 0;
 
   function series(slice: ComparisonSlice, years: number): PacePoint[] {
@@ -113,15 +128,18 @@ export function getComparisonPace(comparison: TeamComparison) {
     const points: PacePoint[] = [{ x: start, value: 0 }];
     let sum = 0;
     for (const [index, match] of slice.matches.entries()) {
-      if (match.goals === null || match.assists === null) return [];
-      const x = comparison.kind === 'date' ? Date.parse(shiftMatchYear(match.date, years)) : index + 1;
-      sum += match.goals + match.assists;
+      const change = metric === 'contributions'
+        ? (match.goals === null || match.assists === null ? null : match.goals + match.assists)
+        : match[metric];
+      if (change === null) return [];
+      const x = comparison.kind === 'date' ? timelineDate(match.date, years) : index + 1;
+      sum += change;
       points.push({ x, value: sum });
     }
     return [...points, { x: top, value: sum }];
   }
 
-  return { start, end: top, first: series(first, 0), second: series(second, shift) };
+  return { start, end: top, first: series(first, shiftA), second: series(second, shiftB) };
 }
 
 export function teamMatchesHref(scope: TeamStatsScope, period: string | null, competition?: string) {

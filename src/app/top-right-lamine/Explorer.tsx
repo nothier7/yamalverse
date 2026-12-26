@@ -10,21 +10,21 @@ import {
   type Point, type View, type Snapshot,
 } from '../lib/topRight';
 import Plot from './Plot';
-import { chartColors as c } from './graphics';
+import { chartColors as c } from '../lib/chartColors';
 import Radar from './Radar';
 import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import type { TopRightCopy } from '../lib/topRightCopy';
 
 const Card = dynamic(() => import('./Card'));
 const action = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10';
-const toggle = 'flex min-h-9 items-center justify-center gap-1 rounded-md px-2 text-xs sm:gap-2 sm:px-3 sm:text-sm font-medium text-slate-300 transition-colors aria-pressed:bg-[#33416c] aria-pressed:text-white';
+const toggle = 'flex min-h-9 items-center justify-center gap-1 rounded-md px-2 text-xs sm:gap-2 sm:px-3 sm:text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300 aria-pressed:bg-[#33416c] aria-pressed:text-white';
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{Mark}/gu,'').toLowerCase();
 
 function Choice({label,value,items,onChange}: {
   label: string; value: string; items: [string,string][]; onChange:(v:string)=>void;
 }) {
   return <label className="relative block min-w-0 text-xs text-slate-300">{label}
-    <select value={value} className="mt-1 block min-h-10 w-full appearance-none truncate rounded-lg border border-white/15 bg-[#171e40] pl-2.5 pr-7 text-sm font-medium text-white hover:border-indigo-300 sm:pl-3"
+    <select value={value} className="mt-1 block min-h-10 w-full appearance-none truncate rounded-lg border border-white/15 bg-[#171e40] pl-2.5 pr-7 text-sm font-medium text-white scheme-dark hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-indigo-300 sm:pl-3"
       onChange={e => onChange(e.target.value)}>
       {items.map(([k,v]) => <option key={k} value={k}>{v}</option>)}
     </select>
@@ -120,7 +120,7 @@ export default function Explorer({snapshot, initialView, lang, t}: {
           {copy === 'ok' ? <Check size={16}/> : <Link2 size={16}/>}
           {copy === 'ok' ? t.copied : copy === 'failed' ? t.manual : t.copy}
         </button>
-        <button type="button" className="flex min-h-10 items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold hover:bg-indigo-400"
+        <button type="button" className="flex min-h-10 items-center gap-2 rounded-lg bg-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-950 hover:bg-indigo-100 disabled:opacity-50"
           disabled={pending || !focus} onClick={() => start(()=>setShowCard(true))}><ImageDown size={17}/>{t.share}</button>
       </div>
     </header>
@@ -144,41 +144,41 @@ export default function Explorer({snapshot, initialView, lang, t}: {
           items={Object.entries(t.pairs)}
           onChange={v=>select('pair',v)}/></div>}
       </fieldset>
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_296px]">
+      <div className="border-t border-white/10 lg:grid lg:grid-cols-[minmax(0,1fr)_296px]">
         <div className="min-w-0 px-1.5 pb-3 pt-4 tabular-nums sm:px-5 sm:py-5" style={{ backgroundColor: c.sheet }}>
           <div ref={chart}>
             {radar ? (focus
               ? <div className="h-[min(78vw,430px)]"><Radar t={t} data={data} pinned={pinned} totals={view.totals} compact={width < 520}/></div>
-              : <p role="status" className="grid min-h-48 place-items-center px-4 text-center font-semibold text-slate-800">{t.below}</p>)
+              : <p role="status" className="grid min-h-48 place-items-center px-4 text-center font-semibold text-slate-200">{t.below}</p>)
               : <Plot t={t} data={data} totals={view.totals} pinned={pinned} hover={hover} width={width}
                   height={width < 500 ? 334 : 426} onHover={setHover} onPin={pin}/>}
           </div>
-          {(!radar || focus) && <div className="mx-2 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 pt-3 text-xs font-medium text-slate-700">
+          {(!radar || focus) && <div className="mx-2 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-3 text-xs font-medium" style={{color:c.muted}}>
             {radar ? <>
               <span style={{ color: c.focus }}>● Lamine Yamal</span>
               {pinned && <span style={{ color: c.peer }}>□ {pinned.name}</span>}
             </> : null}
             <span><b style={{ color: c.base }}>●</b> {count(rows.length)} {(rows.length === 1 ? t.player : t.players).toLocaleLowerCase(locale)}</span>
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="w-5 border-t-2 border-dashed border-slate-500"/>{radar ? t.middle : t.median}
+              <span aria-hidden className="w-5 border-t-2 border-dashed"/>{radar ? t.middle : t.median}
             </span>
             {radar ? <span>{t.outer}</span> : data.showZone && <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="size-2.5 border border-amber-600 bg-amber-100"/>{t.zone} ({data.inBox.length})
+              <svg aria-hidden width="12" height="12" className="shrink-0"><rect x=".5" y=".5" width="11" height="11" fill={c.gold} fillOpacity=".12" stroke={c.box}/></svg>{t.zone} ({data.inBox.length})
             </span>}
           </div>}
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-5 lg:border-l lg:border-t-0">
           {focus ? <>
             <p className="flex flex-wrap items-baseline gap-2 text-xs text-slate-300">
-              <span className="text-sm font-semibold text-[#a8cbff]">● Lamine Yamal</span> {Math.round(focus.seconds/60)}′
+              <span className="text-sm font-semibold" style={{color:c.focus}}>● Lamine Yamal</span> {Math.round(focus.seconds/60)}′
             </p>
             {radar ? <div className="mt-4 text-sm tabular-nums">
               <div className="mb-1 flex justify-between text-xs text-slate-300">
                 <span>{view.totals?t.totals:t.per90}</span><span>Yamal {pinned && '/ ' + t.peer}</span>
               </div>
               {profile.map((a,i)=><p key={a.metric} className="flex justify-between gap-2 border-t border-white/10 py-2 text-xs">
-                {a.label}<span className="font-medium text-[#a8cbff]">{fmt(a.value)}
-                  {pinned && <span className="text-rose-200"> / {fmt(other[i].value)}</span>}</span>
+                {a.label}<span className="font-medium" style={{color:c.focus}}>{fmt(a.value)}
+                  {pinned && <span style={{color:c.peer}}> / {fmt(other[i].value)}</span>}</span>
               </p>)}
               <p className="mt-2 text-xs leading-5 text-slate-300">{t.radarHelp}</p>
             </div> : <div aria-live="polite">
@@ -199,7 +199,7 @@ export default function Explorer({snapshot, initialView, lang, t}: {
           <div className="mt-5 border-t border-white/10 pt-4 text-sm">
             {peer ? <>
               <div className="flex items-start justify-between gap-2">
-                <span className="font-semibold text-rose-200">{radar ? '□' : '●'} {peer.name}</span>
+                <span className="font-semibold" style={{color:c.peer}}>{radar ? '□' : '●'} {peer.name}</span>
                 {peer === pinned && <button aria-label={t.unpin} className="p-1" onClick={() => update({pin:null})}><X size={16}/></button>}
               </div>
               <p className="mb-2 text-xs text-slate-300">{peer.team} · {Math.round(peer.seconds/60)}′</p>
@@ -244,7 +244,7 @@ export default function Explorer({snapshot, initialView, lang, t}: {
           </thead>
           <tbody className="divide-y divide-white/10">
             {results.slice(0,visible).map(p => <tr key={p.id} className="hover:bg-white/5"
-              style={{color:p === focus ? '#a8cbff' : p === pinned ? '#fecdd3' : undefined}}>
+              style={{color:p === focus ? c.focus : p === pinned ? c.peer : undefined}}>
               <th scope="row" className="px-3 font-medium">
                 <button className="block w-full py-2.5 text-left disabled:cursor-default" aria-pressed={p === pinned}
                   disabled={p === focus} onClick={() => { pin(p); chart.current?.scrollIntoView({block:'center'}); }}>

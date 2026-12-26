@@ -1,5 +1,11 @@
 # Yamalverse release and archive checks
 
+### Chart exports and Spain evidence — 26 December 2026
+
+- Check the same cutoff on the interactive chart, a reloaded link and its PNG. Barcelona and Spain comparisons use `through` (aligned ISO date or number of appearances) and `metric`. Swapping seasons preserves the newer period as the date axis. A Feb 29 match first counts on Mar 1 on a non-leap timeline. The season chart dims later games; the download omits them.
+- Player comparisons, progression, season comparisons and Top Right Lamine share a navy chart palette. Check narrow layouts, contrast, line patterns, tied endpoints and unknown values; the card editor also defaults to Ink, with Paper available explicitly.
+- [018](../scripts/backfills/supplemental-018.json) verified three crossing pairs (#197, #235, #327) and [019](../scripts/backfills/supplemental-019.json) three explicit zeroes for fouls drawn (#133, #134, #328). Public readback and a second dry run confirmed nine values, with 181/208 crossing pairs, 207/208 fouls drawn and 203/208 key passes. Hold #172 fouls drawn and the five key-pass gaps above. No assist changes.
+
 ## Before releasing
 
 Use current Node 22 with the project’s Supabase environment. Do not put a service key in the client or PR workflow.

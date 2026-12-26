@@ -1,70 +1,94 @@
-import { useId } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import { copy } from './copy';
 import { names, cutoff, labels, yearSuffix } from '../lib/careerRaceLabels';
-import { birthday, type Metric, type Race, type Score, type Track } from '../lib/careerRace';
+import { compareAt, type Metric, type Race, type Score } from '../lib/careerRace';
+import { chartColors as c } from '../lib/chartColors';
+import { plot, previewPlot } from '../lib/comparisonPreview';
+import { playerStyle, raceMarkers } from '../lib/raceGraphic';
 
 export type ChartProps = { race: Race; score: Score; stat: Metric; locale: SiteLanguage };
 
 export default function Timeline({race,score,stat,locale,onChange}:ChartProps & {onChange?:(at:number)=>void}) {
-  const id=useId();
-  const {min,max,mode}=race;
-  const left=43, right=555, top=15, bottom=244;
-  const high=Math.max(0,...race.series.flatMap(({points})=>points.map(row=>row[stat]??0)));
-  const step=[1,2,3,4,5,10,15,20,25,30,40,50,60,75,100].find(s=>4*s>=high)??Math.ceil(high/4);
-  const x=(at:number)=>Number((left+(right-left)*(at-min)/Math.max(1,max-min)).toFixed(1));
-  const y=(n:number)=>Number((bottom-(bottom-top)*n/(step*4)).toFixed(1));
-  const cursor=x(score.at);
-  const years=Array.from({length:12},(_,i)=>({at:birthday(i+15),label:String(i+15)+yearSuffix[locale]}));
-  const interval=[1,2,5,10,20,25,40,50,75,100].find(s=>s*5>=max)??100;
-  const games=Array.from({length:Math.floor(max/interval)+1},(_,i)=>({at:i*interval||1,label:''}));
-  const ticks=mode==='age'?years.filter(t=>t.at<=max):games.filter((t,i)=>!i||t.at!==games[i-1].at);
-  function path(points: Track) {
-    let d='M'+left+' '+bottom;
-    let value=0;
-    for(const point of points) {
-      const n=point[stat];
-      if(n===null) return d+'H'+x(point.at);
-      if(n!==value) d+='H'+x(point.at)+'V'+y(n);
-      value=n;
-    }
-    return d+'H'+x(max);
-  }
-  const paths=race.series.map(({player,points})=><path key={player} d={path(points)} stroke={labels[player].color}
-    fill="none" strokeLinejoin="round" strokeWidth="3"/>);
+  const id = useId();
+  const svg = useRef<SVGSVGElement>(null);
+  const [compact, setCompact] = useState(false);
+  const interactive = !!onChange;
+  useEffect(() => {
+    const node = svg.current;
+    if (!interactive || !node) return;
+    const observer = new ResizeObserver(([entry]) => setCompact(entry.contentRect.width < 480));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [interactive]);
 
+  const { min, mode } = race;
+  const max = interactive ? race.max : score.at;
+  // On screen the scale stays put during a drag. Shared images end on the selected game.
+  const { ticks, levels, paths } = useMemo(() =>
+    previewPlot(race, compareAt(race, max), stat), [race, max, stat]);
+  const width = compact ? 346 : 660;
+  const height = compact ? 226 : 298;
+  const left = compact ? 32 : 42;
+  const right = width - (compact ? 52 : 136);
+  const top = 17;
+  const bottom = height - 35;
+  const sx = (right - left) / (plot.right - plot.left);
+  const sy = (bottom - top) / (plot.bottom - plot.top);
+  const mapX = (px:number) => left + (px - plot.left) * sx;
+  const mapY = (px:number) => top + (px - plot.top) * sy;
+  const cursor = max === min ? right : left + (right - left) * (score.at - min) / (max - min);
+  const marks = raceMarkers({score, stat, min: top, max: bottom, spacing: compact ? 22 : 28,
+    y: value => bottom - value / levels[levels.length - 1].value * (bottom - top) });
+  const t = copy[locale];
+  const values = score.entries.map(({player,line}) => labels[player].name + ' ' + (line[stat] ?? t.missing));
+  const label = names[locale][stat] + ' · ' + cutoff(mode, score.at, locale) + ': ' + values.join(', ');
   function move(event:React.PointerEvent<SVGSVGElement>) {
     if (!onChange) return;
-    const rect=event.currentTarget.getBoundingClientRect();
-    const position=((event.clientX-rect.left)*576/rect.width-left)/(right-left);
-    onChange(Math.round(min+Math.min(1,Math.max(0,position))*(max-min)));
+    const rect = event.currentTarget.getBoundingClientRect();
+    const position = ((event.clientX - rect.left) * width / rect.width - left) / (right - left);
+    onChange(Math.round(min + Math.min(1,Math.max(0,position)) * (max - min)));
   }
-  const missing = copy[locale].missing;
-  const values=score.entries.map(({player,line})=>labels[player].name+' '+(line[stat]??missing));
-  const label=names[locale][stat]+' · '+cutoff(mode,score.at,locale)+': '+values.join(', ');
-  return <svg role="img" aria-label={label} viewBox="0 0 576 284" width="100%" height={onChange?undefined:'100%'}
-    style={onChange?{height:'auto',aspectRatio:'576 / 284',cursor:'crosshair',touchAction:'pan-y'}:undefined}
+  const lines = <g transform={`translate(${left} ${top}) scale(${sx} ${sy}) translate(${-plot.left} ${-plot.top})`}>
+    {paths.map(({player, d}) => <path key={player} d={d} fill="none" stroke={playerStyle[player].color}
+      strokeLinejoin="round" strokeLinecap="round" strokeWidth={compact ? 2.1 : 3.1}
+      strokeDasharray={playerStyle[player].dash} vectorEffect={interactive ? 'non-scaling-stroke' : undefined} />)}
+  </g>;
+
+  return <svg ref={svg} role="img" aria-label={label} viewBox={`0 0 ${width} ${height}`} width="100%" height={interactive ? undefined : '100%'}
+    style={interactive ? {display:'block',height:'auto',cursor:'crosshair',touchAction:'pan-y'} : undefined}
     onPointerDown={event=>{ if(onChange){ event.currentTarget.setPointerCapture(event.pointerId); move(event); } }}
     onPointerMove={event=>{ if(event.currentTarget.hasPointerCapture(event.pointerId)) move(event); }}>
-    <defs><clipPath id={id}><rect width={cursor+1} height={bottom+4}/></clipPath></defs>
-    <g fontSize={16} className={onChange?'max-sm:text-[21px]':undefined} fill="#bfcbe2">
-      {[0,1,2,3,4].map(i=><g key={i}>
-        <path d={'M'+left+' '+y(step*i)+'H'+right} stroke="#303b5c"/>
-        <text x={left-8} y={y(step*i)+5} textAnchor="end">{step*i}</text>
+    <g fontSize={compact ? 13 : 15} fill={c.muted}>
+      {levels.map(level => <g key={level.value}>
+        <path d={`M${left} ${mapY(level.y)}H${right}`} stroke={level.value ? c.grid : c.axis} />
+        <text x={left-8} y={mapY(level.y)+5} textAnchor="end">{level.value}</text>
       </g>)}
-      {ticks.map(t=><g key={t.at}>
-        <path d={'M'+x(t.at)+' '+top+'V'+bottom} stroke="#303b5c" strokeDasharray="3 6"/>
-        <text x={x(t.at)} y={273} textAnchor="middle">{t.label||t.at}</text>
+      {ticks.map(tick => <g key={tick.value}>
+        <path d={`M${mapX(tick.x)} ${top}V${bottom}`} stroke={c.grid} strokeDasharray="3 5" />
+        <text x={mapX(tick.x)} y={bottom + 24} textAnchor="middle">
+          {tick.value}{mode === 'age' ? yearSuffix[locale] : ''}
+        </text>
       </g>)}
+      {!compact && <text x={width-2} y={bottom + 24} textAnchor="end">{mode === 'age' ? t.age : t.games}</text>}
     </g>
-    <g opacity=".19">{paths}</g>
-    <g clipPath={'url(#'+id+')'}>{paths}</g>
-    <path d={'M'+cursor+' '+top+'V'+bottom} stroke="#dce3ff" opacity=".65" strokeDasharray="4 4"/>
-    {score.entries.map(({player,line},i)=>{
-      const value=line[stat];
-      const ties=score.entries.slice(i+1).filter(entry=>entry.line[stat]===value).length;
-      return value!==null && <circle key={player} cx={cursor} cy={y(value)} r={5.5+ties*4}
-        stroke="#0e1431" strokeWidth="2" fill={labels[player].color}/>;
+    {score.at < max ? <>
+      <defs><clipPath id={id}><rect width={cursor + 1} height={bottom + 4} /></clipPath></defs>
+      <g opacity=".2">{lines}</g>
+      <g clipPath={'url(#'+id+')'}>{lines}</g>
+      <path d={`M${cursor} ${top}V${bottom}`} stroke={c.muted} strokeDasharray="4 4" />
+    </> : lines}
+    {marks.map(({player,at,label,value,ties}) => {
+      const { color } = playerStyle[player];
+      const end = cursor + (compact ? 16 : 24);
+      const edge = cursor + width - right - 1;
+      return <g key={player} fill={color} fontWeight="700" fontSize={compact ? 14 : 17}>
+        <path d={`M${cursor} ${at}L${end} ${label}h4`} fill="none" stroke={color} strokeWidth="1.3"/>
+        <circle cx={cursor} cy={at} r={(compact ? 4.5 : 6) + ties * 3.5} stroke={c.sheet} strokeWidth="2"/>
+        <rect x={end + 4} y={label - 10} width={edge - end - 1} height={21} fill={c.sheet} />
+        {!compact && <text x={end + 7} y={label + 5} fontSize="15">{labels[player].name}</text>}
+        <text x={edge} y={label + 5} textAnchor="end">{value}</text>
+      </g>;
     })}
   </svg>;
 }

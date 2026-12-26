@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { progressionLayout, progressionQuery } from './progressionGraphic.ts';
 import { buildProgression, competitionLabel, getMilestones, getProgressionOptions, readProgressionFilters, selectProgressionMatches, type ProgressionMatch } from './progression.ts';
 
 function match(id: number, goals: number, assists: number, overrides: Partial<ProgressionMatch> = {}): ProgressionMatch {
@@ -64,4 +65,33 @@ test('pins a career milestone to the match that crossed it', () => {
   const goals = [match(1, 9, 0), match(2, 3, 0), match(3, 12, 0), match(4, 2, 0)];
   const { points } = buildProgression(goals, 'goals');
   assert.deepEqual(getMilestones(points, 'goals').map(({ index, value }) => [index, value]), [[1, 10], [3, 25]]);
+});
+
+test('copying a progression chart locks the default season, competition selection and selected match', () => {
+  const rows = [match(1, 1, 0), match(2, 0, 1, { competition: 'Champions Lg' })];
+  const filters = readProgressionFilters(new URLSearchParams('metric=goals&comp=La+Liga&comp=Champions+Lg&utm_source=b'), getProgressionOptions(rows));
+  const query = progressionQuery(filters, 2);
+  assert.equal(query.get('match'), '2');
+  assert.equal(query.has('utm_source'), false);
+  assert.deepEqual(readProgressionFilters(query, getProgressionOptions([...rows, match(3, 1, 0, { season: '2027/28' })])), filters);
+  const all = readProgressionFilters(new URLSearchParams('period=all&metric=assists'), getProgressionOptions(rows));
+  assert.equal(progressionQuery(all, 1).get('period'), 'all');
+});
+
+test('the plot breaks at gaps and only connects consecutive fully covered five-match windows', () => {
+  const rows = Array.from({ length: 12 }, (_, i) => match(i + 1, 1, 0, { take_ons_successful: i === 5 ? null : i }));
+  const { points } = buildProgression(rows, 'dribbles');
+  const career = progressionLayout(points, 'career', 680, 310);
+  const form = progressionLayout(points, 'form', 252, 220);
+  assert.deepEqual(career.segments.map(({ start, end }) => [start, end]), [[0, 4], [6, 11]]);
+  assert.deepEqual(form.segments.map(({ start, end }) => [start, end]), [[4, 4], [10, 11]]);
+  assert.equal(form.y(0), form.bottom);
+  assert.equal(form.values[0], 0);
+  assert.equal(form.values[5], null);
+  assert.equal(career.values.at(-1), 61);
+  assert.deepEqual(form.labels, [0, 11]);
+  const one = progressionLayout(points.slice(0, 1), 'career', 252, 220);
+  assert.deepEqual(one.labels, [0]);
+  assert.equal(one.x(0), (one.left + one.right) / 2);
+  assert.equal(one.y(0), one.bottom);
 });

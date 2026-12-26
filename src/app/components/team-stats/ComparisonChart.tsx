@@ -1,80 +1,90 @@
-import { formatMatchDate } from '../../lib/matchSummary';
-import { getComparisonPace, type TeamComparison } from '../../lib/teamStats';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { chartColors as c } from '../../lib/chartColors';
+import { paceMetrics, type PaceMetric } from '../../lib/teamStats';
+import { type SeasonWindow } from '../../lib/seasonWindow';
+import SeasonPlot, { seasonSeries } from './SeasonPlot';
 
-const WIDTH = 600;
-const HEIGHT = 154;
-type Point = { x: number; value: number };
+type Props = {
+  model: SeasonWindow;
+  onMetric: (metric: PaceMetric) => void;
+  onCutoff: (through: string | null) => void;
+};
 
-export default function ComparisonChart({ comparison }: { comparison: TeamComparison }) {
-  const pace = getComparisonPace(comparison);
-  const lines = [
-    { name: comparison.first.period.label, points: pace.first, color: '#5eead4', dashed: false },
-    { name: comparison.second.period.label, points: pace.second, color: '#a5b4fc', dashed: true },
-  ];
-  const visible = lines.filter(({ points }) => points.length);
-  const missing = lines.filter(({ points }) => !points.length);
-  const top = Math.max(4, Math.ceil(Math.max(0, ...visible.flatMap(({ points }) => points.map(({ value }) => value))) / 4) * 4);
-  const range = Math.max(1, pace.end - pace.start);
-  const yLabels = [top, top * 0.75, top * 0.5, top * 0.25, 0];
-  const middle = comparison.kind === 'date' ? pace.start + range / 2 : Math.floor(comparison.count / 2);
-  const ticks = middle > pace.start && middle < pace.end ? [pace.start, middle, pace.end] : [pace.start, pace.end];
-  const x = (value: number) => Math.min(WIDTH, Math.max(0, (value - pace.start) / range * WIDTH));
-  const y = (value: number) => HEIGHT - (value / top) * HEIGHT;
+const stepButton = 'grid size-10 shrink-0 place-items-center rounded-md border border-white/15 text-slate-100 hover:bg-white/10 disabled:opacity-40';
 
-  function path(points: readonly Point[]) {
-    return points.map((point, index) => index
-      ? `H ${x(point.x).toFixed(2)} V ${y(point.value).toFixed(2)}`
-      : `M ${x(point.x).toFixed(2)} ${y(point.value).toFixed(2)}`).join(' ');
+export default function ComparisonChart({ model, onMetric, onCutoff }: Props) {
+  const { metric, comparison, pace, step, x, min, label, serialize } = model;
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(540);
+  useEffect(() => {
+    const holder = ref.current;
+    if (!holder) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(200, Math.round(entry.contentRect.width))));
+    observer.observe(holder);
+    return () => observer.disconnect();
+  }, []);
+
+  const sides = seasonSeries(model);
+  const dates = comparison.kind === 'date';
+  const unit = dates ? 'day' : 'appearance';
+  const measured = sides.filter(s => s.value !== null);
+  const [a, b] = sides;
+  const gap = a.value === null || b.value === null ? null : a.value - b.value;
+  const unitLabel = metric === 'contributions' ? 'G+A' : Math.abs(gap ?? 0) === 1 ? metric.slice(0, -1) : metric;
+  const leader = gap !== null && gap < 0 ? b : a;
+  const reading = sides.map(s => s.name + ': ' + (s.value ?? 'not available')).join(', ');
+  const presets = dates ? [] : [5, 10, 15, 20, 30, 40, 50].filter(n => n < pace.end);
+  function move(value: number) {
+    onCutoff(value === pace.end ? null : serialize(value));
   }
 
-  return (
-    <figure className="min-w-0 rounded-xl border border-white/10 bg-slate-950/50 p-4 sm:p-5">
-      <figcaption className="font-semibold text-white">Cumulative goals + assists</figcaption>
-      {visible.length ? (
-        <>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
-            {visible.map(({ name, color, dashed }) => (
-              <span key={name} className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className={`w-4 border-t-2 ${dashed ? 'border-dashed' : ''}`} style={{ borderColor: color }} />
-                {name}
-              </span>
-            ))}
-          </div>
-          <div className="mt-5 grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2">
-            <div aria-hidden="true" className="flex h-40 flex-col justify-between text-right text-xs leading-none tabular-nums text-slate-400">
-              {yLabels.map((label) => <span key={label}>{label}</span>)}
-            </div>
-            <svg aria-hidden="true" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none"
-              className="my-1.5 h-[148px] w-full overflow-visible">
-              {yLabels.map((label) => (
-                <line key={label} x1="0" y1={y(label)} x2={WIDTH} y2={y(label)}
-                  stroke="rgba(148,163,184,.23)" vectorEffect="non-scaling-stroke" />
-              ))}
-              {visible.map(({ name, points, color, dashed }) => (
-                <path key={name} d={path(points)} stroke={color} strokeWidth={2}
-                  strokeDasharray={dashed ? '5 4' : undefined}
-                  fill="none" vectorEffect="non-scaling-stroke" />
-              ))}
-            </svg>
-            <div aria-hidden="true" className="relative col-start-2 mt-1 h-4 text-xs tabular-nums text-slate-400">
-              {ticks.map((tick, index) => (
-                <span key={tick} className={`absolute ${index === 0 ? 'left-0' : index === ticks.length - 1 ? 'right-0' : '-translate-x-1/2'}`}
-                  style={index > 0 && index < ticks.length - 1 ? { left: `${x(tick) / WIDTH * 100}%` } : undefined}>
-                  {comparison.kind === 'date' ? formatMatchDate(new Date(tick).toISOString()) : tick}
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="mt-2 text-center text-xs text-slate-400">
-            {comparison.kind === 'appearances' ? 'Appearances' : 'Calendar dates aligned across the two periods'}
-          </p>
-        </>
-      ) : null}
-      {missing.length ? (
-        <p className="mt-3 text-xs leading-relaxed text-slate-400">
-          No complete goals and assists series for {missing.map(({ name }) => name).join(' or ')} in this window.
-        </p>
-      ) : null}
-    </figure>
-  );
+  return <figure className="min-w-0 px-3 py-4 text-white sm:p-5" style={{ backgroundColor: c.sheet }}>
+    <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <span className="text-lg font-semibold tracking-tight sm:text-xl">{label}</span>
+      {gap !== null && <span className="text-sm font-medium" style={{ color: gap ? leader.color : c.muted }}>
+        {gap === 0 ? 'Level on ' + unitLabel : leader.name + ' +' + Math.abs(gap).toLocaleString('en') + ' ' + unitLabel}
+      </span>}
+    </figcaption>
+    <div className="my-3 grid grid-cols-4 gap-1 rounded-lg bg-slate-950/60 p-1" role="group" aria-label="Cumulative stat">
+      {(['contributions', 'goals', 'assists', 'minutes'] as const).map(key =>
+        <button type="button" key={key} onClick={() => onMetric(key)} aria-pressed={metric === key}
+          className="min-h-10 rounded-md text-xs font-semibold text-slate-300 hover:bg-white/10 aria-pressed:bg-[#33416c] aria-pressed:text-white sm:text-sm">
+          {paceMetrics[key]}
+        </button>)}
+    </div>
+    <div className="grid grid-cols-2 gap-2">
+      {sides.map(({ name, color, dashed, value }) => <div key={name} className="last:text-right" style={{ color }}>
+        <div className="inline-flex items-center gap-2 text-sm font-semibold">
+          <svg width="24" height="8" aria-hidden="true">
+            <path d="M0 4H24" stroke="currentColor" strokeWidth="3" strokeDasharray={dashed ? '6 3' : undefined} />
+          </svg>{name}
+        </div>
+        <div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
+          {value?.toLocaleString('en') ?? '–'} <span className="text-xs font-medium tracking-normal text-slate-300">{paceMetrics[metric]}</span>
+        </div>
+      </div>)}
+    </div>
+    <div ref={ref} className="mt-1">
+      <SeasonPlot width={width} height={width < 410 ? 195 : 230} model={model}/>
+    </div>
+    {measured.length !== 2 && <p className="mt-2 text-xs text-slate-300">A dash means no appearance or incomplete data in the selected period.</p>}
+    <div className="mt-4 border-t border-white/10 pt-3">
+      <div className="flex items-center gap-3">
+        <button type="button" aria-label={'Previous ' + unit} className={stepButton} disabled={x === min}
+          onClick={() => move(x - step)}><ChevronLeft size={18}/></button>
+        <input className="h-10 min-w-0 grow cursor-pointer accent-[#76b4ff] scheme-dark" type="range" min={min} max={pace.end} step={step}
+          value={x} disabled={min === pace.end} aria-label="Comparison cutoff" aria-valuetext={label + ', ' + paceMetrics[metric] + ', ' + reading}
+          onChange={e => move(e.target.valueAsNumber)}/>
+        <button type="button" aria-label={'Next ' + unit} className={stepButton} disabled={x === pace.end}
+          onClick={() => move(x + step)}><ChevronRight size={18}/></button>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-xs text-slate-300">
+        {dates && <span>Move the slider to compare by date.</span>}
+        {[...presets, pace.end].map(n => <button key={n} type="button" aria-pressed={x === n}
+          className="min-h-9 min-w-9 rounded-md px-2 font-semibold hover:bg-white/10 aria-pressed:bg-blue-400/15 aria-pressed:text-blue-200"
+          onClick={() => move(n)}>{n === pace.end ? 'Latest' : n}</button>)}
+      </div>
+    </div>
+  </figure>;
 }

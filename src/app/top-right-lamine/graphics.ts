@@ -1,9 +1,3 @@
-// Shared by the interactive plots and their standalone PNGs.
-export const chartColors = {
-  sheet: '#fcfdff', title: '#101e3b', muted: '#475c78', grid: '#dce4ee', axis: '#9aacbf',
-  base: '#5788bd', focus: '#124acc', peer: '#bd1d51', gold: '#ffc933', box: '#bd870b',
-};
-
 export function scaleFor(max: number, totals: boolean) {
   // Fractional labels have two decimal places; never round two ticks to the same text.
   const magnitude = Math.max(totals ? 1 : 0.01, 10 ** Math.floor(Math.log10((max || 1) / 4)));

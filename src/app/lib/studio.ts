@@ -2,7 +2,7 @@ import { cardPath, type CardFormat } from './matchCardFormat.ts';
 import { readMatchRating } from './matchSummary.ts';
 import type { SiteLanguage } from './siteLanguages.ts';
 
-export const styles = ['paper', 'ink', 'club'] as const;
+export const styles = ['ink', 'club', 'paper'] as const;
 export const formats = ['square', 'portrait', 'story'] as const;
 export const statKeys = ['goals', 'assists', 'minutes', 'dribbles', 'key', 'accuracy', 'chances',
   'fouls', 'shooting', 'target', 'touches', 'duels', 'crosses', 'tackles', 'interceptions', 'recoveries'] as const;
@@ -27,7 +27,7 @@ export function selectCard(query: Query, available: Metric[]): Selection {
     stats.add(option.key);
   }
   return {
-    style: styles.find(value => value === query.style) ?? 'paper',
+    style: styles.find(value => value === query.style) ?? styles[0],
     format: formats.find(value => value === query.format) ?? 'square',
     stats: [...stats],
   };

@@ -1,6 +1,10 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, ImageDown, Link2 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { chartColors as c } from '../lib/chartColors';
+import { shareUrl, track } from '../lib/engagement';
+import { progressionQuery } from '../lib/progressionGraphic';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { useSearchParams } from 'next/navigation';
@@ -11,15 +15,16 @@ import {
   readProgressionFilters, selectProgressionMatches,
   type ProgressionMatch, type ProgressionMetric, type ProgressionPeriod, type ProgressionPoint, type ProgressionView,
 } from '../lib/progression';
-import ProgressionChart from './ProgressionChart';
+import ProgressionChart, { plotKey } from './ProgressionChart';
 import ProgressionMatchPanel from './ProgressionMatchPanel';
 
+const ProgressionCard = dynamic(() => import('./ProgressionCard'));
 const EMPTY: ProgressionMatch[] = [];
 const MODES = [{ key: 'form', label: 'Form' }, { key: 'career', label: 'Career totals' }] as const;
 const METRICS = ['ga', 'goals', 'assists', 'dribbles'] as const;
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const CONTROL = `rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2.5 text-sm text-slate-100 ${FOCUS}`;
-const NUMBER = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const NUMBER = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
 function periodKey(period: ProgressionPeriod) {
   return period.kind === 'all' ? 'all' : `${period.kind}:${period.value}`;
@@ -32,6 +37,7 @@ function periodLabel(period: ProgressionPeriod) {
 function updateQuery(change: (params: URLSearchParams) => void) {
   const url = new URL(window.location.href);
   change(url.searchParams);
+  track('filter');
   window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
@@ -65,7 +71,7 @@ function ProgressionControls({ period, selected, options }: {
     || (period.kind === 'year' && !options.years.includes(period.value));
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
       <select aria-label="Period" className={`${CONTROL} scheme-dark`}
         value={periodKey(period)} onChange={(event) => setPeriod(event.target.value)}>
         <option value="all">All time</option>
@@ -109,24 +115,29 @@ function ProgressionControls({ period, selected, options }: {
   );
 }
 
-function ChartLegend({ metric, view }: { metric: ProgressionMetric; view: ProgressionView }) {
-  const plottedMetrics: readonly ProgressionMetric[] = metric === 'ga' && view === 'form' ? ['goals', 'assists'] : [metric];
-  return (
-    <ul aria-label="Chart legend" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
-      {plottedMetrics.map((entry) => (
-        <li key={entry} className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2 rounded-sm" style={{ backgroundColor: PROGRESSION_METRICS[entry].color }} />
-          {PROGRESSION_METRICS[entry].label}
-        </li>
-      ))}
-      {view === 'form' && (
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="w-3 border-t border-dashed border-[#f0dbab]" />
-          5-match average
-        </li>
-      )}
-    </ul>
-  );
+function ChartActions({ url, share }: { url: string; share: () => void }) {
+  const [copied, setCopied] = useState<'idle' | 'done' | 'manual'>('idle');
+  const button = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold ' + FOCUS;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied('done');
+      track('copy_link');
+    } catch {
+      setCopied('manual');
+    }
+  }
+  return <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <button className={button + ' text-indigo-100 hover:bg-white/10'} onClick={copy} type="button">
+      {copied === 'done' ? <Check size={16} /> : <Link2 size={16} />}
+      <span role="status">{copied === 'done' ? 'Copied' : 'Copy link'}</span>
+    </button>
+    <button type="button" aria-haspopup="dialog" onClick={share}
+      className={button + ' bg-indigo-200 text-indigo-950 hover:bg-indigo-100'}>
+      <ImageDown size={16} />Share chart
+    </button>
+    {copied === 'manual' && <input className={CONTROL + ' w-full'} aria-label="Chart link" readOnly value={url} onFocus={e => e.target.select()} />}
+  </div>;
 }
 
 function MatchLog({ points, activeIndex, onSelect }: {
@@ -189,7 +200,9 @@ export default function ProgressionPageClient({ matches }: { matches: Progressio
   const filters = useMemo(() => readProgressionFilters(params, options), [params, options]);
   const filtered = useMemo(() => selectProgressionMatches(rows, filters), [rows, filters]);
   const { points, total, coverage } = useMemo(() => buildProgression(filtered, filters.metric), [filtered, filters.metric]);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [previewId, setPreviewId] = useState<number | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const selectedId = previewId ?? Number(params.get('match'));
   const selectedIndex = points.findIndex(({ match }) => match.id === selectedId);
   const activeIndex = selectedIndex < 0 ? points.length - 1 : selectedIndex;
   const selected = points[activeIndex];
@@ -198,10 +211,20 @@ export default function ProgressionPageClient({ matches }: { matches: Progressio
   const metricInfo = PROGRESSION_METRICS[metric];
   const isForm = view === 'form';
   const milestones = isForm ? [] : getMilestones(points, metric);
+  const chartUrl = selected && coverage ? shareUrl('/progression', progressionQuery(filters, selected.match.id)) : null;
+  const summary = [
+    { label: metricInfo.short, value: NUMBER.format(total) },
+    { label: coverage === points.length ? 'Matches' : 'With data', value: coverage === points.length ? String(coverage) : coverage + '/' + points.length },
+    { label: 'Per match', value: coverage ? NUMBER.format(total / coverage) : '–' },
+  ];
 
-  function onSelect(index: number) {
+  function onSelect(index: number, preview = false) {
     const id = points[index]?.match.id;
-    if (id !== undefined) setSelectedId(id);
+    setPreviewId(preview ? id ?? null : null);
+    if (preview || id === undefined) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('match', String(id));
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
 
   function changeView(value: ProgressionView) {
@@ -213,7 +236,7 @@ export default function ProgressionPageClient({ matches }: { matches: Progressio
   }
 
   return (
-    <main className="relative z-10 mx-auto grid w-full max-w-6xl gap-5 px-4 pt-7 pb-14 text-white sm:px-6 sm:pt-10">
+    <main className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 px-4 pt-7 pb-14 text-white sm:px-6 sm:pt-10">
       <header className="flex flex-wrap items-end justify-between gap-x-5 gap-y-4">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.16em] text-indigo-200 uppercase">Lamine Yamal</p>
@@ -231,12 +254,12 @@ export default function ProgressionPageClient({ matches }: { matches: Progressio
         </div>
       ) : (
         <>
-          <section aria-labelledby="progression-view-title" className="min-w-0 rounded-2xl border border-white/10 bg-[#101630] p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <section aria-labelledby="progression-view-title" className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#101630]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-3 sm:p-5">
               <div className="inline-flex gap-1 rounded-lg border border-white/10 bg-[#0b1027] p-1" role="group" aria-label="Chart view">
                 {MODES.map(({ key, label }) => (
                   <button type="button" key={key} aria-pressed={view === key} onClick={() => changeView(key)}
-                    className={`rounded-md px-3 py-1.5 text-sm font-medium ${view === key ? 'bg-indigo-200 text-indigo-950' : 'text-slate-300 hover:bg-white/10'} ${FOCUS}`}>
+                    className={`min-h-10 rounded-md px-3 py-1.5 text-sm font-medium ${view === key ? 'bg-indigo-200 text-indigo-950' : 'text-slate-300 hover:bg-white/10'} ${FOCUS}`}>
                     {label}
                   </button>
                 ))}
@@ -245,58 +268,73 @@ export default function ProgressionPageClient({ matches }: { matches: Progressio
                 {METRICS.map((key) => (
                   <button key={key} type="button" aria-label={PROGRESSION_METRICS[key].label} aria-pressed={metric === key}
                     onClick={() => changeMetric(key)}
-                    className={`rounded-md border px-2.5 py-1.5 text-sm ${metric === key ? 'border-indigo-200/35 bg-indigo-200/10 text-indigo-100' : 'border-transparent text-slate-400 hover:bg-white/10 hover:text-white'} ${FOCUS}`}>
+                    className={`min-h-10 rounded-md border px-2 py-1.5 text-sm ${metric === key ? 'border-indigo-200/35 bg-indigo-200/10 text-indigo-100' : 'border-transparent text-slate-400 hover:bg-white/10 hover:text-white'} ${FOCUS}`}>
                     {PROGRESSION_METRICS[key].short}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-end justify-between gap-3 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
               <div>
-                <h2 id="progression-view-title" className="text-sm font-medium text-slate-300">
+                <h2 id="progression-view-title" className="text-lg font-semibold tracking-tight">
                   {metricInfo.label} {isForm ? 'by match' : 'over time'}
                 </h2>
-                {coverage > 0 && (
-                  <p className="mt-1 flex items-baseline gap-x-2 text-sm text-slate-300">
-                    <span className="text-3xl leading-none font-semibold tracking-tight text-white tabular-nums">{NUMBER.format(total)}</span>
-                    <span>{metricInfo.label.toLowerCase()} in {coverage} {coverage === 1 ? 'match' : 'matches'}</span>
-                  </p>
-                )}
-                <p className="mt-1.5 text-xs text-slate-400">{periodLabel(period)}{coverage < points.length ? ` · ${coverage} of ${points.length} matches have data` : ''}</p>
-              </div>
-              {isForm && latestAverage != null && (
-                <p className="rounded-md bg-[#f0dbab]/8 px-2.5 py-1.5 text-xs text-slate-200">
-                  Last 5: <span className="font-semibold text-[#f0dbab] tabular-nums">{NUMBER.format(latestAverage)}</span> per match
+                <p className="mt-1 text-xs text-slate-300">{periodLabel(period)}
+                  {selected && ' · ' + formatMatchDate(points[0].match.date, 'full') + ' – ' + formatMatchDate(points[points.length - 1].match.date, 'full')}
                 </p>
-              )}
+              </div>
+              {chartUrl && <ChartActions key={chartUrl} url={chartUrl} share={() => setSharing(true)} />}
             </div>
-
             {!selected ? (
-              <p className="rounded-lg border border-white/10 p-4 text-sm text-slate-300">No matches for this period and competition selection.</p>
+              <p className="p-5 text-sm text-slate-300">No matches for this period and competition selection.</p>
             ) : (
-              <div className="grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_15rem] lg:grid-cols-[minmax(0,1fr)_16rem]">
-                <div className="min-w-0">
+              <div className="grid min-w-0 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_18rem]">
+                <div className="min-w-0 px-3 py-5 sm:px-6" style={{ backgroundColor: c.sheet, color: c.title }}>
                   {coverage ? (
                     <>
-                      <div className="mb-2"><ChartLegend metric={metric} view={view} /></div>
+                      <dl className="mb-4 grid grid-cols-3 gap-2 border-b border-white/10 pb-4">
+                        {summary.map(({ label, value }, i) => <div key={label}>
+                          <dt className="text-xs font-medium sm:text-sm" style={{ color: c.muted }}>{label}</dt>
+                          <dd className="text-xl font-semibold tracking-tight tabular-nums sm:text-3xl" style={{ color: i ? c.title : c.focus }}>
+                            {value}
+                          </dd>
+                        </div>)}
+                      </dl>
+                      <ul aria-label="Chart legend" className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium sm:text-sm">
+                        {plotKey({ points, metric, view }).map(({ color, label }) => <li key={label} className="flex items-center gap-1.5">
+                          {color === c.muted ? <span aria-hidden="true">×</span>
+                            : <span aria-hidden="true" style={{ backgroundColor: color }}
+                              className={color === c.gold ? 'h-[3px] w-4' : 'size-2.5 rounded-[2px]'} />}
+                          {label}
+                        </li>)}
+                        {isForm && latestAverage != null && <li className="font-semibold text-amber-200 tabular-nums sm:ml-auto">
+                          Last 5: {NUMBER.format(latestAverage)} per match
+                        </li>}
+                      </ul>
                       <ProgressionChart points={points} activeIndex={activeIndex} metric={metric} view={view} setActive={onSelect} />
+                      <p className="mb-2 text-center text-xs font-medium text-slate-300">Match number</p>
                       {milestones.length > 0 && (
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                          <span>Milestones</span>
+                        <div className="my-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-300">
+                          <span className="flex items-center gap-1.5">
+                            <span aria-hidden="true" className="size-2.5 rounded-full bg-amber-300" />
+                            Milestones
+                          </span>
                           {milestones.map(({ index, value }) => (
-                            <button key={value} type="button" onClick={() => onSelect(index)}
+                            <button key={value} type="button" onClick={() => onSelect(index)} aria-pressed={activeIndex === index}
                               title={formatMatchDate(points[index].match.date, 'full')}
-                              className={`rounded-full border border-[#f0dbab]/25 px-2 py-1 text-[#f0dbab] hover:bg-[#f0dbab]/10 ${FOCUS}`}>
-                              {value} {metric === 'ga' ? 'G+A' : metricInfo.short.toLowerCase()}
+                              className="min-h-9 rounded-md px-1.5 font-semibold text-blue-200 hover:bg-blue-300/10 focus-visible:outline-2 focus-visible:outline-blue-300 aria-pressed:bg-blue-300/20 aria-pressed:text-white">
+                              {value} {metric === 'ga' ? 'G+A' : metricInfo.short.toLowerCase()} · #{index + 1}
                             </button>
                           ))}
                         </div>
                       )}
-                      <p className="mt-2 text-xs text-slate-400">Select a match on the chart or use the previous and next controls.</p>
+                      <p id="progression-chart-instructions" className="mt-2 border-t border-white/10 pt-3 text-xs text-slate-300">
+                        Tap a match or use the arrow keys to keep it selected.
+                      </p>
                     </>
                   ) : (
-                    <p className="rounded-lg border border-white/10 p-4 text-sm text-slate-300">No {metricInfo.label.toLowerCase()} recorded in this selection.</p>
+                    <p className="text-sm">No {metricInfo.label.toLowerCase()} recorded in this selection.</p>
                   )}
                 </div>
                 <ProgressionMatchPanel point={selected} index={activeIndex} count={points.length}
@@ -304,6 +342,8 @@ export default function ProgressionPageClient({ matches }: { matches: Progressio
               </div>
             )}
           </section>
+          {sharing && chartUrl && <ProgressionCard filters={filters} points={points} activeIndex={activeIndex}
+            summary={summary} url={chartUrl} close={() => setSharing(false)} />}
           {points.length > 0 && <MatchLog points={points} activeIndex={activeIndex} onSelect={onSelect} />}
         </>
       )}

@@ -1,0 +1,68 @@
+[
+  {
+    "id": 197,
+    "date": "2024-09-05",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "UEFA Nations League",
+    "score": "0-0",
+    "stats": {
+      "crosses_completed": 3,
+      "crosses_attempted": 10
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4422026?player=1467236"
+      },
+      {
+        "name": "EnPelotas",
+        "url": "https://www.enpelotas.com/en/soccer/matches/serbia-vs-spain-n-810450"
+      }
+    ]
+  },
+  {
+    "id": 235,
+    "date": "2025-03-23",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "3-3",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679442?player=1467236"
+      },
+      {
+        "name": "EnPelotas",
+        "url": "https://www.enpelotas.com/en/soccer/matches/spain-vs-netherlands-n-810621"
+      }
+    ]
+  },
+  {
+    "id": 327,
+    "date": "2026-09-29",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181852?player=1467236"
+      },
+      {
+        "name": "EnPelotas",
+        "url": "https://www.enpelotas.com/futbol/partidos/spain-vs-croatia-n-810337"
+      }
+    ]
+  }
+]

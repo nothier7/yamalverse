@@ -1,6 +1,6 @@
 import type { TopRightCopy } from '../lib/topRightCopy';
 import { radarAxes, radarProfile, type Comparison, type Point } from '../lib/topRight';
-import { chartColors as c } from './graphics';
+import { chartColors as c } from '../lib/chartColors';
 
 const steps = [100, 75, 50, 25];
 
@@ -31,10 +31,10 @@ export default function Radar({ t, data, pinned, totals, compact = false }: {
   return <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="100%" role="img"
     aria-label={t.radarLabel}>
     {steps.map((step, i) => <polygon key={step} points={shape(labels.map(() => step))}
-      fill={i % 2 === 0 ? '#eaf0f8' : '#f7faff'} stroke={step === 100 ? c.axis : c.grid} />)}
+      fill={i % 2 === 0 ? c.header : c.sheet} stroke={step === 100 ? c.axis : c.grid} />)}
     {labels.map((label, i) => {
       const v = xy(i, 100);
-      return <line key={label} x1={width / 2} y1={height / 2} x2={v.x} y2={v.y} stroke={c.axis} strokeOpacity=".68"/>;
+      return <line key={label} x1={width / 2} y1={height / 2} x2={v.x} y2={v.y} stroke={c.axis} strokeOpacity=".55"/>;
     })}
     <polygon points={shape(labels.map(() => 50))} stroke={c.muted} strokeWidth="1.4" strokeDasharray="4 4" fill="none"/>
     {[focus, peer].map((axes, i) => {
@@ -42,7 +42,7 @@ export default function Radar({ t, data, pinned, totals, compact = false }: {
       const color = i ? c.peer : c.focus;
       return <g key={i}>
         <polygon points={shape(axes.map(a => a.percentile))} strokeWidth={i ? 2.5 : 3.5} strokeLinejoin="round"
-          stroke={color} fill={color} fillOpacity={i ? '.05' : '.20'} />
+          stroke={color} fill={color} fillOpacity={i ? '.08' : '.18'} />
         {axes.map((a, j) => {
           const v = xy(j, a.percentile);
           return i
@@ -61,7 +61,7 @@ export default function Radar({ t, data, pinned, totals, compact = false }: {
         <text x={x} y={y} fontSize={size} fill={c.title}>{label}</text>
         <text x={x} y={y + (compact ? 21 : 25)} fontSize={compact && peer ? 16 : compact ? 19 : 21}
           fontWeight="700" fill={c.focus}>
-          {data.tick(focus[i].percentile)}{peer && <><tspan fill={c.axis}> / </tspan><tspan fill={c.peer}>{data.tick(peer[i].percentile)}</tspan></>}
+          {data.tick(focus[i].percentile)}{peer && <><tspan fill={c.muted}> / </tspan><tspan fill={c.peer}>{data.tick(peer[i].percentile)}</tspan></>}
         </text>
       </g>;
     })}

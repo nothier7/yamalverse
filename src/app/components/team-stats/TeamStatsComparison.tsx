@@ -1,83 +1,101 @@
-import { formatMatchDate } from '../../lib/matchSummary';
-import { summarizeTeamMatches, type TeamComparison } from '../../lib/teamStats';
+import { Check, ImageDown, Link2 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useState } from 'react';
+import { shareUrl, track } from '../../lib/engagement';
+import { formatMatchDate, matchHref } from '../../lib/matchSummary';
+import { chartMetric, comparisonLink, seasonWindow, type SeasonWindow } from '../../lib/seasonWindow';
+import type { TeamComparison, TeamStatsScope } from '../../lib/teamStats';
 import ComparisonChart from './ComparisonChart';
 
-const NUMBER = new Intl.NumberFormat('en', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const SeasonCard = dynamic(() => import('./SeasonCard'));
+
+const NUMBER = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 const METRICS = [
-  ['appearances', 'Appearances'],
-  ['minutes', 'Minutes'],
-  ['goals', 'Goals'],
-  ['assists', 'Assists'],
-  ['contributions', 'Goals + assists'],
-  ['per90', 'G+A per 90'],
+  ['appearances', 'Apps'], ['minutes', 'Minutes'], ['goals', 'Goals'], ['assists', 'Assists'],
+  ['contributions', 'G+A'], ['per90', 'G+A / 90'],
 ] as const;
 
 export function statNumber(number: number | null) {
   return number === null ? '–' : NUMBER.format(number);
 }
 
-export default function TeamStatsComparison({ comparison }: { comparison: TeamComparison }) {
-  const { first, second } = comparison;
-  const a = summarizeTeamMatches(first.matches);
-  const b = summarizeTeamMatches(second.matches);
-  const difference = a.contributions !== null && b.contributions !== null ? a.contributions - b.contributions : null;
-  return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
-      <section aria-labelledby="team-comparison-title" className="overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
-        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 px-3 py-3 sm:px-4">
-          <div>
-            <h2 id="team-comparison-title" className="font-semibold text-white">Performance comparison</h2>
-            <p className="mt-1 text-xs text-slate-400">
-              {comparison.kind === 'appearances'
-                ? `First ${comparison.count} ${comparison.count === 1 ? 'appearance' : 'appearances'} in each period`
-                : 'Same calendar cutoff in both periods'}
-            </p>
-          </div>
-          {difference !== null ? (
-            <span className="rounded-md bg-white/[0.06] px-2 py-1 text-xs font-semibold tabular-nums text-slate-200">
-              {difference > 0 ? '+' : ''}{difference} G+A <span className="font-normal text-slate-400">for {first.period.label}</span>
-            </span>
-          ) : null}
-        </div>
-        <table className="w-full table-fixed border-collapse text-sm tabular-nums">
-          <thead className="border-y border-white/10 bg-white/[0.035]">
-            <tr className="text-right">
-              <th scope="col" className="w-2/5 py-2.5 pl-3 text-left text-xs font-medium text-slate-400 sm:pl-4">Stat</th>
-              <th scope="col" className="px-2 py-2.5 font-semibold text-teal-200">
-                {first.period.label}
-                {comparison.kind === 'date' ? (
-                  <time dateTime={comparison.firstCutoff} className="block text-xs font-normal text-slate-400">
-                    Through {formatMatchDate(comparison.firstCutoff)}
-                  </time>
-                ) : null}
-              </th>
-              <th scope="col" className="py-2.5 pr-3 font-semibold text-indigo-200 sm:pr-4">
-                {second.period.label}
-                {comparison.kind === 'date' ? (
-                  <time dateTime={comparison.secondCutoff} className="block text-xs font-normal text-slate-400">
-                    Through {formatMatchDate(comparison.secondCutoff)}
-                  </time>
-                ) : null}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10">
-            {METRICS.map(([key, label]) => (
-              <tr key={key} className={key === 'contributions' || key === 'per90' ? 'bg-white/[0.025] text-white' : 'text-slate-300'}>
-                <th scope="row" className="py-2.5 pl-3 text-left font-medium sm:pl-4">{label}</th>
-                <td className="px-2 py-2.5 text-right">{statNumber(a[key])}</td>
-                <td className="py-2.5 pr-3 text-right sm:pr-4">{statNumber(b[key])}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="border-t border-white/10 px-3 py-3 text-xs leading-relaxed text-slate-400 sm:px-4">
-          {comparison.kind === 'date'
-            ? 'The newer period’s last logged appearance sets the cutoff.'
-            : 'Both periods stop at the same number of logged appearances.'}
-        </p>
-      </section>
-      <ComparisonChart comparison={comparison} />
-    </div>
-  );
+type Props = {
+  comparison: TeamComparison;
+  scope: TeamStatsScope;
+  metric: string | null;
+  through: string | null;
+  onChange: (values: Record<string, string | null>) => void;
+};
+
+function Actions({ model, scope, link }: { model: SeasonWindow; scope: TeamStatsScope; link: string }) {
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const [show, setShow] = useState(false);
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopy('copied');
+      track('copy_link');
+    } catch {
+      setCopy('manual');
+    }
+  }
+  const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold';
+  return <div className="mt-auto grid gap-2 pt-5">
+    <button type="button" className={button + ' bg-indigo-200 text-slate-950 hover:bg-indigo-100'}
+      aria-haspopup="dialog" onClick={() => setShow(true)}>
+      <ImageDown size={17} />Share chart
+    </button>
+    <button type="button" className={button + ' text-indigo-100 hover:bg-white/10'} onClick={copyLink}>
+      {copy === 'copied' ? <Check size={16} /> : <Link2 size={16} />}
+      <span role="status">{copy === 'copied' ? 'Link copied' : 'Copy link'}</span>
+    </button>
+    {copy === 'manual' && <input className="w-full min-w-0 rounded border border-slate-600 p-2 text-sm"
+      readOnly aria-label="Comparison link" value={link} onFocus={e => e.currentTarget.select()}/>}
+    {show && <SeasonCard model={model} scope={scope} close={() => setShow(false)} />}
+  </div>;
+}
+
+export default function TeamStatsComparison({ comparison, scope, through, metric, onChange }: Props) {
+  const model = seasonWindow(comparison, chartMetric(metric), through);
+  const { first: a, second: b, comparison: selected } = model;
+  const { first, second } = selected;
+  const { path, params } = comparisonLink(scope, model);
+  const link = shareUrl(path, params);
+
+  return <div className="grid overflow-hidden rounded-b-xl border border-t-0 border-white/10 bg-[#101a34] text-white tabular-nums lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <ComparisonChart model={model} onCutoff={through => onChange({ through })} onMetric={metric => onChange({ metric })}/>
+    <section aria-label="Performance comparison" className="flex min-w-0 flex-col border-t border-white/10 px-4 py-5 sm:p-6 lg:border-l lg:border-t-0">
+      <table className="w-full table-fixed text-center text-sm">
+        <thead>
+          <tr>
+            <th scope="col" className="pb-3 text-base text-blue-200">{first.period.label}</th>
+            <th scope="col" className="pb-3 text-xs font-medium text-slate-300">Stat</th>
+            <th scope="col" className="pb-3 text-base text-rose-200">{second.period.label}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {METRICS.map(([key, label]) =>
+            <tr key={key} className="border-t border-white/10 data-[active=true]:bg-white/[.06]" data-active={key === model.metric}>
+              <td className="py-2.5 font-semibold">{key === 'appearances' || a.appearances ? statNumber(a[key]) : '–'}</td>
+              <th scope="row" className="text-xs font-medium text-slate-300">{label}</th>
+              <td className="py-2.5 font-semibold">{key === 'appearances' || b.appearances ? statNumber(b[key]) : '–'}</td>
+            </tr>)}
+        </tbody>
+      </table>
+      <div className="mt-4 border-t border-white/15 pt-3">
+        <h2 className="text-sm font-semibold">Last match counted</h2>
+        {[first, second].map(({ period, matches }) => {
+          const last = matches.at(-1);
+          return <div key={period.label} className="mt-1 flex items-center justify-between gap-2 text-sm text-slate-300">
+            {period.label}
+            {last ? <Link className="py-1 text-indigo-200 hover:underline" href={matchHref(last.id)} prefetch={false}>
+              {formatMatchDate(last.date, 'full')} →
+            </Link> : '–'}
+          </div>;
+        })}
+      </div>
+      <Actions key={link} link={link} model={model} scope={scope}/>
+    </section>
+  </div>;
 }

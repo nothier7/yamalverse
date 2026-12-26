@@ -1,7 +1,8 @@
 import type { PointerEvent } from 'react';
 import type { Comparison, Point } from '../lib/topRight';
 import type { TopRightCopy } from '../lib/topRightCopy';
-import { chartColors as c, scaleFor, shortName } from './graphics';
+import { chartColors as c } from '../lib/chartColors';
+import { scaleFor, shortName } from './graphics';
 
 type Props = {
   t: TopRightCopy;
@@ -66,7 +67,7 @@ export default function Plot({ t, data, totals, pinned, hover, width, height, on
     return hit;
   }
 
-  // Layer paths so crowded areas grow darker without a DOM node per player.
+  // Densely populated parts of the plot get brighter without a DOM node per player.
   const radius = small ? 2.4 : 3.2;
   const layers = Array.from({ length: 6 }, () => '');
   points.forEach((p, i) => {
@@ -95,15 +96,15 @@ export default function Plot({ t, data, totals, pinned, hover, width, height, on
         </g>
       </g>
       {showZone && <rect x={X(x.threshold)} y={top} width={right - X(x.threshold)} height={Y(y.threshold) - top}
-        fill={c.gold} fillOpacity=".15" stroke={c.box} strokeWidth="1.2" />}
+        fill={c.gold} fillOpacity=".12" stroke={c.box} strokeWidth="1.2" />}
       <path d={`M${X(x.median)} ${top}V${bottom} M${left} ${Y(y.median)}H${right}`}
-        stroke={c.muted} strokeWidth="1.2" strokeDasharray="5 5"/>
-      {layers.map((d, i) => d && <path key={i} d={d} fill={c.base} fillOpacity=".45" />)}
+        stroke={c.muted} strokeOpacity=".8" strokeWidth="1.2" strokeDasharray="5 5"/>
+      {layers.map((d, i) => d && <path key={i} d={d} fill={c.base} fillOpacity=".65" />)}
       {points.filter(p => p.inside || named.includes(p)).map(p => {
         const active = featured.includes(p);
         const color = p === focus ? c.focus : active ? c.peer : p.inside ? c.box : c.muted;
         return <g key={p.id} transform={`translate(${X(p.x)} ${Y(p.y)})`}>
-          {active && <circle r={11} fill={color} fillOpacity=".15"/>}
+          {active && <circle r={11} fill={color} fillOpacity=".18" stroke={color} strokeOpacity=".7"/>}
           <circle r={active ? 7 : small ? 3.3 : 4.3} fill={active ? color : p.inside ? c.gold : c.base}
             stroke={active ? c.sheet : color} strokeWidth={active ? 2 : 1}/>
         </g>;

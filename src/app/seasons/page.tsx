@@ -3,7 +3,8 @@ import TeamCrest from '../components/TeamCrest';
 import { getRecordArchive } from '../lib/queries/getRecords';
 import { buildSeasonArchive } from '../lib/seasonArchive';
 import { seasonMetadata } from './metadata';
-import SeasonTable, { textLink } from './SeasonTable';
+import { textLink } from './SeasonTable';
+import SeasonIndex from './SeasonIndex';
 
 export const revalidate = 300;
 export const metadata = seasonMetadata({
@@ -38,7 +39,7 @@ export default async function SeasonsPage() {
                 Compare {unit} →
               </Link>
             </div>
-            <SeasonTable heading={club ? 'Season' : 'Calendar year'}
+            <SeasonIndex heading={club ? 'Season' : 'Calendar year'}
               rows={periods.map(({ label, slug, totals }) => ({ label, totals, href: `/seasons/${slug}` }))} />
           </section>
         );
