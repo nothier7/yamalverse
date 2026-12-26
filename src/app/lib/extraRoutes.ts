@@ -11,6 +11,7 @@ export const extraRoutes = {
   '/defense': { fr: '/fr/defense', pt: '/pt/defesa', ca: '/ca/defensa' },
   '/passing': { fr: '/fr/passes', pt: '/pt/passes', ca: '/ca/passades' },
   '/playmaking': { fr: '/fr/creation', pt: '/pt/criacao', ca: '/ca/creacio' },
+  '/shooting/xg-xa': { fr: '/fr/tirs/xg-xa', pt: '/pt/finalizacoes/xg-xa', ca: '/ca/xuts/xg-xa' },
   '/shooting': { fr: '/fr/tirs', pt: '/pt/finalizacoes', ca: '/ca/xuts' },
   '/fouls-drawn': { fr: '/fr/fautes-subies', pt: '/pt/faltas-sofridas', ca: '/ca/faltes-rebudes' },
   '/dribbles': { fr: '/fr/dribbles', pt: '/pt/dribles', ca: '/ca/regats' },

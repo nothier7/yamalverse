@@ -1,0 +1,78 @@
+[
+  {
+    "id": 218,
+    "date": "2025-01-12",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "5-2",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4582241?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/supercopa-espana-24-25"
+      }
+    ]
+  },
+  {
+    "id": 277,
+    "date": "2025-12-21",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-0",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 6
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4837277?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/laliga-25-26"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-ES/match/temporada-2025-2026-laliga-ea-sports-villarreal-cf-fc-barcelona-17"
+      }
+    ]
+  },
+  {
+    "id": 279,
+    "date": "2026-01-07",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "5-0",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4889767?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/supercopa-espana-25-26"
+      }
+    ]
+  }
+]

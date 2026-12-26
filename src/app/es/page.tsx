@@ -63,6 +63,7 @@ export default async function HomeEs() {
         <Link className={link} href="/es/regates">Regates →</Link>
         <Link className={link} href="/es/cobertura">Cobertura de datos →</Link>
         <Link className={link} href="/es/remates">Remates →</Link>
+        <Link className={link} href="/es/remates/xg-xa">xG y xA →</Link>
         <Link className={link} href="/es/faltas-recibidas">Faltas recibidas →</Link>
         <Link className={link} href="/es/yamal-vs-messi">Yamal vs. Messi →</Link>
         <Link className={link} href="/es/yamal-vs-ronaldo">Yamal vs. Ronaldo →</Link>

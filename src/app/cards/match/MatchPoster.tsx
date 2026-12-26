@@ -44,12 +44,14 @@ function pitch(width: number, height: number) {
 }
 
 function strip(metrics: Card['headline'], size: number) {
+  const longest = Math.max(...metrics.map(metric => metric.label.length));
+  const labelSize = Math.min(size * .46, 510 / longest);
   return <div style={{ ...row, width: '100%', borderTop: line, borderBottom: line, padding: `${size * .42}px 0` }}>
     {metrics.map(({ label, value }, i) => <div key={label} style={{
       ...center, flexDirection: 'column', width: 100 / metrics.length + '%', ...(i && { borderLeft: line }),
     }}>
       <div style={{ ...heavy, fontSize: size }}>{value}</div>
-      <div style={{ display: 'flex', marginTop: 8, fontSize: size * .46, color: muted }}>{label}</div>
+      <div style={{ display: 'flex', marginTop: 8, fontSize: labelSize, color: muted }}>{label}</div>
     </div>)}
   </div>;
 }

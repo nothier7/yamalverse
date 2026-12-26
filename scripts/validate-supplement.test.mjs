@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateSupplement } from './validate-supplement.mjs';
+import tournaments from './backfills/supplemental-014.json' with { type: 'json' };
+import crosses from './backfills/supplemental-010.json' with { type: 'json' };
+import cup from './backfills/supplemental-011.json' with { type: 'json' };
+import ucl from './backfills/supplemental-012.json' with { type: 'json' };
+import clubKeys from './backfills/supplemental-013.json' with { type: 'json' };
+import keys from './backfills/supplemental-008.json' with { type: 'json' };
+import duels from './backfills/supplemental-009.json' with { type: 'json' };
 import reports from './backfills/supplemental-007.json' with { type: 'json' };
 
 test('reviewed key passes and explicit zero fouls drawn have paired match evidence', () => {
@@ -17,4 +24,43 @@ test('Spain foul reports must match the year, competition, player and metric', (
     { sources: [{ ...espn, url: espn.url.replace('362150', '1234') }, second] },
     { stats: { fouls_drawn: 0, key_passes: 1 } }, { stats: { fouls_drawn: null } },
   ]) assert.throws(() => validateSupplement({ ...row, ...change }), /Invalid supplemental evidence/);
+});
+
+test('additional evidence must use the player report and corroborating fixture or season', () => {
+  for (const row of [...keys, ...duels, ...clubKeys]) {
+    validateSupplement(row);
+    const [primary, secondary, ...additional] = row.sources;
+    for (const sources of [[primary, primary], [primary, { ...secondary, url: secondary.url + '/wrong' }, ...additional],
+      [{ ...primary, url: primary.url.replace('1467236', '1') }, secondary, ...additional]]) {
+      assert.throws(() => validateSupplement({ ...row, sources }));
+    }
+  }
+  for (const change of [{ check: {} }, { check: { assists: 1 } }, { stats: { key_passes: 1 } }]) {
+    for (const row of [keys[0], clubKeys[0]]) assert.throws(() => validateSupplement({ ...row, ...change }));
+  }
+  for (const stats of [{ duels_won: 0 }, { duels_attempted: 4 }, { duels_won: 5, duels_attempted: 4 }]) {
+    assert.throws(() => validateSupplement({ ...duels[0], stats }));
+  }
+});
+
+test('crossing and big-chance reports are tied to the correct competition, date, season and player', () => {
+  for (const row of [...crosses, ...cup, ...ucl]) {
+    validateSupplement(row);
+    const [first, second] = row.sources;
+    for (const change of [
+      { date: '2020-01-01' }, { team: 'Other' }, { sources: [first, first] },
+      { sources: [first, { ...second, url: second.url + '?wrong' }] },
+      { stats: { crosses_completed: 2, crosses_attempted: 1 } },
+    ]) assert.throws(() => validateSupplement({ ...row, ...change }));
+  }
+});
+
+test('an international zero requires both the player match and the correct tournament evidence', () => {
+  for (const row of tournaments) {
+    validateSupplement(row);
+    assert.throws(() => validateSupplement({ ...row, stats: { big_chances_created: 1 } }));
+    for (const source of row.sources) {
+      assert.throws(() => validateSupplement({ ...row, sources: row.sources.filter(s => s !== source) }));
+    }
+  }
 });

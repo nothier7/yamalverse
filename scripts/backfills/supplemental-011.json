@@ -1,0 +1,107 @@
+[
+  {
+    "id": 229,
+    "date": "2025-02-25",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "4-4",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4731569?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-24-25"
+      }
+    ]
+  },
+  {
+    "id": 245,
+    "date": "2025-04-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-2",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4731604?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-24-25"
+      }
+    ]
+  },
+  {
+    "id": 276,
+    "date": "2025-12-16",
+    "team": "Barcelona",
+    "opponent": "Guadalajara",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5091468?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 281,
+    "date": "2026-01-15",
+    "team": "Barcelona",
+    "opponent": "R. Racing Club",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "stats": {
+      "big_chances_created": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5125326?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 286,
+    "date": "2026-02-03",
+    "team": "Barcelona",
+    "opponent": "Albacete",
+    "competition": "Copa del Rey",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5144838?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  }
+]

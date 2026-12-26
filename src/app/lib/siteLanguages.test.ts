@@ -24,10 +24,11 @@ test('all defense languages round trip, preserve filters and exclude unrelated p
 test('all report links round trip across languages without leaking tracking parameters', () => {
   for (const lang of ['fr','pt','ca'] as const) {
     const { items } = reportLinks(lang);
-    assert.equal(new Set(items.map(item => item.href)).size, 11);
+    assert.equal(new Set(items.map(item => item.href)).size, 12);
     for (const item of items) {
       const path = canonicalPath(item.href);
       const queries = new Map([
+        ['/shooting/xg-xa', 'team=international&period=year%3A2025&stat=xa'],
         ['/coverage', 'team=international&period=year%3A2025&competition=WCQ'],
         ['/dribbles', 'team=club&competition=La+Liga&season=2025%2F26&page=2'],
         ['/passing', 'team=club&source=archive'], ['/shooting', 'team=club&stat=accuracy'],
@@ -37,7 +38,7 @@ test('all report links round trip across languages without leaking tracking para
       const query = queries.get(path) ?? (path === '/top-right-lamine' ? 'season=2025&chart=radar&pair=shots&league=La+Liga&minutes=450&group=attackers&mode=totals&pin=p_other'
         : path === '/big-games' ? 'team=club&top=15&view=ranked' : 'mode=games&team=club&stat=goals&at=100');
       assert.equal(siteLanguage(item.href), lang);
-      assert.equal(engagementSurface(item.href), path.slice(1));
+      assert.equal(engagementSurface(item.href), path.split('/')[1]);
       for (const language of siteLanguages) {
         const href = localizedPath(path, language);
         assert.ok(href);

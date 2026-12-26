@@ -1,0 +1,177 @@
+[
+  {
+    "id": 188,
+    "date": "2024-06-24",
+    "team": "Spain",
+    "opponent": "Albania",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/eurocopa-2024"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043848?player=1467236"
+      },
+      {
+        "name": "FotMob · EURO 2024",
+        "url": "https://www.fotmob.com/en-GB/leagues/50/stats/season/18307/players/big_chance_created/euro"
+      }
+    ]
+  },
+  {
+    "id": 307,
+    "date": "2026-06-15",
+    "team": "Spain",
+    "opponent": "Cape Verde",
+    "competition": "FIFA World Cup",
+    "score": "0-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4667798?player=1467236"
+      },
+      {
+        "name": "FotMob · 2026",
+        "url": "https://www.fotmob.com/leagues/77/stats/season/24254/players/big_chance_created/team/6720/spain"
+      }
+    ]
+  },
+  {
+    "id": 308,
+    "date": "2026-06-21",
+    "team": "Spain",
+    "opponent": "Saudi Arabia",
+    "competition": "FIFA World Cup",
+    "score": "4-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4667801?player=1467236"
+      },
+      {
+        "name": "FotMob · 2026",
+        "url": "https://www.fotmob.com/leagues/77/stats/season/24254/players/big_chance_created/team/6720/spain"
+      }
+    ]
+  },
+  {
+    "id": 309,
+    "date": "2026-06-26",
+    "team": "Spain",
+    "opponent": "Uruguay",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4667802?player=1467236"
+      },
+      {
+        "name": "FotMob · 2026",
+        "url": "https://www.fotmob.com/leagues/77/stats/season/24254/players/big_chance_created/team/6720/spain"
+      }
+    ]
+  },
+  {
+    "id": 310,
+    "date": "2026-07-02",
+    "team": "Spain",
+    "opponent": "Austria",
+    "competition": "FIFA World Cup",
+    "score": "3-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653708?player=1467236"
+      },
+      {
+        "name": "FotMob · 2026",
+        "url": "https://www.fotmob.com/leagues/77/stats/season/24254/players/big_chance_created/team/6720/spain"
+      }
+    ]
+  },
+  {
+    "id": 311,
+    "date": "2026-07-06",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653844?player=1467236"
+      },
+      {
+        "name": "FotMob · 2026",
+        "url": "https://www.fotmob.com/leagues/77/stats/season/24254/players/big_chance_created/team/6720/spain"
+      }
+    ]
+  },
+  {
+    "id": 312,
+    "date": "2026-07-10",
+    "team": "Spain",
+    "opponent": "Belgium",
+    "competition": "FIFA World Cup",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653853?player=1467236"
+      },
+      {
+        "name": "FotMob · 2026",
+        "url": "https://www.fotmob.com/leagues/77/stats/season/24254/players/big_chance_created/team/6720/spain"
+      }
+    ]
+  }
+]

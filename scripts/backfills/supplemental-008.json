@@ -1,0 +1,146 @@
+[
+  {
+    "id": 136,
+    "date": "2023-09-19",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314984?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+key+passes+on+2023-09-19"
+      }
+    ]
+  },
+  {
+    "id": 151,
+    "date": "2023-11-28",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314992?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+key+passes+on+2023-11-28"
+      }
+    ]
+  },
+  {
+    "id": 200,
+    "date": "2024-09-19",
+    "team": "Barcelona",
+    "opponent": "Monaco",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621541?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+key+passes+on+2024-09-19"
+      }
+    ]
+  },
+  {
+    "id": 221,
+    "date": "2025-01-21",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "5-4",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621537?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+key+passes+on+2025-01-21"
+      }
+    ]
+  },
+  {
+    "id": 223,
+    "date": "2025-01-29",
+    "team": "Barcelona",
+    "opponent": "Atalanta",
+    "competition": "Champions Lg",
+    "score": "2-2",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621536?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+key+passes+on+2025-01-29"
+      }
+    ]
+  },
+  {
+    "id": 336,
+    "date": "2026-11-03",
+    "team": "Barcelona",
+    "opponent": "Aston Villa",
+    "competition": "Champions Lg",
+    "score": "3-0",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/6106263?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+key+passes+on+2026-11-03"
+      }
+    ]
+  }
+]

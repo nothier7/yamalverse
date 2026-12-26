@@ -16,6 +16,7 @@ const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
   ['/passing', '/passing/chart'], ['/defense', '/defense/chart'],
+  ['/shooting/xg-xa', '/shooting/xg-xa/chart'],
   ['/shooting', '/shooting/chart'], ['/fouls-drawn', '/fouls-drawn/chart'],
 ]);
 const bigGames = { en: '/big-games', es: '/es/grandes-partidos', fr: '/fr/grands-matchs', 'pt-BR': '/pt/grandes-jogos', ca: '/ca/grans-partits' };
@@ -49,6 +50,7 @@ const localized = new Map([
 const reports = [
   { en: '/passing', es: '/es/pases', fr: '/fr/passes', 'pt-BR': '/pt/passes', ca: '/ca/passades' },
   { en: '/playmaking', es: '/es/creacion-de-juego', fr: '/fr/creation', 'pt-BR': '/pt/criacao', ca: '/ca/creacio' },
+  { en: '/shooting/xg-xa', es: '/es/remates/xg-xa', fr: '/fr/tirs/xg-xa', 'pt-BR': '/pt/finalizacoes/xg-xa', ca: '/ca/xuts/xg-xa' },
   { en: '/shooting', es: '/es/remates', fr: '/fr/tirs', 'pt-BR': '/pt/finalizacoes', ca: '/ca/xuts' },
   { en: '/fouls-drawn', es: '/es/faltas-recibidas', fr: '/fr/fautes-subies', 'pt-BR': '/pt/faltas-sofridas', ca: '/ca/faltes-rebudes' },
   { en: '/dribbles', es: '/es/regates', fr: '/fr/dribbles', 'pt-BR': '/pt/dribles', ca: '/ca/regats' },
@@ -98,9 +100,9 @@ function checkPage(path, html) {
   const targets = translations ? { ...translations, 'x-default': translations.en } : {};
   const expectedLanguages = Object.entries(targets).map(([tag, target]) => [tag, canonicalOrigin + target + canonicalUrl.search]);
   assert.deepEqual(languages.sort(), expectedLanguages.sort(), path + ' alternate languages');
-  const match = canonicalUrl.pathname.match(/^\/(?:matches|es\/partidos)\/(\d+)$/);
+  const match = translations?.en.match(/^\/matches\/(\d+)$/);
   if (match) {
-    const expected = canonicalOrigin + '/cards/match/' + match[1] + '/' + lang + '-preview.png';
+    const expected = canonicalOrigin + '/cards/match/' + match[1] + '/' + lang.split('-')[0] + '-preview.png';
     assert.equal(meta('og:image'), expected, path);
     assert.equal(meta('twitter:image'), expected, path);
     assert.equal(meta('og:image:width'), '1200');
@@ -310,7 +312,7 @@ for await (const [path, html] of pagesToCheck()) {
   }
   if (path === '/records') assert.match(body, /id="milestone-countdown"/);
   if (isDetail && lang === 'en') assert.match(body, /aria-label="Related records"/);
-  if (isDetail && (lang === 'en' || lang === 'es')) assert.match(body, /aria-haspopup="dialog"/);
+  if (isDetail) assert.match(body, /aria-haspopup="dialog"/);
   if (translations?.en === '/' || translations?.en === '/defense') {
     const links = attributes(body, 'a').map(a => a.href);
     assert.ok(links.some(href => href?.startsWith(archives[lang] + '/') && pages.get(href)?.lang === lang),
@@ -430,12 +432,13 @@ async function checkPreview(path) {
   assert.equal(bytes.readUInt32BE(16), 1200);
   assert.equal(bytes.readUInt32BE(20), 630);
 }
-for (const lang of ['es', 'en']) {
+for (const lang of ['es', 'en', 'fr', 'pt', 'ca']) {
   const id = details[0].split('/').at(-1);
   await checkPreview('/cards/match/' + id + '/' + lang + '-preview.png');
 }
 await get('/comparison-preview?locale=en&rival=both&stat=fake', 400);
 await get('/defense/chart?locale=en&stat=fake', 400);
+await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 async function filteredPage(path) {
@@ -464,6 +467,8 @@ for (const [path, filters] of [
 }
 
 for (const [path, query] of [
+  ['/shooting/xg-xa', 'team=club&period=season%3A2025%2F26&stat=npxg'],
+  ['/shooting/xg-xa', 'team=international&stat=xa'],
   ['/coverage', 'team=international&period=year%3A2025'],
   ['/coverage', 'team=club&competition=La+Liga'],
   ['/dribbles', 'team=club&season=2025%2F26'],

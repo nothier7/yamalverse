@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ReportSelection from '../components/ReportSelection';
+import { expectedHref } from '../lib/expectedReport';
 import { shareUrl } from '../lib/engagement';
 import { localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import { copy } from './copy';
@@ -52,7 +53,8 @@ function Overview({ report, locale }: Props) {
       {expected && <p className="mt-3 text-sm text-slate-300">
         {t.recorded}{' '}
         <strong className="font-semibold text-white">{names.goals}: {expected.goals} · {decimal(expected.xg, locale)} xG.</strong>
-        {expected.games < games && ' ' + t.excluded}
+        {expected.games < games && ' ' + t.excluded}{' '}
+        <Link href={expectedHref(locale, { ...filters, stat: 'xg' })} className="font-medium text-indigo-200 hover:underline">xG · npxG · xA →</Link>
       </p>}
     </section>
   );

@@ -6,9 +6,11 @@ import { TeamsAndScore } from '../components/RecentFormSection';
 import type { ExtraLanguage } from '../lib/extraRoutes';
 import { competitionName, teamName } from '../lib/footballNames';
 import { positiveInteger, validMatchId } from '../lib/matchArchive';
+import { matchSocialImage } from '../lib/matchCard';
 import { matchHref, readMatchScore } from '../lib/matchSummary';
 import { getMatchDetail, type MatchDetail } from '../lib/queries/getMatchDetail';
 import { localizedPath } from '../lib/siteLanguages';
+import ShareMatch from '../matches/ShareMatch';
 import Breadcrumbs from './Breadcrumbs';
 import { gameLabels } from './labels';
 import { gameDate, gameHref, gameOutcome } from './matchText';
@@ -47,7 +49,7 @@ export async function detailMetadata(lang: ExtraLanguage, { params }: GameProps)
   const line = score ? `${teamName(match.team, lang)} ${score.teamScore}–${score.opponentScore} ${teamName(match.opponent, lang)}` : fixture(match, lang);
   const facts = headlineStats(match, lang).flatMap(([label, value]) => value === null ? [] : [label + ': ' + value]);
   const description = [line, match.competition && competitionName(match.competition, lang), date, 'Lamine Yamal', ...facts].filter(Boolean).join(' · ');
-  return localizedMetadata(matchHref(match.id), lang, title, description);
+  return localizedMetadata(matchHref(match.id), lang, title, description, matchSocialImage(match, lang));
 }
 
 function Related({ match, lang }: { match: MatchDetail; lang: ExtraLanguage }) {
@@ -97,7 +99,10 @@ export default async function Details({ lang, params }: GameProps & { lang: Extr
   const round = roundName(match.round, lang);
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
-      <Breadcrumbs lang={lang} current={{ name, href: gameHref(match.id, lang) }} />
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-2">
+        <Breadcrumbs lang={lang} current={{ name, href: gameHref(match.id, lang) }} />
+        <ShareMatch id={match.id} locale={lang} />
+      </div>
       <header className="overflow-hidden rounded-xl border border-white/10 bg-[#111635]">
         <div className="px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300 sm:text-sm">

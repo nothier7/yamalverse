@@ -6,6 +6,8 @@ const tube = 'https://thefootballtube.com';
 const muse = 'https://www.statmuse.com';
 const alertFoot = 'https://www.lalertefoot.com';
 const fotmob = 'https://www.fotmob.com';
+const fantasy = 'https://www.futbolfantasy.com';
+const news = 'https://www.fcbarcelonanoticias.com';
 const fox = 'https://www.foxsports.com';
 const espn = 'https://www.espn.com';
 const spainFoulReports = new Map([
@@ -17,6 +19,20 @@ const spainFoulReports = new Map([
   ['UEFA Nations League', ['uefa.nations', null]],
 ]);
 
+function playerLog(team, competition, date) {
+  const year = Number(date.slice(0, 4));
+  if (team === 'Spain') {
+    if (competition === 'UEFA Euro') return 'eurocopa-' + year;
+    if (competition === 'FIFA World Cup') return 'world-cup-' + year;
+    return null;
+  }
+  const slug = new Map([['Copa del Rey', 'copa-del-rey'], ['Supercopa de Espana', 'supercopa-espana'],
+    ['Champions Lg', 'champions'], ['La Liga', 'laliga']]).get(competition);
+  if (team !== 'Barcelona' || !slug) return null;
+  const start = year - Number(date.slice(5, 7) < '07');
+  return slug + '-' + String(start).slice(2) + '-' + String(start + 1).slice(2);
+}
+
 export function validateSupplement({ id, date, team, competition, stats, sources, check = {} }) {
   const fields = Object.keys(stats);
   const isLeague = competition === 'La Liga';
@@ -27,6 +43,68 @@ export function validateSupplement({ id, date, team, competition, stats, sources
   const only = (...keys) => fields.every(key => keys.includes(key));
   const invalid = 'Invalid supplemental evidence for #' + id;
   assert.ok(fields.length > 0 && Object.values(stats).every(v => Number.isSafeInteger(v) && v >= 0), invalid);
+  if (hosts.has(fantasy) || hosts.has(news)) {
+    const fixture = recoveryReports.find(row => row.id === id && row.team === team && row.date === date && row.competition === competition);
+    assert.ok(fixture, invalid);
+    const hasUrl = href => urls.some(url => url.href === href);
+    const slug = playerLog(team, competition, date);
+    const hasLog = slug && hasUrl(fantasy + '/jugadores/lamine-yamal/' + slug);
+    if (id === 277 && only('key_passes')) {
+      assert.ok(hasLog && urls.length === 3 && hasUrl(fixture.url) && hasUrl(
+        'https://www.laliga.com/en-ES/match/temporada-2025-2026-laliga-ea-sports-villarreal-cf-fc-barcelona-17'), invalid);
+      assert.deepEqual(check, { assists: 0 }, invalid);
+      assert.equal(stats.key_passes, 6, invalid);
+      return;
+    }
+    if (team === 'Spain' && only('big_chances_created')) {
+      const tournament = competition === 'UEFA Euro' && id === 188
+        ? fotmob + '/en-GB/leagues/50/stats/season/18307/players/big_chance_created/euro'
+        : competition === 'FIFA World Cup' && id >= 307 && id <= 312
+          ? fotmob + '/leagues/77/stats/season/24254/players/big_chance_created/team/6720/spain' : null;
+      assert.ok(tournament && hasLog && urls.length === 3 && hasUrl(fixture.url) && hasUrl(tournament), invalid);
+      assert.deepEqual(check, {}, invalid);
+      assert.equal(stats.big_chances_created, 0, invalid);
+      return;
+    }
+    assert.equal(urls.length, 2, invalid);
+    const superCupKeys = competition === 'Supercopa de Espana' && only('key_passes');
+    assert.deepEqual(check, superCupKeys ? { assists: 0 } : {}, invalid);
+    if (hosts.has(news)) {
+      const article = news + '/en/football/lamine-yamal-pointed-out-after-the-spain-portugal-final_312996_102.html';
+      assert.ok(id === 254 && urls.some(u => u.href === fixture.url) && urls.some(u => u.href === article), invalid);
+      assert.deepEqual(stats, { crosses_completed: 0, crosses_attempted: 5 }, invalid);
+      return;
+    }
+    assert.ok(hasLog, invalid);
+    if (pair(fantasy, muse)) {
+      assert.ok(isEurope && only('big_chances_created') && stats.big_chances_created === 0 &&
+        urls.some(u => u.href === muse + '/fc/ask?l=ucl&q=Lamine+Yamal+big+chances+created+on+' + date), invalid);
+    } else {
+      assert.ok(urls.some(u => u.href === fixture.url), invalid);
+      assert.ok((superCupKeys && stats.key_passes === 0) ||
+        (competition === 'Copa del Rey' && only('big_chances_created')) ||
+        (only('crosses_completed', 'crosses_attempted') && stats.crosses_completed <= stats.crosses_attempted), invalid);
+    }
+    return;
+  }
+  if (team === 'Barcelona' && hosts.has(fotmob) &&
+      ((isEurope && only('key_passes')) || (isLeague && only('duels_won', 'duels_attempted')))) {
+    const fixture = recoveryReports.find(row => row.id === id && row.team === team && row.date === date && row.competition === competition);
+    assert.ok(fixture && urls.length === 2 && urls.some(url => url.href === fixture.url), invalid);
+    if (isEurope) {
+      assert.deepEqual(check, { assists: 0 }, invalid);
+      assert.ok(stats.key_passes === 0 && pair(fotmob, muse) && urls.some(url =>
+        url.href === muse + '/fc/ask?l=ucl&q=Lamine+Yamal+key+passes+on+' + date), invalid);
+    } else {
+      const year = Number(date.slice(0, 4)) - Number(date.slice(5, 7) < '07');
+      const season = year + '%2F' + (year + 1);
+      const matches = fo + '/jugador.php?eq=83&j=Lamine+Yamal&t=' + season + '&v=partidos';
+      const tubeLog = tube + '/en/players/lamine-yamal-52943/la-liga-140/' + year + '-' + String(year + 1).slice(2);
+      assert.deepEqual(check, {}, invalid);
+      assert.ok(stats.duels_won <= stats.duels_attempted && urls.some(url => url.href === matches || url.href === tubeLog), invalid);
+    }
+    return;
+  }
   assert.deepEqual(Object.keys(check), 'duels_attempted' in stats && !('duels_won' in stats) ? ['duels_won'] : [], invalid);
   if (team === 'Barcelona' && 'big_chances_created' in stats && ['Copa del Rey', 'Supercopa de Espana'].includes(competition)) {
     assert.ok(urls.length === 2 && (competition === 'Copa del Rey'

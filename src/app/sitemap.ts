@@ -19,6 +19,7 @@ const paths = [
   '/passing',
   '/defense',
   '/shooting',
+  '/shooting/xg-xa',
   '/fouls-drawn',
   '/top-right-lamine',
   '/yamal-vs-messi',

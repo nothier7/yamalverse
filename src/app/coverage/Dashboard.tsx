@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
+import { expectedHref } from '../lib/expectedReport';
 import { coverageDashboard, coverageHref, groups, type Group } from '../lib/coverageDashboard';
 import { languageTag, localizedPath, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { teamName } from '../lib/footballNames';
@@ -46,7 +47,10 @@ export default async function Dashboard({ lang, searchParams }: Props & { lang: 
 
   function section(group: Group) {
     return <section key={group} className="min-w-0 rounded-xl border border-white/10 bg-slate-950/55 px-4 pt-4 sm:px-5">
-      <h2 className="mb-2 font-semibold text-white">{t[group]}</h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2">
+        <h2 className="font-semibold text-white">{t[group]}</h2>
+        {group === 'expected' && <Link className="text-sm text-indigo-200 hover:underline" href={expectedHref(lang, { ...report.filters, stat: 'xg' })}>xG · xA →</Link>}
+      </div>
       {groups[group].map(key => {
         const stat = measures.get(key);
         if (!stat || !total) return null;

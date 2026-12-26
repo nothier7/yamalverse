@@ -38,7 +38,7 @@ const fields = ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempt
 type Field = typeof fields[number];
 type Supplement = Omit<typeof supplementalReports[number], 'stats'> & {
   stats: Partial<Record<Field, number>>;
-  check?: { duels_won: number };
+  check?: { duels_won: number } | { assists: number };
 };
 const supplements = new Map<number, Supplement[]>();
 for (const report of supplementalReports) {
@@ -51,7 +51,7 @@ export function supplementalEvidence(match: MatchDetail) {
   return (supplements.get(match.id) ?? []).flatMap(row => {
     if (row.date !== match.date || row.team !== match.team || row.opponent !== match.opponent ||
       row.competition !== match.competition || row.score !== match.result_score?.replace('–', '-') ||
-      (row.check && row.check.duels_won !== match.duels_won)) return [];
+      (row.check && ('duels_won' in row.check ? row.check.duels_won !== match.duels_won : row.check.assists !== match.assists))) return [];
     const covered = fields.filter(key => row.stats[key] !== undefined);
     if (!covered.length || covered.some(key => row.stats[key] !== match[key])) return [];
     return [{ fields: covered.filter(key => key !== 'duels_won' && key !== 'crosses_completed'), sources: row.sources }];

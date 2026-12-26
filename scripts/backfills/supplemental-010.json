@@ -1,0 +1,376 @@
+[
+  {
+    "id": 188,
+    "date": "2024-06-24",
+    "team": "Spain",
+    "opponent": "Albania",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043848?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/eurocopa-2024"
+      }
+    ]
+  },
+  {
+    "id": 218,
+    "date": "2025-01-12",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "5-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4582241?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/supercopa-espana-24-25"
+      }
+    ]
+  },
+  {
+    "id": 229,
+    "date": "2025-02-25",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "4-4",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 4
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4731569?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-24-25"
+      }
+    ]
+  },
+  {
+    "id": 245,
+    "date": "2025-04-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4731604?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-24-25"
+      }
+    ]
+  },
+  {
+    "id": 250,
+    "date": "2025-05-15",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 5
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4507107?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/laliga-24-25"
+      }
+    ]
+  },
+  {
+    "id": 251,
+    "date": "2025-05-18",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-3",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 8
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4507117?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/laliga-24-25"
+      }
+    ]
+  },
+  {
+    "id": 254,
+    "date": "2025-06-08",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 5
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679454?player=1467236"
+      },
+      {
+        "name": "FC Barcelona Noticias",
+        "url": "https://www.fcbarcelonanoticias.com/en/football/lamine-yamal-pointed-out-after-the-spain-portugal-final_312996_102.html"
+      }
+    ]
+  },
+  {
+    "id": 274,
+    "date": "2025-12-09",
+    "team": "Barcelona",
+    "opponent": "Frankfurt",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 5
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4947146?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-25-26"
+      }
+    ]
+  },
+  {
+    "id": 276,
+    "date": "2025-12-16",
+    "team": "Barcelona",
+    "opponent": "Guadalajara",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 10
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5091468?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 281,
+    "date": "2026-01-15",
+    "team": "Barcelona",
+    "opponent": "R. Racing Club",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 7
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5125326?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 285,
+    "date": "2026-01-31",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "3-1",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4837326?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/laliga-25-26"
+      }
+    ]
+  },
+  {
+    "id": 286,
+    "date": "2026-02-03",
+    "team": "Barcelona",
+    "opponent": "Albacete",
+    "competition": "Copa del Rey",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 8
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5144838?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 288,
+    "date": "2026-02-12",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "0-4",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 5
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5173360?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 292,
+    "date": "2026-03-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 7
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5173361?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 312,
+    "date": "2026-07-10",
+    "team": "Spain",
+    "opponent": "Belgium",
+    "competition": "FIFA World Cup",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 7
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653853?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      }
+    ]
+  },
+  {
+    "id": 313,
+    "date": "2026-07-14",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "FIFA World Cup",
+    "score": "2-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653855?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      }
+    ]
+  },
+  {
+    "id": 336,
+    "date": "2026-11-03",
+    "team": "Barcelona",
+    "opponent": "Aston Villa",
+    "competition": "Champions Lg",
+    "score": "3-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/6106263?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-26-27"
+      }
+    ]
+  }
+]

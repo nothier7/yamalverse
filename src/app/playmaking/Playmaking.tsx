@@ -1,3 +1,4 @@
+import { expectedHref } from '../lib/expectedReport';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
@@ -98,6 +99,7 @@ export default async function Playmaking({ locale, searchParams }: PlayProps & {
         {names.note}
       </p>
       <nav aria-label={names.related} className="mt-2 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200">
+        {report && <Link className={'py-2 hover:underline ' + focus} href={expectedHref(locale, { ...report.filters, competition: '', stat: 'xa' })}>xA →</Link>}
         <Link href={localizedPath('/coverage', locale) ?? '/coverage'} className={'py-2 hover:underline ' + focus}>{names.sources} →</Link>
         <Link href={localizedPath('/big-games', locale) ?? '/big-games'} className={'py-2 hover:underline ' + focus}>{names.bigGames} →</Link>
         <Link href={localizedPath('/matches', locale) ?? '/matches'} className={'py-2 hover:underline ' + focus}>{names.archive} →</Link>

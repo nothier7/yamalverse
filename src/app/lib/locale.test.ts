@@ -13,7 +13,7 @@ test('language links pair only translated pages and preserve specific records an
     ['/dribbles','/es/regates'], ['/coverage','/es/cobertura'],
     ['/playmaking', '/es/creacion-de-juego'],
     ['/passing', '/es/pases'],
-    ['/shooting', '/es/remates'],
+    ['/shooting', '/es/remates'], ['/shooting/xg-xa', '/es/remates/xg-xa'],
     ['/fouls-drawn', '/es/faltas-recibidas'],
     ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
     ['/top-right-lamine', '/es/top-right-lamine'],
@@ -35,6 +35,7 @@ test('language links pair only translated pages and preserve specific records an
     }
     const reports = new Map([
       ['/passing', ['passes', 'passes', 'passades']], ['/playmaking', ['creation', 'criacao', 'creacio']],
+      ['/shooting/xg-xa', ['tirs/xg-xa', 'finalizacoes/xg-xa', 'xuts/xg-xa']],
       ['/shooting', ['tirs', 'finalizacoes', 'xuts']], ['/fouls-drawn', ['fautes-subies', 'faltas-sofridas', 'faltes-rebudes']],
       ['/coverage', ['couverture', 'cobertura', 'cobertura']], ['/dribbles', ['dribbles', 'dribles', 'regats']],
     ]);

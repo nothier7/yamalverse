@@ -10,6 +10,7 @@ const reports = [
   { path: '/passing', fr: 'Passes', pt: 'Passes', ca: 'Passades' },
   { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },
   { path: '/shooting', fr: 'Tirs', pt: 'Finalizações', ca: 'Xuts' },
+  { path: '/shooting/xg-xa', fr: 'xG et xA', pt: 'xG e xA', ca: 'xG i xA' },
   { path: '/fouls-drawn', fr: 'Fautes subies', pt: 'Faltas sofridas', ca: 'Faltes rebudes' },
   { path: '/dribbles', fr: 'Dribbles', pt: 'Dribles', ca: 'Regats' },
   { path: '/coverage', fr: 'Couverture des données', pt: 'Cobertura dos dados', ca: 'Cobertura de dades' },
