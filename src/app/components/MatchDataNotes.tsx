@@ -2,6 +2,7 @@ import Link from 'next/link';
 import corrections from '../../../scripts/backfills/reviewed-corrections-001.json';
 import recovered from '../../../scripts/backfills/reviewed-corrections-002.json';
 import touches from '../../../scripts/backfills/reviewed-corrections-003.json';
+import progression from '../../../scripts/backfills/reviewed-corrections-004.json';
 import { advancedEvidence, supplementalEvidence } from '../lib/advancedEvidence';
 import type { Locale } from '../lib/locale';
 import type { readMatchAdvancedStats } from '../lib/matchAdvancedStats';
@@ -17,7 +18,7 @@ type Props = {
 };
 
 const link = 'rounded-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2';
-const reviewed = [...corrections, ...recovered, ...touches];
+const reviewed = [...corrections, ...recovered, ...touches, ...progression];
 
 function Sources({ label, items }: { label: string; items: { name: string; url: string }[] }) {
   return (
@@ -73,6 +74,10 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
           {es ? ' Sin confirmar: ' : ' Unconfirmed: '}{new Intl.ListFormat(locale).format(pending)}.
         </span>}
       </p>
+      {match.pitchapi_match_id && <p>
+        <a href="https://pitchapi.dev/docs/metrics" className={link}>PitchAPI ↗</a>
+        {es ? ' y el archivo definen la progresión de forma distinta.' : ' and the archive define progression differently.'}
+      </p>}
       {rating && <Sources label={es ? 'Fuente de la nota' : 'Rating source'} items={[
         { name: es ? rating.label.replace(' via ', ' vía ') : rating.label, url: rating.href },
       ]} />}
@@ -90,10 +95,13 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
       {report && pairingOnly && <Sources label={es ? 'Historial entre equipos' : 'Head-to-head history'}
         items={[{ name: 'Sofascore', url: report.source }]} />}
       {reviewedSources.length > 0 && <Sources label={es ? 'Revisión del partido' : 'Match review'} items={reviewedSources.map(url => ({
-        name: new URL(url).hostname.replace(/^www\./, '') + (url.includes('/news/') ? (es ? ' (crónica)' : ' (report)') : ''), url,
+        name: url.includes('/fbref.com/') ? 'FBref' : new URL(url).hostname.replace(/^www\./, '') + (url.includes('/news/') ? (es ? ' (crónica)' : ' (report)') : ''), url,
       }))} />}
       <p>{es ? 'Las asistencias siguen el criterio de Opta.' : 'Assists follow Opta’s definition.'}</p>
       <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <Link className={link} href={es ? '/es/pases' : '/passing'}>
+          {es ? 'Pases y progresión del balón' : 'Passing & ball progression'} →
+        </Link>
         <Link className={`py-2 ${link}`} href={es ? '/es/metodologia#coverage' : '/methodology#coverage'}>
           {es ? 'Cobertura del archivo' : 'Archive coverage'} →
         </Link>

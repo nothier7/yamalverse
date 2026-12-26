@@ -1,49 +1,16 @@
 import Link from 'next/link';
-import TeamCrest from '../components/TeamCrest';
+import ReportSelection from '../components/ReportSelection';
 import { shareUrl } from '../lib/engagement';
 import type { Locale } from '../lib/locale';
 import { chartHref, shootingHref, shootingParams, type ShootingReport } from '../lib/shooting';
 import PlayActions from '../playmaking/PlayActions';
 import Breakdown from './Breakdown';
 import { readShooting, type ShootingProps } from './data';
-import Filter from './Filter';
-import { competitionName, context, decimal, labels, percent, shotLine } from './labels';
+import { context, decimal, labels, percent, shotLine } from './labels';
 import Trend from './Trend';
 
 type Props = { report: ShootingReport; locale: Locale };
 const focus = 'focus-visible:outline-2 focus-visible:outline-indigo-300';
-
-function Selection({ report, locale }: Props) {
-  const es = locale === 'es';
-  const names = labels[locale];
-  const { filters, series, competitions } = report;
-  const value = shootingHref(locale, filters);
-  return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-      <nav aria-label={es ? 'Equipo' : 'Team'} className="flex rounded-lg bg-slate-950/60 p-1">
-        {(['all', 'Club', 'International'] as const).map(scope => (
-          <Link key={scope} prefetch={false} scroll={false} aria-current={filters.scope === scope ? 'true' : undefined}
-            href={shootingHref(locale, { ...filters, scope, period: null, competition: '' })}
-            className={'flex min-h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 aria-current:bg-slate-700 aria-current:text-white ' + focus}>
-            {scope !== 'all' && <TeamCrest team={scope === 'Club' ? 'Barcelona' : 'Spain'} size={18} className="max-[375px]:hidden" />}
-            {names[scope]}
-          </Link>
-        ))}
-      </nav>
-      <div className="grid w-full min-w-0 grid-cols-2 gap-2 md:w-auto">
-        <Filter label={es ? 'Período' : 'Period'} value={value} choices={[
-          { href: shootingHref(locale, { ...filters, period: null }), name: es ? 'Toda la carrera' : 'Career' },
-          ...series.map(p => ({ href: shootingHref(locale, { ...filters, scope: p.scope, period: p.id }),
-            name: (filters.scope === 'all' ? names[p.scope] + ' · ' : '') + p.label })),
-        ]} />
-        <Filter label={es ? 'Competición' : 'Competition'} value={value} choices={['', ...competitions].map(competition => ({
-          href: shootingHref(locale, { ...filters, competition }),
-          name: competition ? competitionName(competition, locale) : names.competition,
-        }))} />
-      </div>
-    </div>
-  );
-}
 
 function Overview({ report, locale }: Props) {
   const { summary, filters } = report;
@@ -102,7 +69,7 @@ export default async function Shooting({ locale, searchParams }: ShootingProps &
       </h1>
       {report && url && report.summary.games > 0 ? (
         <>
-          <Selection report={report} locale={locale} />
+          <ReportSelection report={report} locale={locale} href={filters => shootingHref(locale, { ...report.filters, ...filters })} />
           <Overview report={report} locale={locale} />
           <section aria-labelledby="shooting-trend" className="my-5 rounded-xl border border-white/10 bg-slate-950/50 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,6 +87,7 @@ export default async function Shooting({ locale, searchParams }: ShootingProps &
         </>
       ) : <p className="my-6">{es ? 'No hay datos de remates disponibles.' : 'Shooting data is unavailable.'}</p>}
       <nav className="mt-6 flex flex-wrap gap-5 text-sm font-medium text-indigo-200">
+        <Link className={'hover:underline ' + focus} href={es ? '/es/pases' : '/passing'}>{es ? 'Pases' : 'Passing'} →</Link>
         <Link className={'hover:underline ' + focus} href={es ? '/es/creacion-de-juego' : '/playmaking'}>{es ? 'Creación de juego' : 'Playmaking'} →</Link>
         <Link className={'hover:underline ' + focus} href={es ? '/es/faltas-recibidas' : '/fouls-drawn'}>{es ? 'Faltas recibidas' : 'Fouls drawn'} →</Link>
         <Link className={'hover:underline ' + focus} href={es ? '/es/metodologia' : '/methodology'}>{es ? 'Metodología' : 'Methodology'} →</Link>

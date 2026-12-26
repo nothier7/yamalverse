@@ -6,7 +6,7 @@ export const integrityFields = [
   'shots_on_target', 'xg', 'xa', 'take_ons_attempted', 'take_ons_successful',
 ] as const satisfies readonly (keyof MatchDetail)[];
 
-export type MatchLine = Pick<MatchDetail, (typeof integrityFields)[number]>;
+export type MatchLine = Pick<MatchDetail, (typeof integrityFields)[number]> & Partial<Pick<MatchDetail, 'progressive_passes'>>;
 type ArchiveLine = MatchLine & Pick<MatchDetail, 'id'>;
 type ReviewedFixture = Pick<MatchLine, 'team' | 'date' | 'competition'> & { after: { round?: string } };
 type Review = { code: string; reason: string };
@@ -75,6 +75,9 @@ export function matchIntegrity(
   }
 
   const substantial = (match.minutes ?? 0) >= 15;
+  if (match.progressive_passes === 0 && (completed ?? 0) > 0 && !('id' in match)) {
+    review.push({ code: 'verify-progressive-zero', reason: 'Confirm an explicit progressive pass zero; omit the field when unreported' });
+  }
   const activity = (match.shots_total ?? 0) > 0 || (match.take_ons_attempted ?? 0) > 0 || (match.assists ?? 0) > 0;
   if (match.touches === 0 && (substantial || activity || (attempted ?? 0) > 0)) {
     review.push({ code: 'zero-touches', reason: 'Zero touches despite playing time or on-ball activity' });

@@ -3,7 +3,7 @@ import { englishPath } from './locale.ts';
 
 const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
   'arrival', 'match_open', 'support_click'] as const;
-const reports = ['playmaking', 'shooting', 'fouls-drawn'] as const;
+const reports = ['playmaking', 'shooting', 'passing', 'fouls-drawn'] as const;
 export const engagementSurfaces = [
   'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
   'yamal-vs-messi-vs-ronaldo', 'top-right-lamine', ...reports, 'support', 'other',

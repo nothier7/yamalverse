@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 import { engagementSurface, engagementSurfaces, isReportFilter, readEngagement, shareUrl } from './engagement.ts';
 
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
-  const sql = readFileSync(new URL('../../../supabase/migrations/202612250002_engagement_reports.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../../../supabase/migrations/202612260001_passing.sql', import.meta.url), 'utf8');
   const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
   for (const [name, es] of [
-    ['playmaking', 'creacion-de-juego'], ['shooting', 'remates'], ['fouls-drawn', 'faltas-recibidas'],
+    ['playmaking', 'creacion-de-juego'], ['shooting', 'remates'], ['passing', 'pases'], ['fouls-drawn', 'faltas-recibidas'],
     ['yamal-vs-ronaldo', 'yamal-vs-ronaldo'], ['yamal-vs-messi-vs-ronaldo', 'yamal-vs-messi-vs-ronaldo'],
   ]) {
     for (const path of ['/' + name, '/es/' + es]) {

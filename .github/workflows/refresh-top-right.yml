@@ -30,8 +30,9 @@ jobs:
               body: PITCHAPI_KEY
             });
             if (!result.ok && result.status !== 503) throw Error('Refresh HTTP ' + result.status);
-            const { ok, updated, matches, remaining, failed } = await result.json();
-            console.log({ pass, updated, matches, remaining, failed });
+            const { ok, updated, matches, remaining, failed, passing } = await result.json();
+            console.log({ pass, updated, matches, remaining, failed, passing });
+            if (passing?.deferred) console.warn('::warning::Passing sync deferred. Check the fixture and server logs.');
             if (result.status === 200 && ok === true && remaining === 0) break;
             if (!Number.isSafeInteger(remaining) || remaining < 1) throw Error('Refresh failed');
             if (pass === 3) throw Error('Refresh incomplete: ' + remaining + ' fixtures pending');

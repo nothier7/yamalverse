@@ -25,6 +25,8 @@ import advanced26 from '../../../scripts/backfills/advanced-026.json';
 import chanceReports from '../../../scripts/backfills/supplemental-001.json';
 import additional from '../../../scripts/backfills/supplemental-002.json';
 import coverage from '../../../scripts/backfills/supplemental-003.json';
+import europe from '../../../scripts/backfills/supplemental-004.json';
+import spain from '../../../scripts/backfills/supplemental-005.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 const reports = new Map([
@@ -43,7 +45,7 @@ type Supplement = Omit<typeof chanceReports[number], 'stats'> & {
   check?: { duels_won: number };
 };
 const supplements = new Map<number, Supplement[]>();
-for (const report of [...chanceReports, ...additional, ...coverage]) {
+for (const report of [...chanceReports, ...additional, ...coverage, ...europe, ...spain]) {
   const list = supplements.get(report.id) ?? [];
   list.push(report);
   supplements.set(report.id, list);

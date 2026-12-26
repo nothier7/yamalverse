@@ -11,6 +11,7 @@ test('language links pair only translated pages and preserve specific records an
     ['/matches', '/es/partidos'], ['/matches?page=11', '/es/partidos?page=11'],
     ['/methodology', '/es/metodologia'],
     ['/playmaking', '/es/creacion-de-juego'],
+    ['/passing', '/es/pases'],
     ['/shooting', '/es/remates'],
     ['/fouls-drawn', '/es/faltas-recibidas'],
     ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
@@ -57,6 +58,7 @@ test('language switch carries only the current page’s view, not tracking or un
   for (const [path, query] of [
     ['/big-games', 'team=club&period=season%3A2024%2F25&q=Atl%C3%A9tico&round=finals&top=20&view=ranked&page=2'],
     ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
+    ['/passing', 'team=club&period=season%3A2025%2F26&competition=La+Liga&source=pitchapi'],
     ['/shooting', 'team=club&period=season%3A2024%2F25&competition=La+Liga&stat=accuracy'],
     ['/fouls-drawn', 'team=club&period=season%3A2024%2F25&competition=all&min=90&opponent=real-madrid'],
     ['/yamal-vs-messi', 'mode=games&team=club&stat=goals&at=100'],

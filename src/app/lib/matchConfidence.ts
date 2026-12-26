@@ -3,6 +3,17 @@ import type { MatchDetail } from './queries/getMatchDetail';
 type ReviewedStats = Pick<MatchDetail, 'touches' | 'xg' | 'npxg' | 'xa'>;
 type Fixture = Pick<MatchDetail, 'id'>;
 
+// Only these archived pass zeros still lack source confirmation. Never mask
+// the eight actual zeroes in the earlier FBref logs or a new observed zero.
+const uncertainProgressivePasses = new Set([
+  279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294,
+  295, 297, 300, 301, 302, 303, 304, 305, 306, 315, 316, 317, 318, 319,
+]);
+
+export function archivePasses(row: Fixture & Pick<MatchDetail, 'progressive_passes'>) {
+  return row.progressive_passes === 0 && uncertainProgressivePasses.has(row.id) ? null : row.progressive_passes;
+}
+
 // Frozen field-level findings in docs/zero-review-2026-12-25.md. Only hide the
 // original zeroes. Remove an ID from its set if a source confirms a genuine zero.
 const missingTouches = new Set([133, 134, 148, 149, 158, 159, 161, 172, 173, 185]);

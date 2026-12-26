@@ -1,0 +1,936 @@
+[
+  {
+    "id": 136,
+    "date": "2023-09-19",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314984?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2023-09-19"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2023-09-19"
+      }
+    ]
+  },
+  {
+    "id": 140,
+    "date": "2023-10-04",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314986?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2023-10-04"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2023-10-04"
+      }
+    ]
+  },
+  {
+    "id": 143,
+    "date": "2023-10-25",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 4
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314988?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2023-10-25"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2023-10-25"
+      }
+    ]
+  },
+  {
+    "id": 146,
+    "date": "2023-11-07",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "0-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314990?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2023-11-07"
+      }
+    ]
+  },
+  {
+    "id": 146,
+    "date": "2023-11-07",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "0-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+fouls+drawn+on+2023-11-07"
+      }
+    ]
+  },
+  {
+    "id": 146,
+    "date": "2023-11-07",
+    "team": "Barcelona",
+    "opponent": "Shaktar",
+    "competition": "Champions Lg",
+    "score": "0-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 4
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314990?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2023-11-07"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2023-11-07"
+      }
+    ]
+  },
+  {
+    "id": 154,
+    "date": "2023-12-13",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "2-3",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314994?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2023-12-13"
+      }
+    ]
+  },
+  {
+    "id": 167,
+    "date": "2024-02-21",
+    "team": "Barcelona",
+    "opponent": "Napoli",
+    "competition": "Champions Lg",
+    "score": "1-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4384178?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2024-02-21"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2024-02-21"
+      }
+    ]
+  },
+  {
+    "id": 170,
+    "date": "2024-03-12",
+    "team": "Barcelona",
+    "opponent": "Napoli",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "stats": {
+      "duels_won": 7,
+      "duels_attempted": 12
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2023-24"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 170,
+    "date": "2024-03-12",
+    "team": "Barcelona",
+    "opponent": "Napoli",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4384186?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2024-03-12"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2024-03-12"
+      }
+    ]
+  },
+  {
+    "id": 175,
+    "date": "2024-04-10",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "3-2",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4446285?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2024-04-10"
+      }
+    ]
+  },
+  {
+    "id": 175,
+    "date": "2024-04-10",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "3-2",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4446285?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2024-04-10"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2024-04-10"
+      }
+    ]
+  },
+  {
+    "id": 177,
+    "date": "2024-04-16",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-4",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4446286?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2024-04-16"
+      }
+    ]
+  },
+  {
+    "id": 200,
+    "date": "2024-09-19",
+    "team": "Barcelona",
+    "opponent": "Monaco",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621541?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2024-09-19"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2024-09-19"
+      }
+    ]
+  },
+  {
+    "id": 204,
+    "date": "2024-10-01",
+    "team": "Barcelona",
+    "opponent": "Young Boys",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621538?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2024-10-01"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2024-10-01"
+      }
+    ]
+  },
+  {
+    "id": 208,
+    "date": "2024-10-23",
+    "team": "Barcelona",
+    "opponent": "Bayern Munich",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621509?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2024-10-23"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2024-10-23"
+      }
+    ]
+  },
+  {
+    "id": 211,
+    "date": "2024-11-06",
+    "team": "Barcelona",
+    "opponent": "Red Star",
+    "competition": "Champions Lg",
+    "score": "5-2",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+fouls+drawn+on+2024-11-06"
+      }
+    ]
+  },
+  {
+    "id": 215,
+    "date": "2024-12-11",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "3-2",
+    "stats": {
+      "big_chances_created": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621528?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2024-12-11"
+      }
+    ]
+  },
+  {
+    "id": 221,
+    "date": "2025-01-21",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "5-4",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621537?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-01-21"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-01-21"
+      }
+    ]
+  },
+  {
+    "id": 223,
+    "date": "2025-01-29",
+    "team": "Barcelona",
+    "opponent": "Atalanta",
+    "competition": "Champions Lg",
+    "score": "2-2",
+    "stats": {
+      "duels_won": 11,
+      "duels_attempted": 14
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2024-25"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 231,
+    "date": "2025-03-05",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+fouls+drawn+on+2025-03-05"
+      }
+    ]
+  },
+  {
+    "id": 231,
+    "date": "2025-03-05",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4737555?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-03-05"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-03-05"
+      }
+    ]
+  },
+  {
+    "id": 232,
+    "date": "2025-03-11",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4737563?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-03-11"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-03-11"
+      }
+    ]
+  },
+  {
+    "id": 240,
+    "date": "2025-04-09",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "4-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4737569?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2025-04-09"
+      }
+    ]
+  },
+  {
+    "id": 240,
+    "date": "2025-04-09",
+    "team": "Barcelona",
+    "opponent": "Dortmund",
+    "competition": "Champions Lg",
+    "score": "4-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4737569?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-04-09"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-04-09"
+      }
+    ]
+  },
+  {
+    "id": 246,
+    "date": "2025-04-30",
+    "team": "Barcelona",
+    "opponent": "Inter",
+    "competition": "Champions Lg",
+    "score": "3-3",
+    "stats": {
+      "duels_won": 8,
+      "duels_attempted": 15
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2024-25"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 261,
+    "date": "2025-10-01",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4947145?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2025-10-01"
+      }
+    ]
+  },
+  {
+    "id": 261,
+    "date": "2025-10-01",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4947145?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-10-01"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-10-01"
+      }
+    ]
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4947148?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-10-21"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-10-21"
+      }
+    ]
+  },
+  {
+    "id": 269,
+    "date": "2025-11-25",
+    "team": "Barcelona",
+    "opponent": "Chelsea",
+    "competition": "Champions Lg",
+    "score": "0-3",
+    "stats": {
+      "duels_won": 12,
+      "duels_attempted": 17
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2025-26"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 269,
+    "date": "2025-11-25",
+    "team": "Barcelona",
+    "opponent": "Chelsea",
+    "competition": "Champions Lg",
+    "score": "0-3",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4947109?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-11-25"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-11-25"
+      }
+    ]
+  },
+  {
+    "id": 274,
+    "date": "2025-12-09",
+    "team": "Barcelona",
+    "opponent": "Frankfurt",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+fouls+drawn+on+2025-12-09"
+      }
+    ]
+  },
+  {
+    "id": 284,
+    "date": "2026-01-28",
+    "team": "Barcelona",
+    "opponent": "FC Copenhagen",
+    "competition": "Champions Lg",
+    "score": "4-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 5
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4947152?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2026-01-28"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2026-01-28"
+      }
+    ]
+  },
+  {
+    "id": 294,
+    "date": "2026-03-10",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "1-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5205733?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2026-03-10"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2026-03-10"
+      }
+    ]
+  },
+  {
+    "id": 297,
+    "date": "2026-03-18",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "7-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5205734?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2026-03-18"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2026-03-18"
+      }
+    ]
+  },
+  {
+    "id": 303,
+    "date": "2026-04-08",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "0-2",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5205793?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+BCC+on+2026-04-08"
+      }
+    ]
+  },
+  {
+    "id": 305,
+    "date": "2026-04-14",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "duels_won": 13,
+      "duels_attempted": 23
+    },
+    "sources": [
+      {
+        "name": "TheFootballTube",
+        "url": "https://thefootballtube.com/en/players/lamine-yamal-52943/uefa-champions-league-2/2025-26"
+      },
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/ligue-des-champions"
+      }
+    ]
+  },
+  {
+    "id": 305,
+    "date": "2026-04-14",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 5
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5205794?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2026-04-14"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2026-04-14"
+      }
+    ]
+  },
+  {
+    "id": 333,
+    "date": "2026-10-20",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "2-4",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/6106234?player=1467236"
+      },
+      {
+        "name": "StatMuse (Comp.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2026-10-20"
+      },
+      {
+        "name": "StatMuse (Att.)",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2026-10-20"
+      }
+    ]
+  }
+]

@@ -148,6 +148,21 @@ test('allows a specific source review without writing review notes into the matc
   assert.equal(saved.row.integrityReview, undefined);
 });
 
+test('the importer distinguishes unreported progression from a verified zero', () => {
+  const missing = publish({ shots_total: 3 });
+  assert.equal(missing.status, 0, missing.stderr);
+  assert.equal(JSON.parse(missing.stdout).row.progressive_passes, null);
+  const zero = publish({ shots_total: 3, progressive_passes: 0 });
+  assert.match(zero.stderr, /verify-progressive-zero/);
+  assert.doesNotMatch(zero.stderr, /POST attempted/);
+  const verified = publish({ shots_total: 3, progressive_passes: 0, integrityReview: {
+    'verify-progressive-zero': { date: '2025-10-21', reason: 'Explicit zero in the match report' },
+  } });
+  assert.equal(verified.status, 0, verified.stderr);
+  assert.equal(JSON.parse(verified.stdout).row.progressive_passes, 0);
+  assert.match(publish({ shots_total: 3, progressive_passes: 27 }).stderr, /exceed completed/);
+});
+
 test('a concurrent insert forces the next ID attempt through the preflight again', () => {
   const result = publish({ competition: 'La Liga', round: 'Round 10', shots_total: 3 }, true);
   assert.equal(result.status, 1);

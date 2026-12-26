@@ -1,5 +1,6 @@
 import MatchDataNotes from '../../../components/MatchDataNotes';
 import { presentMatchStats } from '../../../lib/matchConfidence';
+import { matchProgression } from '../../../lib/passing';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../../lib/matchAdvancedStats';
 import type { MatchDetail } from '../../../lib/queries/getMatchDetail';
 
@@ -58,7 +59,7 @@ export default function Estadisticas({ match }: { match: MatchDetail }) {
           ['Toques', stats.touches], ['Pases acertados / intentados', completed(match.passes_completed, match.passes_attempted)],
           ['Precisión de pase', match.pass_completion_pct === null ? null : decimal.format(match.pass_completion_pct) + ' %'],
           ['Asistencias esperadas (xA)', stats.xa], ['Regates completados / intentados', completed(match.take_ons_successful, match.take_ons_attempted)],
-          ['Pases progresivos', match.progressive_passes], ['Conducciones progresivas', match.progressive_carries],
+          ...matchProgression(match, 'es').map(({ label, value }): Stat => [label, value]),
         ]} />
         <Stats title="Defensa y disciplina" rows={[
           ['Entradas', match.tackles], ['Intercepciones', match.interceptions], ['Bloqueos', match.blocks],

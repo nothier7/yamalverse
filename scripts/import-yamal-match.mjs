@@ -142,6 +142,8 @@ function parseMatch(input) {
   for (const field of ['progressive_passes', 'progressive_carries']) {
     match[field] = input[field] == null ? null : readNumber(input[field], field);
   }
+  requireValue(match.progressive_passes == null || match.progressive_passes <= match.passes_completed,
+    'Progressive passes exceed completed passes');
   match.xg = readNumber(input.xg, 'xg', { integer: false });
   match.xa = readNumber(input.xa, 'xa', { integer: false });
   match.npxg = match.penalty_attempts === 0 ? match.xg : readNumber(input.npxg, 'npxg', { max: match.xg, integer: false });

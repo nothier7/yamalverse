@@ -24,6 +24,12 @@ const shootingFields = [
   'shots_total', 'shots_on_target', 'penalty_goals', 'penalty_attempts', 'xg', 'npxg', 'xa', 'touches',
 ] as const satisfies readonly (keyof MatchDetail)[];
 export type ShootingRow = MatchLogRow & Pick<MatchDetail, (typeof shootingFields)[number]>;
+const passingFields = [
+  'passes_completed', 'passes_attempted', 'progressive_passes', 'progressive_carries',
+  'pitchapi_match_id', 'pitchapi_progressive_passes', 'pitchapi_progressive_carries',
+] as const satisfies readonly (keyof MatchDetail)[];
+export type PassingRow = MatchLogRow & Pick<MatchDetail, (typeof passingFields)[number]>;
+export const getPassingLog = cache(() => readLog<PassingRow>([FIELDS, ...passingFields].join(',')));
 const PAGE_SIZE = 500;
 
 export function getMatchLog() {

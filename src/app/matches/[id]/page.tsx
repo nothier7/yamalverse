@@ -13,6 +13,7 @@ import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../
 import { competitionLabel } from '../../lib/progression';
 import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
 import { presentMatchStats } from '../../lib/matchConfidence';
+import { matchProgression } from '../../lib/passing';
 import { matchSocialImage } from '../../lib/matchCard';
 import { localeAlternates } from '../../lib/locale';
 import ShareMatch from '../ShareMatch';
@@ -233,8 +234,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
           { label: 'Pass accuracy', value: passAccuracy },
           { label: 'Expected assists (xA)', value: stats.xa },
           { label: 'Dribbles won / attempted', value: dribbleLine },
-          { label: 'Progressive passes', value: match.progressive_passes },
-          { label: 'Progressive carries', value: match.progressive_carries },
+          ...matchProgression(match, 'en'),
         ]} />
         <StatGroup title="Defending and discipline" rows={[
           { label: 'Tackles', value: match.tackles },

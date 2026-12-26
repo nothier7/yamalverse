@@ -1,5 +1,6 @@
 import { competitionEs, type Locale } from '../lib/locale';
 import { competitionLabel } from '../lib/progression';
+import type { ReportFilters } from '../lib/reportScope';
 import type { Efficiency, ShootingReport } from '../lib/shooting';
 
 export const labels = {
@@ -20,7 +21,7 @@ export function competitionName(name: string, locale: Locale) {
   return locale === 'es' ? competitionEs(name) : competitionLabel(name);
 }
 
-export function context({ filters }: ShootingReport, locale: Locale) {
+export function context({ filters }: { filters: ReportFilters }, locale: Locale) {
   const { scope, competition, period } = filters;
   const team = scope === 'all' ? (locale === 'es' ? 'Barcelona y España' : 'Barcelona & Spain') : labels[locale][scope];
   return [team, period?.split(':')[1], competition ? competitionName(competition, locale) : labels[locale].competition].filter(Boolean).join(' · ');

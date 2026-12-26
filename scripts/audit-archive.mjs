@@ -4,12 +4,16 @@ import { competitionKey } from '../src/app/lib/competitionKey.ts';
 import { ratingSource } from '../src/app/lib/ratingSource.mjs';
 import { readMatchAdvancedStats } from '../src/app/lib/matchAdvancedStats.ts';
 import { matchIntegrity } from '../src/app/lib/matchIntegrity.ts';
+import { progressPair } from '../src/app/lib/passing.ts';
 import verified from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
 import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
+import progression from './backfills/reviewed-corrections-004.json' with { type: 'json' };
 import chances from './backfills/supplemental-001.json' with { type: 'json' };
 import additional from './backfills/supplemental-002.json' with { type: 'json' };
 import expandedStats from './backfills/supplemental-003.json' with { type: 'json' };
+import europe from './backfills/supplemental-004.json' with { type: 'json' };
+import spain from './backfills/supplemental-005.json' with { type: 'json' };
 import { validateSupplement } from './validate-supplement.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -47,11 +51,11 @@ for (const [team, competition, games, assists] of [
   }
 }
 const byId = new Map(rows.map(r => [r.id, r]));
-const supplements = [...chances, ...additional, ...expandedStats].map(row => {
+const supplements = [...chances, ...additional, ...expandedStats, ...europe, ...spain].map(row => {
   validateSupplement(row);
   return { ...row, after: { ...row.check, ...row.stats } };
 });
-for (const evidence of [...verified, ...recovered, ...touches, ...supplements]) {
+for (const evidence of [...verified, ...recovered, ...touches, ...progression, ...supplements]) {
   const { id, score, after, sources } = evidence;
   const row = byId.get(id);
   if (!row || ['date', 'team', 'opponent', 'competition'].some(key => row[key] !== evidence[key])
@@ -121,7 +125,16 @@ for (const row of rows) {
       || (result.kind === 'missing' && row.advanced_stats_source_url)) issues.push({ id: row.id, reason: 'Check advanced data and migration' });
 }
 const missing = (field) => rows.filter(row => row[field] == null).map(row => row.id);
+const archivePairs = rows.filter(row => progressPair(row, 'archive'));
+const providerPairs = rows.filter(row => progressPair(row, 'pitchapi'));
+const coveredIds = new Set([...archivePairs, ...providerPairs].map(row => row.id));
+if (reviewed.some(row => !Object.hasOwn(row, 'pitchapi_match_id')) ||
+    providerPairs.filter(row => row.date <= '2026-12-02').length !== 65) {
+  issues.push({ reason: 'Check PitchAPI migration and progression sync through 2026-12-02' });
+}
 console.log(JSON.stringify({ latest: latest.date, ...coverage, issues,
+  progression: { archive: archivePairs.length, pitchapi: providerPairs.length, covered: coveredIds.size,
+    missing: rows.filter(row => !coveredIds.has(row.id)).map(row => row.id) },
   review: [...review.values()],
   reviewZeroXgWithShots: review.get('zero-xg')?.ids ?? [],
   unrated: missing('rating').filter(id => !unavailable.has(id)),

@@ -15,6 +15,7 @@ const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
+  ['/passing', '/passing/chart'],
   ['/shooting', '/shooting/chart'], ['/fouls-drawn', '/fouls-drawn/chart'],
 ]);
 const recordTranslations = new Map([
@@ -40,6 +41,7 @@ const localized = new Map([
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/methodology', '/es/metodologia'],
   ['/playmaking', '/es/creacion-de-juego'],
+  ['/passing', '/es/pases'],
   ['/shooting', '/es/remates'],
   ['/fouls-drawn', '/es/faltas-recibidas'],
   ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
@@ -392,6 +394,8 @@ async function filteredPage(path) {
 for (const [path, filters] of [
   ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
   ['/es/creacion-de-juego', 'team=international&stat=crosses'],
+  ['/passing', 'team=club&period=season%3A2025%2F26&competition=La+Liga&source=pitchapi'],
+  ['/es/pases', 'team=international&period=year%3A2024&source=archive'],
   ['/shooting', 'team=club&period=season%3A2024%2F25&competition=La+Liga&stat=accuracy'],
   ['/es/remates', 'team=international&stat=accuracy'],
   ['/fouls-drawn', 'min=90&opponent=real-madrid'],

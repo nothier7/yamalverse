@@ -1,19 +1,14 @@
-import { matchScope, type MatchScope } from './matchArchive.ts';
+import { reportParams, reportScope, type ReportFilters } from './reportScope.ts';
 import { presentMatchStats } from './matchConfidence.ts';
-import { getOpponentPeriods } from './opponents.ts';
-import { getProgressionOptions } from './progression.ts';
 import type { Locale } from './locale';
 import type { ShootingRow } from './queries/getMatchLog';
 
 export type Efficiency = 'conversion' | 'accuracy';
-type Filters = { scope: MatchScope; period: string | null; competition: string; stat: Efficiency };
+type Filters = ReportFilters & { stat: Efficiency };
 export const windowSize = 10;
 
-export function shootingParams({ scope, period, competition, stat }: Filters) {
-  const params = new URLSearchParams();
-  if (scope !== 'all') params.set('team', scope.toLowerCase());
-  if (period) params.set('period', period);
-  if (competition) params.set('competition', competition);
+export function shootingParams({ stat, ...filters }: Filters) {
+  const params = reportParams(filters);
   if (stat !== 'conversion') params.set('stat', stat);
   return params;
 }
@@ -76,36 +71,10 @@ function rolling(rows: readonly ShootingRow[], stat: Efficiency) {
 }
 export type WindowPoint = ReturnType<typeof rolling>[number];
 
-function periodKey(row: ShootingRow) {
-  if (row.type === 'Club' && row.season) return 'season:' + row.season;
-  if (row.type === 'International' && row.year) return 'year:' + row.year;
-  return null;
-}
-
 export function shootingReport(rows: readonly ShootingRow[], params: URLSearchParams) {
-  const requested = matchScope(params.get('team'));
-  const period = rows.find(row => (requested === 'all' || row.type === requested)
-    && params.has('period') && periodKey(row) === params.get('period'));
-  const scope = period?.type ?? requested;
-  const team = scope === 'all' ? rows : rows.filter(row => row.type === scope);
-  const selectedPeriod = period ? periodKey(period) : null;
-  const pool = selectedPeriod ? team.filter(row => periodKey(row) === selectedPeriod) : team;
-  const { competitions } = getProgressionOptions(pool);
-  const competition = competitions.find(name => name === params.get('competition')) ?? '';
-  const filters: Filters = {
-    scope, period: selectedPeriod, competition,
-    stat: params.get('stat') === 'accuracy' ? 'accuracy' : 'conversion',
-  };
-  const matchesCompetition = (row: ShootingRow) => !competition || row.competition === competition;
-  const games = pool.filter(matchesCompetition).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-  const seasonPool = team.filter(matchesCompetition);
-  const { seasons, years } = getOpponentPeriods(seasonPool, scope);
-  const series = [
-    ...seasons.map(label => ({ id: 'season:' + label, label, scope: 'Club' as const })),
-    ...years.map(year => ({ id: 'year:' + year, label: String(year), scope: 'International' as const })),
-  ].map(segment => ({
-    ...segment, summary: shootingSummary(seasonPool.filter(row => periodKey(row) === segment.id)),
-  }));
+  const { filters: common, competitions, games, series: periods } = reportScope(rows, params);
+  const filters: Filters = { ...common, stat: params.get('stat') === 'accuracy' ? 'accuracy' : 'conversion' };
+  const series = periods.map(({ rows, ...segment }) => ({ ...segment, summary: shootingSummary(rows) }));
   const best = games.flatMap(row => {
     const { goals, shots_total: shots } = row;
     if (goals === null || !goals || shots === null || shots < goals) return [];

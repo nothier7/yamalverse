@@ -10,6 +10,7 @@ type MatchCountField = 'blocks' | 'interceptions' | 'npxg' | 'pass_completion_pc
   | 'take_ons_attempted' | 'take_ons_successful' | 'touches' | 'xa' | 'xg';
 
 export type MatchDetail = RecentMatchRow
+  & { pitchapi_match_id: string | null; pitchapi_progressive_passes: number | null; pitchapi_progressive_carries: number | null }
   & Pick<MatchLogRow, 'type' | 'season' | 'year'>
   & Record<MatchCountField, number | null>
   & Partial<Omit<MatchAdvancedStats, 'advanced_stats_source_url'>>

@@ -1,0 +1,835 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 158,
+    "date": "2024-01-11",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 173,
+    "date": "2024-03-26",
+    "team": "Spain",
+    "opponent": "Brazil",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250715010405/https://fbref.com/en/players/82ec26c1/matchlogs/2023-2024/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 197,
+    "date": "2024-09-05",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "UEFA Nations League",
+    "score": "0-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 198,
+    "date": "2024-09-08",
+    "team": "Spain",
+    "opponent": "Switzerland",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 206,
+    "date": "2024-10-12",
+    "team": "Spain",
+    "opponent": "Denmark",
+    "competition": "UEFA Nations League",
+    "score": "1-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 217,
+    "date": "2025-01-08",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 218,
+    "date": "2025-01-12",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "5-2",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 219,
+    "date": "2025-01-15",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "Copa del Rey",
+    "score": "5-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 225,
+    "date": "2025-02-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "Copa del Rey",
+    "score": "5-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 229,
+    "date": "2025-02-25",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "4-4",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 234,
+    "date": "2025-03-20",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 235,
+    "date": "2025-03-23",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "3-3",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 238,
+    "date": "2025-04-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "1-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 245,
+    "date": "2025-04-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-2",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 253,
+    "date": "2025-06-05",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Nations League",
+    "score": "5-4",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 254,
+    "date": "2025-06-08",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20250714113446/https://fbref.com/en/players/82ec26c1/matchlogs/2024-2025/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 258,
+    "date": "2025-09-04",
+    "team": "Spain",
+    "opponent": "Bulgaria",
+    "competition": "WCQ",
+    "score": "3-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 259,
+    "date": "2025-09-07",
+    "team": "Spain",
+    "opponent": "Turkey",
+    "competition": "WCQ",
+    "score": "6-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 260,
+    "date": "2025-09-28",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "2-1",
+    "before": {
+      "progressive_carries": 6
+    },
+    "after": {
+      "progressive_carries": 5
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs",
+      "https://web.archive.org/web/20251116071123/https://fbref.com/en/matches/65ee8953/Barcelona-Real-Sociedad-September-28-2025-La-Liga"
+    ]
+  },
+  {
+    "id": 261,
+    "date": "2025-10-01",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-2",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 7,
+      "progressive_carries": 4
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 262,
+    "date": "2025-10-18",
+    "team": "Barcelona",
+    "opponent": "Girona",
+    "competition": "La Liga",
+    "score": "2-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 1,
+      "progressive_carries": 9
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 263,
+    "date": "2025-10-21",
+    "team": "Barcelona",
+    "opponent": "Olympiacos",
+    "competition": "Champions Lg",
+    "score": "6-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 2,
+      "progressive_carries": 7
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 264,
+    "date": "2025-10-26",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "La Liga",
+    "score": "1-2",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 7,
+      "progressive_carries": 4
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 265,
+    "date": "2025-11-02",
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "competition": "La Liga",
+    "score": "3-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 3,
+      "progressive_carries": 4
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 266,
+    "date": "2025-11-05",
+    "team": "Barcelona",
+    "opponent": "Club Brugge",
+    "competition": "Champions Lg",
+    "score": "3-3",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 11,
+      "progressive_carries": 9
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 267,
+    "date": "2025-11-09",
+    "team": "Barcelona",
+    "opponent": "Celta Vigo",
+    "competition": "La Liga",
+    "score": "4-2",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 7,
+      "progressive_carries": 6
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 268,
+    "date": "2025-11-22",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "La Liga",
+    "score": "4-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 4,
+      "progressive_carries": 7
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 269,
+    "date": "2025-11-25",
+    "team": "Barcelona",
+    "opponent": "Chelsea",
+    "competition": "Champions Lg",
+    "score": "0-3",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 2,
+      "progressive_carries": 4
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 270,
+    "date": "2025-11-29",
+    "team": "Barcelona",
+    "opponent": "Deportivo Alaves",
+    "competition": "La Liga",
+    "score": "3-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 2,
+      "progressive_carries": 5
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 271,
+    "date": "2025-12-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "3-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 4,
+      "progressive_carries": 8
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 273,
+    "date": "2025-12-06",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "La Liga",
+    "score": "5-3",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 8,
+      "progressive_carries": 4
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 274,
+    "date": "2025-12-09",
+    "team": "Barcelona",
+    "opponent": "Frankfurt",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 8,
+      "progressive_carries": 4
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 275,
+    "date": "2025-12-13",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "La Liga",
+    "score": "2-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 9,
+      "progressive_carries": 10
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 276,
+    "date": "2025-12-16",
+    "team": "Barcelona",
+    "opponent": "Guadalajara",
+    "competition": "Copa del Rey",
+    "score": "2-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": null,
+      "progressive_carries": null
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 277,
+    "date": "2025-12-21",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "2-0",
+    "before": {
+      "progressive_passes": 0,
+      "progressive_carries": 0
+    },
+    "after": {
+      "progressive_passes": 10,
+      "progressive_carries": 10
+    },
+    "sources": [
+      "https://web.archive.org/web/20251228105802/https://fbref.com/en/players/82ec26c1/matchlogs/2025-2026/summary/Lamine-Yamal-Match-Logs"
+    ]
+  },
+  {
+    "id": 278,
+    "date": "2026-01-03",
+    "team": "Barcelona",
+    "opponent": "Espanyol",
+    "competition": "La Liga",
+    "score": "2-0",
+    "before": {
+      "progressive_passes": 0
+    },
+    "after": {
+      "progressive_passes": 9
+    },
+    "sources": [
+      "https://web.archive.org/web/20260116073121/https://fbref.com/en/matches/905c7a29/Espanyol-Barcelona-January-3-2026-La-Liga"
+    ]
+  }
+]

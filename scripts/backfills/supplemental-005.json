@@ -1,0 +1,266 @@
+[
+  {
+    "id": 186,
+    "date": "2024-06-15",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Euro",
+    "score": "3-0",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043843"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=48"
+      }
+    ]
+  },
+  {
+    "id": 225,
+    "date": "2025-02-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "Copa del Rey",
+    "score": "5-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4717295"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/8403491312230204348-valencia-vs-barcelona"
+      }
+    ]
+  },
+  {
+    "id": 280,
+    "date": "2026-01-11",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "3-2",
+    "stats": {
+      "big_chances_created": 1,
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5039109"
+      },
+      {
+        "name": "Camel Live",
+        "url": "https://www.camel1.to/football/news/detail/Yamal-Real-Madrid-Supercopa-de-Espa%C3%B1a-final-Barcelona-1?entry_way=league"
+      }
+    ]
+  },
+  {
+    "id": 187,
+    "date": "2024-06-20",
+    "team": "Spain",
+    "opponent": "Italy",
+    "competition": "UEFA Euro",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043846"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=47"
+      }
+    ]
+  },
+  {
+    "id": 189,
+    "date": "2024-06-30",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro",
+    "score": "4-1",
+    "stats": {
+      "crosses_completed": 3,
+      "crosses_attempted": 9
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043972"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=47"
+      }
+    ]
+  },
+  {
+    "id": 191,
+    "date": "2024-07-09",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043983"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=46"
+      }
+    ]
+  },
+  {
+    "id": 192,
+    "date": "2024-07-14",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 6
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043985"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=45"
+      }
+    ]
+  },
+  {
+    "id": 307,
+    "date": "2026-06-15",
+    "team": "Spain",
+    "opponent": "Cape Verde",
+    "competition": "FIFA World Cup",
+    "score": "0-0",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 7
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4667798"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=17"
+      }
+    ]
+  },
+  {
+    "id": 309,
+    "date": "2026-06-26",
+    "team": "Spain",
+    "opponent": "Uruguay",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4667802"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=15"
+      }
+    ]
+  },
+  {
+    "id": 310,
+    "date": "2026-07-02",
+    "team": "Spain",
+    "opponent": "Austria",
+    "competition": "FIFA World Cup",
+    "score": "3-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653708"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=15"
+      }
+    ]
+  },
+  {
+    "id": 311,
+    "date": "2026-07-06",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653844"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=14"
+      }
+    ]
+  },
+  {
+    "id": 314,
+    "date": "2026-07-19",
+    "team": "Spain",
+    "opponent": "Argentina",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 5
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653858"
+      },
+      {
+        "name": "FOX Sports",
+        "url": "https://www.foxsports.com/soccer/lamine-yamal-nasraqui-ebana-player?p=9"
+      }
+    ]
+  }
+]
