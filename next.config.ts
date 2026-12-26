@@ -4,6 +4,8 @@ const previewFontFiles = ['./node_modules/@fontsource/geist/files/geist-latin-{5
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
+    '/young-stars/preview': previewFontFiles,
+    '/chart-builder/preview': previewFontFiles,
     '/comparison-preview': previewFontFiles,
     '/big-games-preview': previewFontFiles,
     '/playmaking/chart': previewFontFiles,

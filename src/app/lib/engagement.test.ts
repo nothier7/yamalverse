@@ -5,10 +5,15 @@ import { actions, engagementSurface, engagementSurfaces, isReportFilter, readEng
 
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
   const sql = readFileSync(new URL('../../../supabase/migrations/202612260003_expected_and_prompts.sql', import.meta.url), 'utf8');
-  const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  const surfaces = readFileSync(new URL('../../../supabase/migrations/202612260004_engagement_tools.sql', import.meta.url), 'utf8');
+  const allowed = surfaces.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
   const allowedActions = sql.match(/check \(action in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowedActions.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...actions].sort());
+  for (const path of ['/', '/es', '/ca', '/pt', '/fr']) assert.equal(engagementSurface(path), 'home');
+  for (const name of ['young-stars', 'chart-builder', 'stat-cards', 'calendar', 'progression', 'international', 'club']) {
+    assert.equal(engagementSurface('/' + name), name);
+  }
   for (const action of ['prompt_view', 'prompt_click', 'prompt_dismiss']) {
     assert.deepEqual(readEngagement(new URLSearchParams({ surface: 'dribbles', action })), { surface: 'dribbles', action });
     assert.equal(readEngagement(new URLSearchParams({ surface: 'dribbles', action, user: 'x' })), null);

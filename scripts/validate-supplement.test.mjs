@@ -84,15 +84,20 @@ test('explicit zeroes require the right player, season, tournament and second ma
   }
 });
 
-test('only reviewed PKwon zeroes pass; the earlier five positives stay out of the write plan', () => {
-  assert.equal(penaltyReports.length, 91);
+test('only reviewed PKwon zeroes pass; the known positives stay out of the write plan', () => {
+  assert.equal(penaltyReports.length, 114);
   assert.deepEqual(penaltyLogs.flatMap(log => log.entries.filter(([, n]) => n)).map(([id]) => id), [166, 180, 201, 213, 221]);
+  assert.equal(new Set(penaltyReports.map(r => r.id)).size, 114);
+  assert.ok(!penaltyReports.some(r => [257, 306, 282].includes(r.id)));
+  assert.deepEqual(penaltyReports.filter(r => r.sources[0].name === 'SportFeeds').map(r => r.id), [284, 291, 303, 305]);
+  assert.equal(penaltyReports.find(r => r.id === 261).sources[1].url,
+    'https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+penalties+won+on+October+1+2025');
   for (const row of penaltyReports) {
     validateSupplement(row);
     for (const change of [
       { date: '2020-06-30' }, { score: '0-99' }, { opponent: 'Other' }, { id: 166 }, { competition: 'Friendly' },
       { sources: row.sources.slice(1) }, { stats: { penalties_won: 1 } }, { stats: { penalties_won: 0, assists: 1 } },
-      { sources: row.sources.map(s => ({ ...s, url: s.url.replace('/misc/', '/shooting/') })) },
+      { sources: row.sources.map(s => ({ ...s, url: s.url.replace(/fbref\.com|sportfeeds\.live/, 'example.com') })) },
     ]) assert.throws(() => validateSupplement({ ...row, ...change }));
   }
 });

@@ -11,7 +11,8 @@ const matchups = new Map([
 ]);
 const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/copa-del-rey', '/spanish-super-cup', '/world-cup', '/euros', '/nations-league'];
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
-const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
+const tools = ['/chart-builder', '/young-stars'];
+const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
@@ -97,7 +98,8 @@ function checkPage(path, html) {
   assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
   const chart = chartRoutes.get(translations?.en);
   const studio = translations?.en === '/stat-cards';
-  if (!comparison && !chart && !studio) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
+  const tool = tools.includes(canonicalUrl.pathname);
+  if (!tool && !comparison && !chart && !studio) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
   const languages = links.filter(l => l.rel === 'alternate' && (l.hrefLang || l.hreflang))
     .map(l => [l.hrefLang ?? l.hreflang, new URL(l.href).href]);
   const targets = translations ? { ...translations, 'x-default': translations.en } : {};
@@ -111,6 +113,22 @@ function checkPage(path, html) {
     assert.equal(meta('og:image:width'), '1200');
     assert.equal(meta('og:image:height'), '630');
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
+  } else if (tool) {
+    const record = new URL(meta('og:url'));
+    const image = new URL(meta('og:image'));
+    assert.equal(record.origin + record.pathname, canonicalUrl.href);
+    assert.equal(image.origin + image.pathname, canonicalUrl.href + '/preview');
+    assert.equal(image.search, record.search);
+    assert.equal(meta('twitter:image'), image.href);
+    assert.equal(meta('og:image:width'), '1200');
+    assert.equal(meta('og:image:height'), '630');
+    assert.ok(meta('og:image:alt')?.trim());
+    assert.equal(record.searchParams.size, canonicalUrl.pathname === '/young-stars' ? 2 : 7);
+    if (path === '/young-stars') assert.equal(record.search, '?player=all&caps=20');
+    for (const [key, value] of new URL(path, canonicalOrigin).searchParams) {
+      if (key.startsWith('utm_')) assert.ok(!record.searchParams.has(key));
+      else assert.equal(record.searchParams.get(key), value);
+    }
   } else if (studio) {
     const image = new URL(meta('og:image'));
     const record = new URL(meta('og:url'));
@@ -168,7 +186,7 @@ function checkPage(path, html) {
     assert.equal(meta('twitter:description'), meta('og:description'));
   } else assert.equal(meta('og:image'), socialImage, `${path} Open Graph image`);
 
-  if (!chart && priorityPaths.includes(translations?.en ?? canonicalUrl.pathname)) {
+  if (!tool && !chart && priorityPaths.includes(translations?.en ?? canonicalUrl.pathname)) {
     assert.equal(meta('og:description'), meta('description'), `${path} Open Graph description`);
     assert.equal(meta('twitter:description'), meta('description'), `${path} Twitter description`);
     assert.equal(meta('twitter:image'), socialImage, `${path} Twitter image`);
@@ -409,6 +427,7 @@ for await (const [path, html] of pagesToCheck()) {
       assert.ok(links.includes(expected), path + ' homepage link ' + expected);
     }
     if (lang === 'es') assert.ok(links.includes('/es/competiciones'));
+    for (const tool of tools) assert.ok(links.includes(tool), path + ' tool link ' + tool);
   }
   if (path === '/es/grandes-partidos') {
     assert.match(body, /<h1[^>]*>Lamine Yamal en grandes partidos<\/h1>/i);
@@ -458,6 +477,8 @@ for (const lang of ['es', 'en', 'fr', 'pt', 'ca']) {
   const id = details[0].split('/').at(-1);
   await checkPreview('/cards/match/' + id + '/' + lang + '-preview.png');
 }
+await get('/young-stars/preview?player=all&caps=99', 400);
+await get('/chart-builder/preview?metric=forged', 400);
 await get('/comparison-preview?locale=en&rival=both&stat=fake', 400);
 await get('/defense/chart?locale=en&stat=fake', 400);
 await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
@@ -470,6 +491,8 @@ async function filteredPage(path) {
 }
 
 for (const [path, filters] of [
+  ['/chart-builder', 'metric=dribbles&compare=attempts&team=club&period=last10&style=bar&view=form'],
+  ['/young-stars', 'player=vinicius&caps=10'],
   ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
   ['/es/creacion-de-juego', 'team=international&stat=crosses'],
   ['/passing', 'team=club&period=season%3A2025%2F26&competition=La+Liga&source=pitchapi'],

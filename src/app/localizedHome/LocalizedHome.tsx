@@ -1,6 +1,8 @@
-import Image from 'next/image';
+import HomeFeatures from '../components/HomeFeatures';
+import MatchdayHeader from '../components/MatchdayHeader';
+import { getMatchday } from '../lib/queries/getMatchday';
 import Link from 'next/link';
-import { LatestMatch, MatchRow } from '../components/RecentFormSection';
+import { MatchRow } from '../components/RecentFormSection';
 import TeamCrest from '../components/TeamCrest';
 import { getTeamTitleCount } from '../honours/honoursData';
 import type { ExtraLanguage } from '../lib/extraRoutes';
@@ -10,7 +12,7 @@ import { reportLinks } from '../lib/reportLinks';
 import { languageTag, localizedPath } from '../lib/siteLanguages';
 import { getTeamPeriods, summarizeTeamMatches } from '../lib/teamStats';
 import { gameLabels } from '../localizedGames/labels';
-import { cardText, gameDate } from '../localizedGames/matchText';
+import { cardText } from '../localizedGames/matchText';
 import { localizedMetadata } from '../localizedGames/metadata';
 import { homeLabels } from './labels';
 
@@ -28,7 +30,7 @@ export default async function LocalizedHome({ lang }: { lang: ExtraLanguage }) {
   const game = gameLabels[lang];
   const archive = localizedPath('/matches', lang);
   const defense = localizedPath('/defense', lang);
-  const rows = await getMatchLog();
+  const [rows, matchday] = await Promise.all([getMatchLog(), getMatchday()]);
   const latest = rows?.at(-1);
   if (!rows || !latest || !archive || !defense) throw new Error(game.error);
 
@@ -51,27 +53,7 @@ export default async function LocalizedHome({ lang }: { lang: ExtraLanguage }) {
 
   return (
     <main lang={languageTag[lang]} className="mx-auto w-full max-w-5xl px-4 pt-7 pb-16 font-[family-name:var(--font-geist-sans)] text-white sm:px-6 sm:pt-11">
-      <header className="grid items-center gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-        <div>
-          <div className="flex items-center gap-3 sm:gap-5">
-            <Image src="/yamal-logo.png" alt="" width={88} height={88} loading="eager" className="size-16 shrink-0 sm:size-22" />
-            <div>
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">Lamine Yamal</h1>
-              <p className="mt-1 text-sm text-slate-300 sm:text-base">
-                {home.teams} · <time dateTime={latest.date}>{gameDate(latest.date, lang, true)}</time>
-              </p>
-            </div>
-          </div>
-          <nav aria-label={game.more} className="mt-2 flex flex-wrap gap-x-5">
-            <Link href={archive} className={link}>{game.archive} <span aria-hidden="true">→</span></Link>
-            <Link href={defense} className={link}>{game.defense} <span aria-hidden="true">→</span></Link>
-            {reports.items.map(({ href, label }) => (
-              <Link key={href} href={href} className={link}>{label} <span aria-hidden="true">→</span></Link>
-            ))}
-          </nav>
-        </div>
-        <LatestMatch match={latest} locale={lang} loading={false} />
-      </header>
+      <MatchdayHeader data={matchday} latest={latest} lang={lang} />
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
         <div className="min-w-0">
           <section aria-labelledby="career">
@@ -148,6 +130,15 @@ export default async function LocalizedHome({ lang }: { lang: ExtraLanguage }) {
             <Link href={archive} className={link}>{cardText[lang].all} <span aria-hidden="true">→</span></Link>
           </section>
         )}
+      </div>
+      <div className="mt-8">
+        <HomeFeatures matches={rows} lang={lang}>
+          <Link href={archive} prefetch={false}>{game.archive}</Link>
+          <Link href={defense} prefetch={false}>{game.defense}</Link>
+          {reports.items.map(({ href, label }) => (
+            <Link key={href} href={href} prefetch={false}>{label}</Link>
+          ))}
+        </HomeFeatures>
       </div>
     </main>
   );

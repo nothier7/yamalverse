@@ -1,9 +1,11 @@
-import Image from 'next/image';
+import HomeFeatures from '../components/HomeFeatures';
+import MatchdayHeader from '../components/MatchdayHeader';
+import { getMatchday } from '../lib/queries/getMatchday';
 import Link from 'next/link';
 import { MatchRow } from '../components/RecentFormSection';
 import TeamCrest from '../components/TeamCrest';
 import { getTeamTitleCount } from '../honours/honoursData';
-import { dateEs, teamEs } from '../lib/locale';
+import { teamEs } from '../lib/locale';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import { buildSnapshots } from '../lib/seasonSnapshot';
 import { summarizeTeamMatches } from '../lib/teamStats';
@@ -34,7 +36,7 @@ function Numbers({ stats }: { stats: ReturnType<typeof summarizeTeamMatches> }) 
 }
 
 export default async function HomeEs() {
-  const rows = await getMatchLog();
+  const [rows, matchday] = await Promise.all([getMatchLog(), getMatchday()]);
   const latest = rows?.at(-1);
   if (!rows || !latest) throw new Error('No se ha podido cargar el historial de partidos');
   const season = buildSnapshots(rows).find(period => period.axis === 'season');
@@ -43,34 +45,7 @@ export default async function HomeEs() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-7 text-white sm:px-6 sm:pt-11">
-      <header className="flex items-center gap-3 sm:gap-5">
-        <Image src="/yamal-logo.png" alt="" width={88} height={88} className="size-16 sm:size-22" />
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">Lamine Yamal</h1>
-          <p className="mt-1 text-sm text-slate-300 sm:text-base">Barcelona y España · <time dateTime={latest.date}>{dateEs(latest.date, 'full')}</time></p>
-        </div>
-      </header>
-      <nav aria-label="Explorar estadísticas" className="mt-3 flex flex-wrap gap-x-5">
-        <Link className={link} href="/es/temporadas">Temporadas →</Link>
-        <Link className={link} href="/es/rivales">Rivales →</Link>
-        <Link className={link} href="/es/competiciones">Competiciones →</Link>
-        <Link className={link} href="/es/palmares">Palmarés →</Link>
-        <Link className={link} href="/es/calendario">Calendario →</Link>
-        <Link className={link} href="/es/tarjetas">Tarjetas de estadísticas →</Link>
-        <Link className={link} href="/es/grandes-partidos">Grandes partidos →</Link>
-        <Link className={link} href="/es/top-right-lamine">Lamine arriba a la derecha →</Link>
-        <Link className={link} href="/es/creacion-de-juego">Creación de juego →</Link>
-        <Link className={link} href="/es/pases">Pases →</Link>
-        <Link className={link} href="/es/defensa">Defensa →</Link>
-        <Link className={link} href="/es/regates">Regates →</Link>
-        <Link className={link} href="/es/cobertura">Cobertura de datos →</Link>
-        <Link className={link} href="/es/remates">Remates →</Link>
-        <Link className={link} href="/es/remates/xg-xa">xG y xA →</Link>
-        <Link className={link} href="/es/faltas-recibidas">Faltas recibidas →</Link>
-        <Link className={link} href="/es/yamal-vs-messi">Yamal vs. Messi →</Link>
-        <Link className={link} href="/es/yamal-vs-ronaldo">Yamal vs. Ronaldo →</Link>
-        <Link className={link} href="/es/yamal-vs-messi-vs-ronaldo">Yamal vs. Messi vs. Ronaldo →</Link>
-      </nav>
+      <MatchdayHeader data={matchday} latest={latest} lang="es" />
 
       <div className="mt-3 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
         <div className="min-w-0">
@@ -117,13 +92,36 @@ export default async function HomeEs() {
         </div>
         <section aria-labelledby="ultimos" className="min-w-0">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="ultimos" className="text-xl font-semibold tracking-tight">Últimos partidos</h2>
+            <h2 id="ultimos" className="text-xl font-semibold tracking-tight">Partidos anteriores</h2>
             <Link href="/es/partidos" className={link}>Ver todos →</Link>
           </div>
           <ul className="mt-1 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
-            {rows.slice(-5).reverse().map(match => <MatchRow key={match.id} match={match} locale="es" />)}
+            {rows.slice(-5, -1).reverse().map(match => <MatchRow key={match.id} match={match} locale="es" />)}
           </ul>
         </section>
+      </div>
+      <div className="mt-8">
+        <HomeFeatures matches={rows} lang="es">
+          <Link prefetch={false} href="/es/temporadas">Temporadas</Link>
+          <Link prefetch={false} href="/es/rivales">Rivales</Link>
+          <Link prefetch={false} href="/es/competiciones">Competiciones</Link>
+          <Link prefetch={false} href="/es/palmares">Palmarés</Link>
+          <Link prefetch={false} href="/es/calendario">Calendario</Link>
+          <Link prefetch={false} href="/es/tarjetas">Tarjetas de estadísticas</Link>
+          <Link prefetch={false} href="/es/grandes-partidos">Grandes partidos</Link>
+          <Link prefetch={false} href="/es/top-right-lamine">Lamine arriba a la derecha</Link>
+          <Link prefetch={false} href="/es/creacion-de-juego">Creación de juego</Link>
+          <Link prefetch={false} href="/es/pases">Pases</Link>
+          <Link prefetch={false} href="/es/defensa">Defensa</Link>
+          <Link prefetch={false} href="/es/regates">Regates</Link>
+          <Link prefetch={false} href="/es/cobertura">Cobertura de datos</Link>
+          <Link prefetch={false} href="/es/remates">Remates</Link>
+          <Link prefetch={false} href="/es/remates/xg-xa">xG y xA</Link>
+          <Link prefetch={false} href="/es/faltas-recibidas">Faltas recibidas</Link>
+          <Link prefetch={false} href="/es/yamal-vs-messi">Yamal vs. Messi</Link>
+          <Link prefetch={false} href="/es/yamal-vs-ronaldo">Yamal vs. Ronaldo</Link>
+          <Link prefetch={false} href="/es/yamal-vs-messi-vs-ronaldo">Yamal vs. Messi vs. Ronaldo</Link>
+        </HomeFeatures>
       </div>
     </main>
   );

@@ -7,6 +7,7 @@ const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 
 export const engagementSurfaces = [
   'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
   'yamal-vs-messi-vs-ronaldo', 'top-right-lamine', ...reports, 'support', 'other',
+  'chart-builder', 'young-stars', 'calendar', 'stat-cards', 'progression', 'club', 'international', 'home',
 ] as const;
 
 export function readEngagement(params: URLSearchParams) {
@@ -17,7 +18,7 @@ export function readEngagement(params: URLSearchParams) {
 
 export function engagementSurface(pathname: string) {
   const section = canonicalPath(pathname).split('/')[1];
-  if (section === 'calendar' || section === 'stat-cards') return 'matches';
+  if (!section) return 'home';
   return engagementSurfaces.find(name => name === section) ?? 'other';
 }
 

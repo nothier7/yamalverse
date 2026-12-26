@@ -1,0 +1,35 @@
+# Private engagement dashboard
+
+From the repository root, run `npm run report:engagement` with the same local
+`NEXT_PUBLIC_SUPABASE_URL` and **server-only** `SUPABASE_SERVICE_ROLE_KEY`
+used by `npm run report:donations`. Set them in the environment or the ignored
+root `.env`. Never put the service key in a public variable.
+
+Open `.superpowers/engagement/index.html` directly in a browser. Only generation
+requires access to Supabase. The HTML includes the counts, controls and Geist
+fonts; it needs no server, API route, credentials or network connection. Keep
+this ignored file private. Anyone with a copy can read **all 180 days**, even
+when the display is filtered. To refresh, rerun the command and reload the file.
+A failed refresh leaves the previous snapshot in place; check its UTC timestamp.
+
+## Reading the report
+
+- Choose 7, 28 (default) or 90 UTC dates, including the partial day of generation.
+  Gold bars show the selected period. Blue bars show the immediately preceding
+  period of the same length. Hover, tap or use the slider's arrow keys to inspect
+  a day and its counterpart. Change is relative to the earlier total, with no
+  percentage when that baseline is missing.
+- Feature and action filters narrow the trend and breakdown. Sort by feature,
+  action or either count using the column headers. Feature totals always show
+  **all actions** for the chosen feature and period. Prompt click-through rate
+  is total prompt clicks divided by total prompt views, or a dash without views.
+  Ordinary support clicks exclude prompts. Neither click confirms a donation.
+- The command reads only `day, surface, action, total` from `engagement_daily`.
+  Counts are best-effort events, not visits, unique people or returning users.
+  A link copy need not lead to a share. Tagged arrivals include reloads and
+  cannot be attributed to individual share events.
+- A zero means no event was recorded. Days without activity, collection gaps
+  and periods before tracking started are indistinguishable. New features only
+  get separate counts once the site and database support them. Older events
+  remain in their original groups, including **Other**. Treat comparisons across
+  changes in tracking or sparse periods cautiously.

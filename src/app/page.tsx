@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getMatchday } from './lib/queries/getMatchday';
 import HomeClient from './components/HomeClient';
 import { getLatestHomeInsight } from './lib/ai-insights/getLatestHomeInsight';
 import { getAllTimeTeamStats } from './lib/queries/getAllTimeTeamStats';
@@ -39,16 +40,18 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [matches, barcelona, spain, homeInsight] = await Promise.all([
+  const [matches, barcelona, spain, homeInsight, matchday] = await Promise.all([
     getMatchLog(),
     getAllTimeTeamStats({ label: 'Barcelona', type: 'Club' }),
     getAllTimeTeamStats({ label: 'Spain', type: 'International' }),
     getLatestHomeInsight(),
+    getMatchday(),
   ]);
 
   return (
     <HomeClient
-      recentMatches={matches?.slice(-5).reverse() ?? null}
+      matches={matches}
+      matchday={matchday}
       snapshots={matches && buildSnapshots(matches)}
       initialCareerStats={{ barcelona, spain }}
       initialHomeInsight={homeInsight}

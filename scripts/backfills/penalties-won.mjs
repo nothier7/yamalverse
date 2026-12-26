@@ -77,3 +77,44 @@ export const penaltyReports = penaltyLogs.flatMap(log => log.entries.flatMap(([i
     ],
   }];
 }));
+
+// Partial 2025/26 archive: only these dated player rows contain a reviewed cell.
+// The Rayo positive is a control, never a supplemental write.
+const reviewed = [
+  [255, 0], [256, 0], [257, 1], [260, 0], [261, 0], [262, 0], [263, 0],
+  [264, 0], [265, 0], [266, 0], [267, 0], [268, 0], [269, 0], [270, 0],
+  [271, 0], [273, 0], [274, 0], [275, 0], [277, 0], [278, 0],
+];
+
+for (const [id, count] of reviewed) {
+  const row = fixtures.find(r => r.id === id && r.team === 'Barcelona');
+  if (!row || row.date < '2025-08-16' || row.date > '2026-01-03' || !['La Liga', 'Champions Lg'].includes(row.competition)) {
+    throw new Error('Unexpected 2025/26 penalty fixture #' + id);
+  }
+  if (count !== 0) continue;
+  penaltyReports.push(datedZero(row, { name: 'FBref', url: row.url }));
+}
+
+// Only single, numeric SportFeeds rows with a second dated StatMuse answer.
+// Page numbers move; keep the SportFeeds fixture numbers for rechecks.
+for (const [id, date, opponent, competition, score, page] of [
+  [284, '2026-01-28', 'FC Copenhagen', 'Champions Lg', '4-1', 3], // 170209
+  [291, '2026-02-28', 'Villarreal', 'La Liga', '4-1', 2], // 38175
+  [303, '2026-04-08', 'Atletico Madrid', 'Champions Lg', '0-2', 2], // 170304
+  [305, '2026-04-14', 'Atletico Madrid', 'Champions Lg', '2-1', 2], // 170309
+]) {
+  const url = 'https://www.sportfeeds.live/en/players/lamine-yamal?page=' + page + '&tab=games';
+  penaltyReports.push(datedZero({ id, date, team: 'Barcelona', opponent, competition, score }, { name: 'SportFeeds', url }));
+}
+
+function datedZero({ id, date, team, opponent, competition, score }, source) {
+  const when = new Date(date).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }).replace(',', '');
+  const params = new URLSearchParams({
+    l: competition === 'La Liga' ? 'laliga' : 'ucl', q: 'Lamine Yamal penalties won on ' + when,
+  });
+  return {
+    id, date, team, opponent, competition, score,
+    stats: { penalties_won: 0 },
+    sources: [source, { name: 'StatMuse', url: 'https://www.statmuse.com/fc/ask?' + params }],
+  };
+}

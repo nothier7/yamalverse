@@ -40,7 +40,7 @@ test('all report links round trip across languages without leaking tracking para
       const query = queries.get(path) ?? (path === '/top-right-lamine' ? 'season=2025&chart=radar&pair=shots&league=La+Liga&minutes=450&group=attackers&mode=totals&pin=p_other'
         : path === '/big-games' ? 'team=club&top=15&view=ranked' : 'mode=games&team=club&stat=goals&at=100');
       assert.equal(siteLanguage(item.href), lang);
-      assert.equal(engagementSurface(item.href), ['/calendar', '/stat-cards'].includes(path) ? 'matches' : path.split('/')[1]);
+      assert.equal(engagementSurface(item.href), path.split('/')[1]);
       for (const language of siteLanguages) {
         const href = localizedPath(path, language);
         assert.ok(href);
