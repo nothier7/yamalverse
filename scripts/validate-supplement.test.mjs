@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateSupplement } from './validate-supplement.mjs';
 import { penaltyLogs, penaltyReports } from './backfills/penalties-won.mjs';
+import reviewed21 from './backfills/supplemental-021.json' with { type: 'json' };
 import reviewed20 from './backfills/supplemental-020.json' with { type: 'json' };
 import keyReports from './backfills/supplemental-016.json' with { type: 'json' };
 import nationsCrosses from './backfills/supplemental-018.json' with { type: 'json' };
@@ -85,25 +86,35 @@ test('explicit zeroes require the right player, season, tournament and second ma
 });
 
 test('only reviewed PKwon zeroes pass; the known positives stay out of the write plan', () => {
-  assert.equal(penaltyReports.length, 114);
+  assert.equal(penaltyReports.length, 150);
   assert.deepEqual(penaltyLogs.flatMap(log => log.entries.filter(([, n]) => n)).map(([id]) => id), [166, 180, 201, 213, 221]);
-  assert.equal(new Set(penaltyReports.map(r => r.id)).size, 114);
-  assert.ok(!penaltyReports.some(r => [257, 306, 282].includes(r.id)));
+  assert.equal(new Set(penaltyReports.map(r => r.id)).size, 150);
+  assert.ok(!penaltyReports.some(r => [257, 306, 323, 338, 322].includes(r.id)));
   assert.deepEqual(penaltyReports.filter(r => r.sources[0].name === 'SportFeeds').map(r => r.id), [284, 291, 303, 305]);
   assert.equal(penaltyReports.find(r => r.id === 261).sources[1].url,
     'https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+penalties+won+on+October+1+2025');
+  assert.deepEqual(penaltyReports.filter(r => r.team === 'Spain').map(r => r.id), [186, 187, 188, 189, 190, 191, 192]);
+  assert.deepEqual(penaltyReports.filter(r => r.sources.length === 3).map(r => r.id), [289, 294, 295, 297, 315, 324]);
   for (const row of penaltyReports) {
+    for (const source of row.sources) {
+      assert.throws(() => validateSupplement({ ...row, sources: row.sources.filter(s => s !== source) }));
+    }
     validateSupplement(row);
     for (const change of [
       { date: '2020-06-30' }, { score: '0-99' }, { opponent: 'Other' }, { id: 166 }, { competition: 'Friendly' },
-      { sources: row.sources.slice(1) }, { stats: { penalties_won: 1 } }, { stats: { penalties_won: 0, assists: 1 } },
-      { sources: row.sources.map(s => ({ ...s, url: s.url.replace(/fbref\.com|sportfeeds\.live/, 'example.com') })) },
+      { stats: { penalties_won: 1 } }, { stats: { penalties_won: 0, assists: 1 } },
+      { sources: row.sources.map(s => ({ ...s, url: s.url + '?wrong' })) },
     ]) assert.throws(() => validateSupplement({ ...row, ...change }));
   }
 });
 
+test('reviewed league chances include misses and keep the existing assist counts', () => {
+  assert.deepEqual(reviewed21.map(r => [r.id, r.stats.big_chances_created, r.check.assists]),
+    [[181, 0, 0], [184, 0, 0], [196, 3, 2], [302, 1, 0]]);
+});
+
 test('new key passes, big chances and crossing pairs bind to exact reports and assist dependencies', () => {
-  for (const row of [...keyReports, ...reviewed20, ...spainCrosses, ...nationsCrosses]) {
+  for (const row of [...keyReports, ...reviewed20, ...reviewed21, ...spainCrosses, ...nationsCrosses]) {
     validateSupplement(row);
     for (const source of row.sources) {
       assert.throws(() => validateSupplement({ ...row, sources: row.sources.filter(s => s !== source) }));

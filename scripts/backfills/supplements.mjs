@@ -19,6 +19,7 @@ import batch17 from './supplemental-017.json' with { type: 'json' };
 import batch18 from './supplemental-018.json' with { type: 'json' };
 import batch19 from './supplemental-019.json' with { type: 'json' };
 import batch20 from './supplemental-020.json' with { type: 'json' };
+import batch21 from './supplemental-021.json' with { type: 'json' };
 
 // Use the same reviewed evidence for writes, the public audit and match pages.
-export const supplementalReports = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12, batch13, batch14, batch15, batch16, batch17, batch18, batch19, batch20, penaltyReports].flat();
+export const supplementalReports = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12, batch13, batch14, batch15, batch16, batch17, batch18, batch19, batch20, batch21, penaltyReports].flat();

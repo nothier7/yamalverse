@@ -1,0 +1,130 @@
+[
+  {
+    "id": 181,
+    "date": "2024-05-13",
+    "team": "Barcelona",
+    "opponent": "Real Sociedad",
+    "competition": "La Liga",
+    "score": "2-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4205685?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/laliga-23-24"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+BCC+vs+Real+Sociedad+on+May+13+2024"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-fc-barcelona-real-sociedad-35"
+      }
+    ]
+  },
+  {
+    "id": 184,
+    "date": "2024-05-26",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4205720?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/laliga-23-24"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+BCC+vs+Sevilla+on+May+26+2024"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/partido/temporada-2023-2024-laliga-easports-sevilla-fc-fc-barcelona-38"
+      }
+    ]
+  },
+  {
+    "id": 196,
+    "date": "2024-08-31",
+    "team": "Barcelona",
+    "opponent": "Valladolid",
+    "competition": "La Liga",
+    "score": "7-0",
+    "stats": {
+      "big_chances_created": 3
+    },
+    "check": {
+      "assists": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4506777?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/3316397673370682696-barcelona-vs-real-valladolid"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-ES/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-real-valladolid-cf-4"
+      },
+      {
+        "name": "Europa Press",
+        "url": "https://www.europapress.es/deportes/futbol-00162/noticia-barca-brilla-olmo-titular-hat-trick-raphinha-20240831190000.html"
+      }
+    ]
+  },
+  {
+    "id": 302,
+    "date": "2026-04-04",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "La Liga",
+    "score": "2-1",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "check": {
+      "assists": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4837401?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/laliga-25-26"
+      },
+      {
+        "name": "Footholics",
+        "url": "https://footholics.com/jugador.php?eq=83&j=Lamine+Yamal&t=2025%2F2026&v=partidos"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-ES/match/temporada-2025-2026-laliga-ea-sports-atletico-de-madrid-fc-barcelona-30"
+      }
+    ]
+  }
+]
