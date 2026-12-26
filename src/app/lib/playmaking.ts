@@ -2,7 +2,7 @@ import { RANK_THRESHOLDS, rankForMatch, type RankThreshold, type RankingSnapshot
 import { matchScope, type MatchScope } from './matchArchive.ts';
 import { getOpponentPeriods } from './opponents.ts';
 import type { PerformanceRow } from './queries/getMatchLog';
-import type { Locale } from './locale';
+import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export const metrics = ['key-passes', 'big-chances', 'crosses', 'assists'] as const;
 export type Metric = (typeof metrics)[number];
@@ -48,16 +48,16 @@ export function playParams({ scope, stat, mode, period, top }: PlayFilters) {
   return params;
 }
 
-export function playPath(locale: Locale) {
-  return locale === 'es' ? '/es/creacion-de-juego' : '/playmaking';
+export function playPath(locale: SiteLanguage) {
+  return localizedPath('/playmaking', locale) ?? '/playmaking';
 }
 
-export function playHref(locale: Locale, filters: PlayFilters) {
+export function playHref(locale: SiteLanguage, filters: PlayFilters) {
   const params = playParams(filters);
   return playPath(locale) + (params.size ? '?' + params : '');
 }
 
-export function chartHref(locale: Locale, filters: PlayFilters) {
+export function chartHref(locale: SiteLanguage, filters: PlayFilters) {
   const params = new URLSearchParams({ locale });
   playParams(filters).forEach((value, key) => params.set(key, value));
   return '/playmaking/chart?' + params;

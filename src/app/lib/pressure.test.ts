@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { chartSummary } from '../fouls-drawn/labels.ts';
 import type { PerformanceRow } from './queries/getMatchLog';
 import { pressureChart, pressureHref, pressureParams, pressureReport, pressureStats } from './pressure.ts';
 import { plotLabels, pressurePlot } from './pressurePlot.ts';
@@ -86,4 +87,20 @@ test('scatter coordinates stay finite with zeroes, empty sets and coincident poi
   assert.deepEqual(plot.dots.map(p => [p.left, p.top]), [[0, 1], [0, 1]]);
   const labels = plotLabels(plot, 'betis', 410, 240, 12, 5);
   assert.ok(labels.length <= 1);
+});
+
+test('localized fouls reports expose translated opponents but keep stable page and preview filters', () => {
+  const query = 'team=international&period=year%3A2024&competition=UEFA+Euro&min=90&opponent=england';
+  const sample = report(query);
+  for (const [locale, path, opponent, fouls] of [
+    ['fr', '/fr/fautes-subies', 'Angleterre', 'Fautes subies'],
+    ['pt', '/pt/faltas-sofridas', 'Inglaterra', 'Faltas sofridas'],
+    ['ca', '/ca/faltes-rebudes', 'Anglaterra', 'Faltes rebudes'],
+  ] as const) {
+    assert.equal(pressureHref(locale, sample.filters), path + '?' + query);
+    assert.equal(pressureChart(locale, sample.filters), '/fouls-drawn/chart?locale=' + locale + '&' + query);
+    const summary = chartSummary(sample, locale);
+    assert.ok(summary.includes(opponent));
+    assert.ok(summary.includes(fouls + ' / 90: 2,00'));
+  }
 });

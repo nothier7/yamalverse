@@ -28,19 +28,19 @@ export function SkipToContent() {
 
 const englishLinks = [
   ['/dribbles', 'Dribbles'], ['/motm', 'Man of the match'], ['/faqs', 'FAQs'],
-  ['/methodology', 'Sources & coverage'], ['/feedback', 'Feedback'], ['/support', 'Support the site'],
+  ['/coverage', 'Data coverage'], ['/methodology', 'Methodology'], ['/feedback', 'Feedback'], ['/support', 'Support the site'],
 ];
 const spanishLinks = [
   ['/es/partidos', 'Partidos'], ['/es/temporadas', 'Temporadas'], ['/es/rivales', 'Rivales'],
   ['/es/competiciones', 'Competiciones'],
-  ['/es/palmares', 'Palmarés'], ['/es/metodologia', 'Fuentes y cobertura'], ['/support', 'Apoya el proyecto (EN)'],
+  ['/es/palmares', 'Palmarés'], ['/es/cobertura', 'Cobertura de datos'], ['/es/metodologia', 'Metodología'], ['/support', 'Apoya el proyecto (EN)'],
 ];
 
 const links = {
   en: englishLinks, es: spanishLinks,
-  fr: [['/fr/matchs', 'Matchs'], ['/fr/defense', 'Défense'], ['/support', 'Soutenir le site (EN)']],
-  pt: [['/pt/jogos', 'Jogos'], ['/pt/defesa', 'Defesa'], ['/support', 'Apoie o site (EN)']],
-  ca: [['/ca/partits', 'Partits'], ['/ca/defensa', 'Defensa'], ['/support', 'Dona suport al web (EN)']],
+  fr: [['/fr/matchs', 'Matchs'], ['/fr/couverture', 'Couverture des données'], ['/fr/defense', 'Défense'], ['/support', 'Soutenir le site (EN)']],
+  pt: [['/pt/jogos', 'Jogos'], ['/pt/cobertura', 'Cobertura dos dados'], ['/pt/defesa', 'Defesa'], ['/support', 'Apoie o site (EN)']],
+  ca: [['/ca/partits', 'Partits'], ['/ca/cobertura', 'Cobertura de dades'], ['/ca/defensa', 'Defensa'], ['/support', 'Dona suport al web (EN)']],
 };
 
 export function Footer() {

@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { engagementSurface, engagementSurfaces, isReportFilter, readEngagement, shareUrl } from './engagement.ts';
+import { actions, engagementSurface, engagementSurfaces, isReportFilter, readEngagement, shareUrl } from './engagement.ts';
 
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
-  const sql = readFileSync(new URL('../../../supabase/migrations/202612260002_defense.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../../../supabase/migrations/202612260003_expected_and_prompts.sql', import.meta.url), 'utf8');
   const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
+  const allowedActions = sql.match(/check \(action in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  assert.deepEqual([...allowedActions.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...actions].sort());
+  for (const action of ['prompt_view', 'prompt_click', 'prompt_dismiss']) {
+    assert.deepEqual(readEngagement(new URLSearchParams({ surface: 'dribbles', action })), { surface: 'dribbles', action });
+    assert.equal(readEngagement(new URLSearchParams({ surface: 'dribbles', action, user: 'x' })), null);
+  }
   for (const [name, es] of [
     ['playmaking', 'creacion-de-juego'], ['shooting', 'remates'], ['passing', 'pases'], ['defense', 'defensa'], ['fouls-drawn', 'faltas-recibidas'],
     ['yamal-vs-ronaldo', 'yamal-vs-ronaldo'], ['yamal-vs-messi-vs-ronaldo', 'yamal-vs-messi-vs-ronaldo'],

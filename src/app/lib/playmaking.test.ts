@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { chartAlt, definitions } from '../playmaking/labels.ts';
 import type { PerformanceRow } from './queries/getMatchLog';
 import type { RankingSnapshot } from './bigGames';
 import { chartHref, metricLine, playHref, playmakingReport, playParams } from './playmaking.ts';
@@ -75,4 +76,20 @@ test('canonical filtered images and shared views preserve valid selections witho
   const malformed = report('team=international&period=season:2024/25&mode=bad&top=4&stat=arbitrary');
   assert.equal(playHref('en', malformed.filters), '/playmaking?team=international');
   assert.equal(playHref('en', report('period=season:2029/30').filters), '/playmaking');
+});
+
+test('localized playmaking links and previews preserve the selection and describe the same metric', () => {
+  const query = 'team=international&period=year%3A2024&stat=assists&top=20';
+  const r = report(query);
+  for (const [lang, path, team, metric] of [
+    ['fr', '/fr/creation', 'Espagne', 'Passes décisives'],
+    ['pt', '/pt/criacao', 'Espanha', 'Assistências'],
+    ['ca', '/ca/creacio', 'Espanya', 'Assistències'],
+  ] as const) {
+    assert.equal(playHref(lang, r.filters), path + '?' + query);
+    assert.equal(chartHref(lang, r.filters), '/playmaking/chart?locale=' + lang + '&' + query);
+    assert.ok(chartAlt(r, lang).includes(team + ' · 2024 · ' + metric));
+    assert.ok(chartAlt(r, lang).includes('Top 20: 1,50'));
+    assert.notEqual(definitions[lang].assists, definitions.en.assists);
+  }
 });

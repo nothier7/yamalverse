@@ -1,4 +1,6 @@
 import MatchDataNotes from '../components/MatchDataNotes';
+import ExpectedStats from '../components/ExpectedStats';
+import { fotmobExpected } from '../lib/expectedStats';
 import type { ExtraLanguage } from '../lib/extraRoutes';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../lib/matchAdvancedStats';
 import { presentBlocks, presentMatchStats } from '../lib/matchConfidence';
@@ -30,16 +32,17 @@ export default function Stats({ match, lang }: { match: MatchDetail; lang: Extra
   const t = statLabels[lang];
   const decimal = new Intl.NumberFormat(languageTag[lang], { maximumFractionDigits: 2 });
   const stats = presentMatchStats(match);
+  const fotmob = fotmobExpected(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
   const groups: [string, Stat[]][] = [
     [t.shooting, [
-      [t.shots, match.shots_total], [t.target, match.shots_on_target], [t.xg, stats.xg], [t.npxg, stats.npxg],
+      [t.shots, match.shots_total], [t.target, match.shots_on_target],
       [t.scored, match.penalty_goals], [t.attempts, match.penalty_attempts],
     ]],
     [t.possession, [
       [t.touches, stats.touches], [t.passes, completed(match.passes_completed, match.passes_attempted)],
       [t.accuracy, match.pass_completion_pct === null ? null : decimal.format(match.pass_completion_pct) + ' %'],
-      [t.xa, stats.xa], [t.dribbles, completed(match.take_ons_successful, match.take_ons_attempted)],
+      [t.dribbles, completed(match.take_ons_successful, match.take_ons_attempted)],
       ...matchProgression(match, lang).map(({ label, value }): Stat => [label, value]),
     ]],
     [t.defense, [
@@ -50,6 +53,7 @@ export default function Stats({ match, lang }: { match: MatchDetail; lang: Extra
   if (advanced.kind === 'recorded') groups.unshift([t.advanced, advancedRows(advanced.stats, lang)]);
   return (
     <>
+      <ExpectedStats archive={stats} fotmob={fotmob} locale={lang} />
       <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
         {groups.map(([title, rows]) => (
           <section key={title} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
@@ -68,7 +72,7 @@ export default function Stats({ match, lang }: { match: MatchDetail; lang: Extra
           </section>
         ))}
       </div>
-      <MatchDataNotes match={match} stats={stats} advanced={advanced} locale={lang} />
+      <MatchDataNotes match={match} stats={stats} fotmob={fotmob} advanced={advanced} locale={lang} />
     </>
   );
 }

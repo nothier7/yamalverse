@@ -26,7 +26,7 @@ export default function AnalyticsWrapper() {
       if (!link?.href) return;
       if (link.closest('main') && isReportFilter(new URL(window.location.href), new URL(link.href))) track('filter');
       if (link.origin === window.location.origin && /^\/matches\/\d+$/.test(canonicalPath(link.pathname))) track('match_open');
-      if (link.href === 'https://buymeacoffee.com/yamalverse') track('support_click');
+      if (link.href === 'https://buymeacoffee.com/yamalverse' && !link.hasAttribute('data-donation-prompt')) track('support_click');
     }
     document.addEventListener('click', follow, true);
     return () => document.removeEventListener('click', follow, true);

@@ -1,5 +1,4 @@
-import type { Locale } from './locale';
-import type { SiteLanguage } from './siteLanguages';
+import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import { archivePasses } from './matchConfidence.ts';
 import type { PassingRow } from './queries/getMatchLog';
 import { reportParams, reportScope, type ReportFilters } from './reportScope.ts';
@@ -14,13 +13,13 @@ export function passingParams({ source, ...filters }: Filters) {
   return query;
 }
 
-export function passingHref(locale: Locale, filters: Filters) {
-  const path = locale === 'es' ? '/es/pases' : '/passing';
+export function passingHref(locale: SiteLanguage, filters: Filters) {
+  const path = localizedPath('/passing', locale) ?? '/passing';
   const params = passingParams(filters);
   return params.size ? path + '?' + params : path;
 }
 
-export function passingImage(locale: Locale, filters: Filters) {
+export function passingImage(locale: SiteLanguage, filters: Filters) {
   const params = new URLSearchParams({ locale });
   passingParams(filters).forEach((value, key) => params.set(key, value));
   return '/passing/chart?' + params;

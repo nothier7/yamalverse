@@ -3,9 +3,11 @@ import corrections from '../../../scripts/backfills/reviewed-corrections-001.jso
 import recovered from '../../../scripts/backfills/reviewed-corrections-002.json';
 import touches from '../../../scripts/backfills/reviewed-corrections-003.json';
 import progression from '../../../scripts/backfills/reviewed-corrections-004.json';
+import shots from '../../../scripts/backfills/reviewed-corrections-006.json';
 import defense from '../../../scripts/backfills/reviewed-corrections-005.json';
 import { advancedEvidence, supplementalEvidence } from '../lib/advancedEvidence';
-import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
+import type { fotmobExpected } from '../lib/expectedStats';
+import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import { sources } from '../localizedGames/sourceLabels';
 import type { readMatchAdvancedStats } from '../lib/matchAdvancedStats';
 import type { presentMatchStats } from '../lib/matchConfidence';
@@ -16,11 +18,12 @@ type Props = {
   locale: SiteLanguage;
   match: MatchDetail;
   stats: ReturnType<typeof presentMatchStats>;
+  fotmob: ReturnType<typeof fotmobExpected>;
   advanced: ReturnType<typeof readMatchAdvancedStats>;
 };
 
 const link = 'rounded-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2';
-const reviewed = [...corrections, ...recovered, ...touches, ...progression, ...defense];
+const reviewed = [...corrections, ...recovered, ...touches, ...progression, ...defense, ...shots];
 
 function Sources({ label, items }: { label: string; items: { name: string; url: string }[] }) {
   return (
@@ -36,7 +39,7 @@ function Sources({ label, items }: { label: string; items: { name: string; url: 
   );
 }
 
-export default function MatchDataNotes({ locale, match, stats, advanced }: Props) {
+export default function MatchDataNotes({ locale, match, stats, fotmob, advanced }: Props) {
   const es = locale === 'es';
   const t = sources[locale];
   const language = languageTag[locale];
@@ -55,10 +58,15 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
     row.team === match.team && row.opponent === match.opponent && row.competition === match.competition &&
     row.score === match.result_score?.replace('–', '-')).flatMap(row => row.sources));
   if (recovery) reviewedSources.delete(recovery[0]);
+  if (fotmob) reviewedSources.delete(fotmob.url);
   const fields = [
     ['touches', t.touches], ['xg', 'xG'], ['npxg', t.npxg], ['xa', 'xA'],
   ] as const;
-  const pending = fields.filter(([key]) => match[key] === 0 && stats[key] === null).map(([, name]) => name);
+  const pending = fields.filter(([key]) => match[key] != null && stats[key] === null).map(([, name]) => name);
+  const expected = fotmob ? [
+    fotmob.xg !== null && 'xG', fotmob.npxg !== null && 'npxG', fotmob.xa !== null && 'xA',
+    recovery && recovery[0] === fotmob.url && t.recoveries,
+  ].filter(Boolean).join(' · ') : '';
   const measures = ['key_passes', 'big_chances_created', 'duels_won', 'fouls_drawn', 'penalties_won', 'crosses_completed'] as const;
   const count = advanced.kind === 'recorded' ? measures.filter(key => advanced.stats[key] !== null).length : 0;
   const coverage = new Intl.NumberFormat(language, { style: 'percent' }).format(count / measures.length);
@@ -74,14 +82,15 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
       <p>
         {t.dash}
         {pending.length > 0 && <span className="text-slate-100">
-          {' '}{t.pending}: {new Intl.ListFormat(language).format(pending)}.
+          {' '}{t.pending} ({t.archive}): {new Intl.ListFormat(language).format(pending)}.
         </span>}
       </p>
       {match.pitchapi_match_id && <p>
         <a href="https://pitchapi.dev/docs/metrics" className={link}>PitchAPI ↗</a>
         {' '}{t.different}
       </p>}
-      {recovery && <Sources label={t.recoveries} items={[
+      {fotmob && <Sources label={expected} items={[{ name: 'FotMob', url: fotmob.url }]} />}
+      {recovery && recovery[0] !== fotmob?.url && <Sources label={t.recoveries} items={[
         { name: recovery[1] === 'fotmob.com' ? 'FotMob' : 'FBref', url: recovery[0] },
       ]} />}
       {rating && <Sources label={t.rating} items={[
@@ -101,14 +110,15 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
       {report && pairingOnly && <Sources label={t.h2h}
         items={[{ name: 'Sofascore', url: report.source }]} />}
       {reviewedSources.size > 0 && <Sources label={t.review} items={[...reviewedSources].map(url => ({
-        name: url.includes('/fbref.com/') ? 'FBref' : new URL(url).hostname.replace(/^www\./, '') + (url.includes('/news/') ? ` (${t.report})` : ''), url,
+        name: url.startsWith('https://footydatalab.com/') ? 'FootyDataLab' : url.startsWith('https://www.statmuse.com/') ? 'StatMuse' :
+          url.includes('/fbref.com/') ? 'FBref' : new URL(url).hostname.replace(/^www\./, '') + (url.includes('/news/') ? ` (${t.report})` : ''), url,
       }))} />}
       <p>{t.assists}</p>
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <Link className={link} href={es ? '/es/pases' : '/passing'} hrefLang={es ? 'es' : 'en'}>
+        <Link className={link} href={localizedPath('/passing', locale) ?? '/passing'}>
           {t.passing} →
         </Link>
-        <Link className={`py-2 ${link}`} href={es ? '/es/metodologia#coverage' : '/methodology#coverage'} hrefLang={es ? 'es' : 'en'}>
+        <Link className={`py-2 ${link}`} href={localizedPath('/coverage', locale) ?? '/coverage'}>
           {t.coverage} →
         </Link>
         <Link className={`py-2 ${link}`} href={`/feedback?type=correction&match=${match.id}`} hrefLang="en">

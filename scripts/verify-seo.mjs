@@ -45,11 +45,15 @@ const localized = new Map([
   ['/opponents', '/es/rivales'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/methodology', '/es/metodologia'],
-  ['/playmaking', '/es/creacion-de-juego'],
-  ['/passing', '/es/pases'],
-  ['/shooting', '/es/remates'],
-  ['/fouls-drawn', '/es/faltas-recibidas'],
 ]);
+const reports = [
+  { en: '/passing', es: '/es/pases', fr: '/fr/passes', 'pt-BR': '/pt/passes', ca: '/ca/passades' },
+  { en: '/playmaking', es: '/es/creacion-de-juego', fr: '/fr/creation', 'pt-BR': '/pt/criacao', ca: '/ca/creacio' },
+  { en: '/shooting', es: '/es/remates', fr: '/fr/tirs', 'pt-BR': '/pt/finalizacoes', ca: '/ca/xuts' },
+  { en: '/fouls-drawn', es: '/es/faltas-recibidas', fr: '/fr/fautes-subies', 'pt-BR': '/pt/faltas-sofridas', ca: '/ca/faltes-rebudes' },
+  { en: '/dribbles', es: '/es/regates', fr: '/fr/dribbles', 'pt-BR': '/pt/dribles', ca: '/ca/regats' },
+  { en: '/coverage', es: '/es/cobertura', fr: '/fr/couverture', 'pt-BR': '/pt/cobertura', ca: '/ca/cobertura' },
+];
 
 async function get(path, expectedStatus = 200) {
   const response = await fetch(new URL(path, base), {
@@ -175,7 +179,7 @@ function register(translations) {
   }
 }
 for (const [en, es] of localized) register({ en, es });
-for (const translations of [homes, archives, defense, bigGames]) register(translations);
+for (const translations of [homes, archives, defense, bigGames, ...reports]) register(translations);
 for (const report of homeReports) {
   register(Object.fromEntries(Object.entries(homes).map(([lang, home]) => [lang, (home === '/' ? '' : home) + report])));
 }
@@ -188,6 +192,18 @@ const samples = new Set([details[0], details.at(-1), details[Math.floor(details.
 const archiveRows = [];
 const summaries = new Map();
 const coverage = new Map();
+const dashboard = new Map();
+function checkCoverage(body, path) {
+  const total = Number(body.match(/data-fixtures="(\d+)"/)?.[1]);
+  const counts = attributes(body, 'details').filter(el => el['data-coverage'])
+    .map(el => [el['data-coverage'], Number(el['data-count'])]);
+  assert.ok(total > 0 && counts.every(([, n]) => n >= 0 && n <= total), path);
+  assert.equal(new Set(counts.map(([key]) => key)).size, 26, path);
+  const query = path.split('?')[1] || '';
+  if (!query) assert.equal(total, details.length);
+  if (!dashboard.has(query)) dashboard.set(query, { total, counts });
+  assert.deepEqual({ total, counts }, dashboard.get(query), path + ' dashboard parity');
+}
 function recordSnapshot(path, body) {
   const es = path.startsWith('/es/');
   const section = body.match(/<section\b[^>]*aria-label="(?:Rendimiento total|Performance totals)"[^>]*>([\s\S]*?)<\/section>/i)?.[1];
@@ -206,12 +222,23 @@ function recordSnapshot(path, body) {
   assert.match(body, /aria-haspopup="dialog"/, path + ' share');
   return { totals, ids };
 }
-for (const path of paths) {
+async function* pagesToCheck() {
+  const todo = paths.filter(path => {
+    const en = pages.get(path)?.translations.en;
+    return !en?.startsWith('/matches/') || samples.has(en) || process.argv.includes('--all-matches');
+  });
+  // Fetch local batches in parallel but preserve sitemap order for comparisons.
+  const limit = ['127.0.0.1', 'localhost'].includes(base.hostname) ? 5 : 1;
+  for (let i = 0; i < todo.length; i += limit) {
+    const batch = todo.slice(i, i + limit);
+    const html = await Promise.all(batch.map(path => get(path)));
+    for (const [j, path] of batch.entries()) yield [path, html[j]];
+  }
+}
+for await (const [path, html] of pagesToCheck()) {
   const { lang, translations } = pages.get(path) ?? {};
   if (/^\/(es|fr|pt|ca)(\/|$)/.test(path)) assert.ok(translations, 'unexpected translation: ' + path);
   const isDetail = translations?.en.startsWith('/matches/');
-  if (isDetail && !samples.has(translations.en) && !process.argv.includes('--all-matches')) continue;
-  const html = await get(path);
   titles.push(checkPage(path, html));
   const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   if (path === '/es/competiciones' || path === '/es/rivales') {
@@ -268,6 +295,7 @@ for (const path of paths) {
     assert.equal(counts.length, 18);
     coverage.set(path, counts);
   }
+  if (translations?.en === '/coverage') checkCoverage(body, path);
   if (path === '/honours') {
     assert.match(titles.at(-1), /Trophies: \d+ Titles/);
     assert.match(body, /has won \d+ team trophies/);
@@ -354,7 +382,7 @@ for (const path of paths) {
   }
   if (translations?.en === '/') {
     const links = attributes(body, 'a').map(link => link.href);
-    for (const target of [...homeReports, '/big-games']) {
+    for (const target of [...homeReports, '/big-games', ...reports.map(item => item.en)]) {
       const expected = pages.get(target).translations[lang];
       assert.ok(links.includes(expected), path + ' homepage link ' + expected);
     }
@@ -433,6 +461,37 @@ for (const [path, filters] of [
   const preview = attributes(body, 'meta').find(tag => tag.property === 'og:image');
   const image = new URL(preview.content.replaceAll('&amp;', '&'));
   await checkPreview(image.pathname + image.search);
+}
+
+for (const [path, query] of [
+  ['/coverage', 'team=international&period=year%3A2025'],
+  ['/coverage', 'team=club&competition=La+Liga'],
+  ['/dribbles', 'team=club&season=2025%2F26'],
+  ['/passing', 'team=club&source=pitchapi'],
+  ['/fouls-drawn', 'min=90&opponent=real-madrid'],
+  ['/shooting', 'team=club&stat=accuracy'],
+  ['/playmaking', 'team=international&stat=crosses'],
+]) {
+  for (const [lang, target] of Object.entries(pages.get(path).translations)) {
+    const url = target + '?' + query;
+    const body = await filteredPage(url);
+    const links = attributes(body, 'a').map(a => a.href);
+    if (path === '/fouls-drawn') {
+      const target = links.find(href => href?.startsWith(archives[lang] + '?'));
+      assert.ok(target, url + ' localized archive');
+      const query = new URL(target.replaceAll('&amp;', '&'), base).searchParams;
+      assert.equal(query.get('q'), 'Real Madrid', url + ' selected opponent');
+      assert.equal(query.get('competition'), 'La Liga', url + ' competition');
+    } else {
+      assert.ok(links.some(href => href?.startsWith(archives[lang] + '/')), url + ' localized matches');
+    }
+    if (path === '/coverage') checkCoverage(body, url);
+    if (chartRoutes.has(path)) {
+      const og = attributes(body, 'meta').find(m => m.property === 'og:image');
+      const image = new URL(og.content.replaceAll('&amp;', '&'));
+      await checkPreview(image.pathname + image.search);
+    }
+  }
 }
 
 const countries = { en: 'England', es: 'Inglaterra', fr: 'Angleterre', 'pt-BR': 'Inglaterra', ca: 'Anglaterra' };

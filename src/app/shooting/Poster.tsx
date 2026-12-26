@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
-import { dateEs, type Locale } from '../lib/locale';
-import { formatMatchDate } from '../lib/matchSummary';
+import type { SiteLanguage } from '../lib/siteLanguages';
+import { gameDate } from '../localizedGames/matchText';
+import { copy } from './copy';
 import { linePath, plot, type ShootingReport } from '../lib/shooting';
 import { context, decimal, labels, percent } from './labels';
 
@@ -10,15 +11,15 @@ const emphasis: CSSProperties = { display: 'flex', fontWeight: 800, letterSpacin
 const muted = '#becde7';
 const rule = '1px solid #344568';
 
-export function shootingPoster(report: ShootingReport, locale: Locale) {
+export function shootingPoster(report: ShootingReport, locale: SiteLanguage) {
   const { summary, trend, filters: { stat } } = report;
   const names = labels[locale];
   const line = summary[stat];
-  const es = locale === 'es';
+  const t = copy[locale];
   const color = stat === 'conversion' ? '#5eead4' : '#a5b4fc';
   const { expected } = summary;
   const chart = plot(trend);
-  const date = (iso: string) => es ? dateEs(iso, 'full') : formatMatchDate(iso, 'full');
+  const date = (iso: string) => gameDate(iso, locale, true);
   const totals = [
     [stat === 'conversion' ? names.goals : names.target, line.games ? line.made : '–'],
     [names.shots, line.games ? line.shots : '–'],
@@ -29,7 +30,7 @@ export function shootingPoster(report: ShootingReport, locale: Locale) {
       color: 'white', fontFamily: 'Geist', fontWeight: 500, justifyContent: 'space-between' }}>
       <div style={{ ...row, alignItems: 'flex-start' }}>
         <div style={column}>
-          <div style={{ ...emphasis, fontSize: 49 }}>{'Lamine Yamal · ' + names[stat]}</div>
+          <div style={{ ...emphasis, fontSize: names[stat].length > 14 ? 44 : 49 }}>{'Lamine Yamal · ' + names[stat]}</div>
           <div style={{ display: 'flex', color: muted, fontSize: 26, marginTop: 14 }}>{context(report, locale)}</div>
         </div>
         <div style={{ ...emphasis, fontSize: 27, marginTop: 9 }}>yamalverse.com</div>
@@ -50,7 +51,7 @@ export function shootingPoster(report: ShootingReport, locale: Locale) {
             <div style={column}>
               <div style={{ ...row, marginBottom: 33, fontSize: 24 }}>
                 <span style={{ fontWeight: 800 }}>{names.trend}</span>
-                <span style={{ color }}>{(es ? 'Último: ' : 'Latest: ') + percent(trend[trend.length - 1].rate, locale)}</span>
+                <span style={{ color }}>{t.latest + ' ' + percent(trend[trend.length - 1].rate, locale)}</span>
               </div>
               <div style={row}>
                 <div style={{ ...column, justifyContent: 'space-between', height: 242, color: muted, fontSize: 20 }}>
@@ -86,9 +87,9 @@ export function shootingPoster(report: ShootingReport, locale: Locale) {
         </div>
       </div>
       <div style={{ ...row, color: muted, fontSize: 23, borderTop: rule, paddingTop: 18 }}>
-        <span>{expected ? names.goals + ': ' + expected.goals + '   ·   xG: ' + decimal(expected.xg, locale)
-          : es ? 'xG no disponibles' : 'xG unavailable'}</span>
-        <span>{(es ? 'Partidos con xG: ' : 'Games with xG: ') + (expected?.games ?? 0) + '/' + summary.games}</span>
+        <span>{expected ? names.goals + ': ' + expected.goals + '   ·   xG (FotMob): ' + decimal(expected.xg, locale)
+          : t.noXg + ' (FotMob)'}</span>
+        <span>{t.withXg + ' ' + (expected?.games ?? 0) + '/' + summary.games}</span>
       </div>
     </div>
   );

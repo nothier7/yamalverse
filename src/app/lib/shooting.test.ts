@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { caption } from '../shooting/labels.ts';
 import type { ShootingRow } from './queries/getMatchLog';
 import { shootingReport, shootingSummary, shootingHref, shootingParams, chartHref, linePath, plot } from './shooting.ts';
 
@@ -40,10 +41,18 @@ test('no shots, zero conversion, unavailable and inconsistent observations remai
   assert.equal(shootingSummary([fixture(4, { shots_on_target: 3 })]).accuracy.games, 0);
 });
 
-test('matches goals to trusted xG only and accepts later corrections to reviewed zeroes', () => {
-  const line = shootingSummary([fixture(133, { xg: 0 }), fixture(134, { xg: 0.25 }),
-    fixture(1, { xg: 0, goals: 0 }), fixture(2, { xg: 4, goals: null })]);
+test('matches goals only to sourced FotMob xG, including zeroes, without using archive xG', () => {
+  const source = { expected_source_url: 'https://www.fotmob.com/match/1234?player=1467236' };
+  const line = shootingSummary([
+    fixture(133, { ...source, fotmob_xg: 0, goals: 0, xg: 5 }),
+    fixture(134, { ...source, fotmob_xg: 0.25, xg: null }),
+    fixture(1, { ...source, fotmob_xg: 4, goals: null }),
+    fixture(2, { ...source, fotmob_xa: 0.1, fotmob_xg: null }),
+    fixture(3, { fotmob_xg: 0.7 }),
+    fixture(4, { fotmob_xg: 0.5, expected_source_url: 'https://example.com/match/1234' }),
+  ]);
   assert.deepEqual(line.expected, { xg: 0.25, games: 2, goals: 1, difference: 0.75 });
+  assert.equal(shootingSummary([fixture(5, { xg: 1.5 })]).expected, null);
 });
 
 test('rolling windows count the last ten filtered appearances chronologically and break for missing data', () => {
@@ -75,4 +84,21 @@ test('clinical matches prefer conversion, then more goals, with no scoreless mat
   const game = report([fixture(3, { goals: 0 }), fixture(4, { goals: 2, shots_total: 4 }),
     fixture(5, { goals: 1, shots_total: 1 }), fixture(9), fixture(7, { goals: 2, shots_total: 2 })]);
   assert.deepEqual(game.best.map(x => x.row.id), [7, 5, 4, 9]);
+});
+
+test('localized shooting pages and previews keep the same filtered shots and translated caption', () => {
+  const query = 'team=club&period=season%3A2024%2F25&competition=Champions+Lg&stat=accuracy';
+  const sample = report([fixture(1, { competition: 'Champions Lg', shots_total: 3 })], query);
+  for (const [locale, path, competition, shots] of [
+    ['fr', '/fr/tirs', 'Ligue des champions', 'Tirs'],
+    ['pt', '/pt/finalizacoes', 'Liga dos Campeões', 'Finalizações'],
+    ['ca', '/ca/xuts', 'Lliga de Campions', 'Xuts'],
+  ] as const) {
+    assert.equal(shootingHref(locale, sample.filters), path + '?' + query);
+    assert.equal(chartHref(locale, sample.filters), '/shooting/chart?locale=' + locale + '&' + query);
+    const summary = caption(sample, locale);
+    assert.ok(summary.includes(competition));
+    assert.ok(summary.includes('33,3%'));
+    assert.ok(summary.endsWith(shots + ': 3'));
+  }
 });

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fotmobExpected } from '../src/app/lib/expectedStats.ts';
 import { integrityFields, leagueWeek, matchIntegrity } from '../src/app/lib/matchIntegrity.ts';
 import { recoveryFields } from './recovery-fields.mjs';
 import verified from './backfills/reviewed-corrections-001.json' with { type: 'json' };
@@ -78,6 +79,20 @@ function readOpponent(value) {
   return opponentAliases.get(name.toLowerCase()) ?? name;
 }
 
+function expectedFields(input) {
+  const { expected_source_url: url, fotmob_xg: xg, fotmob_npxg: npxg, fotmob_xa: xa } = input;
+  if (url == null && xg == null && npxg == null && xa == null) return {};
+  const report = typeof url === 'string' && fotmobExpected(input);
+  requireValue(report, 'Expected a FotMob match report for Lamine Yamal with valid fotmob_xg or fotmob_xa');
+  requireValue(input.ball_recoveries_source_url == null || input.ball_recoveries_source_url === url,
+    'FotMob expected stats and recoveries must use the same report');
+  // The display reader hides invalid metrics; reject them instead of silently dropping a supplied value.
+  requireValue(report.xg === (xg ?? null), 'Invalid fotmob_xg');
+  requireValue(report.npxg === (npxg ?? null), 'Invalid fotmob_npxg');
+  requireValue(report.xa === (xa ?? null), 'Invalid fotmob_xa');
+  return { expected_source_url: url, fotmob_xg: report.xg, fotmob_npxg: report.npxg, fotmob_xa: report.xa };
+}
+
 function parseMatch(input) {
   requireValue(input && typeof input === 'object' && input.finished === true, 'Expected a verified finished match');
   const { team, date, season, competition, location } = input;
@@ -121,6 +136,7 @@ function parseMatch(input) {
     ? {} : recoveryFields(input.ball_recoveries, input.ball_recoveries_source_url);
   const match = {
     ...recoveries,
+    ...expectedFields(input),
     date, season, year, team, competition, location,
     type: team === 'Barcelona' ? 'Club' : 'International',
     opponent: readOpponent(input.opponent),

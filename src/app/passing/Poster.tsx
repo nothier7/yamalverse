@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import type { Locale } from '../lib/locale';
+import { teamName } from '../lib/footballNames';
+import type { SiteLanguage } from '../lib/siteLanguages';
 import type { PassingReport } from '../lib/passing';
 import { context, percent } from '../shooting/labels';
 import { chart, labels, rate } from './labels';
@@ -11,11 +12,10 @@ const teal = '#5eead4';
 const indigo = '#a5b4fc';
 const rule = '1px solid #344568';
 
-export function passingPoster(report: PassingReport, locale: Locale) {
+export function passingPoster(report: PassingReport, locale: SiteLanguage) {
   const { completion, rates } = report;
   const { bars, title, scale, byMatch } = chart(report, locale);
   const t = labels[locale];
-  const es = locale === 'es';
   const fmt = (value: number) => byMatch ? value : rate(value, locale);
   const stats = [
     [t.completion, percent(completion.accuracy, locale), 'white'],
@@ -27,14 +27,14 @@ export function passingPoster(report: PassingReport, locale: Locale) {
     <div style={{ ...column, width: 1200, height: 630, padding: '36px 48px', backgroundColor: '#0e1431',
       color: 'white', fontFamily: 'Geist', fontWeight: 500, justifyContent: 'space-between' }}>
       <div style={{ ...row, fontWeight: 800, letterSpacing: '-0.04em' }}>
-        <span style={{ fontSize: 40 }}>{'Lamine Yamal · ' + (es ? 'Pases y progresión' : t.heading)}</span>
+        <span style={{ fontSize: 40 }}>{'Lamine Yamal · ' + t.heading}</span>
         <span style={{ fontSize: 25 }}>yamalverse.com</span>
       </div>
       <div style={{ display: 'flex', color: muted, fontSize: 24 }}>{context(report, locale)}</div>
       <div style={{ ...row, padding: '16px 0', borderTop: rule, borderBottom: rule }}>
         {stats.map(([label, value, color]) => (
           <div key={label} style={{ ...column, color }}>
-            <span style={{ fontSize: 20 }}>{label}</span>
+            <span style={{ fontSize: label.length > 25 ? 18 : 20 }}>{label}</span>
             <span style={{ fontSize: 44, fontWeight: 800 }}>{value}</span>
           </div>
         ))}
@@ -52,7 +52,7 @@ export function passingPoster(report: PassingReport, locale: Locale) {
               <div style={{ display: 'flex', width: passes / scale * 312, height: 15, backgroundColor: teal }} />
             </div>
             <div style={{ ...row, justifyContent: 'center', width: 336, fontSize: label.length > 16 ? 17 : 20 }}>
-              {game ? label + ' · ' + detail.split('-').reverse().join('/') : (period?.scope === 'Club' ? 'Barcelona' : es ? 'España' : 'Spain') + ' · ' + label}
+              {game ? label + ' · ' + detail.split('-').reverse().join('/') : teamName(period?.scope === 'Club' ? 'Barcelona' : 'Spain', locale) + ' · ' + label}
             </div>
             <div style={{ ...row, width: 312 }}>
               <div style={{ display: 'flex', width: carries / scale * 312, height: 15, backgroundColor: indigo }} />
@@ -61,12 +61,12 @@ export function passingPoster(report: PassingReport, locale: Locale) {
           </div>
         ))}
         {!bars.length && <span style={{ textAlign: 'center', fontSize: 26 }}>
-          {es ? 'No hay datos de progresión para esta selección.' : 'No progression data for this selection.'}
+          {t.noProgression}
         </span>}
       </div>
       <div style={{ ...row, color: muted, fontSize: 22, borderTop: rule, paddingTop: 14 }}>
-        <span>{t[report.source] + ' · ' + report.covered + '/' + report.games + ' ' + t.games + ' · ' + report.total.minutes + ' min'}</span>
-        <span>{(es ? 'Pases completados: ' : 'Completed passes: ') + completion.completed + '/' + completion.attempted}</span>
+        <span>{t[report.source] + ' · ' + report.covered + '/' + report.games + ' ' + (report.games === 1 ? t.game : t.games) + ' · ' + report.total.minutes + ' min'}</span>
+        <span>{t.completed + ': ' + completion.completed + '/' + completion.attempted}</span>
       </div>
     </div>
   );

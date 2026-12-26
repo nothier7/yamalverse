@@ -1,6 +1,6 @@
 import { matchScope } from './matchArchive.ts';
 import { buildOpponentRecords, getOpponentPeriods, normalizeOpponentName } from './opponents.ts';
-import type { Locale } from './locale';
+import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import type { PerformanceRow } from './queries/getMatchLog';
 
 export const minuteOptions = [1, 90, 180, 270, 450] as const;
@@ -14,7 +14,7 @@ export type PressureFilters = {
   opponent: string | null;
 };
 
-export const pressurePath = (locale: Locale) => locale === 'es' ? '/es/faltas-recibidas' : '/fouls-drawn';
+export const pressurePath = (locale: SiteLanguage) => localizedPath('/fouls-drawn', locale) ?? '/fouls-drawn';
 
 function defaultCompetition(team: Team) {
   return team === 'Club' ? 'La Liga' : 'all';
@@ -36,12 +36,12 @@ export function pressureParams(filters: PressureFilters) {
   return params;
 }
 
-export function pressureHref(locale: Locale, filters: PressureFilters) {
+export function pressureHref(locale: SiteLanguage, filters: PressureFilters) {
   const query = pressureParams(filters);
   return pressurePath(locale) + (query.size ? '?' + query : '');
 }
 
-export function pressureChart(locale: Locale, filters: PressureFilters) {
+export function pressureChart(locale: SiteLanguage, filters: PressureFilters) {
   const query = new URLSearchParams({ locale });
   pressureParams(filters).forEach((value, key) => query.set(key, value));
   return '/fouls-drawn/chart?' + query;

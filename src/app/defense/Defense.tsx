@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { sources } from '../localizedGames/sourceLabels';
 import PlayActions from '../playmaking/PlayActions';
 import ReportSelection from '../components/ReportSelection';
 import RatingBadge from '../components/RatingBadge';
@@ -171,11 +172,9 @@ export default async function Defense({ searchParams, locale }: DefenseProps & {
         </div>
         <div className="mt-4"><Recent report={report} locale={locale} /></div>
         <p className="mt-4 text-sm leading-6 text-slate-300">{t.note}</p>
-        <nav className="mt-4 flex gap-5 text-sm font-medium text-indigo-200">
+        <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-indigo-200">
           <Link className="hover:underline" href={localizedPath('/matches', locale)!}>{t.matches} →</Link>
-          {locale === 'es' || locale === 'en'
-            ? <Link className="hover:underline" href={localizedPath('/methodology', locale)!}>{locale === 'es' ? 'Fuentes y cobertura' : 'Sources & coverage'} →</Link>
-            : null}
+          <Link className="hover:underline" href={localizedPath('/coverage', locale)!}>{sources[locale].coverage} →</Link>
         </nav>
       </> : <p className="my-6">{t.empty}</p>}
     </main>

@@ -6,6 +6,8 @@ import type { ReactElement } from 'react';
 import RatingBadge from '../../components/RatingBadge';
 import { TeamsAndScore } from '../../components/RecentFormSection';
 import MatchDataNotes from '../../components/MatchDataNotes';
+import ExpectedStats from '../../components/ExpectedStats';
+import { fotmobExpected } from '../../lib/expectedStats';
 import { positiveInteger, validMatchId } from '../../lib/matchArchive';
 import { performanceLine, relatedRecords } from '../../lib/matchArchiveContext';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../lib/matchAdvancedStats';
@@ -163,6 +165,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
   const dribbleLine = completedOf(match.take_ons_successful, match.take_ons_attempted);
   const passes = completedOf(match.passes_completed, match.passes_attempted);
   const stats = presentMatchStats(match);
+  const fotmob = fotmobExpected(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
 
   return (
@@ -218,13 +221,12 @@ export default async function MatchPage({ params }: MatchPageProps) {
       )}
 
       {advanced.kind === 'recorded' ? <AdvancedMatchPerformance stats={advanced.stats} /> : null}
+      <ExpectedStats archive={stats} fotmob={fotmob} locale="en" />
 
       <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
         <StatGroup title="Shooting" rows={[
           { label: 'Shots', value: match.shots_total },
           { label: 'Shots on target', value: match.shots_on_target },
-          { label: 'Expected goals (xG)', value: stats.xg },
-          { label: 'Non-penalty xG', value: stats.npxg },
           { label: 'Penalty goals', value: match.penalty_goals },
           { label: 'Penalty attempts', value: match.penalty_attempts },
         ]} />
@@ -232,7 +234,6 @@ export default async function MatchPage({ params }: MatchPageProps) {
           { label: 'Touches', value: stats.touches },
           { label: 'Passes completed / attempted', value: passes },
           { label: 'Pass accuracy', value: passAccuracy },
-          { label: 'Expected assists (xA)', value: stats.xa },
           { label: 'Dribbles won / attempted', value: dribbleLine },
           ...matchProgression(match, 'en'),
         ]} />
@@ -245,7 +246,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
           { label: 'Red cards', value: match.red_cards },
         ]} />
       </div>
-      <MatchDataNotes match={match} stats={stats} advanced={advanced} locale="en" />
+      <MatchDataNotes match={match} stats={stats} fotmob={fotmob} advanced={advanced} locale="en" />
     </main>
   );
 }

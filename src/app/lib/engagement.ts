@@ -1,9 +1,9 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
 import { canonicalPath } from './siteLanguages.ts';
 
-const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
-  'arrival', 'match_open', 'support_click'] as const;
-const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn'] as const;
+export const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
+  'arrival', 'match_open', 'support_click', 'prompt_view', 'prompt_dismiss', 'prompt_click'] as const;
+const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 'dribbles', 'coverage'] as const;
 export const engagementSurfaces = [
   'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
   'yamal-vs-messi-vs-ronaldo', 'top-right-lamine', ...reports, 'support', 'other',
@@ -26,7 +26,7 @@ export function isReportFilter(from: URL, to: URL) {
 }
 
 export function track(action: typeof actions[number]) {
-  if (window.location.origin !== SITE_ORIGIN || navigator.doNotTrack === '1') return;
+  if (window.location.origin !== SITE_ORIGIN || navigator.doNotTrack === '1' || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl === true)) return;
   const surface = engagementSurface(window.location.pathname);
   void fetch('/api/engagement?' + new URLSearchParams({ action, surface }), {
     method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'origin',

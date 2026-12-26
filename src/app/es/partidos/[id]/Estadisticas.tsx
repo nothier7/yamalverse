@@ -1,4 +1,6 @@
 import MatchDataNotes from '../../../components/MatchDataNotes';
+import ExpectedStats from '../../../components/ExpectedStats';
+import { fotmobExpected } from '../../../lib/expectedStats';
 import { presentMatchStats } from '../../../lib/matchConfidence';
 import { matchProgression } from '../../../lib/passing';
 import { readMatchAdvancedStats, type MatchAdvancedStats } from '../../../lib/matchAdvancedStats';
@@ -45,20 +47,21 @@ function advancedStats(stats: MatchAdvancedStats) {
 
 export default function Estadisticas({ match }: { match: MatchDetail }) {
   const stats = presentMatchStats(match);
+  const fotmob = fotmobExpected(match);
   const advanced = readMatchAdvancedStats(match, match.advanced_stats_source_url);
   return (
     <>
+      <ExpectedStats archive={stats} fotmob={fotmob} locale="es" />
       <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
         {advanced.kind === 'recorded' && <Stats title="Estadísticas avanzadas" rows={advancedStats(advanced.stats)} />}
         <Stats title="Remates" rows={[
           ['Remates totales', match.shots_total], ['A puerta', match.shots_on_target],
-          ['Goles esperados (xG)', stats.xg], ['xG sin penaltis', stats.npxg],
           ['Penaltis marcados', match.penalty_goals], ['Penaltis lanzados', match.penalty_attempts],
         ]} />
         <Stats title="Con balón" rows={[
           ['Toques', stats.touches], ['Pases acertados / intentados', completed(match.passes_completed, match.passes_attempted)],
           ['Precisión de pase', match.pass_completion_pct === null ? null : decimal.format(match.pass_completion_pct) + ' %'],
-          ['Asistencias esperadas (xA)', stats.xa], ['Regates completados / intentados', completed(match.take_ons_successful, match.take_ons_attempted)],
+          ['Regates completados / intentados', completed(match.take_ons_successful, match.take_ons_attempted)],
           ...matchProgression(match, 'es').map(({ label, value }): Stat => [label, value]),
         ]} />
         <Stats title="Defensa y disciplina" rows={[
@@ -67,7 +70,7 @@ export default function Estadisticas({ match }: { match: MatchDetail }) {
           ['Tarjetas amarillas', match.yellow_cards], ['Tarjetas rojas', match.red_cards],
         ]} />
       </div>
-      <MatchDataNotes match={match} stats={stats} advanced={advanced} locale="es" />
+      <MatchDataNotes match={match} stats={stats} fotmob={fotmob} advanced={advanced} locale="es" />
     </>
   );
 }

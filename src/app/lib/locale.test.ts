@@ -10,6 +10,7 @@ test('language links pair only translated pages and preserve specific records an
     ['/', '/es'], ['/honours', '/es/palmares'], ['/opponents', '/es/rivales'],
     ['/matches', '/es/partidos'], ['/matches?page=11', '/es/partidos?page=11'],
     ['/methodology', '/es/metodologia'],
+    ['/dribbles','/es/regates'], ['/coverage','/es/cobertura'],
     ['/playmaking', '/es/creacion-de-juego'],
     ['/passing', '/es/pases'],
     ['/shooting', '/es/remates'],
@@ -32,6 +33,15 @@ test('language links pair only translated pages and preserve specific records an
         ca: SITE_ORIGIN + '/ca' + (en === '/' ? '' : '/partits' + rest),
       });
     }
+    const reports = new Map([
+      ['/passing', ['passes', 'passes', 'passades']], ['/playmaking', ['creation', 'criacao', 'creacio']],
+      ['/shooting', ['tirs', 'finalizacoes', 'xuts']], ['/fouls-drawn', ['fautes-subies', 'faltas-sofridas', 'faltes-rebudes']],
+      ['/coverage', ['couverture', 'cobertura', 'cobertura']], ['/dribbles', ['dribbles', 'dribles', 'regats']],
+    ]);
+    const slugs = reports.get(en);
+    if (slugs) Object.assign(languages, {
+      fr: SITE_ORIGIN + '/fr/' + slugs[0], 'pt-BR': SITE_ORIGIN + '/pt/' + slugs[1], ca: SITE_ORIGIN + '/ca/' + slugs[2],
+    });
     if (en === '/big-games') {
       Object.assign(languages, { fr: SITE_ORIGIN + '/fr/grands-matchs', 'pt-BR': SITE_ORIGIN + '/pt/grandes-jogos',
         ca: SITE_ORIGIN + '/ca/grans-partits' });

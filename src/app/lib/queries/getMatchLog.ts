@@ -1,3 +1,5 @@
+import type { FotmobFields } from '../expectedStats';
+import { COVERAGE_FIELDS, type CoverageRow } from '../archiveCoverage';
 import { cache } from 'react';
 import { competitionKey } from '../competitionKey';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
@@ -23,7 +25,8 @@ export type PerformanceRow = MatchLogRow & Pick<MatchAdvancedStats, (typeof perf
 const shootingFields = [
   'shots_total', 'shots_on_target', 'penalty_goals', 'penalty_attempts', 'xg', 'npxg', 'xa', 'touches',
 ] as const satisfies readonly (keyof MatchDetail)[];
-export type ShootingRow = MatchLogRow & Pick<MatchDetail, (typeof shootingFields)[number]>;
+const expectedFields = ['fotmob_xg', 'fotmob_npxg', 'fotmob_xa', 'expected_source_url'] as const;
+export type ShootingRow = FotmobFields & MatchLogRow & Pick<MatchDetail, (typeof shootingFields)[number]>;
 const passingFields = [
   'passes_completed', 'passes_attempted', 'progressive_passes', 'progressive_carries',
   'pitchapi_match_id', 'pitchapi_progressive_passes', 'pitchapi_progressive_carries',
@@ -40,7 +43,12 @@ export function getMatchLog() {
 }
 
 export const getPerformanceLog = cache(() => readLog<PerformanceRow>([FIELDS, ...performanceFields].join(',')));
-export const getShootingLog = cache(() => readLog<ShootingRow>([FIELDS, ...shootingFields].join(',')));
+export const getShootingLog = cache(() => readLog<ShootingRow>([FIELDS, ...shootingFields, ...expectedFields].join(',')));
+
+export type DashboardRow = CoverageRow & PassingRow & DefenseRow & ShootingRow;
+const dashboardFields = new Set([FIELDS, COVERAGE_FIELDS].flatMap(value => value.split(/,\s*/))
+  .concat([...passingFields, ...defenseFields, ...shootingFields, ...expectedFields]));
+export const getCoverageLog = cache(() => readLog<DashboardRow>([...dashboardFields].join(',')));
 
 async function readLog<Row extends MatchLogRow>(fields: string): Promise<Row[] | null> {
   const matches: Row[] = [];

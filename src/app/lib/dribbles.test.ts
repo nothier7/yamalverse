@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { copy, dribblesMetadata } from '../dribbles/copy.ts';
+import { gameHref } from '../localizedGames/matchText.ts';
+import { languageHref } from './locale.ts';
+import { languageTag, siteLanguages } from './siteLanguages.ts';
+import { SITE_ORIGIN } from './siteOrigin.ts';
 import { dribblesByCompetition, rankDribblingMatches, summarizeDribbles, type DribbleMatch } from './dribbles.ts';
 
 function match(id: number, completed: number | null, attempted: number | null, extra: Partial<DribbleMatch> = {}): DribbleMatch {
@@ -9,6 +14,24 @@ function match(id: number, completed: number | null, attempted: number | null, e
     take_ons_successful: completed, take_ons_attempted: attempted, ...extra,
   };
 }
+
+test('each dribble report advertises reciprocal translations and keeps team, year and pagination across languages', () => {
+  const routes = { en: '/dribbles', es: '/es/regates', fr: '/fr/dribbles', pt: '/pt/dribles', ca: '/ca/regats' };
+  const matches = { en: '/matches', es: '/es/partidos', fr: '/fr/matchs', pt: '/pt/jogos', ca: '/ca/partits' };
+  const filters = 'team=international&competition=FIFA+World+Cup&year=2026&page=2';
+  for (const locale of siteLanguages) {
+    const metadata = dribblesMetadata(locale);
+    assert.equal(metadata.alternates?.canonical, routes[locale]);
+    assert.equal(metadata.openGraph?.url, routes[locale]);
+    assert.equal(metadata.title, copy[locale].title);
+    assert.deepEqual(metadata.alternates?.languages, {
+      ...Object.fromEntries(siteLanguages.map(target => [languageTag[target], SITE_ORIGIN + routes[target]])),
+      'x-default': SITE_ORIGIN + routes.en,
+    });
+    assert.equal(gameHref(42, locale), matches[locale] + '/42');
+    assert.equal(languageHref(routes[locale], new URLSearchParams(filters + '&q=unused')), routes[locale] + '?' + filters);
+  }
+});
 
 test('uses actual minutes, including matches with no attempts, for completed take-ons per 90', () => {
   const totals = summarizeDribbles([

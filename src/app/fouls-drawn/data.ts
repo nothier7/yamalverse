@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
-import { localeAlternates, type Locale } from '../lib/locale';
+import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { pressureChart, pressureHref, pressureReport } from '../lib/pressure';
 import { getPerformanceLog } from '../lib/queries/getMatchLog';
-import { chartSummary } from './labels';
+import { chartSummary, text } from './labels';
 
 export type PressureProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -15,21 +15,17 @@ export const readPressure = cache(async (query: PressureProps['searchParams']) =
   return pressureReport(matches, params);
 });
 
-export async function pressureMetadata({ searchParams }: PressureProps, locale: Locale): Promise<Metadata> {
+export async function pressureMetadata({ searchParams }: PressureProps, locale: SiteLanguage): Promise<Metadata> {
   const report = await readPressure(searchParams);
-  const es = locale === 'es';
-  const title = es ? 'Lamine Yamal: faltas recibidas y regates por rival' : 'Lamine Yamal Fouls Drawn & Dribbles by Opponent';
-  const description = es
-    ? '¿Quién le hace más faltas a Lamine Yamal? Compara sus faltas recibidas, regates y duelos ganados por rival y temporada con el Barcelona y por año con España.'
-    : 'Who fouls Lamine Yamal most? Compare his fouls drawn, successful dribbles per 90 and duel success by opponent, Barcelona season and calendar year with Spain.';
-  const alternates = localeAlternates('/fouls-drawn', locale);
+  const { metaTitle: title, description } = text[locale];
+  const alternates = siteAlternates('/fouls-drawn', locale);
   const summary = report ? chartSummary(report, locale) : description;
   const images = report ? [{ url: pressureChart(locale, report.filters), width: 1200, height: 630, alt: summary, type: 'image/png' }]
     : ['/og-image.jpeg'];
   return {
     title, description, alternates,
     openGraph: {
-      type: 'website', locale: es ? 'es_ES' : 'en_US', alternateLocale: es ? 'en_US' : 'es_ES', siteName: 'Yamalverse',
+      type: 'website', locale: ogLocale[locale], alternateLocale: ogAlternates(locale), siteName: 'Yamalverse',
       url: report ? pressureHref(locale, report.filters) : alternates.canonical,
       title, description: summary, images,
     },

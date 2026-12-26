@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { fotmobExpected } from '../src/app/lib/expectedStats.ts';
 import { archiveHealth } from '../src/app/lib/archiveHealth.ts';
 import { archiveCoverage } from '../src/app/lib/archiveCoverage.ts';
 import { competitionKey } from '../src/app/lib/competitionKey.ts';
@@ -6,6 +7,7 @@ import { ratingSource } from '../src/app/lib/ratingSource.mjs';
 import { readMatchAdvancedStats } from '../src/app/lib/matchAdvancedStats.ts';
 import { matchIntegrity } from '../src/app/lib/matchIntegrity.ts';
 import { progressPair } from '../src/app/lib/passing.ts';
+import shots from './backfills/reviewed-corrections-006.json' with { type: 'json' };
 import verified from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
 import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
@@ -13,6 +15,7 @@ import progression from './backfills/reviewed-corrections-004.json' with { type:
 import defense from './backfills/reviewed-corrections-005.json' with { type: 'json' };
 import recoveries from './backfills/recoveries-fotmob.json' with { type: 'json' };
 import blocks from './backfills/blocks-fbref.json' with { type: 'json' };
+import { expectedUpdates } from './expected-evidence.mjs';
 import { recoveryFields } from './recovery-fields.mjs';
 import { supplementalReports } from './backfills/supplements.mjs';
 import { validateSupplement } from './validate-supplement.mjs';
@@ -65,7 +68,7 @@ const defensiveStats = [
   ...recoveries.map(row => ({ ...row, sources: [row.url], after: recoveryFields(row.ball_recoveries, row.url) })),
   ...blocks.map(row => ({ ...row, sources: [row.url], after: { blocks: row.blocks } })),
 ];
-for (const evidence of [...verified, ...recovered, ...touches, ...progression, ...defense, ...defensiveStats, ...supplements]) {
+for (const evidence of [...verified, ...recovered, ...touches, ...progression, ...shots, ...defense, ...defensiveStats, ...expectedUpdates(), ...supplements]) {
   const { id, score, after, sources } = evidence;
   const row = byId.get(id);
   if (!row || ['date', 'team', 'opponent', 'competition'].some(key => row[key] !== evidence[key])
@@ -142,7 +145,15 @@ if (reviewed.some(row => !Object.hasOwn(row, 'pitchapi_match_id')) ||
     providerPairs.filter(row => row.date <= '2026-12-02').length !== 65) {
   issues.push({ reason: 'Check PitchAPI migration and progression sync through 2026-12-02' });
 }
+const expected = new Map(rows.map(row => [row.id, fotmobExpected(row)]));
+const reported = [...expected.values()].filter(Boolean);
+const unresolved = field => (review.get('zero-' + field)?.ids ?? []).filter(id => expected.get(id)?.[field] == null);
 console.log(JSON.stringify({ latest: latest.date, ...coverage, issues,
+  expectedCoverage: {
+    reports: reported.length, xg: reported.filter(v => v.xg != null).length,
+    npxg: reported.filter(v => v.npxg != null).length, xa: reported.filter(v => v.xa != null).length,
+    unresolvedXg: unresolved('xg'), unresolvedXa: unresolved('xa'),
+  },
   defenseCoverage: { through: '2026-12-02', appearances: reviewed.length, ballRecoveries, totalBlocks },
   progression: { archive: archivePairs.length, pitchapi: providerPairs.length, covered: coveredIds.size,
     missing: rows.filter(row => !coveredIds.has(row.id)).map(row => row.id) },

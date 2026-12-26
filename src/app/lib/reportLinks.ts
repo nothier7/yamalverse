@@ -6,12 +6,22 @@ const names = {
   ca: { stats: 'Anàlisi', big: 'Grans partits', chart: 'Lamine a dalt a la dreta', trio: 'Yamal, Messi i CR7' },
 };
 
+const reports = [
+  { path: '/passing', fr: 'Passes', pt: 'Passes', ca: 'Passades' },
+  { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },
+  { path: '/shooting', fr: 'Tirs', pt: 'Finalizações', ca: 'Xuts' },
+  { path: '/fouls-drawn', fr: 'Fautes subies', pt: 'Faltas sofridas', ca: 'Faltes rebudes' },
+  { path: '/dribbles', fr: 'Dribbles', pt: 'Dribles', ca: 'Regats' },
+  { path: '/coverage', fr: 'Couverture des données', pt: 'Cobertura dos dados', ca: 'Cobertura de dades' },
+] as const;
+
 export function reportLinks(lang: ExtraLanguage) {
   const text = names[lang];
   return {
     label: text.stats,
     items: [
       { label: text.big, href: extraRoutes['/big-games'][lang] },
+      ...reports.map(report => ({ label: report[lang], href: extraRoutes[report.path][lang] })),
       { label: text.chart, href: extraRoutes['/top-right-lamine'][lang] },
       { label: text.trio, href: extraRoutes['/yamal-vs-messi-vs-ronaldo'][lang] },
       { label: 'Yamal vs Messi', href: extraRoutes['/yamal-vs-messi'][lang] },

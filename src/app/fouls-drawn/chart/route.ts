@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { isSiteLanguage } from '../../lib/siteLanguages';
 import { pressureChart, pressureReport } from '../../lib/pressure';
 import { previewFonts } from '../../lib/previewFonts';
 import { getPerformanceLog } from '../../lib/queries/getMatchLog';
@@ -11,7 +12,7 @@ function unavailable(status: number) {
 export async function GET(request: Request) {
   const { search, searchParams } = new URL(request.url);
   const locale = searchParams.get('locale');
-  if (search.length > 200 || (locale !== 'en' && locale !== 'es')) return unavailable(400);
+  if (search.length > 200 || !isSiteLanguage(locale)) return unavailable(400);
   try {
     const [rows, fonts] = await Promise.all([getPerformanceLog(), previewFonts]);
     if (!rows) return unavailable(503);

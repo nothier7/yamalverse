@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { caption, chart } from '../passing/labels.ts';
 import type { PassingRow } from './queries/getMatchLog';
 import { matchProgression, passingHref, passingImage, passingReport, progressPair } from './passing.ts';
 
@@ -52,4 +53,21 @@ test('filtered images and page URLs preserve explicit choices, omitting inferred
   assert.equal(r.best[0].row.id, 44);
   assert.equal(passingHref('es', r.filters), '/es/pases?' + query);
   assert.equal(passingImage('es', r.filters), '/passing/chart?locale=es&' + query);
+});
+
+test('localized passing charts keep the selected source, translate match and tournament names and format rates', () => {
+  const query = 'team=international&period=year%3A2024&competition=FIFA+World+Cup&source=archive';
+  const r = report([game(44, { type: 'International', team: 'Spain', opponent: 'England',
+    competition: 'FIFA World Cup', year: 2024, minutes: 60 })], query);
+  for (const [lang, path, country, competition, metric] of [
+    ['fr', '/fr/passes', 'Angleterre', 'Coupe du monde', 'Passes progressives'],
+    ['pt', '/pt/passes', 'Inglaterra', 'Copa do Mundo', 'Passes progressivos'],
+    ['ca', '/ca/passades', 'Anglaterra', 'Mundial', 'Passades progressives'],
+  ] as const) {
+    assert.equal(passingHref(lang, r.filters), path + '?' + query);
+    assert.equal(passingImage(lang, r.filters), '/passing/chart?locale=' + lang + '&' + query);
+    assert.equal(chart(r, lang).bars[0].label, country);
+    assert.ok(caption(r, lang).includes(competition));
+    assert.ok(caption(r, lang).includes(metric + ' / 90: 1,50'));
+  }
 });

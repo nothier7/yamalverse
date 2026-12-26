@@ -1,18 +1,17 @@
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
-import { dateEs, type Locale } from '../lib/locale';
-import { formatMatchDate } from '../lib/matchSummary';
+import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
+import { gameDate, gameHref } from '../localizedGames/matchText';
 import { passingHref, passingImage, passingParams, type PassingReport } from '../lib/passing';
 import PlayActions from '../playmaking/PlayActions';
 import { chart, labels, rate } from './labels';
 
-export default function Balance({ report, locale }: { report: PassingReport; locale: Locale }) {
-  const es = locale === 'es';
+export default function Balance({ report, locale }: { report: PassingReport; locale: SiteLanguage }) {
   const t = labels[locale];
   const { filters, samples, games, covered, total } = report;
   const { title, bars, scale, byMatch } = chart(report, locale);
-  const url = shareUrl(es ? '/es/pases' : '/passing', passingParams(filters));
+  const url = shareUrl(localizedPath('/passing', locale) ?? '/passing', passingParams(filters));
   const fmt = (value: number) => byMatch ? value : rate(value, locale);
   return (
     <section className="my-5 rounded-xl border border-white/10 bg-slate-950/50 p-3 sm:p-5" aria-labelledby="balance">
@@ -20,7 +19,7 @@ export default function Balance({ report, locale }: { report: PassingReport; loc
         <h2 className="text-lg font-semibold" id="balance">{title}</h2>
         <PlayActions key={url} url={url} image={passingImage(locale, filters)} filename="lamine-yamal-passing.png" locale={locale} />
       </div>
-      <nav className="mt-3 grid grid-cols-2 gap-1.5 sm:flex" aria-label={es ? 'Fuente de progresión' : 'Progression source'}>
+      <nav className="mt-3 grid grid-cols-2 gap-1.5 sm:flex" aria-label={t.source}>
         {(['pitchapi', 'archive'] as const).map(source => (
           <Link key={source} prefetch={false} scroll={false} aria-current={report.source === source ? 'true' : undefined}
             href={passingHref(locale, { ...filters, source })}
@@ -37,7 +36,7 @@ export default function Balance({ report, locale }: { report: PassingReport; loc
         <div className="mt-1 divide-y divide-white/5">
           {bars.map(({ label, game, period, passes, carries, detail }) => {
             const team = game ? game.opponent : period.scope === 'Club' ? 'Barcelona' : 'Spain';
-            const href = game ? (es ? '/es/partidos/' : '/matches/') + game.id
+            const href = game ? gameHref(game.id, locale)
               : passingHref(locale, { ...filters, scope: period.scope, period: period.id });
             return (
               <Link key={href} href={href} prefetch={false} scroll={game ? undefined : false}
@@ -52,8 +51,8 @@ export default function Balance({ report, locale }: { report: PassingReport; loc
                     <span className="truncate">{label}</span>
                   </span>
                   <span className="text-xs font-normal text-slate-300">{game
-                    ? es ? dateEs(detail, 'short') + ' ' + detail.slice(0, 4) : formatMatchDate(detail, 'full')
-                    : detail + ' ' + t.games}</span>
+                    ? gameDate(detail, locale) + ' ' + detail.slice(0, 4)
+                    : detail + ' ' + (period.games === 1 ? t.game : t.games)}</span>
                 </span>
                 <span className="flex items-center gap-1 text-indigo-200 sm:gap-3">
                   <span className="flex flex-1"><span className="h-2.5 rounded-r bg-indigo-300" style={{ width: 100 * carries / scale + '%' }} /></span>
@@ -64,11 +63,9 @@ export default function Balance({ report, locale }: { report: PassingReport; loc
           })}
         </div>
         <p className="mt-3 text-xs leading-5 text-slate-300">
-          {covered}/{games} {t.games} · {total.minutes.toLocaleString(locale)} min. {byMatch
-            ? es ? 'Totales por partido. Elige un rival para ver la ficha.' : 'Match totals. Select an opponent to open the match.'
-            : es ? 'Solo partidos con ambos datos. Elige un período para ver los partidos.' : 'Only games with both counts. Select a period to see individual games.'}
+          {covered}/{games} {games === 1 ? t.game : t.games} · {total.minutes.toLocaleString(languageTag[locale])} min. {byMatch ? t.byMatch : t.byPeriod}
         </p>
-      </> : <p className="mt-5 text-sm text-slate-300">{es ? 'No hay partidos con ambos datos para esta fuente y selección.' : 'No games have both counts for this source and selection.'}</p>}
+      </> : <p className="mt-5 text-sm text-slate-300">{t.noCounts}</p>}
     </section>
   );
 }

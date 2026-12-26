@@ -40,6 +40,7 @@ const STATS_LINKS = [
 const MORE_LINKS = [
   { label: 'Insights', href: '/insights' },
   { label: 'Records', href: '/records' },
+  { label: 'Data coverage', href: '/coverage' },
   { label: 'FAQs', href: '/faqs' },
   { label: 'Support', href: '/support' },
   { label: 'Feedback', href: '/feedback' },
@@ -51,6 +52,8 @@ const MAS_LINKS = [
   { label: 'Creación de juego', href: '/es/creacion-de-juego' },
   { label: 'Defensa y recuperaciones', href: '/es/defensa' },
   { label: 'Pases', href: '/es/pases' },
+  { label: 'Regates', href: '/es/regates' },
+  { label: 'Cobertura de datos', href: '/es/cobertura' },
   { label: 'Remates', href: '/es/remates' },
   { label: 'Faltas recibidas', href: '/es/faltas-recibidas' },
   { label: 'Finales', href: '/es/finales' },

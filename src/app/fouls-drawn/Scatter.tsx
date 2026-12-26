@@ -1,17 +1,17 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import TeamCrest from '../components/TeamCrest';
-import type { Locale } from '../lib/locale';
+import type { SiteLanguage } from '../lib/siteLanguages';
+import { teamName } from '../lib/footballNames';
 import { archiveHref } from '../lib/matchArchive';
 import { pressureHref, type PressureFilters, type PressureOpponent, type PressureReport } from '../lib/pressure';
 import { plotLabels, pressurePlot } from '../lib/pressurePlot';
-import { format, games, rate, teamName, text } from './labels';
+import { format, games, rate, text } from './labels';
 
 const ticks = [0, 1, 2, 3, 4];
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-200';
 
-function Detail({ point, filters, locale }: { point: PressureOpponent; filters: PressureFilters; locale: Locale }) {
-  const es = locale === 'es';
+function Detail({ point, filters, locale }: { point: PressureOpponent; filters: PressureFilters; locale: SiteLanguage }) {
   const t = text[locale];
   const period = filters.period?.split(':')[1];
   const href = archiveHref({
@@ -31,8 +31,8 @@ function Detail({ point, filters, locale }: { point: PressureOpponent; filters: 
       </div>
       <dl className="mt-3 divide-y divide-white/10 text-sm tabular-nums">
         {[
-          [t.fouls90, format(point.y, locale), point.fouls + ' ' + (es ? 'faltas' : 'fouls')],
-          [t.dribbles90, format(point.x, locale), point.dribbles + ' ' + (es ? 'regates' : 'dribbles')],
+          [t.fouls + ' / 90', format(point.y, locale), point.fouls + ' ' + t.shortFouls.toLowerCase()],
+          [t.dribbles + ' / 90', format(point.x, locale), point.dribbles + ' ' + t.shortDribbles.toLowerCase()],
           [t.duels, rate(point.winRate, locale), point.duelGames ? point.wins + '/' + point.duels + ' · ' + point.duelGames + '/' + point.games + ' ' + games(point.games, locale) : '–'],
         ].map(([label, value, detail]) => (
           <div key={label} className="flex items-center justify-between gap-3 py-2">
@@ -42,16 +42,15 @@ function Detail({ point, filters, locale }: { point: PressureOpponent; filters: 
         ))}
       </dl>
       <Link className={focus + ' mt-2 flex min-h-9 items-center gap-1 self-start rounded text-sm font-semibold text-teal-200 hover:underline'} href={href}>
-        {es ? 'Ver partidos' : 'View matches'} <ArrowRight size={15} aria-hidden />
+        {t.matches} <ArrowRight size={15} aria-hidden />
       </Link>
     </div>
   );
 }
 
-type Props = Pick<PressureReport, 'filters' | 'opponents'> & { locale: Locale };
+type Props = Pick<PressureReport, 'filters' | 'opponents'> & { locale: SiteLanguage };
 
 export default function Scatter({ filters, opponents, locale }: Props) {
-  const es = locale === 'es';
   const t = text[locale];
   const selected = opponents.find(p => p.slug === filters.opponent) ?? opponents[0];
   if (!selected) return <p className="border-t border-white/10 p-6 text-center text-sm text-slate-300">{t.none}</p>;
@@ -63,7 +62,7 @@ export default function Scatter({ filters, opponents, locale }: Props) {
     <>
       <div className="grid border-t border-white/10 lg:grid-cols-[1fr_19rem]">
         <figure className="min-w-0 px-5 py-4 sm:px-7">
-          <figcaption className="text-xs font-medium text-slate-200">{t.fouls90} ↑</figcaption>
+          <figcaption className="text-xs font-medium text-slate-200">{t.fouls + ' / 90'} ↑</figcaption>
           <div className="@container relative mb-9 ml-6 mr-1 mt-6 h-60 tabular-nums">
             {ticks.map(i => (
               <div aria-hidden key={i} className="pointer-events-none absolute inset-0 text-xs text-slate-400">
@@ -83,7 +82,7 @@ export default function Scatter({ filters, opponents, locale }: Props) {
             {dots.map((dot, i) => {
               const active = dot.slug === selected.slug;
               const point = opponents[i];
-              const info = dot.name + ' · ' + t.fouls90 + ': ' + format(point.y, locale) + ' · ' + t.dribbles90 + ': ' + format(point.x, locale);
+              const info = dot.name + ' · ' + t.fouls + ' / 90: ' + format(point.y, locale) + ' · ' + t.dribbles + ' / 90: ' + format(point.x, locale);
               return (
                 <Link key={dot.slug} href={href(dot.slug)} scroll={false} prefetch={false} aria-current={active ? 'true' : undefined}
                   aria-label={info} title={info}
@@ -97,20 +96,20 @@ export default function Scatter({ filters, opponents, locale }: Props) {
               );
             })}
           </div>
-          <p className="text-right text-xs font-medium text-slate-200">{t.dribbles90} →</p>
+          <p className="text-right text-xs font-medium text-slate-200">{t.dribbles + ' / 90'} →</p>
         </figure>
         <Detail point={selected} filters={filters} locale={locale} />
       </div>
       <div id="opponent-rates" className="max-h-80 scroll-mt-20 overflow-auto border-t border-white/10">
         <table className="w-full text-right text-xs tabular-nums sm:text-sm">
-          <caption className="sr-only">{es ? 'Rivales por faltas recibidas por 90 minutos' : 'Opponents ranked by fouls drawn per 90'}</caption>
+          <caption className="sr-only">{t.ranking}</caption>
           <thead className="sticky top-0 z-10 bg-[#181f3a] text-xs text-slate-300">
             <tr>
               <th scope="col" className="py-2 pl-3 text-left sm:pl-5">{t.opponents} ({opponents.length})</th>
-              <th scope="col" className="hidden px-2 sm:table-cell">{es ? 'Partidos' : 'Games'}</th>
+              <th scope="col" className="hidden px-2 sm:table-cell">{t.games[0].toUpperCase() + t.games.slice(1)}</th>
               <th scope="col" className="px-1">Min</th>
-              <th scope="col" className="px-1">{es ? 'Regates' : 'Dribbles'} / 90</th>
-              <th scope="col" aria-sort="descending" className="px-1 pr-3 sm:pr-5">{es ? 'Faltas' : 'Fouls'} / 90 ↓</th>
+              <th scope="col" className="px-1">{t.shortDribbles} / 90</th>
+              <th scope="col" aria-sort="descending" className="px-1 pr-3 sm:pr-5">{t.shortFouls} / 90 ↓</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">

@@ -1,6 +1,6 @@
 import { reportParams, reportScope, type ReportFilters } from './reportScope.ts';
-import { presentMatchStats } from './matchConfidence.ts';
-import type { Locale } from './locale';
+import { fotmobExpected } from './expectedStats.ts';
+import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import type { ShootingRow } from './queries/getMatchLog';
 
 export type Efficiency = 'conversion' | 'accuracy';
@@ -13,13 +13,13 @@ export function shootingParams({ stat, ...filters }: Filters) {
   return params;
 }
 
-export function shootingHref(locale: Locale, filters: Filters) {
-  const base = locale === 'es' ? '/es/remates' : '/shooting';
+export function shootingHref(locale: SiteLanguage, filters: Filters) {
+  const base = localizedPath('/shooting', locale) ?? '/shooting';
   const query = shootingParams(filters);
   return query.size ? base + '?' + query : base;
 }
 
-export function chartHref(locale: Locale, filters: Filters) {
+export function chartHref(locale: SiteLanguage, filters: Filters) {
   const params = new URLSearchParams({ locale });
   shootingParams(filters).forEach((value, key) => params.set(key, value));
   return '/shooting/chart?' + params;
@@ -46,8 +46,8 @@ export function shootingSummary(rows: readonly ShootingRow[]) {
       nonPenalty += goals - penalty_goals;
       penaltyGames++;
     }
-    const expected = presentMatchStats(row).xg;
-    if (expected !== null && expected >= 0) {
+    const expected = fotmobExpected(row)?.xg;
+    if (expected != null) {
       xg += expected;
       xgGoals += goals;
       xgGames++;

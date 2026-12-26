@@ -149,6 +149,12 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - Use `node scripts/verify-seo.mjs http://localhost:3000 --all-matches` to check all match URLs. The home, archive, match details, defense, Big Games, Top Right Lamine and three comparisons support English, Spanish, French, Brazilian Portuguese and Catalan. Check a chart pin across languages, and compare the downloaded image, share URL and link preview with the selected period. G+A per 90 on Big Games uses only rows with goals, assists and positive minutes.
 - To test the support prompt, use a fresh browsing session with storage enabled. After two distinct content pages, the third is eligible after three seconds. Language switches, filters and reloads do not count as new pages. A display starts a 30-day cooldown.
 
+### Expected stats and public coverage — 26 December 2026
+
+- [Migration 202612260003](../supabase/migrations/202612260003_expected_and_prompts.sql) was applied in the Supabase SQL editor. It preserved the 208 appearances and 96 prior engagement events. Reconcile migration history before using the CLI; do not reapply the SQL.
+- See the [expected stats review and import instructions](backfills/expected-review.md). Public readback confirmed 197 source-linked rows: 178 xG, 177 non-penalty xG, 195 xA. The archive is a separate series. Run `npm run audit:archive` for remaining flags, then `node --env-file=.env scripts/apply-reviewed-corrections.mjs --expected` for the expected-stats dry run or omit `--expected` for the basic corrections. An up-to-date archive returns an empty plan for both.
+- Compare `/coverage` with a season and a Spain calendar year. The dashboard shows 26 measures, counts verified zeroes, and links to the last observation and up to three recent gaps per measure. Coverage, shooting, playmaking, dribbles, fouls drawn and passing support all five site languages. The local SEO verifier checks both filtered and unfiltered coverage across translations.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.
@@ -156,6 +162,8 @@ Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressio
 After deployment, check the live sitemap against `/matches` and inspect a new season, a match beyond page one and the three title changes in Search Console. The optional local command `node scripts/verify-seo.mjs http://localhost:3000 --all-matches` checks metadata on every fixture in addition to following the complete archive without JavaScript.
 
 ### Engagement reporting
+
+For the private report, run `npm run report:donations` with the server credentials configured locally. The default window includes today (partial) and the preceding 27 UTC dates. To see seven days, run `npm run report:donations -- --days 7`. Read prompt views, clicks, dismissals and click-through rate by section. Ordinary support clicks are separate. A navigation away is not a dismissal, and a click is not a confirmed donation. Prompt-specific counts begin at application deployment; do not reconstruct them from historical support clicks.
 
 Migration [202612250002](../supabase/migrations/202612250002_engagement_reports.sql) was applied in the Supabase SQL editor on 2026-12-25. The surface constraint now accepts Playmaking, Shooting, Fouls Drawn and both additional Ronaldo comparisons. All 22 previous events and row-level security were preserved. New categories start when the application deploys; historical `other` counts cannot be reassigned.
 

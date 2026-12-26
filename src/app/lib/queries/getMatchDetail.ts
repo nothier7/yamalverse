@@ -1,3 +1,4 @@
+import type { FotmobFields } from '../expectedStats';
 import { presentBlocks } from '../matchConfidence';
 import { cache } from 'react';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
@@ -10,7 +11,7 @@ type MatchCountField = 'blocks' | 'interceptions' | 'npxg' | 'pass_completion_pc
   | 'progressive_passes' | 'shots_on_target' | 'shots_total' | 'tackles'
   | 'take_ons_attempted' | 'take_ons_successful' | 'touches' | 'xa' | 'xg';
 
-export type MatchDetail = RecentMatchRow
+export type MatchDetail = RecentMatchRow & FotmobFields
   & { pitchapi_match_id: string | null; pitchapi_progressive_passes: number | null; pitchapi_progressive_carries: number | null }
   & Pick<MatchLogRow, 'type' | 'season' | 'year'>
   & Record<MatchCountField, number | null>

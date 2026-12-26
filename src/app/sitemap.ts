@@ -40,6 +40,7 @@ const paths = [
   '/progression',
   '/faqs',
   '/methodology',
+  '/coverage',
   '/support',
   '/feedback',
 ];

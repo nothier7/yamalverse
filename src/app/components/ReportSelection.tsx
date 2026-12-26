@@ -13,12 +13,7 @@ export default function ReportSelection({ report, locale, href }: {
   locale: SiteLanguage;
   href: (filters: ReportFilters) => string;
 }) {
-  const names = {
-    ...labels,
-    fr: { all: 'Tous', Club: 'Barcelone', International: 'Espagne', competition: 'Compétitions' },
-    pt: { all: 'Todos', Club: 'Barcelona', International: 'Espanha', competition: 'Competições' },
-    ca: { all: 'Tots', Club: 'Barcelona', International: 'Espanya', competition: 'Competicions' },
-  }[locale];
+  const names = labels[locale];
   const [team, period, career, tournament] = {
     en: ['Team', 'Period', 'Career', 'Competition'],
     es: ['Equipo', 'Período', 'Toda la carrera', 'Competición'],

@@ -1,0 +1,121 @@
+[
+  {
+    "id": 172,
+    "team": "Spain",
+    "opponent": "Colombia",
+    "date": "2024-03-22",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "check": {
+      "goals": 0,
+      "penalty_attempts": 0,
+      "shots_on_target": 0
+    },
+    "before": {
+      "shots_total": 0
+    },
+    "after": {
+      "shots_total": 1
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4414345?player=1467236",
+      "https://footydatalab.com/players/6R7mc7pc?competition_id=friendlies&season=all"
+    ]
+  },
+  {
+    "id": 173,
+    "team": "Spain",
+    "opponent": "Brazil",
+    "date": "2024-03-26",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "check": {
+      "goals": 0,
+      "penalty_attempts": 0,
+      "shots_on_target": 0
+    },
+    "before": {
+      "shots_total": 0
+    },
+    "after": {
+      "shots_total": 3
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4401921?player=1467236",
+      "https://footydatalab.com/players/6R7mc7pc?competition_id=friendlies&season=all"
+    ]
+  },
+  {
+    "id": 185,
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "date": "2024-06-08",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "check": {
+      "goals": 0,
+      "penalty_attempts": 0,
+      "shots_on_target": 0
+    },
+    "before": {
+      "shots_total": 0
+    },
+    "after": {
+      "shots_total": 1
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4462843?player=1467236",
+      "https://footydatalab.com/players/6R7mc7pc?competition_id=friendlies&season=all"
+    ]
+  },
+  {
+    "id": 257,
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "date": "2025-08-31",
+    "competition": "La Liga",
+    "score": "1-1",
+    "check": {
+      "goals": 1,
+      "penalty_attempts": 1
+    },
+    "before": {
+      "shots_total": 2,
+      "shots_on_target": 1
+    },
+    "after": {
+      "shots_total": 3,
+      "shots_on_target": 2
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4837136?player=1467236",
+      "https://www.statmuse.com/fc/ask/lamine-yamal-game-log-vs-rayo",
+      "https://footydatalab.com/players/6R7mc7pc?season=2025%2F2026"
+    ]
+  },
+  {
+    "id": 265,
+    "team": "Barcelona",
+    "opponent": "Elche",
+    "date": "2025-11-02",
+    "competition": "La Liga",
+    "score": "3-1",
+    "check": {
+      "goals": 1,
+      "penalty_attempts": 0
+    },
+    "before": {
+      "shots_total": 6,
+      "shots_on_target": 4
+    },
+    "after": {
+      "shots_total": 4,
+      "shots_on_target": 1
+    },
+    "sources": [
+      "https://www.fotmob.com/match/4837212?player=1467236",
+      "https://www.statmuse.com/fc/ask/lamine-yamal-game-log-vs-elche",
+      "https://footydatalab.com/players/6R7mc7pc?season=2025%2F2026"
+    ]
+  }
+]

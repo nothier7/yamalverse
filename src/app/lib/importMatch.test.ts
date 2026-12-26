@@ -62,3 +62,45 @@ test('recovery imports keep verified zero and require both source and count', ()
   assert.notEqual(dryRun({ ball_recoveries: 0 }).status, 0);
   assert.notEqual(dryRun({ ...valid, ball_recoveries_source_url: valid.ball_recoveries_source_url + '1' }).status, 0);
 });
+
+const expectedUrl = 'https://www.fotmob.com/match/3918249?player=1467236';
+
+test('FotMob imports preserve explicit zero and leave missing provider values unknown', () => {
+  const legacy = dryRun({ xg: 0.4, xa: 0.2 });
+  assert.equal(legacy.status, 0, legacy.stderr);
+  const legacyRow = JSON.parse(legacy.stdout).row;
+  for (const key of ['fotmob_xg', 'fotmob_npxg', 'fotmob_xa', 'expected_source_url']) {
+    assert.equal(Object.hasOwn(legacyRow, key), false);
+  }
+
+  const partial = dryRun({ xg: 0.4, xa: 0.2, fotmob_xa: 0, expected_source_url: expectedUrl });
+  assert.equal(partial.status, 0, partial.stderr);
+  assert.deepEqual(JSON.parse(partial.stdout).row, {
+    ...legacyRow, fotmob_xg: null, fotmob_npxg: null, fotmob_xa: 0, expected_source_url: expectedUrl,
+  });
+  const sourced = { ball_recoveries: 0, ball_recoveries_source_url: expectedUrl, expected_source_url: expectedUrl };
+  const reported = dryRun({ ...sourced, fotmob_xg: 0.35, fotmob_npxg: 0.35, fotmob_xa: 0.33 });
+  assert.equal(reported.status, 0, reported.stderr);
+  const row = JSON.parse(reported.stdout).row;
+  assert.deepEqual([row.fotmob_xg, row.fotmob_npxg, row.fotmob_xa], [0.35, 0.35, 0.33]);
+  assert.equal(JSON.parse(dryRun({ ...sourced, fotmob_xg: 0.35 }).stdout).row.fotmob_npxg, null);
+});
+
+test('FotMob imports reject missing, malformed and conflicting player reports', () => {
+  for (const expected_source_url of [undefined, expectedUrl + '&other=1', expectedUrl.replace('1467236', '1'),
+    expectedUrl.replace('3918249', '0'), expectedUrl.replace('www.fotmob.com', 'example.com'), [expectedUrl]]) {
+    assert.notEqual(dryRun({ expected_source_url, fotmob_xg: 0 }).status, 0);
+  }
+  assert.notEqual(dryRun({ expected_source_url: expectedUrl }).status, 0);
+  assert.notEqual(dryRun({ fotmob_xa: 0.3, expected_source_url: expectedUrl, ball_recoveries: 1,
+    ball_recoveries_source_url: expectedUrl.replace('3918249', '3918250') }).status, 0);
+});
+
+test('FotMob imports reject invalid observations even alongside a valid field', () => {
+  const valid = { expected_source_url: expectedUrl, fotmob_xg: 30, fotmob_npxg: 0, fotmob_xa: 0 };
+  assert.equal(dryRun(valid).status, 0);
+  for (const invalid of [
+    { fotmob_xg: 30.01 }, { fotmob_xa: -1 }, { fotmob_xa: '0' }, { fotmob_npxg: false },
+    { fotmob_xg: null }, { fotmob_xg: 0.1, fotmob_npxg: 0.11 },
+  ]) assert.notEqual(dryRun({ ...valid, ...invalid }).status, 0);
+});

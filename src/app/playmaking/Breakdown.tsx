@@ -3,18 +3,19 @@ import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import RatingBadge from '../components/RatingBadge';
 import { RANK_THRESHOLDS } from '../lib/bigGames';
-import { dateEs, teamEs, type Locale } from '../lib/locale';
-import { formatMatchDate } from '../lib/matchSummary';
+import { teamName } from '../lib/footballNames';
+import { gameDate, gameHref } from '../localizedGames/matchText';
+import type { SiteLanguage } from '../lib/siteLanguages';
 import { playHref, type PlayReport, type MetricLine } from '../lib/playmaking';
 import { covered, display, labels } from './labels';
 
-type Props = { locale: Locale; report: PlayReport };
+type Props = { locale: SiteLanguage; report: PlayReport };
 const focus = 'focus-visible:outline-2 focus-visible:outline-indigo-300';
 const panel = 'rounded-xl border border-white/10 bg-slate-950/45 p-4 sm:p-5';
 const heading = 'text-lg font-semibold tracking-tight text-white';
 
 function Value({ line, locale, mode, max, color }: {
-  line: MetricLine; locale: Locale; mode: 'per90' | 'total'; max: number; color: string;
+  line: MetricLine; locale: SiteLanguage; mode: 'per90' | 'total'; max: number; color: string;
 }) {
   const value = line[mode];
   return (
@@ -36,14 +37,13 @@ function Timeline({ locale, report }: Props) {
   const { filters, series } = report;
   const { mode, stat } = filters;
   const names = labels[locale];
-  const es = locale === 'es';
   const max = Math.max(0, ...series.map(p => p.line[mode] ?? 0));
   return (
     <section className={panel} aria-labelledby="creation-trend">
       <div className="flex flex-wrap items-center justify-between gap-1">
-        <h2 id="creation-trend" className={heading}>{es ? 'Evolución' : 'Progression'}</h2>
+        <h2 id="creation-trend" className={heading}>{names.trend}</h2>
         {filters.period && <Link href={playHref(locale, { ...filters, period: null })} scroll={false} prefetch={false}
-          className={'rounded text-sm text-indigo-200 hover:underline ' + focus}>{es ? 'Ver toda la carrera' : 'Show full career'}</Link>}
+          className={'rounded text-sm text-indigo-200 hover:underline ' + focus}>{names.reset}</Link>}
       </div>
       <div className="mt-1 flex items-end justify-between gap-2 text-xs text-slate-300">
         <span>{names[stat]} · {names[mode]}</span>
@@ -73,15 +73,12 @@ function Timeline({ locale, report }: Props) {
           </div>
         );
       })}
-      <p className="mt-2 text-xs leading-5 text-slate-300">{es
-        ? 'Elige una fila para filtrar los partidos. Cobertura: partidos con datos / partidos jugados.'
-        : 'Select a row to filter the matches. Coverage shows games with data / appearances.'}</p>
+      <p className="mt-2 text-xs leading-5 text-slate-300">{names.selection}</p>
     </section>
   );
 }
 
 function Opponents({ locale, report }: Props) {
-  const es = locale === 'es';
   const { ranked, remaining, filters } = report;
   const { top, mode, stat } = filters;
   const names = labels[locale];
@@ -89,8 +86,8 @@ function Opponents({ locale, report }: Props) {
   return (
     <section aria-labelledby="creation-rank" className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="creation-rank" className={heading}>{es ? 'Por rival' : 'By opponent'}</h2>
-        <nav aria-label={es ? 'Corte del ranking' : 'Opponent ranking cutoff'} className="flex items-center rounded-lg bg-white/5 p-0.5 text-xs">
+        <h2 id="creation-rank" className={heading}>{names.opponents}</h2>
+        <nav aria-label={names.cutoff} className="flex items-center rounded-lg bg-white/5 p-0.5 text-xs">
           <span className="px-2 text-slate-300">Top</span>
           {RANK_THRESHOLDS.map(n => <Link prefetch={false} key={n} href={playHref(locale, { ...filters, top: n })} scroll={false}
             aria-current={top === n ? 'true' : undefined} aria-label={'Top ' + n}
@@ -106,32 +103,30 @@ function Opponents({ locale, report }: Props) {
           <Value line={line} locale={locale} mode={mode} max={max} color={i === 0 ? 'bg-amber-200' : 'bg-slate-400'} />
         </div>
       ))}
-      <p className="mt-1 text-xs leading-5 text-slate-300">{es
-        ? 'Ranking UEFA de clubes y FIFA de selecciones. Otros partidos incluye rivales sin clasificación verificada.'
-        : 'UEFA club and FIFA national team rankings. Other games include opponents without a verified ranking.'}</p>
+      <p className="mt-1 text-xs leading-5 text-slate-300">{names.ranking}</p>
     </section>
   );
 }
 
 function Best({ locale, report }: Props) {
   const { best, filters } = report;
-  const es = locale === 'es';
+  const names = labels[locale];
   return (
     <section className={panel} aria-labelledby="creation-best">
-      <h2 id="creation-best" className={heading}>{es ? 'Mejores partidos' : 'Best performances'}</h2>
-      <p className="mt-1 text-xs text-slate-300">{labels[locale][filters.stat]} · {es ? 'Total del partido' : 'Match totals'}</p>
-      {best.length === 0 ? <p className="mt-3 text-sm text-slate-300">{es ? 'Ningún partido con un valor positivo registrado.' : 'No games with a positive recorded count.'}</p> :
+      <h2 id="creation-best" className={heading}>{names.best}</h2>
+      <p className="mt-1 text-xs text-slate-300">{names[filters.stat]} · {names.totals}</p>
+      {best.length === 0 ? <p className="mt-3 text-sm text-slate-300">{names.empty}</p> :
         <ol className="mt-2 divide-y divide-white/10">
           {best.map(({ row, value }) => (
             <li key={row.id}>
-              <Link prefetch={false} href={(es ? '/es/partidos/' : '/matches/') + row.id}
+              <Link prefetch={false} href={gameHref(row.id, locale)}
                 className={'flex min-h-14 items-center gap-2 rounded-sm py-2 hover:text-indigo-200 sm:gap-3 ' + focus}>
                 <span className="min-w-6 text-center text-xl font-bold text-indigo-200 tabular-nums">{value}</span>
                 <TeamCrest team={row.opponent} size={24} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium">{es ? teamEs(row.opponent) : row.opponent}</span>
+                  <span className="text-sm font-medium">{teamName(row.opponent, locale)}</span>
                   <span className="text-xs text-slate-300">
-                    <time dateTime={row.date}>{es ? dateEs(row.date, 'full') : formatMatchDate(row.date, 'full')}</time>
+                    <time dateTime={row.date}>{gameDate(row.date, locale, true)}</time>
                     {row.minutes !== null && ' · ' + row.minutes + '′'}
                   </span>
                 </span>
