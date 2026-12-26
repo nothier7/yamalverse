@@ -1,5 +1,6 @@
 // Preflight every reviewed fixture before writing any changes.
 import assert from 'node:assert/strict';
+import { validateSupplement } from './validate-supplement.mjs';
 import original from './backfills/reviewed-corrections-001.json' with { type: 'json' };
 import recovered from './backfills/reviewed-corrections-002.json' with { type: 'json' };
 import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
@@ -16,7 +17,8 @@ assert.ok(readKey && (!write || writeKey), 'Missing Supabase configuration');
 const url = new URL('/rest/v1/yamal_matches', process.env.NEXT_PUBLIC_SUPABASE_URL);
 assert.ok(url.protocol === 'https:' && url.hostname.endsWith('.supabase.co'), 'Unexpected project URL');
 
-const allowed = new Set(supplement ? ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn']
+const allowed = new Set(supplement ? ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn',
+  'crosses_completed', 'crosses_attempted', 'penalties_won']
   : ['round', 'location', 'minutes', 'passes_completed', 'passes_attempted',
   'pass_completion_pct', 'touches', 'shots_total', 'shots_on_target', 'take_ons_successful', 'take_ons_attempted']);
 const matches = (row, values) => Object.entries(values).every(([key, value]) => row[key] === value);
@@ -24,25 +26,11 @@ const matches = (row, values) => Object.entries(values).every(([key, value]) => 
 async function supplementalStats() {
   const { default: chances } = await import('./backfills/supplemental-001.json', { with: { type: 'json' } });
   const { default: additional } = await import('./backfills/supplemental-002.json', { with: { type: 'json' } });
-  return [...chances, ...additional].map(({ id, date, team, opponent, competition, score, stats, sources, check = {} }) => {
+  const { default: coverage } = await import('./backfills/supplemental-003.json', { with: { type: 'json' } });
+  return [...chances, ...additional, ...coverage].map(report => {
+    validateSupplement(report);
+    const { id, date, team, opponent, competition, score, stats, sources, check = {} } = report;
     const fields = Object.keys(stats);
-    const providers = new Set(sources.map(({ url }) => new URL(url).origin));
-    const league = competition === 'La Liga';
-    assert.ok(league || (competition === 'Champions Lg' && fields.length === 1 && fields[0] === 'big_chances_created'));
-    const duel = 'duels_attempted' in stats;
-    const tube = providers.has('https://thefootballtube.com');
-    const partner = tube ? 'https://thefootballtube.com' : 'https://www.statmuse.com';
-    const partnerFields = tube ? ['duels_won', 'duels_attempted', 'fouls_drawn']
-      : ['big_chances_created', 'key_passes', 'fouls_drawn'];
-    assert.ok(fields.every(field => partnerFields.includes(field)), 'Unexpected source for #' + id);
-    assert.ok(sources.length === 2 && providers.has(league ? 'https://footholics.com' : 'https://www.fotmob.com')
-      && providers.has(partner), 'Both reports required for #' + id);
-    assert.ok(Object.values(stats).every(value => Number.isSafeInteger(value) && value >= 0));
-    assert.deepEqual(Object.keys(check), duel && !('duels_won' in stats) ? ['duels_won'] : []);
-    if (duel) {
-      const won = stats.duels_won ?? check.duels_won;
-      assert.ok(Number.isSafeInteger(won) && won >= 0 && won <= stats.duels_attempted, 'Invalid duel pair: #' + id);
-    } else assert.ok(!('duels_won' in stats));
     const before = Object.fromEntries(fields.map(key => [key, null]));
     return { id, date, team, opponent, competition, score, sources, check, before, after: stats };
   });

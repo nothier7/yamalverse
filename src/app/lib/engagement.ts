@@ -3,17 +3,26 @@ import { englishPath } from './locale.ts';
 
 const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
   'arrival', 'match_open', 'support_click'] as const;
-const surfaces = ['big-games', 'opponents', 'matches', 'yamal-vs-messi', 'top-right-lamine', 'support', 'other'] as const;
+const reports = ['playmaking', 'shooting', 'fouls-drawn'] as const;
+export const engagementSurfaces = [
+  'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
+  'yamal-vs-messi-vs-ronaldo', 'top-right-lamine', ...reports, 'support', 'other',
+] as const;
 
 export function readEngagement(params: URLSearchParams) {
   const action = actions.find(a => a === params.get('action'));
-  const surface = surfaces.find(s => s === params.get('surface'));
+  const surface = engagementSurfaces.find(s => s === params.get('surface'));
   return action && surface && params.size === 2 ? { action, surface } : null;
 }
 
 export function engagementSurface(pathname: string) {
   const section = (englishPath(pathname) ?? pathname).split('/')[1];
-  return surfaces.find(name => name === section) ?? 'other';
+  return engagementSurfaces.find(name => name === section) ?? 'other';
+}
+
+export function isReportFilter(from: URL, to: URL) {
+  return from.origin === to.origin && from.pathname === to.pathname && from.search !== to.search
+    && reports.some(name => name === engagementSurface(from.pathname));
 }
 
 export function track(action: typeof actions[number]) {

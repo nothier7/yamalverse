@@ -24,6 +24,7 @@ import advanced25 from '../../../scripts/backfills/advanced-025.json';
 import advanced26 from '../../../scripts/backfills/advanced-026.json';
 import chanceReports from '../../../scripts/backfills/supplemental-001.json';
 import additional from '../../../scripts/backfills/supplemental-002.json';
+import coverage from '../../../scripts/backfills/supplemental-003.json';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 const reports = new Map([
@@ -34,14 +35,15 @@ const reports = new Map([
   ...advanced25, ...advanced26,
 ].map(report => [report.id, report]));
 
-const fields = ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn'] as const;
+const fields = ['big_chances_created', 'key_passes', 'duels_won', 'duels_attempted', 'fouls_drawn',
+  'crosses_completed', 'crosses_attempted', 'penalties_won'] as const;
 type Field = typeof fields[number];
 type Supplement = Omit<typeof chanceReports[number], 'stats'> & {
   stats: Partial<Record<Field, number>>;
   check?: { duels_won: number };
 };
 const supplements = new Map<number, Supplement[]>();
-for (const report of [...chanceReports, ...additional]) {
+for (const report of [...chanceReports, ...additional, ...coverage]) {
   const list = supplements.get(report.id) ?? [];
   list.push(report);
   supplements.set(report.id, list);
@@ -54,7 +56,7 @@ export function supplementalEvidence(match: MatchDetail) {
       (row.check && row.check.duels_won !== match.duels_won)) return [];
     const covered = fields.filter(key => row.stats[key] !== undefined);
     if (!covered.length || covered.some(key => row.stats[key] !== match[key])) return [];
-    return [{ fields: covered.filter(key => key !== 'duels_won'), sources: row.sources }];
+    return [{ fields: covered.filter(key => key !== 'duels_won' && key !== 'crosses_completed'), sources: row.sources }];
   });
 }
 

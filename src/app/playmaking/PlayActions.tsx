@@ -7,7 +7,9 @@ import type { Locale } from '../lib/locale';
 
 const style = 'flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-white/15 px-3 text-sm font-medium text-slate-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-indigo-300';
 
-export default function PlayActions({ locale, url, image }: { locale: Locale; url: string; image: string }) {
+export default function PlayActions({ locale, url, image, filename = 'lamine-yamal-playmaking.png' }: {
+  locale: Locale; url: string; image: string; filename?: string;
+}) {
   const es = locale === 'es';
   const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
   async function copy() {
@@ -21,7 +23,7 @@ export default function PlayActions({ locale, url, image }: { locale: Locale; ur
   }
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <a download="lamine-yamal-playmaking.png" href={image} onClick={() => track('download')} className={style}>
+      <a download={filename} href={image} onClick={() => track('download')} className={style}>
         <Download aria-hidden className="size-4" />{es ? 'Descargar PNG' : 'Save PNG'}
       </a>
       <button className={style} type="button" onClick={copy}>

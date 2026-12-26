@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { competitionKey } from '../competitionKey';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
+import type { MatchDetail } from './getMatchDetail';
 import supabase from '../supabaseClient';
 import { RECENT_MATCH_FIELDS, type RecentMatchRow } from './getRecentMatches';
 
@@ -19,6 +20,10 @@ const performanceFields = [
   'crosses_completed', 'crosses_attempted',
 ] as const satisfies readonly (keyof MatchAdvancedStats)[];
 export type PerformanceRow = MatchLogRow & Pick<MatchAdvancedStats, (typeof performanceFields)[number]>;
+const shootingFields = [
+  'shots_total', 'shots_on_target', 'penalty_goals', 'penalty_attempts', 'xg', 'npxg', 'xa', 'touches',
+] as const satisfies readonly (keyof MatchDetail)[];
+export type ShootingRow = MatchLogRow & Pick<MatchDetail, (typeof shootingFields)[number]>;
 const PAGE_SIZE = 500;
 
 export function getMatchLog() {
@@ -26,6 +31,7 @@ export function getMatchLog() {
 }
 
 export const getPerformanceLog = cache(() => readLog<PerformanceRow>([FIELDS, ...performanceFields].join(',')));
+export const getShootingLog = cache(() => readLog<ShootingRow>([FIELDS, ...shootingFields].join(',')));
 
 async function readLog<Row extends MatchLogRow>(fields: string): Promise<Row[] | null> {
   const matches: Row[] = [];

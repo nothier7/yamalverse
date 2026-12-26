@@ -43,6 +43,8 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
     key_passes: es ? 'Pases clave' : 'Key passes',
     duels_attempted: es ? 'Duelos' : 'Duels',
     fouls_drawn: es ? 'Faltas recibidas' : 'Fouls drawn',
+    crosses_attempted: es ? 'Centros' : 'Crosses',
+    penalties_won: es ? 'Penaltis provocados' : 'Penalties won',
   };
   const pairingOnly = report?.source.includes('/football/match/') && !report.source.includes('#id:');
   const reviewedSources = reviewed.filter(row => row.id === match.id && row.date === match.date &&
@@ -79,7 +81,12 @@ export default function MatchDataNotes({ locale, match, stats, advanced }: Props
         ...(pairingOnly ? [] : [{ name: 'Sofascore', url: advanced.stats.advanced_stats_source_url }]),
       ]} />}
       {supplements.map(group => <Sources key={group.fields.join(',')}
-        label={group.fields.map(field => labels[field]).join(' · ')} items={group.sources} />)}
+        label={group.fields.map(field => labels[field]).join(' · ')}
+        items={group.sources.map(source => {
+          if (source.name === 'StatMuse (Att.)') return { ...source, name: es ? 'StatMuse (intentos)' : 'StatMuse (attempted)' };
+          if (source.name === 'StatMuse (Comp.)') return { ...source, name: es ? 'StatMuse (aciertos)' : 'StatMuse (completed)' };
+          return source;
+        })} />)}
       {report && pairingOnly && <Sources label={es ? 'Historial entre equipos' : 'Head-to-head history'}
         items={[{ name: 'Sofascore', url: report.source }]} />}
       {reviewedSources.length > 0 && <Sources label={es ? 'Revisión del partido' : 'Match review'} items={reviewedSources.map(url => ({

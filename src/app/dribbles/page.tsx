@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import DribbleExplorer from './DribbleExplorer';
@@ -32,7 +33,10 @@ export default async function DribblesPage() {
       <header className="mb-5 sm:mb-7">
         <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Dribbles</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
-          Lamine Yamal’s take-ons, from competition totals to his best games.
+          Lamine Yamal’s take-ons, from competition totals to his best games.{' '}
+          <Link href="/fouls-drawn" className="font-medium text-indigo-200 hover:underline">
+            Compare dribbles and fouls drawn by opponent →
+          </Link>
         </p>
       </header>
       {matches === null ? (

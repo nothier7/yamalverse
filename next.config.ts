@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     '/comparison-preview': previewFontFiles,
     '/big-games-preview': previewFontFiles,
     '/playmaking/chart': previewFontFiles,
+    '/shooting/chart': previewFontFiles,
+    '/fouls-drawn/chart': previewFontFiles,
     '/cards/match/*/*': [
       './public/crests/*.png', './public/spain.png', './public/yamal-logo.png',
       ...previewFontFiles,

@@ -13,7 +13,10 @@ const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/cop
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
 const priorityPaths = [...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
-const chartRoutes = new Map([['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview']]);
+const chartRoutes = new Map([
+  ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
+  ['/shooting', '/shooting/chart'], ['/fouls-drawn', '/fouls-drawn/chart'],
+]);
 const recordTranslations = new Map([
   ['/opponents/real-madrid', '/es/rivales/real-madrid'],
   ['/opponents/atletico-madrid', '/es/rivales/atletico-madrid'],
@@ -37,6 +40,8 @@ const localized = new Map([
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/methodology', '/es/metodologia'],
   ['/playmaking', '/es/creacion-de-juego'],
+  ['/shooting', '/es/remates'],
+  ['/fouls-drawn', '/es/faltas-recibidas'],
   ['/big-games', '/es/grandes-partidos'], ['/yamal-vs-messi', '/es/yamal-vs-messi'],
   ['/yamal-vs-ronaldo', '/es/yamal-vs-ronaldo'],
   ['/yamal-vs-messi-vs-ronaldo', '/es/yamal-vs-messi-vs-ronaldo'],
@@ -387,6 +392,10 @@ async function filteredPage(path) {
 for (const [path, filters] of [
   ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
   ['/es/creacion-de-juego', 'team=international&stat=crosses'],
+  ['/shooting', 'team=club&period=season%3A2024%2F25&competition=La+Liga&stat=accuracy'],
+  ['/es/remates', 'team=international&stat=accuracy'],
+  ['/fouls-drawn', 'min=90&opponent=real-madrid'],
+  ['/es/faltas-recibidas', 'team=international&period=year%3A2024&min=90'],
   ['/big-games', 'team=club&view=ranked&top=15'],
   ['/es/grandes-partidos', 'team=international&view=knockout&round=finals'],
 ]) {

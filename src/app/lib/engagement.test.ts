@@ -1,6 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { engagementSurface, readEngagement, shareUrl } from './engagement.ts';
+import { readFileSync } from 'node:fs';
+import { engagementSurface, engagementSurfaces, isReportFilter, readEngagement, shareUrl } from './engagement.ts';
+
+test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
+  const sql = readFileSync(new URL('../../../supabase/migrations/202612250002_engagement_reports.sql', import.meta.url), 'utf8');
+  const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
+  for (const [name, es] of [
+    ['playmaking', 'creacion-de-juego'], ['shooting', 'remates'], ['fouls-drawn', 'faltas-recibidas'],
+    ['yamal-vs-ronaldo', 'yamal-vs-ronaldo'], ['yamal-vs-messi-vs-ronaldo', 'yamal-vs-messi-vs-ronaldo'],
+  ]) {
+    for (const path of ['/' + name, '/es/' + es]) {
+      const surface = engagementSurface(path);
+      assert.equal(surface, name);
+      assert.deepEqual(readEngagement(new URLSearchParams({ surface, action: 'download' })), { surface: name, action: 'download' });
+    }
+  }
+});
+
+test('report filters exclude downloads, section links and language switches', () => {
+  const page = new URL('https://www.yamalverse.com/es/remates?stat=accuracy');
+  assert.ok(isReportFilter(page, new URL('/es/remates', page)));
+  assert.ok(isReportFilter(page, new URL('?team=club', page)));
+  for (const dest of ['#stats', '/shooting', '/shooting/chart?locale=es', 'https://example.org/es/remates']) {
+    assert.equal(isReportFilter(page, new URL(dest, page)), false);
+  }
+});
 
 test('Spanish engagement counts use the existing feature categories without retaining a route or ID', () => {
   assert.equal(engagementSurface('/es/grandes-partidos'), 'big-games');

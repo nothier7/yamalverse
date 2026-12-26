@@ -9,6 +9,8 @@ import recovered from './backfills/reviewed-corrections-002.json' with { type: '
 import touches from './backfills/reviewed-corrections-003.json' with { type: 'json' };
 import chances from './backfills/supplemental-001.json' with { type: 'json' };
 import additional from './backfills/supplemental-002.json' with { type: 'json' };
+import expandedStats from './backfills/supplemental-003.json' with { type: 'json' };
+import { validateSupplement } from './validate-supplement.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -45,7 +47,10 @@ for (const [team, competition, games, assists] of [
   }
 }
 const byId = new Map(rows.map(r => [r.id, r]));
-const supplements = [...chances, ...additional].map(row => ({ ...row, after: { ...row.check, ...row.stats } }));
+const supplements = [...chances, ...additional, ...expandedStats].map(row => {
+  validateSupplement(row);
+  return { ...row, after: { ...row.check, ...row.stats } };
+});
 for (const evidence of [...verified, ...recovered, ...touches, ...supplements]) {
   const { id, score, after, sources } = evidence;
   const row = byId.get(id);
