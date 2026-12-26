@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateSupplement } from './validate-supplement.mjs';
+import { penaltyLogs, penaltyReports } from './backfills/penalties-won.mjs';
+import reviewed20 from './backfills/supplemental-020.json' with { type: 'json' };
 import keyReports from './backfills/supplemental-016.json' with { type: 'json' };
 import nationsCrosses from './backfills/supplemental-018.json' with { type: 'json' };
 import spainCrosses from './backfills/supplemental-017.json' with { type: 'json' };
@@ -82,8 +84,21 @@ test('explicit zeroes require the right player, season, tournament and second ma
   }
 });
 
-test('new key passes and crossing pairs bind to exact reports and assist dependencies', () => {
-  for (const row of [...keyReports, ...spainCrosses, ...nationsCrosses]) {
+test('only reviewed PKwon zeroes pass; the earlier five positives stay out of the write plan', () => {
+  assert.equal(penaltyReports.length, 91);
+  assert.deepEqual(penaltyLogs.flatMap(log => log.entries.filter(([, n]) => n)).map(([id]) => id), [166, 180, 201, 213, 221]);
+  for (const row of penaltyReports) {
+    validateSupplement(row);
+    for (const change of [
+      { date: '2020-06-30' }, { score: '0-99' }, { opponent: 'Other' }, { id: 166 }, { competition: 'Friendly' },
+      { sources: row.sources.slice(1) }, { stats: { penalties_won: 1 } }, { stats: { penalties_won: 0, assists: 1 } },
+      { sources: row.sources.map(s => ({ ...s, url: s.url.replace('/misc/', '/shooting/') })) },
+    ]) assert.throws(() => validateSupplement({ ...row, ...change }));
+  }
+});
+
+test('new key passes, big chances and crossing pairs bind to exact reports and assist dependencies', () => {
+  for (const row of [...keyReports, ...reviewed20, ...spainCrosses, ...nationsCrosses]) {
     validateSupplement(row);
     for (const source of row.sources) {
       assert.throws(() => validateSupplement({ ...row, sources: row.sources.filter(s => s !== source) }));

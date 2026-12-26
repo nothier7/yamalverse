@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { penaltyReports } from './backfills/penalties-won.mjs';
 import recoveryReports from './backfills/recoveries-fotmob.json' with { type: 'json' };
 
 const fo = 'https://footholics.com';
@@ -11,6 +12,7 @@ const news = 'https://www.fcbarcelonanoticias.com';
 const fox = 'https://www.foxsports.com';
 const espn = 'https://www.espn.com';
 const nonLeagueKeys = new Map([
+  [159, 'https://alargue.com/partidos/d/81cdfc72-be92-4050-b7bd-044d791979ad'],
   [161, 'https://scoutingstats.ai/copa-del-rey/athletic-club-v-fc-barcelona/19070515'],
   [234, 'https://scoutingstats.ai/uefa-nations-league/netherlands-v-spain/19330536'],
   [235, 'https://scoutingstats.ai/uefa-nations-league/spain-v-netherlands/19330537'],
@@ -53,7 +55,8 @@ function playerLog(team, competition, date) {
   return slug + '-' + String(start).slice(2) + '-' + String(start + 1).slice(2);
 }
 
-export function validateSupplement({ id, date, team, competition, stats, sources, check = {} }) {
+export function validateSupplement(report) {
+  const { id, date, team, competition, stats, sources, check = {} } = report;
   const fields = Object.keys(stats);
   const isLeague = competition === 'La Liga';
   const isEurope = competition === 'Champions Lg';
@@ -63,6 +66,21 @@ export function validateSupplement({ id, date, team, competition, stats, sources
   const only = (...keys) => fields.every(key => keys.includes(key));
   const invalid = 'Invalid supplemental evidence for #' + id;
   assert.ok(fields.length > 0 && Object.values(stats).every(v => Number.isSafeInteger(v) && v >= 0), invalid);
+  if (stats.penalties_won === 0) {
+    const reviewed = penaltyReports.find(row => row.id === id);
+    assert.ok(reviewed, invalid);
+    assert.deepEqual(report, reviewed, invalid);
+    return;
+  }
+  if (id === 318 && only('big_chances_created')) {
+    const fixture = recoveryReports.find(row => row.id === id);
+    assert.ok(fixture && team === fixture.team && date === fixture.date && competition === fixture.competition &&
+      report.opponent === fixture.opponent && report.score === fixture.score && urls.length === 2 &&
+      urls.some(u => u.href === fixture.url) && urls.some(u => u.href === 'https://www.sofascore.com/news/laliga-round-4-team-of-the-week-3-4-3-that-delivered'), invalid);
+    assert.deepEqual(check, {}, invalid);
+    assert.deepEqual(stats, { big_chances_created: 1 }, invalid);
+    return;
+  }
   if ((only('key_passes') && (nonLeagueKeys.has(id) || leagueKeys.has(id))) ||
       (only('crosses_completed', 'crosses_attempted') && crossingReports.has(id))) {
     const fixture = recoveryReports.find(r => r.id === id && r.date === date && r.team === team && r.competition === competition);

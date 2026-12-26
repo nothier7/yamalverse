@@ -1,0 +1,47 @@
+[
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "stats": {
+      "key_passes": 0
+    },
+    "check": {
+      "assists": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4380714?player=1467236"
+      },
+      {
+        "name": "Alargue",
+        "url": "https://alargue.com/partidos/d/81cdfc72-be92-4050-b7bd-044d791979ad"
+      }
+    ]
+  },
+  {
+    "id": 318,
+    "date": "2026-09-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "La Liga",
+    "score": "5-0",
+    "stats": {
+      "big_chances_created": 1
+    },
+    "sources": [
+      {
+        "name": "Sofascore",
+        "url": "https://www.sofascore.com/news/laliga-round-4-team-of-the-week-3-4-3-that-delivered"
+      },
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5868049?player=1467236"
+      }
+    ]
+  }
+]

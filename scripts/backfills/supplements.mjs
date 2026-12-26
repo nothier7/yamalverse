@@ -1,3 +1,4 @@
+import { penaltyReports } from './penalties-won.mjs';
 import batch1 from './supplemental-001.json' with { type: 'json' };
 import batch2 from './supplemental-002.json' with { type: 'json' };
 import batch3 from './supplemental-003.json' with { type: 'json' };
@@ -17,6 +18,7 @@ import batch16 from './supplemental-016.json' with { type: 'json' };
 import batch17 from './supplemental-017.json' with { type: 'json' };
 import batch18 from './supplemental-018.json' with { type: 'json' };
 import batch19 from './supplemental-019.json' with { type: 'json' };
+import batch20 from './supplemental-020.json' with { type: 'json' };
 
 // Use the same reviewed evidence for writes, the public audit and match pages.
-export const supplementalReports = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12, batch13, batch14, batch15, batch16, batch17, batch18, batch19].flat();
+export const supplementalReports = [batch1, batch2, batch3, batch4, batch5, batch6, batch7, batch8, batch9, batch10, batch11, batch12, batch13, batch14, batch15, batch16, batch17, batch18, batch19, batch20, penaltyReports].flat();
