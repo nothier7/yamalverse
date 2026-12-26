@@ -10,6 +10,23 @@ const fantasy = 'https://www.futbolfantasy.com';
 const news = 'https://www.fcbarcelonanoticias.com';
 const fox = 'https://www.foxsports.com';
 const espn = 'https://www.espn.com';
+const nonLeagueKeys = new Map([
+  [161, 'https://scoutingstats.ai/copa-del-rey/athletic-club-v-fc-barcelona/19070515'],
+  [234, 'https://scoutingstats.ai/uefa-nations-league/netherlands-v-spain/19330536'],
+  [235, 'https://scoutingstats.ai/uefa-nations-league/spain-v-netherlands/19330537'],
+  [300, 'https://scoutingstats.ai/friendly-international/spain-v-serbia/19690090'],
+  [301, 'https://scoutingstats.ai/friendly-international/spain-v-egypt/19647810'],
+  [311, fantasy + '/jugadores/lamine-yamal/world-cup-2026'],
+]);
+const leagueKeys = new Map([
+  [131, '/en-GB/match/temporada-2023-2024-laliga-easports-villarreal-cf-fc-barcelona-3'],
+  [201, '/en-ES/match/temporada-2024-2025-laliga-ea-sports-villarreal-cf-fc-barcelona-6'],
+  [207, '/en-ES/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-sevilla-fc-10'],
+]);
+const crossingReports = new Map([
+  [253, ['estadisticas-lamine-yamal-hoy-vs-francia', 1, 1]],
+  [258, ['lamine-yamal-como-jugo-vs-bulgaria', 2, 7]],
+]);
 const spainFoulReports = new Map([
   ['UEFA Euro Qualifying', ['uefa.euroq', 'qualifications-euro']],
   ['UEFA Euro', ['uefa.euro', 'euro']],
@@ -43,6 +60,47 @@ export function validateSupplement({ id, date, team, competition, stats, sources
   const only = (...keys) => fields.every(key => keys.includes(key));
   const invalid = 'Invalid supplemental evidence for #' + id;
   assert.ok(fields.length > 0 && Object.values(stats).every(v => Number.isSafeInteger(v) && v >= 0), invalid);
+  if ((only('key_passes') && (nonLeagueKeys.has(id) || leagueKeys.has(id))) ||
+      (only('crosses_completed', 'crosses_attempted') && crossingReports.has(id))) {
+    const fixture = recoveryReports.find(r => r.id === id && r.date === date && r.team === team && r.competition === competition);
+    const has = href => urls.some(u => u.href === href);
+    assert.ok(fixture && has(fixture.url), invalid);
+    if (leagueKeys.has(id)) {
+      assert.ok(urls.length === 3 && has('https://www.laliga.com' + leagueKeys.get(id)) &&
+        has(muse + '/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+' + date), invalid);
+      assert.deepEqual(check, { assists: 1 }, invalid);
+      assert.deepEqual(stats, { key_passes: id === 131 ? 0 : 2 }, invalid);
+    } else if (nonLeagueKeys.has(id)) {
+      assert.ok(urls.length === 2 && has(nonLeagueKeys.get(id)), invalid);
+      assert.deepEqual(check, { assists: 0 }, invalid);
+      assert.deepEqual(stats, { key_passes: 0 }, invalid);
+    } else {
+      const [slug, completed, attempted] = crossingReports.get(id);
+      assert.ok(urls.length === 2 && has('https://www.365scores.com/es/news/' + slug + '/'), invalid);
+      assert.deepEqual(check, {}, invalid);
+      assert.deepEqual(stats, { crosses_completed: completed, crosses_attempted: attempted }, invalid);
+    }
+    return;
+  }
+  if (pair(fantasy, espn) || (team === 'Barcelona' && pair(alertFoot, espn))) {
+    const fixture = recoveryReports.find(r => r.id === id && r.date === date && r.team === team && r.competition === competition);
+    const spain = team === 'Spain';
+    const season = Number(date.slice(0, 4)) - Number(!spain && date.slice(5, 7) < '07');
+    const code = spain ? spainFoulReports.get(competition)?.[0]
+      : new Map([['Champions Lg', 'uefa.champions'], ['Copa del Rey', 'esp.copa_del_rey'],
+        ['Supercopa de Espana', 'esp.super_cup']]).get(competition);
+    const slug = playerLog(team, competition, date);
+    const secondary = competition === 'Supercopa de Espana'
+      ? alertFoot + '/joueur/lamine-yamal-386828/supercoupe-d-espagne'
+      : fantasy + '/jugadores/lamine-yamal/' + slug;
+    const player = espn + '/soccer/player/matches/_/id/362150/type/' + code + '/season/' + season
+      + '/team/' + (spain ? 164 : 83) + '/lamine-yamal';
+    assert.ok(fixture && slug && code && urls.length === 2 && urls.some(u => u.href === secondary)
+      && urls.some(u => u.href === player), invalid);
+    assert.deepEqual(check, {}, invalid);
+    assert.deepEqual(stats, { fouls_drawn: 0 }, invalid);
+    return;
+  }
   if (hosts.has(fantasy) || hosts.has(news)) {
     const fixture = recoveryReports.find(row => row.id === id && row.team === team && row.date === date && row.competition === competition);
     assert.ok(fixture, invalid);

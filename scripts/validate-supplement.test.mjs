@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateSupplement } from './validate-supplement.mjs';
+import keyReports from './backfills/supplemental-016.json' with { type: 'json' };
+import spainCrosses from './backfills/supplemental-017.json' with { type: 'json' };
+import fouls from './backfills/supplemental-015.json' with { type: 'json' };
 import tournaments from './backfills/supplemental-014.json' with { type: 'json' };
 import crosses from './backfills/supplemental-010.json' with { type: 'json' };
 import cup from './backfills/supplemental-011.json' with { type: 'json' };
@@ -62,5 +65,30 @@ test('an international zero requires both the player match and the correct tourn
     for (const source of row.sources) {
       assert.throws(() => validateSupplement({ ...row, sources: row.sources.filter(s => s !== source) }));
     }
+  }
+});
+
+test('explicit zeroes require the right player, season, tournament and second match log', () => {
+  for (const row of fouls) {
+    validateSupplement(row);
+    for (const change of [
+      { date: '2022-01-01' }, { stats: { fouls_drawn: 1 } }, { stats: { key_passes: 0 } },
+      { sources: row.sources.slice(1) },
+      { sources: row.sources.map(s => ({ url: s.url.replace('/season/20', '/season/19') })) },
+      { sources: row.sources.map(s => ({ url: s.url.replace('/362150/', '/362151/') })) },
+    ]) assert.throws(() => validateSupplement({ ...row, ...change }));
+  }
+});
+
+test('new key passes and crossing pairs bind to exact reports and assist dependencies', () => {
+  for (const row of [...keyReports, ...spainCrosses]) {
+    validateSupplement(row);
+    for (const source of row.sources) {
+      assert.throws(() => validateSupplement({ ...row, sources: row.sources.filter(s => s !== source) }));
+    }
+    for (const field of Object.keys(row.stats)) {
+      assert.throws(() => validateSupplement({ ...row, stats: { ...row.stats, [field]: 9 } }));
+    }
+    assert.throws(() => validateSupplement({ ...row, check: { assists: 3 } }));
   }
 });

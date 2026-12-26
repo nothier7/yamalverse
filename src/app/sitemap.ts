@@ -13,6 +13,8 @@ export const revalidate = 300;
 const paths = [
   '/',
   '/matches',
+  '/calendar',
+  '/stat-cards',
   '/seasons',
   '/big-games',
   '/playmaking',

@@ -16,7 +16,7 @@ import { gameLabels } from './labels';
 import { gameDate, gameHref, gameOutcome } from './matchText';
 import { localizedMetadata } from './metadata';
 import { roundName } from './round';
-import Stats from './Stats';
+import MatchBreakdown, { MatchTools } from '../components/MatchBreakdown';
 
 export type GameProps = { params: Promise<{ id: string }> };
 
@@ -138,9 +138,10 @@ export default async function Details({ lang, params }: GameProps & { lang: Extr
             ))}
           </dl>
         </section>
+        <MatchTools match={match} locale={lang} />
       </header>
       <Related match={match} lang={lang} />
-      <Stats match={match} lang={lang} />
+      <MatchBreakdown match={match} locale={lang} />
     </main>
   );
 }

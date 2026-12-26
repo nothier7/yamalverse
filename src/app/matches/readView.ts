@@ -14,7 +14,7 @@ const cachedMatches = unstable_cache(async () => {
   return rows;
 }, ['match-archive-v1'], { revalidate: 300 });
 
-const readMatches = cache(() => cachedMatches().catch(() => null));
+export const readMatches = cache(() => cachedMatches().catch(() => null));
 
 export async function readView(searchParams: MatchIndexProps['searchParams'], locale: SiteLanguage) {
   const [matches, query] = await Promise.all([readMatches(), searchParams]);

@@ -13,7 +13,7 @@ import { matchHref, readMatchScore } from '../../../lib/matchSummary';
 import { getMatchDetail, type MatchDetail } from '../../../lib/queries/getMatchDetail';
 import ShareMatch from '../../../matches/ShareMatch';
 import { textLink } from '../../../seasons/SeasonTable';
-import Estadisticas from './Estadisticas';
+import MatchBreakdown, { MatchTools } from '../../../components/MatchBreakdown';
 
 type Props = { params: Promise<{ id: string }> };
 const locations = new Map([['Home', 'Local'], ['Away', 'Visitante'], ['Neutral', 'Campo neutral']]);
@@ -117,11 +117,12 @@ export default async function Partido({ params }: Props) {
             ))}
           </dl>
         </section>
+        <MatchTools match={match} locale="es" />
       </header>
       <nav aria-label="Más estadísticas" className="mt-3 flex flex-wrap gap-x-5 text-sm">
         {records.map(({ href, label }) => <Link key={href} href={href} className={`py-2 ${textLink}`}>{label} →</Link>)}
       </nav>
-      <Estadisticas match={match} />
+      <MatchBreakdown match={match} locale="es" />
     </main>
   );
 }

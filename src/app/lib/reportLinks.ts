@@ -7,6 +7,8 @@ const names = {
 };
 
 const reports = [
+  { path: '/calendar', fr: 'Calendrier', pt: 'Calendário', ca: 'Calendari' },
+  { path: '/stat-cards', fr: 'Cartes de stats', pt: 'Cartões de estatísticas', ca: 'Targetes de dades' },
   { path: '/passing', fr: 'Passes', pt: 'Passes', ca: 'Passades' },
   { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },
   { path: '/shooting', fr: 'Tirs', pt: 'Finalizações', ca: 'Xuts' },

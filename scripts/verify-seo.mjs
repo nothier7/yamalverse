@@ -48,6 +48,8 @@ const localized = new Map([
   ['/methodology', '/es/metodologia'],
 ]);
 const reports = [
+  { en: '/calendar', es: '/es/calendario', fr: '/fr/calendrier', 'pt-BR': '/pt/calendario', ca: '/ca/calendari' },
+  { en: '/stat-cards', es: '/es/tarjetas', fr: '/fr/cartes', 'pt-BR': '/pt/cartoes', ca: '/ca/targetes' },
   { en: '/passing', es: '/es/pases', fr: '/fr/passes', 'pt-BR': '/pt/passes', ca: '/ca/passades' },
   { en: '/playmaking', es: '/es/creacion-de-juego', fr: '/fr/creation', 'pt-BR': '/pt/criacao', ca: '/ca/creacio' },
   { en: '/shooting/xg-xa', es: '/es/remates/xg-xa', fr: '/fr/tirs/xg-xa', 'pt-BR': '/pt/finalizacoes/xg-xa', ca: '/ca/xuts/xg-xa' },
@@ -94,7 +96,8 @@ function checkPage(path, html) {
   const comparison = canonicalUrl.pathname.match(/\/yamal-vs-(messi|ronaldo|messi-vs-ronaldo)$/);
   assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
   const chart = chartRoutes.get(translations?.en);
-  if (!comparison && !chart) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
+  const studio = translations?.en === '/stat-cards';
+  if (!comparison && !chart && !studio) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
   const languages = links.filter(l => l.rel === 'alternate' && (l.hrefLang || l.hreflang))
     .map(l => [l.hrefLang ?? l.hreflang, new URL(l.href).href]);
   const targets = translations ? { ...translations, 'x-default': translations.en } : {};
@@ -108,6 +111,23 @@ function checkPage(path, html) {
     assert.equal(meta('og:image:width'), '1200');
     assert.equal(meta('og:image:height'), '630');
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
+  } else if (studio) {
+    const image = new URL(meta('og:image'));
+    const record = new URL(meta('og:url'));
+    assert.equal(record.origin + record.pathname, canonicalUrl.href);
+    assert.equal(image.origin, canonicalOrigin);
+    assert.match(image.pathname, /^\/cards\/match\/[1-9]\d*\/[a-z]{2}-preview\.png$/);
+    assert.ok(image.pathname.endsWith('/' + lang.split('-')[0] + '-preview.png'));
+    assert.equal(meta('twitter:image'), image.href);
+    assert.equal(meta('og:image:width'), '1200');
+    assert.equal(meta('og:image:height'), '630');
+    const incoming = new URL(path, canonicalOrigin).searchParams;
+    if (incoming.has('match')) {
+      assert.equal(image.pathname.split('/')[3], incoming.get('match'));
+      for (const key of ['style', 'stats']) assert.equal(image.searchParams.get(key), incoming.get(key));
+      for (const key of ['match', 'style', 'stats', 'format']) assert.equal(record.searchParams.get(key), incoming.get(key));
+      assert.equal(record.searchParams.size, 4);
+    }
   } else if (chart) {
     const image = new URL(meta('og:image'));
     const record = new URL(meta('og:url'));
@@ -422,6 +442,8 @@ await get('/insights/unknown-story', 404);
 await get('/seasons/unknown-season', 404);
 for (const path of Object.values(archives)) await get(path + '?page=999999', 404);
 await get('/cards/match/0/en-preview.png', 404);
+await get('/cards/match/133/en-story.png?style=ink&stats=goals.goals', 400);
+await get('/cards/match/133/en-story.png?style=ink&stats=goals.assists.minutes.unverified', 400);
 await get('/cards/match/123/en-unknown.png', 404);
 async function checkPreview(path) {
   const png = await fetch(new URL(path, base), { redirect: 'error', signal: AbortSignal.timeout(20000) });
@@ -467,6 +489,8 @@ for (const [path, filters] of [
 }
 
 for (const [path, query] of [
+  ['/calendar', 'year=2024&team=international&stat=minutes'],
+  ['/stat-cards', 'match=192&style=ink&format=portrait&stats=dribbles.minutes.assists.goals'],
   ['/shooting/xg-xa', 'team=club&period=season%3A2025%2F26&stat=npxg'],
   ['/shooting/xg-xa', 'team=international&stat=xa'],
   ['/coverage', 'team=international&period=year%3A2025'],
@@ -491,7 +515,12 @@ for (const [path, query] of [
       assert.ok(links.some(href => href?.startsWith(archives[lang] + '/')), url + ' localized matches');
     }
     if (path === '/coverage') checkCoverage(body, url);
-    if (chartRoutes.has(path)) {
+    if (path === '/calendar') {
+      assert.match(body, /data-calendar-year="2024"/);
+      assert.match(body, /data-calendar-stat="minutes"/);
+      assert.match(body, /data-match-id="192"/);
+    }
+    if (chartRoutes.has(path) || path === '/stat-cards') {
       const og = attributes(body, 'meta').find(m => m.property === 'og:image');
       const image = new URL(og.content.replaceAll('&amp;', '&'));
       await checkPreview(image.pathname + image.search);

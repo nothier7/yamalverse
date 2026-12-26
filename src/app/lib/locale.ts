@@ -19,6 +19,8 @@ const recordSlugs = {
 const routes = new Map([
   ['/', '/es'],
   ['/matches', '/es/partidos'],
+  ['/calendar', '/es/calendario'],
+  ['/stat-cards', '/es/tarjetas'],
   ['/methodology', '/es/metodologia'],
   ['/seasons', '/es/temporadas'],
   ['/opponents', '/es/rivales'],
@@ -45,6 +47,8 @@ const routes = new Map([
 ]);
 
 const viewKeys = new Map([
+  ['/calendar', ['year', 'team', 'stat']],
+  ['/stat-cards', ['match', 'format', 'style', 'stats']],
   ['/matches', ['team', 'competition', 'season', 'year', 'q', 'page']],
   ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page']],
   ['/top-right-lamine', ['season', 'chart', 'pair', 'league', 'minutes', 'group', 'mode', 'pin']],

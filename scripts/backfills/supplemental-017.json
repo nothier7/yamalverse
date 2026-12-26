@@ -1,0 +1,46 @@
+[
+  {
+    "id": 253,
+    "date": "2025-06-05",
+    "team": "Spain",
+    "opponent": "France",
+    "competition": "UEFA Nations League",
+    "score": "5-4",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679452?player=1467236"
+      },
+      {
+        "name": "365Scores",
+        "url": "https://www.365scores.com/es/news/estadisticas-lamine-yamal-hoy-vs-francia/"
+      }
+    ]
+  },
+  {
+    "id": 258,
+    "date": "2025-09-04",
+    "team": "Spain",
+    "opponent": "Bulgaria",
+    "competition": "WCQ",
+    "score": "3-0",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 7
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4689340?player=1467236"
+      },
+      {
+        "name": "365Scores",
+        "url": "https://www.365scores.com/es/news/lamine-yamal-como-jugo-vs-bulgaria/"
+      }
+    ]
+  }
+]

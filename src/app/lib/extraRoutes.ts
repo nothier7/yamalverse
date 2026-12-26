@@ -7,6 +7,8 @@ function sharedSlug(slug: string) {
 
 export const extraRoutes = {
   '/': { fr: '/fr', pt: '/pt', ca: '/ca' },
+  '/calendar': { fr: '/fr/calendrier', pt: '/pt/calendario', ca: '/ca/calendari' },
+  '/stat-cards': { fr: '/fr/cartes', pt: '/pt/cartoes', ca: '/ca/targetes' },
   '/matches': { fr: '/fr/matchs', pt: '/pt/jogos', ca: '/ca/partits' },
   '/defense': { fr: '/fr/defense', pt: '/pt/defesa', ca: '/ca/defensa' },
   '/passing': { fr: '/fr/passes', pt: '/pt/passes', ca: '/ca/passades' },

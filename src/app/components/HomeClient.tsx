@@ -54,6 +54,8 @@ export default function HomeClient({
           <Link href="/playmaking" className="py-2 hover:underline">Playmaking</Link>
           <Link href="/passing" className="py-2 hover:underline">Passing</Link>
           <Link href="/defense" className="py-2 hover:underline">Defense</Link>
+          <Link href="/calendar" className="py-2 hover:underline">Match calendar</Link>
+          <Link href="/stat-cards" className="py-2 hover:underline">Stat cards</Link>
           <Link href="/dribbles" className="py-2 hover:underline">Dribbles</Link>
           <Link href="/coverage" className="py-2 hover:underline">Data coverage</Link>
           <Link href="/shooting" className="py-2 hover:underline">Shooting</Link>

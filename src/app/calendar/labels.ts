@@ -1,0 +1,42 @@
+export const labels = {
+  en: {
+    title: 'Match calendar', intro: 'Explore Lamine Yamal’s ratings, goals, assists and minutes for Barcelona and Spain, match by match.',
+    year: 'Year', team: 'Team', stat: 'Metric', rating: 'Rating', ga: 'Goals + assists', minutes: 'Minutes',
+    goals: 'Goals', assists: 'Assists', average: 'Average rating', matches: 'Matches', measured: 'With data',
+    noGame: 'No appearance', missing: 'No data', open: 'Select a highlighted day for a match report.',
+    error: 'Could not load the match calendar. Try again later.', empty: 'No appearances for this team this year.',
+    card: 'Make a stat card', close: 'Close', previous: 'Previous match', next: 'Next match',
+  },
+  es: {
+    title: 'Calendario de partidos', intro: 'Consulta las valoraciones, goles, asistencias y minutos de Lamine Yamal con el Barcelona y España, partido a partido.',
+    year: 'Año', team: 'Equipo', stat: 'Estadística', rating: 'Valoración', ga: 'Goles + asistencias', minutes: 'Minutos',
+    goals: 'Goles', assists: 'Asistencias', average: 'Valoración media', matches: 'Partidos', measured: 'Con datos',
+    noGame: 'Sin participación', missing: 'Sin datos', open: 'Selecciona un día destacado para ver la ficha del partido.',
+    error: 'No se pudo cargar el calendario. Inténtalo más tarde.', empty: 'No hay partidos con este equipo este año.',
+    card: 'Crear tarjeta', close: 'Cerrar', previous: 'Partido anterior', next: 'Siguiente partido',
+  },
+  fr: {
+    title: 'Calendrier des matchs', intro: 'Retrouvez les notes, buts, passes décisives et minutes de Lamine Yamal avec le Barça et l’Espagne, match par match.',
+    year: 'Année', team: 'Équipe', stat: 'Statistique', rating: 'Note', ga: 'Buts + passes décisives', minutes: 'Minutes',
+    goals: 'Buts', assists: 'Passes décisives', average: 'Note moyenne', matches: 'Matchs', measured: 'Avec données',
+    noGame: 'Aucun match joué', missing: 'Donnée absente', open: 'Sélectionnez une date en couleur pour voir la fiche du match.',
+    error: 'Impossible de charger le calendrier. Réessayez plus tard.', empty: 'Aucun match avec cette équipe cette année.',
+    card: 'Créer une carte', close: 'Fermer', previous: 'Match précédent', next: 'Match suivant',
+  },
+  pt: {
+    title: 'Calendário de jogos', intro: 'Veja as notas, gols, assistências e minutos de Lamine Yamal pelo Barcelona e pela Espanha, jogo a jogo.',
+    year: 'Ano', team: 'Equipe', stat: 'Estatística', rating: 'Nota', ga: 'Gols + assistências', minutes: 'Minutos',
+    goals: 'Gols', assists: 'Assistências', average: 'Nota média', matches: 'Jogos', measured: 'Com dados',
+    noGame: 'Não jogou', missing: 'Sem dados', open: 'Selecione um dia em destaque para ver a ficha do jogo.',
+    error: 'Não foi possível carregar o calendário. Tente novamente mais tarde.', empty: 'Nenhum jogo por esta equipe neste ano.',
+    card: 'Criar cartão', close: 'Fechar', previous: 'Jogo anterior', next: 'Próximo jogo',
+  },
+  ca: {
+    title: 'Calendari de partits', intro: 'Consulta les notes, els gols, les assistències i els minuts de Lamine Yamal amb el Barça i la selecció espanyola, partit a partit.',
+    year: 'Any', team: 'Equip', stat: 'Estadística', rating: 'Nota', ga: 'Gols + assistències', minutes: 'Minuts',
+    goals: 'Gols', assists: 'Assistències', average: 'Nota mitjana', matches: 'Partits', measured: 'Amb dades',
+    noGame: 'Sense participació', missing: 'Sense dades', open: 'Selecciona un dia destacat per veure la fitxa del partit.',
+    error: 'No s’ha pogut carregar el calendari. Torna-ho a provar més tard.', empty: 'Cap partit amb aquest equip aquest any.',
+    card: 'Crea una targeta', close: 'Tanca', previous: 'Partit anterior', next: 'Partit següent',
+  },
+};

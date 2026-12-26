@@ -17,12 +17,13 @@ export function readEngagement(params: URLSearchParams) {
 
 export function engagementSurface(pathname: string) {
   const section = canonicalPath(pathname).split('/')[1];
+  if (section === 'calendar' || section === 'stat-cards') return 'matches';
   return engagementSurfaces.find(name => name === section) ?? 'other';
 }
 
 export function isReportFilter(from: URL, to: URL) {
   return from.origin === to.origin && from.pathname === to.pathname && from.search !== to.search
-    && reports.some(name => name === engagementSurface(from.pathname));
+    && (canonicalPath(from.pathname) === '/calendar' || reports.some(name => name === engagementSurface(from.pathname)));
 }
 
 export function track(action: typeof actions[number]) {

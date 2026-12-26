@@ -13,7 +13,7 @@ type Source = Pick<MatchDetail, 'id' | 'date' | 'team' | 'opponent' | 'competiti
   | 'pass_completion_pct' | 'passes_attempted' | 'shots_total' | 'touches' | 'key_passes'
   | 'big_chances_created' | 'fouls_drawn'>;
 
-const labels = {
+export const matchCardLabels = {
   en: { goals: 'Goals', assists: 'Assists', minutes: 'Minutes', dribbles: 'Dribbles', key: 'Key passes',
     accuracy: 'Pass accuracy', chances: 'Big chances created', fouls: 'Fouls drawn', shooting: 'Shots', touches: 'Touches', rating: 'Rating' },
   es: { goals: 'Goles', assists: 'Asistencias', minutes: 'Minutos', dribbles: 'Regates', key: 'Pases clave',
@@ -24,7 +24,7 @@ const labels = {
 };
 
 export function matchCard(row: Source, locale: SiteLanguage) {
-  const t = labels[locale];
+  const t = matchCardLabels[locale];
   const score = readMatchScore(row.result_score);
   const rating = readMatchRating(row.rating);
   const number = new Intl.NumberFormat(languageTag[locale], { maximumFractionDigits: 1 });

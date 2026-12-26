@@ -9,7 +9,8 @@ import {
   comparePlayers, competitions, floors, inGroup, radarProfile, readView, seasons, viewQuery, yamalId,
   type Point, type View, type Snapshot,
 } from '../lib/topRight';
-import Plot, { blue, gold } from './Plot';
+import Plot from './Plot';
+import { chartColors as c } from './graphics';
 import Radar from './Radar';
 import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import type { TopRightCopy } from '../lib/topRightCopy';
@@ -22,7 +23,7 @@ const normalize = (s: string) => s.normalize('NFD').replace(/\p{Mark}/gu,'').toL
 function Choice({label,value,items,onChange}: {
   label: string; value: string; items: [string,string][]; onChange:(v:string)=>void;
 }) {
-  return <label className="relative block text-xs text-slate-300">{label}
+  return <label className="relative block min-w-0 text-xs text-slate-300">{label}
     <select value={value} className="mt-1 block min-h-10 w-full appearance-none truncate rounded-lg border border-white/15 bg-[#171e40] pl-2.5 pr-7 text-sm font-medium text-white hover:border-indigo-300 sm:pl-3"
       onChange={e => onChange(e.target.value)}>
       {items.map(([k,v]) => <option key={k} value={k}>{v}</option>)}
@@ -108,7 +109,7 @@ export default function Explorer({snapshot, initialView, lang, t}: {
     ahead.length === 1 ? t.one.replace('{name}', () => ahead[0].name) :
     t.many.replace('{n}', count(ahead.length));
 
-  return <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-9">
+  return <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 text-white sm:px-6 sm:pt-9">
     <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.heading}</h1>
@@ -139,34 +140,45 @@ export default function Explorer({snapshot, initialView, lang, t}: {
         <Choice label={t.competition} value={view.league} items={competitions.map(c=>[c,c === 'La Liga' ? c : t.shortLeagues])} onChange={v=>select('league',v)}/>
         <Choice label={t.players} value={view.attackers?'attackers':'outfield'} items={[['outfield',t.outfield],['attackers',t.attackers]]} onChange={v=>select('group',v)}/>
         <Choice label={t.minutes} value={String(view.minutes)} items={floors.map(n=>[String(n),n+'+ min'])} onChange={v=>select('minutes',v)}/>
-        {!radar && <div className="col-span-2 md:col-span-1"><Choice label={t.measures} value={view.pair}
+        {!radar && <div className="col-span-2 min-w-0 md:col-span-1"><Choice label={t.measures} value={view.pair}
           items={Object.entries(t.pairs)}
           onChange={v=>select('pair',v)}/></div>}
       </fieldset>
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_296px]">
-        <div className="min-w-0 px-2 pb-4 sm:px-5">
+        <div className="min-w-0 px-1.5 pb-3 pt-4 tabular-nums sm:px-5 sm:py-5" style={{ backgroundColor: c.sheet }}>
           <div ref={chart}>
-            {radar ? <div className="h-[min(80vw,420px)]"><Radar t={t} data={data} pinned={pinned} totals={view.totals} compact={width<520}/></div>
-              : <Plot t={t} data={data} pinned={pinned} hover={hover} width={width} height={width<500?329:420} onHover={setHover} onPin={pin}/>}
+            {radar ? (focus
+              ? <div className="h-[min(78vw,430px)]"><Radar t={t} data={data} pinned={pinned} totals={view.totals} compact={width < 520}/></div>
+              : <p role="status" className="grid min-h-48 place-items-center px-4 text-center font-semibold text-slate-800">{t.below}</p>)
+              : <Plot t={t} data={data} totals={view.totals} pinned={pinned} hover={hover} width={width}
+                  height={width < 500 ? 334 : 426} onHover={setHover} onPin={pin}/>}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-2 text-xs text-slate-300">
-            <span><b className="text-indigo-300">●</b> {count(rows.length)} {(rows.length === 1 ? t.player : t.players).toLocaleLowerCase(locale)}</span>
-            <span>┄ {radar ? t.middle : t.median}</span>
-            {radar ? <span>{t.outer}</span> : data.showZone && <span className="text-[#ffda73]">▧ {t.zone} ({data.inBox.length})</span>}
-          </div>
+          {(!radar || focus) && <div className="mx-2 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 pt-3 text-xs font-medium text-slate-700">
+            {radar ? <>
+              <span style={{ color: c.focus }}>● Lamine Yamal</span>
+              {pinned && <span style={{ color: c.peer }}>□ {pinned.name}</span>}
+            </> : null}
+            <span><b style={{ color: c.base }}>●</b> {count(rows.length)} {(rows.length === 1 ? t.player : t.players).toLocaleLowerCase(locale)}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="w-5 border-t-2 border-dashed border-slate-500"/>{radar ? t.middle : t.median}
+            </span>
+            {radar ? <span>{t.outer}</span> : data.showZone && <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="size-2.5 border border-amber-600 bg-amber-100"/>{t.zone} ({data.inBox.length})
+            </span>}
+          </div>}
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-5 lg:border-l lg:border-t-0">
           {focus ? <>
             <p className="flex flex-wrap items-baseline gap-2 text-xs text-slate-300">
-              <span className="text-sm font-semibold text-[#ffda73]">● Lamine Yamal</span> {Math.round(focus.seconds/60)}′
+              <span className="text-sm font-semibold text-[#a8cbff]">● Lamine Yamal</span> {Math.round(focus.seconds/60)}′
             </p>
             {radar ? <div className="mt-4 text-sm tabular-nums">
               <div className="mb-1 flex justify-between text-xs text-slate-300">
                 <span>{view.totals?t.totals:t.per90}</span><span>Yamal {pinned && '/ ' + t.peer}</span>
               </div>
               {profile.map((a,i)=><p key={a.metric} className="flex justify-between gap-2 border-t border-white/10 py-2 text-xs">
-                {a.label}<span className="font-medium text-[#ffda73]">{fmt(a.value)}
-                  {pinned && <span className="text-cyan-200"> / {fmt(other[i].value)}</span>}</span>
+                {a.label}<span className="font-medium text-[#a8cbff]">{fmt(a.value)}
+                  {pinned && <span className="text-rose-200"> / {fmt(other[i].value)}</span>}</span>
               </p>)}
               <p className="mt-2 text-xs leading-5 text-slate-300">{t.radarHelp}</p>
             </div> : <div aria-live="polite">
@@ -183,11 +195,11 @@ export default function Explorer({snapshot, initialView, lang, t}: {
               <p className="mt-1 text-sm text-slate-300">{!data.showZone ? t.hidden :
                 focus.inside ? t.inside : t.outside}</p>
             </div>}
-          </> : <p>{t.below}</p>}
+          </> : !radar && <p>{t.below}</p>}
           <div className="mt-5 border-t border-white/10 pt-4 text-sm">
             {peer ? <>
               <div className="flex items-start justify-between gap-2">
-                <span className="font-semibold text-cyan-200">● {peer.name}</span>
+                <span className="font-semibold text-rose-200">{radar ? '□' : '●'} {peer.name}</span>
                 {peer === pinned && <button aria-label={t.unpin} className="p-1" onClick={() => update({pin:null})}><X size={16}/></button>}
               </div>
               <p className="mb-2 text-xs text-slate-300">{peer.team} · {Math.round(peer.seconds/60)}′</p>
@@ -232,7 +244,7 @@ export default function Explorer({snapshot, initialView, lang, t}: {
           </thead>
           <tbody className="divide-y divide-white/10">
             {results.slice(0,visible).map(p => <tr key={p.id} className="hover:bg-white/5"
-              style={{color:p === focus ? gold : p === pinned ? blue : undefined}}>
+              style={{color:p === focus ? '#a8cbff' : p === pinned ? '#fecdd3' : undefined}}>
               <th scope="row" className="px-3 font-medium">
                 <button className="block w-full py-2.5 text-left disabled:cursor-default" aria-pressed={p === pinned}
                   disabled={p === focus} onClick={() => { pin(p); chart.current?.scrollIntoView({block:'center'}); }}>

@@ -48,7 +48,7 @@ const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-l
 const plain = button + ' hover:bg-white/10';
 const secondary = plain + ' border border-white/15';
 
-function PreviewImage({ id, locale, size }: Props & { size: Size }) {
+export function PreviewImage({ id, locale, size, imagePath, alt }: Props & { size: Size; imagePath?: string; alt?: string }) {
   const t = labels[locale];
   const { width, height } = FORMATS[size];
   const [preview, setPreview] = useState<Preview>({ kind: 'loading' });
@@ -58,7 +58,7 @@ function PreviewImage({ id, locale, size }: Props & { size: Size }) {
     const controller = new AbortController();
     let src: string | undefined;
     async function prepare() {
-      const response = await fetch(cardPath(id, locale, size), { signal: controller.signal });
+      const response = await fetch(imagePath ?? cardPath(id, locale, size), { signal: controller.signal });
       if (!response.ok) throw Error('Card unavailable');
       const blob = await response.blob();
       if (controller.signal.aborted) return;
@@ -72,10 +72,11 @@ function PreviewImage({ id, locale, size }: Props & { size: Size }) {
       controller.abort();
       if (src) URL.revokeObjectURL(src);
     };
-  }, [id, locale, size, attempt]);
+  }, [id, locale, size, attempt, imagePath]);
 
   if (preview.kind !== 'ready') {
-    return <div className="grid min-h-52 place-content-center gap-4 text-center text-sm text-slate-300" role="status">
+    return <div className="grid min-h-52 place-content-center gap-4 text-center text-sm text-slate-300"
+      style={imagePath ? { aspectRatio: width / height, maxHeight: 'min(60dvh,600px)', margin: 'auto' } : undefined} role="status">
       {preview.kind === 'loading' ? t.preparing : <>
         {t.failed}
         <button className={secondary} onClick={() => { setPreview({ kind: 'loading' }); setAttempt(x => x + 1); }}>
@@ -106,9 +107,10 @@ function PreviewImage({ id, locale, size }: Props & { size: Size }) {
     }
   }
   return <>
-    <Image src={src} alt={t.alt}
+    <Image src={src} alt={alt ?? t.alt}
       width={width} height={height} unoptimized loading="eager"
-      className="mx-auto h-auto max-h-[min(49dvh,520px)] w-auto max-w-full rounded-lg object-contain" />
+      className={'mx-auto h-auto w-auto max-w-full rounded-lg object-contain ' +
+        (imagePath ? 'max-h-[min(60dvh,600px)]' : 'max-h-[min(49dvh,520px)]')} />
     <p role="status" className="my-2 text-center text-xs text-slate-300">{status || `PNG · ${width} × ${height}`}</p>
     <div className="flex flex-wrap justify-center gap-2">
       <a href={src} download={file.name} onClick={() => track('download')}

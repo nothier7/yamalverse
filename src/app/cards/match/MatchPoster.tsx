@@ -4,7 +4,7 @@ import type { matchCard } from '../../lib/matchCard';
 import { FORMATS, type CardFormat } from '../../lib/matchCardFormat';
 
 type Card = ReturnType<typeof matchCard>;
-type Art = { logo: string | null; team: string | null; opponent: string | null };
+export type Art = { logo: string | null; team: string | null; opponent: string | null };
 
 const muted = '#c3d1e9';
 const line = '2px solid #344465';
@@ -12,7 +12,7 @@ const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyConte
 const center: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
 const heavy: CSSProperties = { display: 'flex', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em' };
 
-function badge({ rating, grade, ratingLabel }: Card, size: number) {
+export function badge({ rating, grade, ratingLabel }: Card, size: number) {
   const color = rating === null ? '#344465' : rating >= 9 ? '#374df5' : rating >= 8 ? '#23d2e5'
     : rating >= 7 ? '#52e599' : rating >= 6.5 ? '#ffd557' : rating >= 6 ? '#ff9848' : '#ff696c';
   const shine = rating !== null && rating >= 9;
@@ -24,7 +24,7 @@ function badge({ rating, grade, ratingLabel }: Card, size: number) {
   </div>;
 }
 
-function crest(src: string | null, name: string, size: number) {
+export function crest(src: string | null, name: string, size: number) {
   return src
     // ImageResponse embeds the original PNG bytes, never a browser URL.
     // eslint-disable-next-line @next/next/no-img-element

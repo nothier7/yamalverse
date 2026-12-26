@@ -22,6 +22,8 @@ const STATS_LINKS = [
   { label: 'Progression', href: '/progression' },
   { label: 'Season archive', href: '/seasons' },
   { label: 'Opponents', href: '/opponents' },
+  { label: 'Match Calendar', href: '/calendar' },
+  { label: 'Stat Cards', href: '/stat-cards' },
   { label: 'Big Games', href: '/big-games' },
   { label: 'Playmaking', href: '/playmaking' },
   { label: 'Defense & recoveries', href: '/defense' },
@@ -49,6 +51,8 @@ const MORE_LINKS = [
 const MAS_LINKS = [
   { label: 'Lamine arriba a la derecha', href: '/es/top-right-lamine' },
   { label: 'Temporadas', href: '/es/temporadas' },
+  { label: 'Calendario', href: '/es/calendario' },
+  { label: 'Tarjetas de estadísticas', href: '/es/tarjetas' },
   { label: 'Grandes partidos', href: '/es/grandes-partidos' },
   { label: 'Creación de juego', href: '/es/creacion-de-juego' },
   { label: 'Defensa y recuperaciones', href: '/es/defensa' },

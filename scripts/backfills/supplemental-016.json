@@ -1,0 +1,230 @@
+[
+  {
+    "id": 131,
+    "date": "2023-08-27",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "4-3",
+    "check": {
+      "assists": 1
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4205369?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2023-08-27"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2023-2024-laliga-easports-villarreal-cf-fc-barcelona-3"
+      }
+    ]
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4405511?player=1467236"
+      },
+      {
+        "name": "ScoutingStats",
+        "url": "https://scoutingstats.ai/copa-del-rey/athletic-club-v-fc-barcelona/19070515"
+      }
+    ]
+  },
+  {
+    "id": 201,
+    "date": "2024-09-22",
+    "team": "Barcelona",
+    "opponent": "Villarreal",
+    "competition": "La Liga",
+    "score": "5-1",
+    "check": {
+      "assists": 1
+    },
+    "stats": {
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4506802?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-09-22"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-ES/match/temporada-2024-2025-laliga-ea-sports-villarreal-cf-fc-barcelona-6"
+      }
+    ]
+  },
+  {
+    "id": 207,
+    "date": "2024-10-20",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "5-1",
+    "check": {
+      "assists": 1
+    },
+    "stats": {
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4506846?player=1467236"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+key+passes+on+2024-10-20"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-ES/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-sevilla-fc-10"
+      }
+    ]
+  },
+  {
+    "id": 234,
+    "date": "2025-03-20",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679441?player=1467236"
+      },
+      {
+        "name": "ScoutingStats",
+        "url": "https://scoutingstats.ai/uefa-nations-league/netherlands-v-spain/19330536"
+      }
+    ]
+  },
+  {
+    "id": 235,
+    "date": "2025-03-23",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "3-3",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679442?player=1467236"
+      },
+      {
+        "name": "ScoutingStats",
+        "url": "https://scoutingstats.ai/uefa-nations-league/spain-v-netherlands/19330537"
+      }
+    ]
+  },
+  {
+    "id": 300,
+    "date": "2026-03-27",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "Friendly",
+    "score": "3-0",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5249576?player=1467236"
+      },
+      {
+        "name": "ScoutingStats",
+        "url": "https://scoutingstats.ai/friendly-international/spain-v-serbia/19690090"
+      }
+    ]
+  },
+  {
+    "id": 301,
+    "date": "2026-03-31",
+    "team": "Spain",
+    "opponent": "Egypt",
+    "competition": "Friendly",
+    "score": "0-0",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5137675?player=1467236"
+      },
+      {
+        "name": "ScoutingStats",
+        "url": "https://scoutingstats.ai/friendly-international/spain-v-egypt/19647810"
+      }
+    ]
+  },
+  {
+    "id": 311,
+    "date": "2026-07-06",
+    "team": "Spain",
+    "opponent": "Portugal",
+    "competition": "FIFA World Cup",
+    "score": "1-0",
+    "check": {
+      "assists": 0
+    },
+    "stats": {
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4653844?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      }
+    ]
+  }
+]

@@ -1,0 +1,233 @@
+[
+  {
+    "id": 136,
+    "date": "2023-09-19",
+    "team": "Barcelona",
+    "opponent": "Antwerp",
+    "competition": "Champions Lg",
+    "score": "5-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-23-24"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.champions/season/2023/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 140,
+    "date": "2023-10-04",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "1-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-23-24"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.champions/season/2023/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 151,
+    "date": "2023-11-28",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-23-24"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.champions/season/2023/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 158,
+    "date": "2024-01-11",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/supercoupe-d-espagne"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/esp.super_cup/season/2023/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "L’Alerte Foot",
+        "url": "https://www.lalertefoot.com/joueur/lamine-yamal-386828/supercoupe-d-espagne"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/esp.super_cup/season/2023/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 177,
+    "date": "2024-04-16",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-4",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-23-24"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.champions/season/2023/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 192,
+    "date": "2024-07-14",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/eurocopa-2024"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.euro/season/2024/team/164/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 225,
+    "date": "2025-02-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "Copa del Rey",
+    "score": "5-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-24-25"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/esp.copa_del_rey/season/2024/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 232,
+    "date": "2025-03-11",
+    "team": "Barcelona",
+    "opponent": "Benfica",
+    "competition": "Champions Lg",
+    "score": "3-1",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-24-25"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/uefa.champions/season/2024/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 292,
+    "date": "2026-03-03",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "3-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/esp.copa_del_rey/season/2025/team/83/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 308,
+    "date": "2026-06-21",
+    "team": "Spain",
+    "opponent": "Saudi Arabia",
+    "competition": "FIFA World Cup",
+    "score": "4-0",
+    "stats": {
+      "fouls_drawn": 0
+    },
+    "sources": [
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/world-cup-2026"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/fifa.world/season/2026/team/164/lamine-yamal"
+      }
+    ]
+  }
+]
