@@ -1,0 +1,107 @@
+{
+  "provider": "FIFA",
+  "team": "Spain",
+  "competition": "FIFA World Cup",
+  "year": 2026,
+  "player": "Lamine Yamal",
+  "shirt": 19,
+  "method": "One-based Passing Networks pages. Keys are Spain shirt numbers for this tournament only. Sent = #19 row, received = #19 column. Keep printed zero cells, omit the diagonal and anyone outside that match's matrix. Presence in the matrix does not imply shared minutes. These are named passes, not offers rewarded or goal assists.",
+  "players": {
+    "2": "Marc Pubill",
+    "4": "Eric García",
+    "5": "Marcos Llorente",
+    "6": "Mikel Merino",
+    "7": "Ferran Torres",
+    "8": "Fabián Ruiz",
+    "9": "Gavi",
+    "10": "Dani Olmo",
+    "11": "Yeremy Pino",
+    "12": "Pedro Porro",
+    "14": "Aymeric Laporte",
+    "15": "Álex Baena",
+    "16": "Rodri",
+    "17": "Nico Williams",
+    "18": "Martín Zubimendi",
+    "20": "Pedri",
+    "21": "Mikel Oyarzabal",
+    "22": "Pau Cubarsí",
+    "23": "Unai Simón",
+    "24": "Marc Cucurella",
+    "26": "Borja Iglesias"
+  },
+  "reports": [
+    {
+      "id": 307,
+      "date": "2026-06-15",
+      "opponent": "Cape Verde",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M14-ESP-V-CPV.pdf",
+      "page": 12,
+      "sent": { "5": 8, "6": 3, "7": 0, "8": 0, "9": 0, "10": 3, "14": 0, "16": 0, "17": 0, "20": 2, "21": 0, "22": 0, "23": 0, "24": 0 },
+      "received": { "5": 7, "6": 3, "7": 0, "8": 0, "9": 0, "10": 2, "14": 1, "16": 2, "17": 0, "20": 6, "21": 0, "22": 3, "23": 0, "24": 0 }
+    },
+    {
+      "id": 308,
+      "date": "2026-06-21",
+      "opponent": "Saudi Arabia",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M38-ESP-V-KSA.pdf",
+      "page": 12,
+      "sent": { "6": 0, "7": 0, "8": 0, "10": 5, "11": 0, "12": 13, "14": 0, "15": 1, "16": 2, "17": 0, "20": 4, "21": 0, "22": 3, "23": 1, "24": 0 },
+      "received": { "6": 0, "7": 0, "8": 0, "10": 8, "11": 0, "12": 15, "14": 1, "15": 1, "16": 5, "17": 0, "20": 3, "21": 1, "22": 2, "23": 1, "24": 0 }
+    },
+    {
+      "id": 309,
+      "date": "2026-06-26",
+      "opponent": "Uruguay",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M66-URU-V-ESP.pdf",
+      "page": 13,
+      "sent": { "5": 8, "6": 0, "7": 0, "8": 2, "10": 1, "11": 0, "14": 1, "15": 0, "16": 3, "17": 0, "20": 2, "21": 1, "22": 1, "23": 0, "24": 1 },
+      "received": { "5": 10, "6": 6, "7": 0, "8": 2, "10": 3, "11": 0, "14": 0, "15": 0, "16": 4, "17": 0, "20": 4, "21": 0, "22": 4, "23": 0, "24": 0 }
+    },
+    {
+      "id": 310,
+      "date": "2026-07-02",
+      "opponent": "Austria",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M84-ESP-V-AUT.pdf",
+      "page": 12,
+      "sent": { "2": 0, "6": 0, "7": 0, "8": 0, "9": 0, "10": 3, "12": 17, "14": 0, "15": 2, "16": 1, "20": 1, "21": 1, "22": 3, "23": 0, "24": 0 },
+      "received": { "2": 0, "6": 1, "7": 0, "8": 0, "9": 0, "10": 4, "12": 18, "14": 3, "15": 4, "16": 1, "20": 3, "21": 2, "22": 4, "23": 0, "24": 0 }
+    },
+    {
+      "id": 311,
+      "date": "2026-07-06",
+      "opponent": "Portugal",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M93-POR-V-ESP.pdf",
+      "page": 13,
+      "sent": { "6": 0, "7": 4, "8": 1, "10": 2, "12": 7, "14": 0, "15": 2, "16": 1, "20": 4, "21": 2, "22": 1, "23": 0, "24": 1, "26": 0 },
+      "received": { "6": 1, "7": 0, "8": 0, "10": 6, "12": 11, "14": 0, "15": 2, "16": 6, "20": 6, "21": 1, "22": 5, "23": 0, "24": 0, "26": 0 }
+    },
+    {
+      "id": 312,
+      "date": "2026-07-10",
+      "opponent": "Belgium",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M98-ESP-V-BEL-ALT.pdf",
+      "page": 12,
+      "sent": { "6": 0, "7": 3, "8": 1, "10": 1, "12": 21, "14": 0, "15": 4, "16": 3, "17": 0, "20": 5, "21": 2, "22": 0, "23": 0, "24": 0 },
+      "received": { "6": 0, "7": 3, "8": 1, "10": 11, "12": 18, "14": 0, "15": 3, "16": 9, "17": 0, "20": 5, "21": 4, "22": 6, "23": 0, "24": 2 },
+      "note": "FIFA reports 41 passes completed on page 42, but only 40 named destinations on page 12. Do not assign the difference to a teammate."
+    },
+    {
+      "id": 313,
+      "date": "2026-07-14",
+      "opponent": "France",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M101-FRA-V-ESP.pdf",
+      "page": 13,
+      "sent": { "5": 3, "6": 0, "7": 0, "8": 3, "10": 4, "12": 3, "14": 0, "15": 1, "16": 2, "17": 0, "20": 2, "21": 3, "22": 0, "23": 0, "24": 1 },
+      "received": { "5": 1, "6": 1, "7": 1, "8": 3, "10": 5, "12": 8, "14": 0, "15": 1, "16": 2, "17": 0, "20": 3, "21": 6, "22": 2, "23": 1, "24": 1 }
+    },
+    {
+      "id": 314,
+      "date": "2026-07-19",
+      "opponent": "Argentina",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M104-ESP-V-ARG.pdf",
+      "page": 12,
+      "sent": { "4": 0, "6": 4, "7": 3, "8": 1, "10": 1, "12": 18, "14": 1, "15": 1, "16": 5, "17": 1, "18": 1, "20": 2, "21": 1, "22": 4, "23": 0, "24": 1 },
+      "received": { "4": 0, "6": 3, "7": 2, "8": 5, "10": 5, "12": 23, "14": 1, "15": 2, "16": 7, "17": 0, "18": 2, "20": 4, "21": 2, "22": 6, "23": 0, "24": 0 }
+    }
+  ]
+}

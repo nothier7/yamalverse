@@ -6,7 +6,7 @@ type Notes = {
   opta: string; definition: string; exclusions: string;
   sources: string; log: string; verified: string;
   messi: (games: number) => string; license: string; argentina: string; assists: string;
-  ronaldo: (games: number) => string; independent: string; criteria: string; portugal: string;
+  ronaldo: (games: number, through: string) => string; independent: string; criteria: string; portugal: string;
   rounding: string; progression: string;
 };
 
@@ -23,7 +23,7 @@ export const notes = {
     verified: 'We checked competitive totals through 2 December 2026 against Opta Analyst:',
     messi: n => `First ${n} games from`, license: 'license',
     argentina: 'Argentina dates checked against', assists: 'Opta-definition assist list',
-    ronaldo: n => `First ${n} games through 30 December 2006 from`,
+    ronaldo: (n, through) => `First ${n} games through ${through} from`,
     independent: 'This independent archive uses', criteria: 'Opta’s criteria',
     portugal: 'Portugal dates and goals checked against',
     rounding: 'Sources may round substitution minutes differently.', progression: 'Explore Yamal’s progression',
@@ -40,7 +40,7 @@ export const notes = {
     verified: 'Contrastamos los totales oficiales hasta el 2 de diciembre de 2026 con Opta Analyst:',
     messi: n => `Primeros ${n} partidos del archivo de`, license: 'licencia',
     argentina: 'Fechas de Argentina contrastadas con', assists: 'Asistencias según el criterio de Opta',
-    ronaldo: n => `Primeros ${n} partidos hasta el 30 de diciembre de 2006 según`,
+    ronaldo: (n, through) => `Primeros ${n} partidos hasta el ${through} según`,
     independent: 'Este archivo independiente aplica el', criteria: 'criterio de Opta',
     portugal: 'Fechas y goles de Portugal contrastados con',
     rounding: 'El redondeo de los minutos en las sustituciones puede variar.', progression: 'Ver las temporadas de Yamal',
@@ -57,7 +57,7 @@ export const notes = {
     verified: 'Totaux en compétition vérifiés jusqu’au 2 décembre 2026 avec Opta Analyst :',
     messi: n => `Les ${n} premiers matchs des archives de`, license: 'licence',
     argentina: 'Dates des matchs de l’Argentine vérifiées auprès de', assists: 'Passes décisives selon la définition d’Opta',
-    ronaldo: n => `Les ${n} premiers matchs jusqu’au 30 décembre 2006 selon`,
+    ronaldo: (n, through) => `Les ${n} premiers matchs jusqu’au ${through} selon`,
     independent: 'Ces archives indépendantes suivent les', criteria: 'critères d’Opta',
     portugal: 'Dates et buts du Portugal vérifiés auprès de',
     rounding: 'Les sources peuvent arrondir différemment les minutes des remplacements.', progression: 'Voir la progression de Yamal',
@@ -74,7 +74,7 @@ export const notes = {
     verified: 'Conferimos os totais de jogos oficiais até 2 de dezembro de 2026 com o Opta Analyst:',
     messi: n => `Primeiros ${n} jogos do arquivo de`, license: 'licença',
     argentina: 'Datas dos jogos da Argentina conferidas com a', assists: 'Assistências segundo o critério da Opta',
-    ronaldo: n => `Primeiros ${n} jogos até 30 de dezembro de 2006 segundo o site`,
+    ronaldo: (n, through) => `Primeiros ${n} jogos até ${through} segundo o site`,
     independent: 'Esse arquivo independente segue os', criteria: 'critérios da Opta',
     portugal: 'Datas e gols de Portugal conferidos com a',
     rounding: 'As fontes podem arredondar os minutos das substituições de formas diferentes.', progression: 'Ver a evolução de Yamal',
@@ -91,7 +91,7 @@ export const notes = {
     verified: 'Hem contrastat els totals oficials fins al 2 de desembre de 2026 amb Opta Analyst:',
     messi: n => `Primers ${n} partits de l’arxiu de`, license: 'llicència',
     argentina: 'Dates dels partits de l’Argentina contrastades amb', assists: 'Assistències segons el criteri d’Opta',
-    ronaldo: n => `Primers ${n} partits fins al 30 de desembre de 2006 segons`,
+    ronaldo: (n, through) => `Primers ${n} partits fins al ${through} segons`,
     independent: 'Aquest arxiu independent aplica el', criteria: 'criteri d’Opta',
     portugal: 'Dates i gols de Portugal contrastats amb',
     rounding: 'Les fonts poden arrodonir els minuts de les substitucions de manera diferent.', progression: 'Vegeu la progressió de Yamal',

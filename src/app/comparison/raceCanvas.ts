@@ -1,15 +1,15 @@
-import { raceFrame, type BarRace } from '../lib/barRace';
-import { ageLabel } from '../lib/careerRace';
-import { cutoff, gameCount, labels, names, teams } from '../lib/careerRaceLabels';
-import { playerStyle } from '../lib/raceGraphic';
-import { chartColors as c } from '../lib/chartColors';
-import type { SiteLanguage } from '../lib/siteLanguages';
-import { copy } from './copy';
+import { raceFrame, type BarRace } from '../lib/barRace.ts';
+import { ageLabel } from '../lib/careerRace.ts';
+import { cutoff, gameCount, labels, names, teams } from '../lib/careerRaceLabels.ts';
+import { playerStyle } from '../lib/raceGraphic.ts';
+import { chartColors as c } from '../lib/chartColors.ts';
+import type { SiteLanguage } from '../lib/siteLanguages.ts';
+import { copy } from './copy.ts';
 
-export function raceCanvas(canvas: HTMLCanvasElement, film: BarRace, locale: SiteLanguage) {
+export function raceCanvas(canvas: HTMLCanvasElement, film: BarRace, locale: SiteLanguage,
+  family = getComputedStyle(document.body).getPropertyValue('--font-geist-sans').trim() || 'sans-serif') {
   const ctx = canvas.getContext('2d', {alpha:false});
   if (!ctx) throw Error('2D canvas unavailable');
-  const family = getComputedStyle(document.body).getPropertyValue('--font-geist-sans').trim() || 'sans-serif';
   const text = (value:string, x:number, y:number, size:number, weight:number, color:string,
                 limit:number, align:CanvasTextAlign='left')=>{
     ctx.font=weight+' '+size+'px '+family;

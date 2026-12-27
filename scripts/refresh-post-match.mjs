@@ -114,6 +114,12 @@ async function main(args) {
   const appearances = await refresh(log, previous);
   const added = appearances.length - previous.length;
   if (write && added) {
+    // Start the retry window at verification, even for a delayed match import.
+    const verifiedAt = new Date().toISOString();
+    const published = new Set(previous.map(a => a.sheet.id));
+    for (const entry of appearances) {
+      if (!published.has(entry.sheet.id)) entry.verifiedAt = verifiedAt;
+    }
     const tmp = new URL('./post-match.json.' + process.pid + '.tmp', file);
     writeFileSync(tmp, JSON.stringify({ appearances }, null, 2) + '\n', { flag: 'wx' });
     renameSync(tmp, file);

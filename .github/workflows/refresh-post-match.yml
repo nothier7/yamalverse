@@ -1,11 +1,17 @@
 name: Reconcile post-match reports
 on:
   workflow_dispatch:
+    inputs:
+      video_match:
+        description: 'Optional: regenerate videos only, for a verified match ID'
+        required: false
+        type: string
   schedule:
     - cron: '47 2,8,14,18,20,22 * * *'
 
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: post-match-reconciliation
   cancel-in-progress: false
@@ -15,6 +21,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      videos: ${{ steps.queue.outputs.videos }}
+      revision: ${{ steps.queue.outputs.revision }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +33,7 @@ jobs:
         with:
           node-version: 22
       - name: Verify new match evidence
+        if: ${{ !inputs.video_match }}
         id: scan
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
@@ -50,3 +60,59 @@ jobs:
           git commit -m "Refresh verified match evidence" -- scripts/backfills/post-match.json
           gh auth setup-git
           git push origin HEAD:refs/heads/main
+      - name: Find missing comparison packs at the verified revision
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO_MATCH: ${{ inputs.video_match }}
+        run: |
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          node scripts/comparison-queue.mjs >> "$GITHUB_OUTPUT"
+
+  comparisons:
+    needs: reconcile
+    if: needs.reconcile.outputs.videos != '[]' && needs.reconcile.outputs.videos != ''
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        fixture: ${{ fromJSON(needs.reconcile.outputs.videos) }}
+    name: Match ${{ matrix.fixture.id }} · comparison videos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.reconcile.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare video tools
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          npm ci --ignore-scripts --include=dev
+      - name: Render and verify three vertical videos
+        env:
+          MATCH_ID: ${{ matrix.fixture.id }}
+        run: npm run videos:match -- "$MATCH_ID"
+      - uses: actions/upload-artifact@v7
+        id: upload
+        with:
+          name: ${{ matrix.fixture.name }}
+          path: out/comparisons/${{ matrix.fixture.name }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Link to the download
+        env:
+          LINK: ${{ steps.upload.outputs.artifact-url }}
+          PACK: ${{ matrix.fixture.name }}
+        run: |
+          echo "### [$PACK — download three MP4s and captions]($LINK)" >> "$GITHUB_STEP_SUMMARY"

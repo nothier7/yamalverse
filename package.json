@@ -6,6 +6,7 @@
     "audit:archive": "node --env-file-if-exists=.env --experimental-strip-types scripts/audit-archive.mjs",
     "report:engagement": "node --env-file-if-exists=.env --experimental-strip-types scripts/engagement-dashboard.mjs",
     "report:donations": "node --env-file-if-exists=.env --experimental-strip-types scripts/donation-report.mjs",
+    "videos:match": "node --experimental-strip-types scripts/render-comparisons.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -35,6 +36,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@napi-rs/canvas": "1.2.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

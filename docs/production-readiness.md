@@ -84,8 +84,8 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 
 ### Yamal vs Cristiano Ronaldo
 
-- The English and Spanish comparisons use [the first 236 senior appearances](../src/app/lib/ronaldoArchive.ts) through 30 December 2006. [Match history](https://www.messivsronaldo.app/match-histories/ronaldo-match-history/) uses the [Opta definition](https://www.messivsronaldo.app/assist-faqs/), not fantasy assists. [RSSSF](https://www.rsssf.org/miscellaneous/cronaldo-intlg.html) corroborates Portugal dates and goals. Totals: 193 club games (44 goals, 31 assists) and 43 caps (15 goals, 10 assists). No Olympics, reserves or club friendlies.
-- Extend the archive before Yamal reaches the shortest remaining window: 43 caps, 193 club appearances or 236 combined. Reconcile the appended dates, minutes, goals and assists, then update the dated source notes and tests. If either archive runs out, the chart caps both careers at the common cutoff.
+- The five localized comparisons use [the first 296 senior appearances](../src/app/lib/ronaldoArchive.ts) through 29 December 2007. [Match history](https://www.messivsronaldo.app/match-histories/ronaldo-match-history/) uses the [Opta definition](https://www.messivsronaldo.app/assist-faqs/), not fantasy assists. [RSSSF](https://www.rsssf.org/miscellaneous/cronaldo-intlg.html) corroborates Portugal dates and goals. Totals: 243 club games (73 goals, 41 assists) and 53 caps (20 goals, 11 assists). No Olympics, reserves or club friendlies.
+- Extend the archive before Yamal reaches the shortest remaining window: 53 caps, 243 club appearances or 296 combined. Reconcile the appended dates, minutes, goals and assists, then update the dated source notes and tests. If either archive runs out, the chart caps both careers at the common cutoff.
 - Check both rivals and languages at the same age and after the same number of games. Ages use completed years plus days since the last birthday, not days since birth. Yamal on 2 December 2026 and Ronaldo on 26 June 2004 were both 19 years and 142 days old.
 - [Advanced 013](../scripts/backfills/advanced-013.json) adds two key passes each for #261 and #271, and 10 of 19 duels won for #271. The PSG report gives 7.5 vs the archived 7.6. The later review of Atlético #271 is documented below; this batch only filled missing fields.
 - [Advanced 014](../scripts/backfills/advanced-014.json) records one penalty won against Villarreal (#201) from LaLiga’s match log. It was missed and is not an assist. Public readback confirmed 60 of 208 appearances with advanced stats and 201 rated.
@@ -101,7 +101,7 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 ### Three-player comparisons
 
 - Use /yamal-vs-messi-vs-ronaldo and /es/yamal-vs-messi-vs-ronaldo. Check that switching language or player tabs retains the team, metric, mode and selected cutoff. Share links and downloaded PNGs must use the same selection. A tied endpoint uses concentric colors.
-- Compare to the youngest common age cutoff or the shortest filtered archive, not the date today. At 208 appearances the current totals are 148 (Yamal), 148 (Messi) and 80 (Ronaldo) goals plus assists. At 19 years and 142 days the comparison instead spans 208, 61 and 82 appearances. Extend Ronaldo's 43 internationals before Yamal's 44th cap.
+- Compare to the youngest common age cutoff or the shortest filtered archive, not the date today. At 208 appearances the current totals are 148 (Yamal), 148 (Messi) and 80 (Ronaldo) goals plus assists. At 19 years and 142 days the comparison instead spans 208, 61 and 82 appearances. Extend Ronaldo's 53 internationals before Yamal's 54th cap.
 
 ### Match integrity and publication
 
@@ -340,6 +340,14 @@ These three source-specific archives supplement the 208 appearances through 2 De
 - `/matches?result=W&top=20&rating=8&dribbles=3` should produce the same match IDs in all five languages. Verify all seven advanced filters, including minutes, goals and assists. Totals cover all filtered pages. Missing ratings never count as zero. The opponent ranking uses the dated Big Games snapshot.
 - [Goalkeeper fixture evidence](../scripts/backfills/goalkeeper-fixtures.json) adds 16 full-match starts without a recorded duel, including three Donnarumma checks outside the ten profiles. The ten profiles have 51 verified meetings and 86 goal-or-save events (22 goals and 64 saves). Meeting counts are not shot counts. Verify Courtois against the substitution time before crediting Belgium saves.
 - [FIFA distribution and defending](../scripts/backfills/fifa-distribution-defense.json) records Spain #19 across eight reports: 225/265 passes, 8/40 crosses, 27 direct and 120 indirect pressures, 6/22 tackles won and 13 regains. Keep the rating separate from FIFA data. Check both `/world-cup?fixture=313&compare=314&metric=pressures` and `/es/mundial?fixture=312&compare=308&metric=breaks`: the square download and landscape link preview show the selection while the canonical URL stays unfiltered.
+
+### Automatic comparison packs — 27 December 2026
+
+- The [post-match workflow](https://github.com/nothier7/yamalverse/actions/workflows/refresh-post-match.yml) runs after import and on its existing schedule. After verification and publication, read-only jobs render the accepted revision. No social posting or video files in git.
+- Under **Actions → Reconcile post-match reports**, select the run summary link or artifact `yamalverse-DATE-MATCH_ID-gAPPEARANCES`: three vertical H.264 MP4s plus `captions.txt` with comparison links. The repository is public. Retention is 30 days. **Run workflow → video_match** regenerates a verified ID (e.g. 322); leave blank for normal reconciliation.
+- Missing uploads retry for 14 days after verification. Earlier matches inserted late restart this window for subsequent cutoffs. Exhausted games archives switch to equal age per clip; exhausted age archives stop the export. Offline: Node 22, npm ci, FFmpeg and FFprobe, then `npm run videos:match -- 322`. Optional second argument: output root (default `out/comparisons`). Existing packs are not overwritten.
+- [FIFA passing networks](../scripts/backfills/fifa-pass-partners.json): 118 teammate-match pairs, 224 passes to named recipients and 331 received. Belgium has 40 attributed passes vs 41 completed; leave one unassigned. Pedro Porro leads (79 sent, 93 received).
+- [Ronaldo in 2007](https://www.messivsronaldo.app/calendar-year-stats/2007/): 60 additional senior games, 34 goals and 11 Opta assists. The first 236 records stay unchanged.
 
 ## Search and funding experiment
 

@@ -24,8 +24,8 @@ test('all three players share a calendar age, including leap days and pre-debut 
 });
 
 test('the shortest filtered archive limits scores and every plotted series',()=>{
-  for(const [team,count] of [['all',236],['club',193],['international',43]] as const) {
-    const games=Array.from({length:250},()=>game('2026-12-02',team==='international'?'International':'Club'));
+  for(const [team,count] of [['all',296],['club',243],['international',53]] as const) {
+    const games=Array.from({length:count+1},()=>game('2026-12-02',team==='international'?'International':'Club'));
     const race=buildMatchup(games,both,'games',team);
     assert.equal(race.max,count);
     assert.deepEqual(race.limitedBy,['ronaldo']);
@@ -190,13 +190,16 @@ test('switching rival keeps the comparison filters but uses the right clubs and 
 });
 
 test('Ronaldo archive reconciles club and international appearances, minutes and Opta assists', () => {
-  assert.equal(ronaldoArchive.length,236);
+  assert.equal(ronaldoArchive.length,296);
+  assert.equal(ronaldoArchive.at(-1)?.date,'2007-12-29');
   assert.ok(ronaldoArchive.every((m,i)=>!i || ronaldoArchive[i-1].date<m.date));
-  const rows=Array.from({length:250},()=>game('2026-12-02'));
+  const rows=Array.from({length:ronaldoArchive.length+1},()=>game('2026-12-02'));
   for(const [team,count,goals,assists,minutes] of [
     ['all',100,17,19,5563], ['all',208,45,35,13667], ['all',236,59,41,16012],
+    ['all',267,72,51,18493], ['all',296,93,52,20986],
     ['club',31,5,4,1392], ['club',170,33,26,11060], ['club',193,44,31,13028],
-    ['international',38,12,9,2607], ['international',43,15,10,2984],
+    ['club',243,73,41,17141],
+    ['international',38,12,9,2607], ['international',43,15,10,2984], ['international',53,20,11,3845],
   ] as const) {
     const fixture=team==='international'?rows.map(()=>game('2026-12-02','International')):rows;
     const race=buildRace(fixture,ronaldoArchive,'games',team,'ronaldo');
@@ -205,4 +208,13 @@ test('Ronaldo archive reconciles club and international appearances, minutes and
     assert.deepEqual([row.games,row.goals,row.assists,row.minutes],[count,goals,assists,minutes]);
     assert.equal(compareAt(race,999).yamal.games,race.other.length);
   }
+});
+
+test('Ronaldo minutes distinguish extra time, shootouts, dismissals and substitutes', () => {
+  const minutes = (date: string) => ronaldoArchive.find(m => m.date === date)?.minutes;
+  assert.equal(minutes('2007-05-19'),120); // Chelsea, FA Cup final
+  assert.equal(minutes('2007-08-05'),90);  // Chelsea, Community Shield
+  assert.equal(minutes('2007-08-15'),85);  // Sent off at Portsmouth
+  assert.equal(minutes('2007-09-19'),87);  // Replaced by Tévez at Sporting
+  assert.equal(minutes('2007-10-20'),14);  // Replaced Giggs at Villa
 });

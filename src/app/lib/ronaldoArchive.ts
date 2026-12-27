@@ -1,7 +1,7 @@
 import type { Game } from './careerRace';
 
 // Competitive Sporting CP and Manchester United appearances, plus senior Portugal caps
-// (including friendlies), through 30 December 2006. Assists use the Opta definition.
+// (including friendlies), through 29 December 2007. Assists use the Opta definition.
 // Match facts: https://www.messivsronaldo.app/match-histories/ronaldo-match-history/
 // Cross-check: https://www.ronaldoarchive.com/match-logs and https://www.rsssf.org/miscellaneous/cronaldo-intlg.html
 type Match = [date: string, team: Game['type'], opponent: string, goals: number, assists: number, minutes: number];
@@ -243,6 +243,68 @@ const matches: Match[] = [
   ["2006-12-23", "Club", "Aston Villa", 2, 0, 90],
   ["2006-12-26", "Club", "Wigan Athletic", 2, 0, 45],
   ["2006-12-30", "Club", "Reading", 2, 1, 78],
+  ["2007-01-01", "Club", "Newcastle United", 0, 1, 90],
+  ["2007-01-07", "Club", "Aston Villa", 0, 0, 90],
+  ["2007-01-13", "Club", "Aston Villa", 1, 0, 90],
+  ["2007-01-21", "Club", "Arsenal", 0, 0, 90],
+  ["2007-01-31", "Club", "Watford", 1, 1, 90],
+  ["2007-02-04", "Club", "Tottenham Hotspur", 1, 1, 68],
+  ["2007-02-06", "International", "Brazil", 0, 0, 63],
+  ["2007-02-17", "Club", "Reading", 0, 1, 90],
+  ["2007-02-20", "Club", "Lille", 0, 0, 67],
+  ["2007-02-24", "Club", "Fulham", 1, 0, 90],
+  ["2007-02-27", "Club", "Reading", 0, 0, 2],
+  ["2007-03-03", "Club", "Liverpool", 0, 0, 90],
+  ["2007-03-07", "Club", "Lille", 0, 1, 82],
+  ["2007-03-10", "Club", "Middlesbrough", 1, 0, 90],
+  ["2007-03-17", "Club", "Bolton Wanderers", 0, 2, 70],
+  ["2007-03-19", "Club", "Middlesbrough", 1, 0, 90],
+  ["2007-03-24", "International", "Belgium", 2, 1, 78],
+  ["2007-03-28", "International", "Serbia", 0, 0, 90],
+  ["2007-03-31", "Club", "Blackburn Rovers", 0, 0, 84],
+  ["2007-04-04", "Club", "Roma", 0, 0, 90],
+  ["2007-04-07", "Club", "Portsmouth", 0, 0, 90],
+  ["2007-04-10", "Club", "Roma", 2, 1, 90],
+  ["2007-04-14", "Club", "Watford", 1, 0, 78],
+  ["2007-04-17", "Club", "Sheffield United", 0, 1, 90],
+  ["2007-04-21", "Club", "Middlesbrough", 0, 0, 90],
+  ["2007-04-24", "Club", "AC Milan", 1, 0, 90],
+  ["2007-04-28", "Club", "Everton", 0, 0, 27],
+  ["2007-05-02", "Club", "AC Milan", 0, 0, 90],
+  ["2007-05-05", "Club", "Manchester City", 1, 0, 90],
+  ["2007-05-13", "Club", "West Ham United", 0, 0, 32],
+  ["2007-05-19", "Club", "Chelsea", 0, 0, 120],
+  // The Community Shield went directly to penalties after 90 minutes, unlike the FA Cup final.
+  // https://www.chelseafc.com/en/news/article/every-penalty-shoot-out-involving-chelsea
+  ["2007-08-05", "Club", "Chelsea", 0, 0, 90],
+  ["2007-08-12", "Club", "Reading", 0, 0, 90],
+  ["2007-08-15", "Club", "Portsmouth", 0, 0, 85],
+  ["2007-08-22", "International", "Armenia", 1, 0, 90],
+  ["2007-09-08", "International", "Poland", 1, 0, 90],
+  ["2007-09-12", "International", "Serbia", 0, 0, 90],
+  ["2007-09-15", "Club", "Everton", 0, 0, 90],
+  ["2007-09-19", "Club", "Sporting CP", 1, 0, 87],
+  ["2007-09-23", "Club", "Chelsea", 0, 0, 90],
+  ["2007-09-29", "Club", "Birmingham City", 1, 0, 90],
+  ["2007-10-02", "Club", "Roma", 0, 0, 90],
+  ["2007-10-06", "Club", "Wigan Athletic", 2, 0, 90],
+  ["2007-10-13", "International", "Azerbaijan", 0, 0, 90],
+  ["2007-10-17", "International", "Kazakhstan", 1, 0, 90],
+  ["2007-10-20", "Club", "Aston Villa", 0, 0, 14],
+  ["2007-10-23", "Club", "Dynamo Kyiv", 2, 0, 90],
+  ["2007-10-27", "Club", "Middlesbrough", 0, 0, 90],
+  ["2007-11-03", "Club", "Arsenal", 1, 0, 90],
+  ["2007-11-07", "Club", "Dynamo Kyiv", 1, 0, 90],
+  ["2007-11-11", "Club", "Blackburn Rovers", 2, 0, 90],
+  ["2007-11-17", "International", "Armenia", 0, 0, 90],
+  ["2007-11-21", "International", "Finland", 0, 0, 90],
+  ["2007-11-27", "Club", "Sporting CP", 1, 1, 90],
+  ["2007-12-03", "Club", "Fulham", 2, 0, 90],
+  ["2007-12-08", "Club", "Derby County", 1, 0, 90],
+  ["2007-12-16", "Club", "Liverpool", 0, 0, 90],
+  ["2007-12-23", "Club", "Everton", 2, 0, 90],
+  ["2007-12-26", "Club", "Sunderland", 1, 0, 57],
+  ["2007-12-29", "Club", "West Ham United", 1, 0, 90],
 ];
 
 export const ronaldoArchive: Game[] = matches.map(([date, type, opponent, goals, assists, minutes]) => ({

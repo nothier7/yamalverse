@@ -64,7 +64,7 @@ export function StoryLinks({ locale, current }: { locale: SiteLanguage; current?
 export function Methodology({ locale, rival, story = false }: { locale: SiteLanguage; rival: Matchup; story?: boolean }) {
   const t = notes[locale];
   const messi = rival !== 'ronaldo';
-  const ronaldo = rival !== 'messi';
+  const ronaldo = rival !== 'messi' && ronaldoArchive.at(-1);
   const and = copy[locale].and;
   const barcelona = teamName('Barcelona', locale);
   const spain = teamName('Spain', locale);
@@ -100,7 +100,7 @@ export function Methodology({ locale, rival, story = false }: { locale: SiteLang
         </li>}
         {ronaldo && <li>
           <a href={sources.ronaldo}>Cristiano Ronaldo</a> ({date.format(new Date('1985-02-05'))}) ·{' '}
-          {t.ronaldo(ronaldoArchive.length)} <a href={sources.history}>Messi vs Ronaldo</a>.{' '}
+          {t.ronaldo(ronaldoArchive.length, date.format(new Date(ronaldo.date)))} <a href={sources.history}>Messi vs Ronaldo</a>.{' '}
           {t.independent} <a href={sources.criteria}>{t.criteria}</a>. {t.portugal} <a href={sources.portugal}>RSSSF</a>.
         </li>}
       </ul>
