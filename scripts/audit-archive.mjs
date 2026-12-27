@@ -20,6 +20,7 @@ import { expectedUpdates } from './expected-evidence.mjs';
 import { recoveryFields } from './recovery-fields.mjs';
 import { supplementalReports } from './backfills/supplements.mjs';
 import { validateSupplement } from './validate-supplement.mjs';
+import { checkTeamSheets } from './team-sheets.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -32,6 +33,7 @@ for (let start = 0; ; start += 500) {
   if (data.length < 500 || rows.length > count) throw new Error('Archive missing or changed during pagination');
 }
 const { latest, issues, ...coverage } = archiveHealth(rows);
+issues.push(...checkTeamSheets(rows));
 // Fixed windows: future appearances must not change the reviewed historical totals.
 // Opta Analyst club and senior national-team career tables, plus the friendly logs
 // linked in docs/production-readiness.md. Never overwrite a discrepancy here.

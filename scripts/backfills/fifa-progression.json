@@ -1,0 +1,170 @@
+[
+  {
+    "id": 307,
+    "document": "M14-ESP-V-CPV",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M14-ESP-V-CPV.pdf",
+    "line_breaks": {
+      "page": 10,
+      "attempted": 7,
+      "completed": 4,
+      "direction": { "through": 0, "around": 4, "over": 3 },
+      "distribution": { "pass": 2, "cross": 2, "ball_progression": 3 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 0 },
+      "three_units": { "attacking": 0, "midfield": 0, "defensive": 1 },
+      "two_units": { "midfield": 4, "defensive": 2 }
+    },
+    "offers": {
+      "page": 44,
+      "total": 13,
+      "received": 9,
+      "movement": { "in_front": 1, "in_between": 0, "out_to_in": 0, "in_to_out": 0, "in_behind": 5, "no_movement": 7 }
+    }
+  },
+  {
+    "id": 308,
+    "document": "M38-ESP-V-KSA",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M38-ESP-V-KSA.pdf",
+    "line_breaks": {
+      "page": 10,
+      "attempted": 11,
+      "completed": 5,
+      "direction": { "through": 2, "around": 4, "over": 5 },
+      "distribution": { "pass": 5, "cross": 4, "ball_progression": 2 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 1 },
+      "three_units": { "attacking": 0, "midfield": 2, "defensive": 0 },
+      "two_units": { "midfield": 4, "defensive": 4 }
+    },
+    "offers": {
+      "page": 44,
+      "total": 30,
+      "received": 14,
+      "movement": { "in_front": 4, "in_between": 3, "out_to_in": 0, "in_to_out": 0, "in_behind": 14, "no_movement": 9 }
+    }
+  },
+  {
+    "id": 309,
+    "document": "M66-URU-V-ESP",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M66-URU-V-ESP.pdf",
+    "line_breaks": {
+      "page": 11,
+      "attempted": 4,
+      "completed": 2,
+      "direction": { "through": 1, "around": 2, "over": 1 },
+      "distribution": { "pass": 1, "cross": 1, "ball_progression": 2 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 0 },
+      "three_units": { "attacking": 0, "midfield": 0, "defensive": 1 },
+      "two_units": { "midfield": 1, "defensive": 2 }
+    },
+    "offers": {
+      "page": 45,
+      "total": 31,
+      "received": 15,
+      "movement": { "in_front": 4, "in_between": 2, "out_to_in": 4, "in_to_out": 1, "in_behind": 9, "no_movement": 11 }
+    }
+  },
+  {
+    "id": 310,
+    "document": "M84-ESP-V-AUT",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M84-ESP-V-AUT.pdf",
+    "line_breaks": {
+      "page": 10,
+      "attempted": 6,
+      "completed": 5,
+      "direction": { "through": 2, "around": 4, "over": 0 },
+      "distribution": { "pass": 2, "cross": 0, "ball_progression": 4 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 0 },
+      "three_units": { "attacking": 0, "midfield": 2, "defensive": 4 },
+      "two_units": { "midfield": 0, "defensive": 0 }
+    },
+    "offers": {
+      "page": 44,
+      "total": 48,
+      "received": 18,
+      "movement": { "in_front": 2, "in_between": 4, "out_to_in": 4, "in_to_out": 0, "in_behind": 22, "no_movement": 16 }
+    }
+  },
+  {
+    "id": 311,
+    "document": "M93-POR-V-ESP",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M93-POR-V-ESP.pdf",
+    "line_breaks": {
+      "page": 11,
+      "attempted": 12,
+      "completed": 9,
+      "direction": { "through": 3, "around": 7, "over": 2 },
+      "distribution": { "pass": 8, "cross": 1, "ball_progression": 3 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 0 },
+      "three_units": { "attacking": 0, "midfield": 4, "defensive": 2 },
+      "two_units": { "midfield": 2, "defensive": 4 }
+    },
+    "offers": {
+      "page": 45,
+      "total": 36,
+      "received": 13,
+      "movement": { "in_front": 2, "in_between": 4, "out_to_in": 3, "in_to_out": 0, "in_behind": 13, "no_movement": 14 }
+    }
+  },
+  {
+    "id": 312,
+    "document": "M98-ESP-V-BEL-ALT",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M98-ESP-V-BEL-ALT.pdf",
+    "line_breaks": {
+      "page": 10,
+      "attempted": 18,
+      "completed": 13,
+      "direction": { "through": 5, "around": 7, "over": 6 },
+      "distribution": { "pass": 11, "cross": 5, "ball_progression": 2 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 0 },
+      "three_units": { "attacking": 0, "midfield": 2, "defensive": 5 },
+      "two_units": { "midfield": 9, "defensive": 2 }
+    },
+    "offers": {
+      "page": 43,
+      "total": 60,
+      "received": 26,
+      "movement": { "in_front": 8, "in_between": 4, "out_to_in": 6, "in_to_out": 2, "in_behind": 21, "no_movement": 19 }
+    }
+  },
+  {
+    "id": 313,
+    "document": "M101-FRA-V-ESP",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M101-FRA-V-ESP.pdf",
+    "line_breaks": {
+      "page": 11,
+      "attempted": 7,
+      "completed": 5,
+      "direction": { "through": 3, "around": 4, "over": 0 },
+      "distribution": { "pass": 2, "cross": 0, "ball_progression": 5 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 0 },
+      "three_units": { "attacking": 0, "midfield": 3, "defensive": 2 },
+      "two_units": { "midfield": 0, "defensive": 2 }
+    },
+    "offers": {
+      "page": 45,
+      "total": 48,
+      "received": 19,
+      "movement": { "in_front": 4, "in_between": 2, "out_to_in": 6, "in_to_out": 0, "in_behind": 17, "no_movement": 19 }
+    }
+  },
+  {
+    "id": 314,
+    "document": "M104-ESP-V-ARG",
+    "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M104-ESP-V-ARG.pdf",
+    "line_breaks": {
+      "page": 10,
+      "attempted": 9,
+      "completed": 6,
+      "direction": { "through": 2, "around": 6, "over": 1 },
+      "distribution": { "pass": 4, "cross": 2, "ball_progression": 3 },
+      "four_units": { "attacking": 0, "attacking_midfield": 0, "midfield": 0, "defensive": 0 },
+      "three_units": { "attacking": 0, "midfield": 2, "defensive": 1 },
+      "two_units": { "midfield": 3, "defensive": 3 }
+    },
+    "offers": {
+      "page": 44,
+      "total": 51,
+      "received": 25,
+      "movement": { "in_front": 5, "in_between": 2, "out_to_in": 6, "in_to_out": 0, "in_behind": 17, "no_movement": 21 }
+    }
+  }
+]
