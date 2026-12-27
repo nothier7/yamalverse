@@ -7,7 +7,8 @@ import { matchPoster } from '../src/app/cards/match/MatchPoster.tsx';
 import { graphicData, crestData } from '../src/app/lib/crestData.ts';
 import { matchCard } from '../src/app/lib/matchCard.ts';
 import { FORMATS } from '../src/app/lib/matchCardFormat.ts';
-import { previewFields, previewVersion } from '../src/app/lib/matchPreview.ts';
+import { previewVersion } from '../src/app/lib/matchPreview.ts';
+import type { MatchDetail } from '../src/app/lib/queries/getMatchDetail.ts';
 import { previewFonts } from '../src/app/lib/previewFonts.ts';
 import { siteLanguages } from '../src/app/lib/siteLanguages.ts';
 
@@ -23,9 +24,11 @@ async function prepare() {
   }
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await db.from('yamal_matches').select(previewFields.join(','))
-    .order('id', { ascending: false }).returns<Parameters<typeof matchCard>[0][]>();
-  if (error || !data?.length) throw new Error('No public matches available for social cards');
+  // One ordered public read for all language variants and both the cards
+  // and the pages. This private build input is never a public asset.
+  const { data, error, count } = await db.from('yamal_matches').select('*', { count: 'exact' })
+    .order('id', { ascending: false }).returns<MatchDetail[]>();
+  if (error || !data?.length || count !== data.length) throw new Error('Incomplete public match archive');
   const [logo, fonts] = await Promise.all([graphicData('/yamal-logo.png'), previewFonts]);
   if (!logo || !fonts) throw new Error('Missing match preview artwork');
   const manifest: Record<string, string> = {};
@@ -57,6 +60,7 @@ async function prepare() {
     manifest[row.id] = version;
   }
   await writeFile('.next/cache/card-archive.json', JSON.stringify(manifest));
+  await writeFile('.next/cache/match-details.json', JSON.stringify(data));
   console.log('Match previews: %d matches, %d rendered, %d reused', data.length, rendered,
     data.length * siteLanguages.length - rendered);
 }

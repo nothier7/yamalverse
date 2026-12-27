@@ -8,7 +8,7 @@ import { competitionName, teamName } from '../lib/footballNames';
 import { positiveInteger, validMatchId } from '../lib/matchArchive';
 import { matchSocialImage } from '../lib/matchPreview';
 import { matchHref, readMatchScore } from '../lib/matchSummary';
-import { getMatchDetail, type MatchDetail } from '../lib/queries/getMatchDetail';
+import { getPageMatch, type MatchDetail } from '../lib/queries/getMatchDetail';
 import { localizedPath } from '../lib/siteLanguages';
 import ShareMatch from '../matches/ShareMatch';
 import Breadcrumbs from './Breadcrumbs';
@@ -24,7 +24,7 @@ async function readGame(params: GameProps['params']) {
   const raw = (await params).id;
   const id = positiveInteger(raw);
   if (id === null || String(id) !== raw || !validMatchId(id)) notFound();
-  const result = await getMatchDetail(id);
+  const result = await getPageMatch(id);
   if (result.kind === 'missing') notFound();
   return result;
 }

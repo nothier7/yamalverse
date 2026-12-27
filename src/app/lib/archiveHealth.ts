@@ -1,4 +1,5 @@
 import { readMatchRating, readMatchScore } from './matchSummary.ts';
+import { matchAward } from './awardEvidence.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
 export type ArchiveRow = Pick<MatchLogRow, 'id' | 'team' | 'opponent' | 'date' | 'year' | 'type' | 'competition'
@@ -39,7 +40,7 @@ export function archiveHealth(rows: readonly ArchiveRow[]) {
       if (readMatchRating(row.rating) === null) flag('Invalid rating');
       else rated++;
     }
-    if (row.motm != null) awards++;
+    if (matchAward(row) != null) awards++;
     if (row.advanced_stats_source_url) advanced++;
   }
   return { appearances: rows.length, latest, rated, advanced, awards, scoring, dribbling, issues };

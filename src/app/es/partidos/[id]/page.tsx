@@ -10,12 +10,21 @@ import { relatedRecords } from '../../../lib/matchArchiveContext';
 import { positiveInteger, validMatchId } from '../../../lib/matchArchive';
 import { matchSocialImage } from '../../../lib/matchPreview';
 import { matchHref, readMatchScore } from '../../../lib/matchSummary';
-import { getMatchDetail, type MatchDetail } from '../../../lib/queries/getMatchDetail';
+import { getPageMatch, type MatchDetail } from '../../../lib/queries/getMatchDetail';
+import { matchParams } from '../../../lib/matchStatic';
 import ShareMatch from '../../../matches/ShareMatch';
 import { textLink } from '../../../seasons/SeasonTable';
 import MatchBreakdown, { MatchTools } from '../../../components/MatchBreakdown';
 
 type Props = { params: Promise<{ id: string }> };
+
+export const revalidate = 300;
+export const dynamic = 'force-static';
+
+export function generateStaticParams() {
+  return matchParams();
+}
+
 const locations = new Map([['Home', 'Local'], ['Away', 'Visitante'], ['Neutral', 'Campo neutral']]);
 const positions = new Map([['AM', 'Mediapunta'], ['FW', 'Delantero'], ['LW', 'Extremo izquierdo'],
   ['RM', 'Interior derecho'], ['RW', 'Extremo derecho'], ['WB', 'Carrilero']]);
@@ -23,7 +32,7 @@ const positions = new Map([['AM', 'Mediapunta'], ['FW', 'Delantero'], ['LW', 'Ex
 async function readMatch(params: Props['params']) {
   const id = positiveInteger((await params).id);
   if (id === null || !validMatchId(id)) notFound();
-  const result = await getMatchDetail(id);
+  const result = await getPageMatch(id);
   if (result.kind === 'missing') notFound();
   return result;
 }

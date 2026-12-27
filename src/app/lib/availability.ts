@@ -1,7 +1,7 @@
 import { postMatch } from './postMatch.ts';
 import historic from '../../../scripts/backfills/team-sheets-2023-26.json' with { type: 'json' };
 import autumn from '../../../scripts/backfills/team-sheets-2026-autumn.json' with { type: 'json' };
-import { noteByDate, reports } from './availabilityNotes.ts';
+import { injuryReports, noteByDate } from './availabilityNotes.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export type Status = 'starting' | 'substitute' | 'absent' | 'unused';
@@ -69,8 +69,7 @@ export function availabilityReport(query: AvailabilityQuery, sheets = teamSheets
   const periods = [...new Set(scope.map(row => period(row, team)))].reverse();
   const season = periods.find(p => p === query.season) ?? (query.season === 'all' ? 'all' : periods[0]);
   const fixtures = scope.filter(row => season === 'all' || period(row, team) === season);
-  const injuries = reports.flatMap(note => {
-    if (note.reason === 'suspension') return [];
+  const injuries = injuryReports.flatMap(note => {
     const missed = fixtures.filter(row => noteByDate.get(row.date) === note);
     const last = missed.at(-1);
     if (!last) return [];

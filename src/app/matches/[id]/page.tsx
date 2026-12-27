@@ -9,12 +9,20 @@ import { positiveInteger, validMatchId } from '../../lib/matchArchive';
 import { performanceLine, relatedRecords } from '../../lib/matchArchiveContext';
 import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
-import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
+import { getPageMatch, type MatchDetail } from '../../lib/queries/getMatchDetail';
+import { matchParams } from '../../lib/matchStatic';
 import { matchSocialImage } from '../../lib/matchPreview';
 import { localeAlternates } from '../../lib/locale';
 import ShareMatch from '../ShareMatch';
 
 type MatchPageProps = { params: Promise<{ id: string }> };
+
+export const revalidate = 300;
+export const dynamic = 'force-static';
+
+export function generateStaticParams() {
+  return matchParams();
+}
 
 function matchId(raw: string) {
   const id = positiveInteger(raw);
@@ -28,7 +36,7 @@ function matchTitle(match: MatchDetail) {
 export async function generateMetadata({ params }: MatchPageProps): Promise<Metadata> {
   const id = matchId((await params).id);
   if (id === null) return { title: 'Match not found' };
-  const result = await getMatchDetail(id);
+  const result = await getPageMatch(id);
   if (result.kind !== 'match') return { title: 'Lamine Yamal Match Stats' };
   const { match } = result;
   const title = `Lamine Yamal: ${matchTitle(match)} · ${formatMatchDate(match.date, 'full')}`;
@@ -50,7 +58,7 @@ export async function generateMetadata({ params }: MatchPageProps): Promise<Meta
 export default async function MatchPage({ params }: MatchPageProps) {
   const id = matchId((await params).id);
   if (id === null) notFound();
-  const result = await getMatchDetail(id);
+  const result = await getPageMatch(id);
   if (result.kind === 'missing') notFound();
   const back = (
     <Link href="/matches" className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">

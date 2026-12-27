@@ -25,6 +25,22 @@ test('reviewed schedules use local dates, count appearances once and keep unused
   }
 });
 
+test('debut-season absences are contextual, not senior appearances or injuries', () => {
+  const debut = availabilityReport({ team: 'club', season: '2022-23', view: 'missed' });
+  assert.equal(debut.played, 1);
+  assert.equal(debut.injuries.length, 0);
+  assert.equal(noteByDate.has('2023-05-02'), false); // unused substitute
+  assert.deepEqual(debut.fixtures.filter(g => g.selection === 'absent').map(g =>
+    [g.date, g.opponent, g.score, g.url.split('/').at(-1), noteByDate.get(g.date)?.reason]), [
+    ['2023-05-14', 'Espanyol', '4-2', '644108', 'spainU17'],
+    ['2023-05-20', 'Real Sociedad', '1-2', '644119', 'spainU17'],
+    ['2023-05-23', 'Valladolid', '1-3', '644127', 'spainU17'],
+    ['2023-05-28', 'Mallorca', '3-0', '644137', 'spainU17'],
+    ['2023-06-04', 'Celta Vigo', '1-2', '644141', 'reserves'],
+  ]);
+  assert.equal(teamSheets.filter(g => g.selection === 'absent' && !noteByDate.has(g.date)).length, 0);
+});
+
 test('period and team selection scope the streak and the next appearance, not the missed-only view', () => {
   const current = availabilityReport({ view: 'missed' });
   assert.equal(current.played, 24);

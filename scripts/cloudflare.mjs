@@ -47,6 +47,9 @@ if (command === 'build') {
       'node_modules/@fontsource/geist/files/geist-' + subset + '-normal.woff')];
   writeFileSync('.open-next/graphic-files.json', JSON.stringify(Object.fromEntries(
     files.map(file => [file, readFileSync(file, 'base64')]))));
+  const { preparePages } = await import('./prepare-pages.mjs');
+  const pages = await preparePages(env);
+  console.log(Object.keys(pages.paths).length, 'public documents prepared');
   const charts = await precomputeCharts(env);
   console.log(Object.keys(charts).length, 'public charts rendered');
   writeFileSync('.open-next/assets/_headers', readFileSync('cloudflare/headers.txt'));

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { matchPreviewPath } from './verify-seo-images.mjs';
+import { checkStaticPages } from './check-static-pages.mjs';
 
 // Exercise the actual Worker on loopback only. Do not send credentials or
 // follow canonical redirects out to production.
@@ -60,5 +61,6 @@ await get('/movement/chart?locale=en&v=bad', 400);
 const disabled = await get('/api/studio/workspace', 503);
 assert.match(disabled.headers.get('cache-control'), /private, no-store/);
 await get('/api/cron/post-match', 401);
+await checkStaticPages();
 console.log('Local Worker: five homepages, Big Games, Studio, archive, live images,',
   Object.keys(charts).length, 'prebuilt charts and private route guards passed.');

@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { canonicalPath, languageTag, localizedPath, siteAlternates, siteLanguage,
+  siteLanguages } from '../src/app/lib/siteLanguages.ts';
+import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
+import { matchPreviewPath } from './verify-seo-images.mjs';
+import ratings from './backfills/sofascore-ratings-002.json' with { type: 'json' };
+
+const loopback = 'http://127.0.0.1:8787';
+const fixture = ratings.find(row => row.id === 158);
+const detail = '/matches/' + fixture.id;
+const samples = [...siteLanguages.map(lang => localizedPath(detail, lang)), '/matches', '/big-games', '/movement', '/passing'];
+
+function tags(html, tag) {
+  return Array.from(html.matchAll(new RegExp('<' + tag + '\\b[^>]*>', 'gi')), ([element]) =>
+    Object.fromEntries(Array.from(element.matchAll(/([\w:-]+)="([^"]*)"/g),
+      ([, key, value]) => [key.toLowerCase(), value.replaceAll('&amp;', '&')])));
+}
+
+function pageFacts(path, html) {
+  const locale = siteLanguage(path);
+  const lang = languageTag[locale];
+  const source = canonicalPath(path);
+  const links = tags(html, 'link');
+  const meta = tags(html, 'meta');
+  const field = name => meta.find(m => m.name === name || m.property === name)?.content;
+  assert.equal(tags(html, 'html')[0]?.lang, lang, path + ' language');
+  assert.deepEqual(links.filter(l => l.rel === 'canonical').map(l => l.href),
+    [SITE_ORIGIN + path], path + ' canonical');
+  assert.deepEqual(links.filter(l => l.rel === 'alternate' && l.hreflang).map(l => [l.hreflang, l.href]).sort(),
+    Object.entries(siteAlternates(source, locale).languages).sort(), path + ' alternates');
+  assert.doesNotMatch(field('robots') ?? '', /\bnoindex\b/i, path);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const image = field('og:image');
+  const description = field('description');
+  assert.ok(title && description && image, path + ' missing metadata');
+  assert.equal(field('twitter:image'), image, path + ' social image');
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main && /<h1\b/.test(main), path + ' missing content');
+  const id = source.match(/^\/matches\/(\d+)$/)?.[1];
+  if (id) {
+    matchPreviewPath(image, SITE_ORIGIN, id, lang);
+    if (Number(id) === fixture.id) {
+      // A stale origin and a stale snapshot could agree. Also check independent evidence.
+      const header = main.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+      const scores = [...header.split('<section')[0].matchAll(/<span\b[^>]*>(\d+)<\/span>/g)];
+      const rating = header.match(/(?:Player rating|Valoración|Note|Nota):\s*<\/span>\s*<span[^>]*>([\d.,]+)<\/span>/)?.[1];
+      assert.equal(tags(header, 'time')[0]?.datetime, fixture.date, path + ' date');
+      assert.ok(header.includes(fixture.opponent), path + ' opponent');
+      assert.equal(scores.map(([, score]) => score).join('-'), fixture.score, path + ' score');
+      assert.equal(Number(rating?.replace(',', '.')), fixture.rating, path + ' rating');
+    }
+  }
+  // Ignore React identifiers, comments, mismatched chunk hashes and streamed scripts.
+  const text = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return { title, image, description, url: field('og:url'), text };
+}
+
+export async function checkStaticPages(paths = samples, request = fetch) {
+  async function get(path, { headers = {}, prebuilt = false, status = 200 } = {}) {
+    const url = new URL(path, loopback);
+    assert.equal(url.origin, loopback, 'Local Worker only');
+    const res = await request(url, { headers, redirect: 'error', signal: AbortSignal.timeout(20000) });
+    assert.equal(res.status, status, path + ' HTTP ' + res.status);
+    assert.equal(res.headers.get('x-yv-page') === 'prebuilt', prebuilt, path + ' prebuilt selection');
+    if (prebuilt) {
+      assert.ok(!res.headers.has('set-cookie'), path + ' sets cookies');
+      assert.doesNotMatch(res.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, path);
+    }
+    return res;
+  }
+  for (const path of paths) {
+    const [snapshot, live] = await Promise.all([get(path, { prebuilt: true }), get(path + '?probe=1')]);
+    const [archived, fresh] = await Promise.all([snapshot.text(), live.text()]);
+    assert.deepEqual(pageFacts(path, archived), pageFacts(path, fresh), path + ' differs from Next');
+  }
+  for (const headers of [{ cookie: 'probe=1' }, { authorization: 'Bearer local-probe' }]) {
+    const bypass = await get(detail, { headers });
+    await bypass.body?.cancel();
+  }
+  const rsc = await get(detail + '?_rsc', { headers: { rsc: '1', accept: 'text/x-component' } });
+  assert.match(rsc.headers.get('content-type') ?? '', /^text\/x-component\b/, 'RSC content type');
+  assert.doesNotMatch(await rsc.text(), /<!doctype html>/i, 'RSC served a document');
+  const filtered = await get('/big-games?top=10');
+  await filtered.body?.cancel();
+  const missing = await get('/matches/0', { headers: { 'user-agent': 'Twitterbot' }, status: 404 });
+  await missing.body?.cancel();
+  const privateApi = await get('/api/studio/workspace', { status: 503 });
+  assert.match(privateApi.headers.get('cache-control') ?? '', /private, no-store/);
+  await privateApi.body?.cancel();
+  return paths.length;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  console.log(await checkStaticPages(), 'static pages matched Next; private, filtered, missing and RSC checks passed.');
+}

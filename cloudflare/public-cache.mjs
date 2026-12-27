@@ -1,14 +1,17 @@
+import { anonymousPage, builtPage } from './pages.mjs';
+
 // Never put API responses, filtered views, client navigations or Studio in
 // this cache. Only canonical public documents already marked shared by Next.
 const homes = ['/', '/es', '/fr', '/ca', '/pt'];
 const documents = new Set([...homes, '/finals', '/knockouts', '/la-liga',
   '/champions-league', '/el-clasico', '/robots.txt', '/sitemap.xml']);
-const bypass = ['authorization', 'cookie', 'range', 'rsc', 'next-router-prefetch',
-  'next-router-state-tree', 'next-router-segment-prefetch', 'next-url', 'next-action', 'x-middleware-prefetch'];
 
-export async function handle(request, env, ctx, app, charts, buildId, cache) {
+export async function handle(request, env, ctx, app, charts, buildId, cache, pages) {
   const run = () => app.fetch(request, env, ctx);
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/_yv-pages/') || url.pathname.startsWith('/_yv-cache/')) {
+    return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
   const cacheKey = path => new Request(url.origin + '/_yv-cache/' + buildId + path);
   if (request.method === 'POST' && url.pathname === '/api/cron/revalidate' &&
     url.searchParams.get('phase') === 'publish' && url.searchParams.get('target') === 'home-insight') {
@@ -35,8 +38,12 @@ export async function handle(request, env, ctx, app, charts, buildId, cache) {
     return run();
   }
 
-  if (request.method !== 'GET' || !documents.has(path) ||
-      bypass.some(name => request.headers.has(name))) return run();
+  if (!anonymousPage(request) || url.search) return run();
+  if (pages && Object.hasOwn(pages.manifest.paths, path)) {
+    const response = await builtPage({ ...pages, url, env, cache, cacheKey, ctx, client: request });
+    return response ?? run();
+  }
+  if (request.method !== 'GET' || !documents.has(path)) return run();
   // Separate cache generations on every deploy, including during rollback.
   const key = cacheKey(path);
   const hit = await cache.match(key);

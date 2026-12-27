@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { archiveHealth, type ArchiveRow } from './archiveHealth.ts';
+import { matchAward, otherWinners } from './awardEvidence.ts';
+import uefa from '../../../scripts/backfills/uefa-match-stats.json' with { type: 'json' };
+import sheets from '../../../scripts/backfills/team-sheets-2023-26.json' with { type: 'json' };
 
 const row: ArchiveRow = {
   id: 1, team: 'Spain', type: 'International', competition: 'FIFA World Cup', opponent: 'Uruguay',
@@ -18,6 +21,26 @@ test('counts genuine zeros, skips missing ratings and accepts shootouts', () => 
   assert.equal(report.latest?.id, 1);
   assert.deepEqual(report.issues, []);
   assert.equal(archiveHealth([]).latest, null);
+});
+
+test('two explicit WhoScored winners resolve only the exact Georgia qualifiers', () => {
+  assert.deepEqual(otherWinners.map(r => r.winner), ['Álvaro Morata', 'Ferran Torres']);
+  for (const evidence of otherWinners) {
+    const sheet = sheets.find(s => s.id === evidence.id);
+    const official = uefa.find(s => s.id === evidence.id);
+    assert.ok(sheet && official);
+    assert.equal(sheet.selection, 'substitute');
+    assert.equal(official.url, 'https://matchstats.uefa.com/v1/player-statistics/' + evidence.uefaId);
+    const match = { ...row, id: evidence.id, team: sheet.team, opponent: sheet.opponent,
+      competition: sheet.competition, date: sheet.date, year: 2023, result_score: sheet.score, motm: null };
+    assert.equal(matchAward(match), false);
+    assert.equal(archiveHealth([{ ...match, result_score: sheet.score.replace('-', '–') }]).awards, 1);
+    assert.equal(matchAward({ ...match, motm: true }), true);
+    for (const mismatch of [{ id: 134 }, { team: 'Barcelona' }, { opponent: 'Cyprus' }, { date: '2023-09-09' },
+      { competition: 'UEFA Euro' }, { result_score: '1-7' }]) {
+      assert.equal(matchAward({ ...match, ...mismatch }), null);
+    }
+  }
 });
 
 test('rejects negative and fractional counts even if the score is plausible', () => {

@@ -1,4 +1,5 @@
 import { competitionKey } from '../competitionKey';
+import { matchAward, type AwardFixture } from '../awardEvidence';
 import supabase from '../supabaseClient';
 import { MotmCompetitionStats } from '../../types/stats';
 
@@ -21,11 +22,6 @@ const COMPETITION_ORDER = [
 
 const ALL_COMPETITIONS = 'All Competitions';
 
-type MotmRow = {
-  competition: string | null;
-  motm: boolean | null;
-};
-
 function buildStats(competition: string, motmCount: number, totalGames: number): MotmCompetitionStats {
   return {
     competition,
@@ -36,7 +32,7 @@ function buildStats(competition: string, motmCount: number, totalGames: number):
 }
 
 export async function getMotmStats(filter: MotmFilter = {}): Promise<MotmCompetitionStats[] | null> {
-  let query = supabase.from('yamal_matches').select('competition, motm');
+  let query = supabase.from('yamal_matches').select('id,date,team,opponent,competition,result_score,motm');
 
   if (filter.season) {
     query = query.eq('season', filter.season);
@@ -46,28 +42,26 @@ export async function getMotmStats(filter: MotmFilter = {}): Promise<MotmCompeti
     query = query.eq('year', filter.year);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await query.returns<AwardFixture[]>();
 
   if (error) {
     console.error('Error fetching MOTM stats:', error);
     return null;
   }
 
-  const rows = (data || []) as MotmRow[];
   const competitionMap = new Map<string, { motmCount: number; totalGames: number }>();
   let totalMotm = 0;
   let totalGames = 0;
 
-  for (const row of rows) {
-    if (row.motm === null) {
-      continue;
-    }
+  for (const row of data ?? []) {
+    const award = matchAward(row);
+    if (award === null) continue;
     const competition = competitionKey(row.competition || 'Other');
     const entry = competitionMap.get(competition) || { motmCount: 0, totalGames: 0 };
 
     entry.totalGames += 1;
     totalGames += 1;
-    if (row.motm) {
+    if (award) {
       entry.motmCount += 1;
       totalMotm += 1;
     }

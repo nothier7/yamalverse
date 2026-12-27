@@ -18,6 +18,8 @@ give this job production service credentials, Stripe keys or provider keys.
 3. Run `npm run cf:preview`, then `npm run cf:smoke` in a second terminal.
    Preview binds to 127.0.0.1:8787. Leave local Wrangler `.dev.vars*` files absent
    for the test. The smoke test expects Studio and authenticated jobs to be disabled.
+   It compares the default and live versions of match 158 in every language and
+   four reports, checks non-HTML navigation and rejects direct cache access.
 4. `npm run build` restores the regular Next build. Do not run the two builds
    concurrently: both use `.next`. If switching targets, always rebuild.
 
@@ -39,9 +41,28 @@ Private settings remain runtime bindings. Avoid sharing raw build logs or caches
 - The Worker maps the most requested default charts to built assets, including
   five languages and both shapes. A changed report, filter or new match still
   works through OpenNext. Studio designs are private and never prebuilt.
-- Only explicitly listed public documents with a shared Next TTL of at most five
-  minutes are reusable across requests. No cookies, authorization, query strings,
-  RSC, API, error or Set-Cookie responses enter this cache. Publishing an insight
+- The same build snapshot seeds five localized Next routes per match. On Vercel,
+  they use 300-second ISR with on-demand generation for new IDs. Failed database
+  reads throw during regeneration so that a good document isn't replaced with
+  an error page. The raw build input stays in `.next/cache`, outside static assets.
+- On Workers, `scripts/prepare-pages.mjs` packages those documents and an explicit
+  list of default reports as gzip. Its inputs are checked against the public
+  archive before and after rendering. Only the public document is packaged;
+  each page keeps its own canonical URL, social image and hydration payload.
+  `/_yv-pages/*` must remain Worker-first so these internal assets are not indexed.
+- Before serving `X-YV-Page: prebuilt`, a revision check compares the public row
+  (one match across all locales) or the complete ordered public archive (all
+  match-based reports) with the build. The digest, not the underlying data,
+  is cached for five minutes per location. The two reports with only checked-in
+  inputs need no database read. Monitor Supabase egress: a cold aggregate check
+  reads the archive even when only one report is requested.
+- A changed or unverifiable revision, a new game, or a missing asset falls back
+  to Next. The next build restores the fast path for changed documents. A new
+  match changes all archive-based reports, but not earlier match details.
+  Do not rely on a Worker-only cache flush to generate new build artifacts.
+- Only explicitly listed public documents are reusable across requests. No
+  cookies, authorization, query strings, RSC, API, error or Set-Cookie responses
+  enter the shared HTML cache. Publishing an insight
   clears local homepage entries. [Cache API eviction is local to a data centre](https://developers.cloudflare.com/workers/runtime-apis/cache/);
   other locations can still take up to five minutes. No persistent ISR store is provisioned.
 

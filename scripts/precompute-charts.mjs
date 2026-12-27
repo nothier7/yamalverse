@@ -72,7 +72,7 @@ function waitForReady(child) {
   });
 }
 
-export async function precomputeCharts(settings = process.env, root = process.cwd()) {
+export async function withStandalone(settings, root, render) {
   const port = await freePort();
   const child = spawn(process.execPath, ['server.js'], {
     cwd: join(root, '.next/standalone'),
@@ -86,10 +86,21 @@ export async function precomputeCharts(settings = process.env, root = process.cw
     },
   });
   const closed = new Promise(resolve => child.once('close', resolve));
-  const output = join(root, '.open-next');
-  const manifest = {};
   try {
     await waitForReady(child);
+    return await render(port);
+  } finally {
+    child.kill('SIGTERM');
+    const kill = setTimeout(() => child.kill('SIGKILL'), 3000);
+    await closed;
+    clearTimeout(kill);
+  }
+}
+
+export async function precomputeCharts(settings = process.env, root = process.cwd()) {
+  const output = join(root, '.open-next');
+  const manifest = {};
+  return withStandalone(settings, root, async port => {
     await mkdir(join(output, 'assets/chart-archive'), { recursive: true });
     for (const page of pages) {
       for (const locale of locales) {
@@ -105,10 +116,5 @@ export async function precomputeCharts(settings = process.env, root = process.cw
     }
     await writeFile(join(output, 'charts.json'), JSON.stringify(manifest) + '\n');
     return manifest;
-  } finally {
-    child.kill('SIGTERM');
-    const kill = setTimeout(() => child.kill('SIGKILL'), 3000);
-    await closed;
-    clearTimeout(kill);
-  }
+  });
 }
