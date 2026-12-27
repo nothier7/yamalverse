@@ -1,0 +1,95 @@
+{
+  "provider": "365Scores",
+  "method": "For every Goal and Saved shot in 365scores-shot-gaps.json, join the opposing starting goalkeeper (status 1, position 1) through competitorId and memberId. Compare minutes (type 30) and whole-match saves (type 23) with FotMob; verify ESPN starter, no substitution, dismissal or goalkeeper switch and matching saves. Confirm shot time and outcome against shot-gaps.json. The association follows the full-match lineup, not a shot-level provider attribution. Use fotmob.keeperId for identity only; fotmobGoalId references an existing goal, never an additional credit.",
+  "reports": [
+    {
+      "id": 158,
+      "gameId": 3912103,
+      "date": "2024-01-11",
+      "team": "Barcelona",
+      "opponent": "Osasuna",
+      "score": "2-0",
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3912103",
+      "keeper": { "name": "Sergio Herrera", "competitorId": 143, "memberId": 3140741, "athleteId": 44731, "minutes": 90, "saves": 5 },
+      "espn": { "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=689480", "athleteId": "191360", "starter": true, "subbedOut": false, "saves": 5 },
+      "fotmob": { "url": "https://www.fotmob.com/match/4183718?player=1467236", "keeperId": 683762, "minutes": 90, "saves": 5 },
+      "shots": [
+        {
+          "key": "293912103",
+          "time": "90 + 3'",
+          "result": "Goal",
+          "fotmobGoalId": 10981417
+        }
+      ]
+    },
+    {
+      "id": 159,
+      "gameId": 4039325,
+      "date": "2024-01-14",
+      "team": "Barcelona",
+      "opponent": "Real Madrid",
+      "score": "1-4",
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4039325",
+      "keeper": { "name": "Andriy Lunin", "competitorId": 131, "memberId": 3171745, "athleteId": 48804, "minutes": 90, "saves": 5 },
+      "espn": { "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=695633", "athleteId": "257237", "starter": true, "subbedOut": false, "saves": 5 },
+      "fotmob": { "url": "https://www.fotmob.com/match/4380714?player=1467236", "keeperId": 800882, "minutes": 90, "saves": 5 },
+      "shots": [
+        {
+          "key": "224039325",
+          "time": "67'",
+          "result": "Saved"
+        }
+      ]
+    },
+    {
+      "id": 217,
+      "gameId": 4178310,
+      "date": "2025-01-08",
+      "team": "Barcelona",
+      "opponent": "Athletic Club",
+      "score": "2-0",
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4178310",
+      "keeper": { "name": "Unai Simón", "competitorId": 144, "memberId": 987911, "athleteId": 46961, "minutes": 90, "saves": 5 },
+      "espn": { "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=712533", "athleteId": "222375", "starter": true, "subbedOut": false, "saves": 5 },
+      "fotmob": { "url": "https://www.fotmob.com/match/4579037?player=1467236", "keeperId": 660625, "minutes": 90, "saves": 5 },
+      "shots": [
+        {
+          "key": "74178310",
+          "time": "23'",
+          "result": "Saved"
+        },
+        {
+          "key": "154178310",
+          "time": "52'",
+          "result": "Goal",
+          "fotmobGoalId": 12266551
+        }
+      ]
+    },
+    {
+      "id": 218,
+      "gameId": 4340087,
+      "date": "2025-01-12",
+      "team": "Barcelona",
+      "opponent": "Real Madrid",
+      "score": "5-2",
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4340087",
+      "keeper": { "name": "Thibaut Courtois", "competitorId": 131, "memberId": 211012, "athleteId": 826, "minutes": 90, "saves": 3 },
+      "espn": { "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=712534", "athleteId": "134283", "starter": true, "subbedOut": false, "saves": 3 },
+      "fotmob": { "url": "https://www.fotmob.com/match/4582241?player=1467236", "keeperId": 170323, "minutes": 90, "saves": 3 },
+      "shots": [
+        {
+          "key": "14340087",
+          "time": "2'",
+          "result": "Saved"
+        },
+        {
+          "key": "84340087",
+          "time": "22'",
+          "result": "Goal",
+          "fotmobGoalId": 12281909
+        }
+      ]
+    }
+  ]
+}

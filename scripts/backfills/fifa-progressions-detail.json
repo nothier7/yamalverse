@@ -1,0 +1,21 @@
+{
+  "provider": "FIFA",
+  "team": "Spain",
+  "player": "Lamine Yamal",
+  "shirt": 19,
+  "method": "In Possession - Distributions, Spain #19, one-based PDF pages. Ball Progressions = Take Ons + Step Ins, including attempts. Take-ons engage opponents directly; step-ins carry the ball past players into the opposing shape. Neither is a count of successful dribbles. These totals are not progressive passes, progressive carries or the subset of progressions that attempted a line break. Do not merge with FBref, PitchAPI or match-log totals.",
+  "definitions": {
+    "take_ons": "https://www.fifatrainingcentre.com/en/resources-tools/football-language/in-possession/distributing-the-ball/ball-progression/take-on/index.php",
+    "step_ins": "https://www.fifatrainingcentre.com/en/resources-tools/football-language/in-possession/distributing-the-ball/ball-progression/step-in/index.php"
+  },
+  "reports": [
+    {"id":307,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M14-ESP-V-CPV.pdf","page":43,"ball_progressions":5,"take_ons":5,"step_ins":0},
+    {"id":308,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M38-ESP-V-KSA.pdf","page":43,"ball_progressions":7,"take_ons":7,"step_ins":0},
+    {"id":309,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M66-URU-V-ESP.pdf","page":44,"ball_progressions":16,"take_ons":16,"step_ins":0},
+    {"id":310,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M84-ESP-V-AUT.pdf","page":43,"ball_progressions":17,"take_ons":16,"step_ins":1},
+    {"id":311,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M93-POR-V-ESP.pdf","page":44,"ball_progressions":9,"take_ons":8,"step_ins":1},
+    {"id":312,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M98-ESP-V-BEL-ALT.pdf","page":42,"ball_progressions":12,"take_ons":11,"step_ins":1},
+    {"id":313,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M101-FRA-V-ESP.pdf","page":44,"ball_progressions":8,"take_ons":4,"step_ins":4},
+    {"id":314,"source":"https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M104-ESP-V-ARG.pdf","page":43,"ball_progressions":12,"take_ons":10,"step_ins":2}
+  ]
+}

@@ -56,7 +56,7 @@ export function poster(report: KeeperReport, locale: SiteLanguage, square: boole
     </div>
     <div style={{ ...row, width: '100%', borderTop: '1px solid #435273', paddingTop: 14 }}>
       <div style={{ ...column, color: '#c4d2e9' }}>
-        <span>FotMob · {maps[locale].coverage}: {report.mapped}/{report.games.length}</span>
+        <span>{report.sources} · {maps[locale].coverage}: {report.mapped}/{report.games.length}</span>
         {report.unplaced > 0 && <span>{t.omitted}: {report.unplaced}</span>}
       </div>
       <span style={bold}>yamalverse.com</span>

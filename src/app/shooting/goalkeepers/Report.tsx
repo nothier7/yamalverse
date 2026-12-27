@@ -52,7 +52,7 @@ function Battles({ report, locale }: { report: KeeperReport; locale: SiteLanguag
             </dl>
           </div>}
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-white/10 pt-3 text-xs text-slate-300">
-          <span>FotMob · {maps[locale].coverage}: {report.mapped}/{report.games.length}</span>
+          <span>{report.sources} · {maps[locale].coverage}: {report.mapped}/{report.games.length}</span>
           <span>{t.identified}: {report.assigned}/{report.eligible}</span>
           {report.unplaced > 0 && <span>{t.omitted}: {report.unplaced}</span>}
         </div>
@@ -91,7 +91,7 @@ function Battles({ report, locale }: { report: KeeperReport; locale: SiteLanguag
                 <div>{d.minute} · <strong className={d.result === 'goal' ? 'text-[#ffce7a]' : 'text-[#81dafa]'}>
                   {resultText[locale][d.result]}</strong> · {d.name}</div>
               </div>
-              <a href={d.url} className="shrink-0 text-right text-xs text-slate-300 hover:underline">{t[d.source]} ↗<br />FotMob</a>
+              <a href={d.url} className="shrink-0 text-right text-xs text-slate-300 hover:underline">{t[d.source]} ↗<br />{d.provider}</a>
             </li>)}
         </ol>
       </section>
