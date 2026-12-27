@@ -110,6 +110,7 @@ export default function HomeFeatures({ matches, lang, children }: {
       <details className="mt-1 border-b border-white/10">
         <summary className="cursor-pointer py-3 text-sm font-semibold text-indigo-200 hover:text-white">{text.all}</summary>
         <nav aria-label={text.all} className="grid grid-cols-2 gap-x-4 pb-4 text-sm text-slate-200 sm:grid-cols-3 lg:grid-cols-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a:hover]:underline">
+          <Link href="/young-stars/club" hrefLang="en" prefetch={false}>{text.stars} · Club{lang !== 'en' ? ' (EN)' : ''}</Link>
           {children}
         </nav>
       </details>

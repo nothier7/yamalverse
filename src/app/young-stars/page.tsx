@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { compareStars, readStarSelection, starQuery } from '../lib/youngStars';
 import Comparison from './Comparison';
+import StarHeader from './StarHeader';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -27,13 +28,9 @@ export default async function Page({ searchParams }: Props) {
   const initial = readStarSelection(await searchParams);
   return (
     <main className="mx-auto max-w-5xl px-4 pt-7 pb-16 font-[family-name:var(--font-geist-sans)] text-white sm:px-6 sm:pt-10">
-      <header className="mb-6">
-        <p className="mb-2 text-xs font-semibold tracking-[.18em] text-[#ffcf59] uppercase">Senior internationals</p>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Young stars</h1>
-        <p className="mt-2 text-[15px] text-slate-200 sm:text-lg">
-          Compare Lamine Yamal, Kylian Mbappé, Neymar and Vinícius Jr after the same number of caps.
-        </p>
-      </header>
+      <StarHeader scope="international">
+        Compare Lamine Yamal, Kylian Mbappé, Neymar and Vinícius Jr after the same number of caps.
+      </StarHeader>
       <Comparison key={starQuery(initial).toString()} initial={initial} />
 
       <section className="mt-9 grid gap-6 text-sm leading-6 text-slate-300 md:grid-cols-2 md:gap-12">

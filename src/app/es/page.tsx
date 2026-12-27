@@ -1,4 +1,5 @@
 import HomeFeatures from '../components/HomeFeatures';
+import FeaturedComparison from '../components/FeaturedComparison';
 import MatchdayHeader from '../components/MatchdayHeader';
 import { getMatchday } from '../lib/queries/getMatchday';
 import Link from 'next/link';
@@ -45,7 +46,8 @@ export default async function HomeEs() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-7 text-white sm:px-6 sm:pt-11">
-      <MatchdayHeader data={matchday} latest={latest} lang="es" />
+      <MatchdayHeader data={matchday} matches={rows} lang="es" />
+      <FeaturedComparison matches={rows} lang="es" />
 
       <div className="mt-3 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
         <div className="min-w-0">

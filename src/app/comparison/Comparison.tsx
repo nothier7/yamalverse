@@ -10,6 +10,7 @@ import { ageLabel, birthday, buildMatchup, compareAt, per90, selectionQuery,
 import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
 import { copy as translations } from './copy';
 import { cutoff, gameCount, labels, names, racePath, teams, raceDate, raceMatch, raceOpponent, rate, shortDate } from '../lib/careerRaceLabels';
+import { raceMoments, momentLabel } from '../lib/raceMoments';
 import Timeline from './Timeline';
 import { playerStyle } from '../lib/raceGraphic';
 import { chartColors as c } from '../lib/chartColors';
@@ -78,6 +79,7 @@ export default function Comparison(props:ComparisonProps) {
   const [copy,setCopy]=useState<''|'copied'|'manual'>('');
   const {mode,team,stat}=choice;
   const race=useMemo(()=>buildMatchup(yamal,props,mode,team),[yamal,props,mode,team]);
+  const swings=useMemo(()=>raceMoments(race,stat).slice(0,3),[race,stat]);
   const score=compareAt(race,choice.at);
   const {at}=score;
   const age=mode==='age';
@@ -147,11 +149,6 @@ export default function Comparison(props:ComparisonProps) {
         </h1>
         <p className="mt-1.5 text-sm text-slate-300">{t.through} {raceDate(yamal[yamal.length-1].date,locale)}</p>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <button className={button} onClick={copyLink}>{copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}
-          {copy?t[copy]:t.copy}</button>
-        <button className={button+' bg-indigo-600 hover:bg-indigo-500'} onClick={()=>setShow(true)}><ImageDown size={16}/>{t.share}</button>
-      </div>
     </header>
     <section onPointerUp={()=>{
       if(choice!==initial && window.location.search!=='?'+selectionQuery(choice)) {
@@ -207,6 +204,11 @@ export default function Comparison(props:ComparisonProps) {
               onClick={()=>move(n)}>{age?(locale==='en'?ageLabel(n).split(' ')[0]:ageLabel(n,locale)):n}</button>)}
             <button className={jump} aria-pressed={at===race.max} onClick={()=>move(race.max)}>{t.latest}</button>
           </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-2 border-t border-white/10 pt-4">
+            <button className={button} onClick={copyLink}>{copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}
+              {copy?t[copy]:t.copy}</button>
+            <button className={button+' bg-indigo-600 hover:bg-indigo-500'} onClick={()=>setShow(true)}><ImageDown size={16}/>{t.share}</button>
+          </div>
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-4 sm:p-6 lg:border-l lg:border-t-0">
           <Totals locale={locale} score={score} stat={stat}/>
@@ -225,6 +227,18 @@ export default function Comparison(props:ComparisonProps) {
               {last?.id?<Link href={raceMatch(last.id,locale)} className="hover:underline">{line} ↗</Link>:line}
             </p>;
           })}
+          {swings.length > 0 && (
+            <div className="mt-5 border-t border-white/10 pt-4">
+              <h3 className="mb-1 text-sm font-semibold">{t.milestones} · {names[locale][stat]}</h3>
+              {swings.map(m => (
+                <button key={m.at+'-'+m.rival} type="button" aria-pressed={m.at===at} onClick={()=>move(m.at)}
+                  className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-2 rounded-md py-2 text-left text-xs font-medium text-slate-200 hover:bg-white/5 aria-pressed:text-blue-300">
+                  {momentLabel(m, locale)}
+                  <span className="inline-flex items-center gap-1 tabular-nums">{age?ageLabel(m.at,locale):gameCount(m.at,locale)}<ChevronRight size={14} aria-hidden/></span>
+                </button>
+              ))}
+            </div>
+          )}
         </aside>
       </div>
     </section>

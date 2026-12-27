@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { penaltyReports } from './backfills/penalties-won.mjs';
 import recoveryReports from './backfills/recoveries-fotmob.json' with { type: 'json' };
+import internationalReviews from './backfills/supplemental-022.json' with { type: 'json' };
 import creationReviews from './backfills/supplemental-021.json' with { type: 'json' };
 
 const fo = 'https://footholics.com';
@@ -73,7 +74,7 @@ export function validateSupplement(report) {
     assert.deepEqual(report, reviewed, invalid);
     return;
   }
-  const creation = creationReviews.find(row => row.id === id);
+  const creation = creationReviews.find(row => row.id === id) ?? internationalReviews.find(row => row.id === id);
   if (creation && 'big_chances_created' in stats) {
     const fixture = recoveryReports.find(row => row.id === id);
     assert.ok(fixture && fixture.url === sources[0]?.url && fixture.team === team && fixture.date === date &&

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import ShareMatch from '../matches/ShareMatch';
 import Link from 'next/link';
 import { competitionName, teamName } from '../lib/footballNames';
 import { readMatchScore } from '../lib/matchSummary';
@@ -83,6 +84,12 @@ export function LatestMatch({ match, loading, error, locale = 'en' }: {
           </div>
         </Link>
       )}
+      {!loading && !error && match && <div className="mt-3 flex items-center justify-between gap-2">
+        <ShareMatch key={match.id} id={match.id} locale={locale} />
+        <Link href={gameHref(match.id, locale)} prefetch={false} className="py-2 text-xs text-indigo-200 hover:underline">
+          {text.details} →
+        </Link>
+      </div>}
     </section>
   );
 }

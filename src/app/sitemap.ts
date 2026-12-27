@@ -17,6 +17,7 @@ const paths = [
   '/stat-cards',
   '/chart-builder',
   '/young-stars',
+  '/young-stars/club',
   '/seasons',
   '/big-games',
   '/playmaking',

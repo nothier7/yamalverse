@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import AIInsightCard from './AIInsightCard';
 import AllTimeCareerSection from './AllTimeCareerSection';
+import FeaturedComparison from './FeaturedComparison';
 import MatchdayHeader from './MatchdayHeader';
 import HomeFeatures from './HomeFeatures';
 import RecentFormSection from './RecentFormSection';
@@ -35,7 +36,8 @@ export default function HomeClient({
   return (
     <main className="relative z-10 flex flex-col gap-10 px-4 pt-6 pb-14 text-white sm:gap-14 sm:px-6 sm:pt-10 lg:px-12">
       <div className="mx-auto grid w-full max-w-6xl gap-6">
-        <MatchdayHeader data={matchday} latest={recentMatches?.[0]} lang="en" />
+        <MatchdayHeader data={matchday} matches={matches ?? []} lang="en" />
+        <FeaturedComparison matches={matches ?? []} lang="en" />
         <SeasonSnapshot periods={snapshots} />
         <HomeFeatures matches={matches ?? []} lang="en">
           <Link prefetch={false} href="/per90">Per 90</Link>

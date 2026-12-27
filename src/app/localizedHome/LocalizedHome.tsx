@@ -1,4 +1,5 @@
 import HomeFeatures from '../components/HomeFeatures';
+import FeaturedComparison from '../components/FeaturedComparison';
 import MatchdayHeader from '../components/MatchdayHeader';
 import { getMatchday } from '../lib/queries/getMatchday';
 import Link from 'next/link';
@@ -53,7 +54,8 @@ export default async function LocalizedHome({ lang }: { lang: ExtraLanguage }) {
 
   return (
     <main lang={languageTag[lang]} className="mx-auto w-full max-w-5xl px-4 pt-7 pb-16 font-[family-name:var(--font-geist-sans)] text-white sm:px-6 sm:pt-11">
-      <MatchdayHeader data={matchday} latest={latest} lang={lang} />
+      <MatchdayHeader data={matchday} matches={rows} lang={lang} />
+      <FeaturedComparison matches={rows} lang={lang} />
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
         <div className="min-w-0">
           <section aria-labelledby="career">

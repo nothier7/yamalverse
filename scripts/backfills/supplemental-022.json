@@ -1,0 +1,198 @@
+[
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044569?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-482540055711625763?&matchId=8207341363730692626"
+      }
+    ]
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044570?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-2858479251712117951?&matchId=1503773901820013812"
+      }
+    ]
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "stats": {
+      "big_chances_created": 0,
+      "fouls_drawn": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4414345?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-4206921226181953827?&matchId=4759013631818225610"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/player/matches/_/id/362150/type/fifa.friendly/season/2024/team/164/lamine-yamal"
+      }
+    ]
+  },
+  {
+    "id": 206,
+    "date": "2024-10-12",
+    "team": "Spain",
+    "opponent": "Denmark",
+    "competition": "UEFA Nations League",
+    "score": "1-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4422030?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-4777881701491194841?&matchId=584196459192944788"
+      },
+      {
+        "name": "FotMob season",
+        "url": "https://www.fotmob.com/leagues/9806/stats/season/22886/players/big_chance_created/team/6720/spainteams"
+      }
+    ]
+  },
+  {
+    "id": 234,
+    "date": "2025-03-20",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679441?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-1808541161313251100?&matchId=8631883964232238241"
+      },
+      {
+        "name": "FotMob season",
+        "url": "https://www.fotmob.com/leagues/9806/stats/season/22886/players/big_chance_created/team/6720/spainteams"
+      }
+    ]
+  },
+  {
+    "id": 235,
+    "date": "2025-03-23",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "3-3",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679442?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-7904252915799447509?&matchId=8542747344407535218"
+      },
+      {
+        "name": "FotMob season",
+        "url": "https://www.fotmob.com/leagues/9806/stats/season/22886/players/big_chance_created/team/6720/spainteams"
+      }
+    ]
+  },
+  {
+    "id": 328,
+    "date": "2026-10-03",
+    "team": "Spain",
+    "opponent": "Czechia",
+    "competition": "UEFA Nations League",
+    "score": "3-1",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181854?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-2536390454505578351?&matchId=2428861656331766439"
+      },
+      {
+        "name": "FotMob season",
+        "url": "https://www.fotmob.com/en-GB/leagues/9806/stats/season/31436/players/big_chance_created/team/6720/spain"
+      }
+    ]
+  }
+]

@@ -11,7 +11,7 @@ const matchups = new Map([
 ]);
 const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/copa-del-rey', '/spanish-super-cup', '/world-cup', '/euros', '/nations-league'];
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
-const tools = ['/chart-builder', '/young-stars'];
+const tools = ['/chart-builder', '/young-stars', '/young-stars/club'];
 const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
@@ -123,7 +123,8 @@ function checkPage(path, html) {
     assert.equal(meta('og:image:width'), '1200');
     assert.equal(meta('og:image:height'), '630');
     assert.ok(meta('og:image:alt')?.trim());
-    assert.equal(record.searchParams.size, canonicalUrl.pathname === '/young-stars' ? 2 : 7);
+    assert.equal(record.searchParams.size, canonicalUrl.pathname === '/chart-builder' ? 7 : record.searchParams.has('days') ? 3 : 2);
+    if (path === '/young-stars/club') assert.equal(record.search, '?player=all&age=18');
     if (path === '/young-stars') assert.equal(record.search, '?player=all&caps=20');
     for (const [key, value] of new URL(path, canonicalOrigin).searchParams) {
       if (key.startsWith('utm_')) assert.ok(!record.searchParams.has(key));
@@ -477,6 +478,7 @@ for (const lang of ['es', 'en', 'fr', 'pt', 'ca']) {
   const id = details[0].split('/').at(-1);
   await checkPreview('/cards/match/' + id + '/' + lang + '-preview.png');
 }
+await get('/young-stars/club/preview?player=all&games=999', 400);
 await get('/young-stars/preview?player=all&caps=99', 400);
 await get('/chart-builder/preview?metric=forged', 400);
 await get('/comparison-preview?locale=en&rival=both&stat=fake', 400);
@@ -493,6 +495,8 @@ async function filteredPage(path) {
 for (const [path, filters] of [
   ['/chart-builder', 'metric=dribbles&compare=attempts&team=club&period=last10&style=bar&view=form'],
   ['/young-stars', 'player=vinicius&caps=10'],
+  ['/young-stars/club', 'player=bellingham&games=25'],
+  ['/young-stars/club', 'player=all&age=17&days=40'],
   ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
   ['/es/creacion-de-juego', 'team=international&stat=crosses'],
   ['/passing', 'team=club&period=season%3A2025%2F26&competition=La+Liga&source=pitchapi'],

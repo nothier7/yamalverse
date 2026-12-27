@@ -2,11 +2,10 @@ import { cache } from 'react';
 import { buildMatchup, compareAt, type Game, type Matchup, type Opponents, type Selection } from '../lib/careerRace';
 import { messiArchive } from '../lib/messiArchive';
 import { ronaldoArchive } from '../lib/ronaldoArchive';
-import { getMatchLog } from '../lib/queries/getMatchLog';
+import { getMatchLog, type MatchLogRow } from '../lib/queries/getMatchLog';
 
 // One archive read for the page and its metadata. Never compare partial careers.
-export const getRaceData = cache(async (rival: Matchup) => {
-  const rows = await getMatchLog();
+export function raceData(rows: MatchLogRow[] | null, rival: Matchup) {
   if (!rows?.length) return null;
   const yamal: Game[] = [];
   for (const { type, id, date, opponent, goals, assists, minutes } of rows) {
@@ -17,7 +16,9 @@ export const getRaceData = cache(async (rival: Matchup) => {
     ? { rival, archive: { messi: messiArchive, ronaldo: ronaldoArchive } }
     : { rival, archive: rival === 'messi' ? messiArchive : ronaldoArchive };
   return { yamal, opponents };
-});
+}
+
+export const getRaceData = cache(async (rival: Matchup) => raceData(await getMatchLog(), rival));
 
 export async function getRaceSnapshot(rival: Matchup, selection: Selection) {
   const data = await getRaceData(rival);

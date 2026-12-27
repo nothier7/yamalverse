@@ -3,7 +3,9 @@ import { ArrowUpRight } from 'lucide-react';
 import { availability, update } from '../lib/matchday';
 import { competitionName, teamName } from '../lib/footballNames';
 import type { Matchday } from '../lib/queries/getMatchday';
-import type { RecentMatchRow } from '../lib/queries/getRecentMatches';
+import type { MatchLogRow } from '../lib/queries/getMatchLog';
+import FixtureHistory from './FixtureHistory';
+import KickoffClock from './KickoffClock';
 import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
 import { LatestMatch } from './RecentFormSection';
 import TeamCrest from './TeamCrest';
@@ -39,7 +41,9 @@ const labels = {
 const external = 'inline-flex items-center gap-0.5 font-medium text-indigo-200 hover:underline focus-visible:outline-2';
 const eye = 'text-xs font-semibold uppercase tracking-[0.12em] text-indigo-200';
 
-function NextMatch({ data, lang, lastPlayed }: { data: Matchday; lang: SiteLanguage; lastPlayed?: string }) {
+type MatchdayProps = { data: Matchday; lang: SiteLanguage; matches: MatchLogRow[] };
+
+function NextMatch({ data, lang, matches }: MatchdayProps) {
   const { fixture, selection, now, partial } = data;
   const copy = labels[lang];
   if (!fixture) return (
@@ -52,7 +56,7 @@ function NextMatch({ data, lang, lastPlayed }: { data: Matchday; lang: SiteLangu
       </div>
     </section>
   );
-  const status = availability(fixture, selection, lastPlayed, now);
+  const status = availability(fixture, selection, matches.at(-1)?.date, now);
   const locale = languageTag[lang];
   const date = new Date(fixture.kickoff);
   const timeZone = 'Europe/Madrid';
@@ -84,6 +88,8 @@ function NextMatch({ data, lang, lastPlayed }: { data: Matchday; lang: SiteLangu
           {day}
         </time>
       </div>
+      {fixture.timed && <KickoffClock initial={now} fixture={fixture} lang={lang}
+        title={teamName(fixture.home, lang) + ' – ' + teamName(fixture.away, lang) + ' · ' + competitionName(fixture.competition, lang)} />}
       <p className="border-t border-white/10 pt-2.5 text-[13px] text-slate-200">
         {status === 'update' && (
           <a href={update.url} className={external + ' mr-1.5'}>
@@ -93,13 +99,12 @@ function NextMatch({ data, lang, lastPlayed }: { data: Matchday; lang: SiteLangu
         )}
         {copy[status]}
       </p>
+      <FixtureHistory fixture={fixture} matches={matches} lang={lang} absent={status === 'absent'} />
     </section>
   );
 }
 
-export default function MatchdayHeader({ data, latest, lang }: {
-  data: Matchday; latest?: RecentMatchRow; lang: SiteLanguage;
-}) {
+export default function MatchdayHeader({ data, matches, lang }: MatchdayProps) {
   return (
     <header>
       <div className="mb-5 flex items-center gap-3 sm:gap-4">
@@ -109,9 +114,9 @@ export default function MatchdayHeader({ data, latest, lang }: {
           <p className="mt-1 text-sm text-slate-300">{teamName('Barcelona', lang)} · {teamName('Spain', lang)}</p>
         </div>
       </div>
-      <div className="grid gap-4 rounded-2xl border border-white/10 bg-[#111635] p-4 sm:p-5 md:grid-cols-2 md:gap-7 lg:gap-10 lg:pl-7">
-        <NextMatch data={data} lang={lang} lastPlayed={latest?.date} />
-        <LatestMatch match={latest} locale={lang} loading={false} />
+      <div className="grid items-start gap-4 rounded-2xl border border-white/10 bg-[#111635] p-4 sm:p-5 md:grid-cols-2 md:gap-7 lg:gap-10 lg:pl-7">
+        <NextMatch data={data} lang={lang} matches={matches} />
+        <LatestMatch match={matches.at(-1)} locale={lang} loading={false} />
       </div>
     </header>
   );

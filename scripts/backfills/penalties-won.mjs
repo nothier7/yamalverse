@@ -184,6 +184,8 @@ const clubCells = [
 ];
 
 const publishers = new Map([
+  ['sports.core.api.espn.com', 'ESPN'],
+  ['playerstats.football', 'PlayerStats'], ['site.api.espn.com', 'ESPN'],
   ['www.laliga.com', 'LaLiga'], ['www.tntsports.co.uk', 'TNT Sports'], ['www.eurosport.es', 'Eurosport'],
   ['www.fcbarcelona.com', 'FC Barcelona'], ['www.realracingclub.es', 'Racing Club'],
 ]);
@@ -202,4 +204,84 @@ for (const [id, date, count, url, eventReport] of clubCells) {
   const report = datedZero(row, publisher(url));
   if (eventReport) report.sources.push(publisher(eventReport));
   penaltyReports.push(report);
+}
+
+// SportFeeds match 161887, 85 minutes, five shots. Only this numeric
+// player cell is supported; nearby dashes in the same column are unknown.
+penaltyReports.push({
+  id: 310, date: '2026-07-02', team: 'Spain', opponent: 'Austria',
+  competition: 'FIFA World Cup', score: '3-0', stats: { penalties_won: 0 },
+  sources: [
+    { name: 'SportFeeds', url: 'https://www.sportfeeds.live/en/players/lamine-yamal?page=2&tab=games' },
+    { name: 'TNT Sports', url: 'https://www.tntsports.co.uk/football/world-cup/2026/spain-austria_mtc1579499/live-stats.shtml' },
+  ],
+});
+
+// Reviewed match comparators with populated touches and duel splits.
+// Use strings for provider IDs: they are larger than JS safe integers.
+// Check every awarded penalty separately. Never default missing stats to 0.
+const playerCells = [
+  [133, '2023-09-08', '594902461254701780', '9212020101408149580',
+    'https://playerstats.football/fixture/georgia/spain/2023-09-08'],
+  [134, '2023-09-12', '6490527216094812472', '6174125092766547139',
+    'https://playerstats.football/fixture/spain/cyprus/2023-09-12'],
+  [148, '2023-11-16', '482540055711625763', '8207341363730692626',
+    'https://playerstats.football/fixture/cyprus/spain/2023-11-16'],
+  [149, '2023-11-19', '2858479251712117951', '1503773901820013812',
+    'https://playerstats.football/fixture/spain/georgia/2023-11-19'],
+  [161, '2024-01-24', '5001588515132910839', '4369367831660637708',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/summary?event=697130'],
+  [172, '2024-03-22', '4206921226181953827', '4759013631818225610',
+    'https://playerstats.football/fixture/spain/colombia/2024-03-22'],
+  [185, '2024-06-08', '4951330611762413526', '3863236574756679322',
+    'https://playerstats.football/fixture/spain/northern-ireland/2024-06-08'],
+  [197, '2024-09-05', '3708869696296687461', '1393546353732607521',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=698885'],
+  [198, '2024-09-08', '280448528441243251', '4649418743385248083',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=698913'],
+  [206, '2024-10-12', '4777881701491194841', '584196459192944788',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=698956'],
+  [225, '2025-02-06', '7291550485005627535', '8403491312230204348',
+    'https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.copa_del_rey/events/730975/competitions/730975/competitors/83/statistics'],
+  [234, '2025-03-20', '1808541161313251100', '8631883964232238241',
+    'https://www.tntsports.co.uk/football/uefa-nations-league/2024-2025/live-netherlands-spain_mtc1561441/live-stats.shtml'],
+  [235, '2025-03-23', '7904252915799447509', '8542747344407535218',
+    'https://www.tntsports.co.uk/football/uefa-nations-league/2024-2025/live-spain-netherlands_mtc1561445/live-stats.shtml',
+    'https://rfef.es/en/noticias/match-report-glorious-spain-reach-nations-league-final-four'],
+  [254, '2025-06-08', '8074358052586535003', '2058249427111109626',
+    'https://www.tntsports.co.uk/football/uefa-nations-league/2024-2025/portugal-spain_mtc1561449/live-stats.shtml'],
+  [258, '2025-09-04', '8819812581077317680', '9003585776935192795',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/summary?event=724973'],
+  [259, '2025-09-07', '6515586097334504495', '82889446661514670',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/summary?event=725002'],
+  [307, '2026-06-15', '5680548097526951613', '8354096018166396640',
+    'https://www.tntsports.co.uk/football/world-cup/2026/spain-cabo-verde_mtc1579463/live-stats.shtml'],
+  [308, '2026-06-21', '6664266602620174418', '5131291984546822594',
+    'https://www.tntsports.co.uk/football/world-cup/2026/spain-saudi-arabia_mtc1579461/live-stats.shtml'],
+  [309, '2026-06-26', '4243788600582195307', '897174955244023110',
+    'https://www.tntsports.co.uk/football/world-cup/2026/uruguay-spain_mtc1579459/live-stats.shtml'],
+  [311, '2026-07-06', '5192864745376014475', '6673742449119303039',
+    'https://www.tntsports.co.uk/football/world-cup/2026/portugal-spain_mtc1579505/live-stats.shtml'],
+  [312, '2026-07-10', '2919328408696410516', '3639855793579744053',
+    'https://www.tntsports.co.uk/football/world-cup/2026/spain-belgium_mtc1579514/live-stats.shtml'],
+  [314, '2026-07-19', '2573811575666742811', '6595531576210655559',
+    'https://www.tntsports.co.uk/football/world-cup/2026/spain-argentina_mtc1579519/live-stats.shtml'],
+  [326, '2026-09-26', '1140440291661362269', '6023420846570399631',
+    'https://playerstats.football/fixture/england/spain/2026-09-26'],
+  [327, '2026-09-29', '5042038725616351690', '123784490354385367',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=401861084'],
+  [328, '2026-10-03', '2536390454505578351', '2428861656331766439',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=401861118'],
+  [329, '2026-10-06', '6757825457256851105', '3557821530118254829',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=401861137'],
+];
+
+for (const [id, date, player, match, confirmation, report] of playerCells) {
+  const row = matchLedger.find(r => r.id === id && r.date === date);
+  if (!row || !/^\d+$/.test(player) || !/^\d+$/.test(match)) throw new Error('Invalid match comparator #' + id);
+  const { team, opponent, competition, score } = row;
+  const url = 'https://www.footballtoday.net/api/comparator/matchStatPlayer-' + player + '?&matchId=' + match;
+  const sources = [{ name: 'Football Today', url }, publisher(confirmation)];
+  if (report) sources.push({ name: 'Match report', url: report });
+  penaltyReports.push({ id, date, team, opponent, competition, score, stats: { penalties_won: 0 }, sources });
 }
