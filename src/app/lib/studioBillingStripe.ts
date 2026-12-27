@@ -6,7 +6,7 @@ export function billingConfig(env: Record<string, string | undefined>) {
     STUDIO_STRIPE_WEBHOOK_SECRET: webhook, NEXT_PUBLIC_SUPABASE_URL: project } = env;
   const live = env.STUDIO_STRIPE_LIVE === 'true';
   if (env.STUDIO_BILLING_ENABLED !== 'true' || live !== (env.VERCEL_ENV === 'production') ||
-    !key || !(live ? /^sk_live_\w+$/ : /^sk_test_\w+$/).test(key) ||
+    !key || !(live ? /^sk_live_\w+$/ : /^(?:sk|rkcs)_test_\w+$/).test(key) ||
     !priceId || !/^price_\w+$/.test(priceId) || !webhook || !/^whsec_\w+$/.test(webhook) ||
     !project || !env.SUPABASE_SERVICE_ROLE_KEY || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
   if (!URL.canParse(project)) return null;

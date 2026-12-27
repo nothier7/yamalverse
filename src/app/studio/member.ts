@@ -21,7 +21,7 @@ async function request(id:string,route:'billing'|'workspace',body?:object,signal
   const {data:{session}}=await db.auth.getSession();
   if (!session || session.user.id!==id) throw Error('Session changed');
   const response=await fetch('/api/studio/'+route,{
-    method:body?'POST':'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
+    method:body?'POST':'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'origin',
     headers:{Authorization:'Bearer '+session.access_token,...(body?{'Content-Type':'application/json'}:{})},
     body:body?JSON.stringify(body):undefined,
     signal:signal?AbortSignal.any([signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000),

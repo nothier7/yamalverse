@@ -35,12 +35,24 @@ production changes or charges.
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same isolated Supabase project, public client key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Matching server-only service role |
 | `STUDIO_TEST_SUPABASE_URL` | Only for a remote sandbox: exact HTTPS URL of the dedicated test project. Leave unset for loopback. Never point it at production. |
-| `STUDIO_STRIPE_SECRET_KEY` | Test secret key (`sk_test_…`) |
+| `STUDIO_STRIPE_SECRET_KEY` | Test secret key (`sk_test_…`) or temporary [claimable sandbox](https://docs.stripe.com/cli/sandbox) key (`rkcs_test_…`); never a publishable key |
 | `STUDIO_STRIPE_PRICE_ID` | Matching `price_…` |
 | `STUDIO_STRIPE_WEBHOOK_SECRET` | Matching `whsec_…` |
 | `STUDIO_BILLING_ENABLED` | Set to `true` last, after setup |
 
 ## Verification and operations
+
+For a fresh local project, seed an anonymous-readable `yamal_matches` fixture matching the
+[match log fields](../src/app/lib/queries/getMatchLog.ts) **before** opening Studio. The two
+Studio migrations create only private resources. An empty log will hide the editor. Use a
+reviewed match from the beginning of the archive to exercise verified drops.
+
+Use one loopback origin throughout a test, including the port. Keep the CLI profile private,
+outside the repository, and use the same profile for `stripe listen` and `stripe sandbox claim`.
+[Claimable sandbox credentials](https://docs.stripe.com/cli/sandbox) expire after seven days.
+For browser testing, confirm that Checkout shows **Sandbox** and use only
+[Stripe test payment methods](https://docs.stripe.com/testing). An unclaimed sandbox does not
+configure a live account. Check the Dashboard's one-subscription setting after claiming.
 
 Run `node --test --experimental-strip-types src/app/lib/studioBilling.test.ts` offline. The SDK
 transports are local fixtures. In a separately authorized sandbox test, sign in with a code, check

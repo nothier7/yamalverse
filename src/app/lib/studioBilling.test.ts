@@ -82,6 +82,18 @@ function fixture() {
   return { ...billing, state, calls, stripe };
 }
 
+test('claimable Stripe sandbox keys work only in test mode with an isolated database', () => {
+  const sandbox = { ...env, STUDIO_STRIPE_SECRET_KEY: 'rkcs_test_fixture' };
+  assert.equal(billingConfig(sandbox)?.live, false);
+  assert.equal(billingConfig({ ...sandbox, NEXT_PUBLIC_SUPABASE_URL: 'https://live.invalid' }), null);
+  assert.equal(billingConfig({ ...sandbox, VERCEL_ENV: 'production' }), null);
+  assert.equal(billingConfig({ ...sandbox, VERCEL_ENV: 'production', STUDIO_STRIPE_LIVE: 'true',
+    NEXT_PUBLIC_SUPABASE_URL: 'https://live.invalid' }), null);
+  for (const key of ['rkcs_live_fixture', 'rkcs_test_', 'pk_test_fixture']) {
+    assert.equal(billingConfig({ ...env, STUDIO_STRIPE_SECRET_KEY: key }), null);
+  }
+});
+
 test('billing is off by default, live needs two flags and production; remote test DB needs explicit selection', async () => {
   const production = { ...env, VERCEL_ENV: 'production', STUDIO_STRIPE_SECRET_KEY: 'sk_live_fixture',
     NEXT_PUBLIC_SUPABASE_URL: 'https://live.invalid' };
@@ -104,6 +116,7 @@ test('authentication requires a confirmed Supabase user, never query strings, cl
   assert.equal((await GET(new Request(endpoint))).status, 401);
   assert.equal((await POST(request({ action: 'portal', customer: 'cus_other' }))).status, 400);
   assert.equal((await POST(request({ action: 'checkout' }, { origin: 'https://other.invalid' }))).status, 403);
+  assert.equal((await POST(request({ action: 'checkout' }, { origin: 'null', 'sec-fetch-site': 'same-origin' }))).status, 403);
   assert.equal((await POST(request({ action: 'x'.repeat(1200) }))).status, 413);
   assert.equal(calls.length, 0);
   assert.equal((await GET(request(undefined, { authorization: 'Bearer expired' }))).status, 401);
