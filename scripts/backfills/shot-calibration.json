@@ -1,0 +1,219 @@
+{
+  "provider": "365Scores",
+  "memberId": 67787784,
+  "method": "For each linked game match Yamal (athlete 131182), team, opponent, date and score to the FotMob fixture. Keep complete non-shootout samples with identical event count, order, minutes, body parts and outcomes. Use 15 Barcelona fixtures to calibrate side and line to x and y; independently check the 10 Spain fixtures. For on-target events only, outcome.y and outcome.z map to goalCrossedY and goalCrossedZ. Excluded #235 (extra event), #254 (added time differs), #270 and #310 (minute or result conflicts).",
+  "reports": [
+    {"id":220,"gameId":4147656,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4147656","shots":[
+      {"event":2766680897,"key":"14147656","time":"4'","part":"Left foot","result":"Blocked","side":71.5,"line":47.8},
+      {"event":2766716423,"key":"144147656","time":"47'","part":"Left foot","result":"Blocked","side":89.1,"line":47.6},
+      {"event":2766719565,"key":"154147656","time":"53'","part":"Left foot","result":"Blocked","side":76.5,"line":48.1},
+      {"event":2766722657,"key":"164147656","time":"58'","part":"Left foot","result":"Blocked","side":71.5,"line":45.5},
+      {"event":2766725125,"key":"204147656","time":"63'","part":"Left foot","result":"Missed","side":78.6,"line":30.4},
+      {"event":2766728093,"key":"224147656","time":"69'","part":"Left foot","result":"Saved","side":80.5,"line":27.6,"y":52.3,"z":7.6},
+      {"event":2766737445,"key":"284147656","time":"90'","part":"Left foot","result":"Blocked","side":78.2,"line":36}
+    ]},
+    {"id":237,"gameId":4147734,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4147734","shots":[
+      {"event":2793709613,"key":"54147734","time":"13'","part":"Left foot","result":"Missed","side":86.4,"line":60.5},
+      {"event":2793711457,"key":"64147734","time":"15'","part":"Left foot","result":"Saved","side":95.1,"line":35.6,"y":49.3,"z":13.9},
+      {"event":2793733167,"key":"94147734","time":"30'","part":"Left foot","result":"Blocked","side":84.8,"line":25.6},
+      {"event":2793745995,"key":"114147734","time":"41'","part":"Left foot","result":"Blocked","side":88.9,"line":33.1},
+      {"event":2793778033,"key":"144147734","time":"47'","part":"Left foot","result":"Missed","side":83.9,"line":35.8},
+      {"event":2793822903,"key":"234147734","time":"90'","part":"Left foot","result":"Post","side":81.2,"line":37.8},
+      {"event":2793827775,"key":"264147734","time":"90 + 5'","part":"Left foot","result":"Blocked","side":88.6,"line":38.5}
+    ]},
+    {"id":244,"gameId":4147770,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4147770","shots":[
+      {"event":2804977143,"key":"24147770","time":"7'","part":"Left foot","result":"Missed","side":80.2,"line":36.8},
+      {"event":2804977747,"key":"44147770","time":"9'","part":"Right Foot","result":"Missed","side":80.9,"line":44.5},
+      {"event":2804978529,"key":"64147770","time":"12'","part":"Right Foot","result":"Saved","side":92.4,"line":31.4,"y":49.4,"z":7.6},
+      {"event":2804985587,"key":"114147770","time":"30'","part":"Left foot","result":"Saved","side":81.2,"line":25.5,"y":52.6,"z":13.3},
+      {"event":2804986985,"key":"144147770","time":"33'","part":"Left foot","result":"Missed","side":79.1,"line":31.1},
+      {"event":2804990291,"key":"204147770","time":"41'","part":"Left foot","result":"Blocked","side":98.9,"line":34.9},
+      {"event":2804992383,"key":"244147770","time":"45'","part":"Left foot","result":"Blocked","side":87.5,"line":36.8},
+      {"event":2805000133,"key":"274147770","time":"53'","part":"Left foot","result":"Missed","side":84.7,"line":27.2},
+      {"event":2805006653,"key":"344147770","time":"79'","part":"Left foot","result":"Saved","side":84.6,"line":51.1,"y":51.6,"z":7.6},
+      {"event":2805008297,"key":"394147770","time":"85'","part":"Left foot","result":"Saved","side":69.5,"line":49.3,"y":47.7,"z":16.5}
+    ]},
+    {"id":246,"gameId":4418061,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4418061","shots":[
+      {"event":2808360207,"key":"24418061","time":"4'","part":"Left foot","result":"Blocked","side":82.8,"line":19.8},
+      {"event":2808368433,"key":"74418061","time":"24'","part":"Left foot","result":"Goal","side":86.1,"line":34.4,"y":54.4,"z":19},
+      {"event":2808369163,"key":"84418061","time":"26'","part":"Left foot","result":"Post","side":97,"line":32.7},
+      {"event":2808382107,"key":"164418061","time":"57'","part":"Left foot","result":"Saved","side":85.2,"line":27.1,"y":47.7,"z":4.4},
+      {"event":2808388621,"key":"254418061","time":"87'","part":"Left foot","result":"Post","side":90.5,"line":30.9},
+      {"event":2808388745,"key":"264418061","time":"88'","part":"Left foot","result":"Blocked","side":73.1,"line":39.9}
+    ]},
+    {"id":248,"gameId":4418062,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4418062","shots":[
+      {"event":2811342019,"key":"14418062","time":"15'","part":"Left foot","result":"Saved","side":79.3,"line":36.6,"y":50.2,"z":9.5},
+      {"event":2811349319,"key":"104418062","time":"36'","part":"Right Foot","result":"Missed","side":90.2,"line":40.9},
+      {"event":2811365921,"key":"204418062","time":"70'","part":"Left foot","result":"Blocked","side":79.1,"line":45.4},
+      {"event":2811368659,"key":"214418062","time":"77'","part":"Left foot","result":"Saved","side":77.5,"line":37,"y":53.7,"z":22.2},
+      {"event":2811372903,"key":"254418062","time":"90 + 2'","part":"Left foot","result":"Post","side":81.3,"line":27.8},
+      {"event":2811373739,"key":"274418062","time":"90 + 6'","part":"Left foot","result":"Saved","side":86.6,"line":37.3,"y":49.7,"z":4.4},
+      {"event":2811377953,"key":"324418062","time":"110'","part":"Left foot","result":"Missed","side":74.4,"line":25},
+      {"event":2811378475,"key":"334418062","time":"114'","part":"Left foot","result":"Saved","side":87.7,"line":31.3,"y":53.6,"z":18.4},
+      {"event":2811378841,"key":"344418062","time":"116'","part":"Right Foot","result":"Saved","side":89.7,"line":31.8,"y":50.6,"z":15.2}
+    ]},
+    {"id":249,"gameId":4147788,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4147788","shots":[
+      {"event":2813584313,"key":"34147788","time":"17'","part":"Left foot","result":"Saved","side":74.6,"line":47,"y":45.9,"z":21.5},
+      {"event":2813590521,"key":"84147788","time":"24'","part":"Left foot","result":"Saved","side":81.5,"line":32.3,"y":52.3,"z":5.7},
+      {"event":2813597845,"key":"94147788","time":"32'","part":"Left foot","result":"Goal","side":87.9,"line":30.6,"y":53.8,"z":7.6},
+      {"event":2813631307,"key":"154147788","time":"49'","part":"Right Foot","result":"Blocked","side":87,"line":51.3},
+      {"event":2813631375,"key":"164147788","time":"49'","part":"Left foot","result":"Missed","side":79.1,"line":36.2},
+      {"event":2813650155,"key":"214147788","time":"73'","part":"Left foot","result":"Saved","side":77.4,"line":47.3,"y":46.8,"z":3.8},
+      {"event":2813653967,"key":"244147788","time":"79'","part":"Left foot","result":"Saved","side":91.4,"line":26.6,"y":51.6,"z":22.2}
+    ]},
+    {"id":251,"gameId":4147806,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4147806","shots":[
+      {"event":2816678143,"key":"64147806","time":"13'","part":"Left foot","result":"Blocked","side":78.5,"line":27},
+      {"event":2816696425,"key":"124147806","time":"34'","part":"Left foot","result":"Blocked","side":76.4,"line":58.9},
+      {"event":2816700071,"key":"144147806","time":"38'","part":"Left foot","result":"Goal","side":80.4,"line":33.2,"y":53.9,"z":12.7},
+      {"event":2816711773,"key":"164147806","time":"45 + 4'","part":"Left foot","result":"Saved","side":92.9,"line":28.9,"y":51.1,"z":24.1},
+      {"event":2816736671,"key":"204147806","time":"66'","part":"Left foot","result":"Saved","side":79.1,"line":30.3,"y":50.7,"z":17.1},
+      {"event":2816744249,"key":"244147806","time":"76'","part":"Left foot","result":"Saved","side":77.8,"line":32.7,"y":51.7,"z":19},
+      {"event":2816752173,"key":"274147806","time":"86'","part":"Left foot","result":"Missed","side":77.4,"line":40.1},
+      {"event":2816759199,"key":"304147806","time":"90 + 2'","part":"Left foot","result":"Blocked","side":75.9,"line":31.3},
+      {"event":2816761331,"key":"314147806","time":"90 + 4'","part":"Left foot","result":"Blocked","side":85,"line":34.4}
+    ]},
+    {"id":253,"gameId":4402080,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4402080","shots":[
+      {"event":2821358633,"key":"24402080","time":"5'","part":"Left foot","result":"Blocked","side":94.3,"line":38},
+      {"event":2821360425,"key":"114402080","time":"19'","part":"Left foot","result":"Blocked","side":77.8,"line":32.1},
+      {"event":2821367309,"key":"244402080","time":"47'","part":"Left foot","result":"Blocked","side":86.5,"line":30.9},
+      {"event":2821368557,"key":"264402080","time":"54'","part":"Left foot","result":"Goal","side":88.5,"line":50,"y":46.8,"z":2.5},
+      {"event":2821370111,"key":"324402080","time":"67'","part":"Left foot","result":"Goal","side":91.4,"line":33.1,"y":52.6,"z":3.2}
+    ]},
+    {"id":255,"gameId":4467569,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4467569","shots":[
+      {"event":2835761443,"key":"34467569","time":"23'","part":"Left foot","result":"Blocked","side":77.8,"line":33.6},
+      {"event":2835770673,"key":"54467569","time":"35'","part":"Left foot","result":"Missed","side":79.3,"line":29.8},
+      {"event":2835782843,"key":"74467569","time":"45 + 2'","part":"Left foot","result":"Missed","side":79.3,"line":34.2},
+      {"event":2835786411,"key":"94467569","time":"45 + 6'","part":"Left foot","result":"Missed","side":80.2,"line":37.6},
+      {"event":2835807683,"key":"104467569","time":"49'","part":"Left foot","result":"Missed","side":85.2,"line":31.2},
+      {"event":2835827535,"key":"184467569","time":"70'","part":"Left foot","result":"Blocked","side":77.3,"line":29.7},
+      {"event":2835848819,"key":"264467569","time":"88'","part":"Left foot","result":"Saved","side":78.8,"line":36.4,"y":53.7,"z":12},
+      {"event":2835849413,"key":"274467569","time":"89'","part":"Left foot","result":"Saved","side":78.2,"line":45.1,"y":51,"z":7.6},
+      {"event":2835854927,"key":"284467569","time":"90 + 4'","part":"Left foot","result":"Goal","side":81.7,"line":44.9,"y":52.9,"z":23.4}
+    ]},
+    {"id":256,"gameId":4469116,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4469116","shots":[
+      {"event":2838616599,"key":"14469116","time":"4'","part":"Left foot","result":"Missed","side":81.6,"line":25.6},
+      {"event":2838639785,"key":"64469116","time":"24'","part":"Left foot","result":"Blocked","side":86.2,"line":31.3},
+      {"event":2838640707,"key":"74469116","time":"25'","part":"Left foot","result":"Blocked","side":88.7,"line":29.2},
+      {"event":2838653269,"key":"114469116","time":"40'","part":"Left foot","result":"Saved","side":79.9,"line":39.1,"y":51.5,"z":1.3},
+      {"event":2838680087,"key":"184469116","time":"48'","part":"Left foot","result":"Saved","side":77.4,"line":25,"y":51.8,"z":20.3},
+      {"event":2838684145,"key":"234469116","time":"54'","part":"Left foot","result":"Blocked","side":86.6,"line":29.7},
+      {"event":2838693631,"key":"264469116","time":"71'","part":"Left foot","result":"Missed","side":88.2,"line":33.4},
+      {"event":2838694327,"key":"294469116","time":"73'","part":"Left foot","result":"Blocked","side":81.9,"line":30.9}
+    ]},
+    {"id":258,"gameId":4402278,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4402278","shots":[
+      {"event":2843143157,"key":"74402278","time":"22'","part":"Left foot","result":"Saved","side":95.4,"line":39.4,"y":47.1,"z":15.2},
+      {"event":2843147695,"key":"144402278","time":"42'","part":"Left foot","result":"Saved","side":77.8,"line":31.7,"y":51.8,"z":22.8},
+      {"event":2843150963,"key":"174402278","time":"48'","part":"Right Foot","result":"Saved","side":89.7,"line":47,"y":51.8,"z":5.1},
+      {"event":2843151861,"key":"184402278","time":"52'","part":"Left foot","result":"Blocked","side":92.6,"line":38},
+      {"event":2843156781,"key":"254402278","time":"73'","part":"Left foot","result":"Blocked","side":80.5,"line":50.9}
+    ]},
+    {"id":259,"gameId":4402270,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4402270","shots":[
+      {"event":2843920137,"key":"24402270","time":"4'","part":"Left foot","result":"Blocked","side":84.7,"line":29.1},
+      {"event":2843925235,"key":"74402270","time":"14'","part":"Left foot","result":"Saved","side":87.9,"line":40.3,"y":47.1,"z":20.3},
+      {"event":2843931553,"key":"104402270","time":"24'","part":"Left foot","result":"Missed","side":90.8,"line":50.1},
+      {"event":2843933653,"key":"124402270","time":"28'","part":"Left foot","result":"Blocked","side":86.2,"line":35.6},
+      {"event":2843936307,"key":"144402270","time":"31'","part":"Left foot","result":"Missed","side":84.8,"line":48.1},
+      {"event":2843958337,"key":"184402270","time":"50'","part":"Left foot","result":"Blocked","side":91,"line":28.2}
+    ]},
+    {"id":262,"gameId":4467510,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4467510","shots":[
+      {"event":2860373073,"key":"24467510","time":"5'","part":"Left foot","result":"Missed","side":86.6,"line":32.2},
+      {"event":2860390183,"key":"34467510","time":"12'","part":"Left foot","result":"Blocked","side":84.6,"line":39.5},
+      {"event":2860451663,"key":"114467510","time":"37'","part":"Left foot","result":"Blocked","side":91.3,"line":40.6},
+      {"event":2860453399,"key":"124467510","time":"38'","part":"Left foot","result":"Missed","side":80.6,"line":33.3},
+      {"event":2860520925,"key":"224467510","time":"54'","part":"Left foot","result":"Saved","side":78.5,"line":30.5,"y":51.3,"z":12.7},
+      {"event":2860540925,"key":"294467510","time":"62'","part":"Left foot","result":"Missed","side":81.6,"line":22.2}
+    ]},
+    {"id":289,"gameId":4467405,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4467405","shots":[
+      {"event":2901294489,"key":"14467405","time":"6'","part":"Left foot","result":"Missed","side":81.9,"line":39.2},
+      {"event":2901300423,"key":"34467405","time":"17'","part":"Left foot","result":"Saved","side":91.1,"line":36.6,"y":50.2,"z":17.7},
+      {"event":2901312761,"key":"144467405","time":"44'","part":"Left foot","result":"Blocked","side":75.8,"line":38.7},
+      {"event":2901314637,"key":"164467405","time":"45 + 3'","part":"Left foot","result":"Post","side":88.5,"line":50},
+      {"event":2901321301,"key":"174467405","time":"46'","part":"Left foot","result":"Blocked","side":85.9,"line":34.2},
+      {"event":2901332493,"key":"324467405","time":"82'","part":"Left foot","result":"Missed","side":89.4,"line":24.4},
+      {"event":2901334315,"key":"354467405","time":"90 + 1'","part":"Left foot","result":"Blocked","side":90.2,"line":25.8}
+    ]},
+    {"id":291,"gameId":4467389,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4467389","shots":[
+      {"event":2905412815,"key":"54467389","time":"23'","part":"Left foot","result":"Saved","side":85,"line":31.7,"y":50.3,"z":7.6},
+      {"event":2905422251,"key":"64467389","time":"28'","part":"Left foot","result":"Goal","side":88.1,"line":43.8,"y":52.4,"z":1.9},
+      {"event":2905435171,"key":"74467389","time":"37'","part":"Left foot","result":"Goal","side":86.9,"line":32.2,"y":52.6,"z":25.3},
+      {"event":2905441147,"key":"114467389","time":"45 + 1'","part":"Left foot","result":"Missed","side":85.6,"line":37.7},
+      {"event":2905507109,"key":"184467389","time":"61'","part":"Left foot","result":"Missed","side":80,"line":40.3},
+      {"event":2905521761,"key":"204467389","time":"69'","part":"Left foot","result":"Goal","side":94.9,"line":33.4,"y":53.2,"z":11.4}
+    ]},
+    {"id":302,"gameId":4467361,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4467361","shots":[
+      {"event":2919392549,"key":"14467361","time":"2'","part":"Right Foot","result":"Blocked","side":95.1,"line":29.9},
+      {"event":2919417681,"key":"104467361","time":"35'","part":"Left foot","result":"Post","side":91.7,"line":38.5},
+      {"event":2919442331,"key":"144467361","time":"54'","part":"Left foot","result":"Missed","side":92.1,"line":17.8},
+      {"event":2919443275,"key":"154467361","time":"55'","part":"Left foot","result":"Blocked","side":84.3,"line":26.8},
+      {"event":2919443809,"key":"164467361","time":"56'","part":"Left foot","result":"Blocked","side":88.6,"line":33.4},
+      {"event":2919446023,"key":"184467361","time":"60'","part":"Left foot","result":"Missed","side":84.4,"line":41.4},
+      {"event":2919462639,"key":"264467361","time":"86'","part":"Left foot","result":"Missed","side":82.2,"line":25}
+    ]},
+    {"id":304,"gameId":4467354,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4467354","shots":[
+      {"event":2922476075,"key":"34467354","time":"8'","part":"Left foot","result":"Blocked","side":84.3,"line":28.8},
+      {"event":2922494123,"key":"84467354","time":"31'","part":"Left foot","result":"Missed","side":79.4,"line":30},
+      {"event":2922511927,"key":"134467354","time":"45 + 2'","part":"Left foot","result":"Blocked","side":93.7,"line":30.5},
+      {"event":2922533615,"key":"154467354","time":"48'","part":"Left foot","result":"Blocked","side":91.9,"line":34.2},
+      {"event":2922545259,"key":"174467354","time":"59'","part":"Left foot","result":"Saved","side":84.9,"line":24.6,"y":50.4,"z":20.3},
+      {"event":2922570281,"key":"284467354","time":"85'","part":"Left foot","result":"Blocked","side":90.8,"line":30.7},
+      {"event":2922572637,"key":"294467354","time":"87'","part":"Left foot","result":"Goal","side":96.8,"line":47.4,"y":51.3,"z":2.5}
+    ]},
+    {"id":308,"gameId":4627877,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4627877","shots":[
+      {"event":2945145575,"key":"24627877","time":"4'","part":"Left foot","result":"Missed","side":73.8,"line":32.9},
+      {"event":2945146365,"key":"54627877","time":"10'","part":"Right Foot","result":"Goal","side":98.1,"line":44,"y":47.2,"z":3.8},
+      {"event":2945149095,"key":"124627877","time":"30'","part":"Left foot","result":"Missed","side":81.3,"line":31.9},
+      {"event":2945150153,"key":"154627877","time":"36'","part":"Left foot","result":"Saved","side":74.4,"line":38.5,"y":54.3,"z":19.6},
+      {"event":2945150193,"key":"164627877","time":"37'","part":"Left foot","result":"Missed","side":83.4,"line":32.7}
+    ]},
+    {"id":311,"gameId":4757064,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4757064","shots":[
+      {"event":2946476381,"key":"74757064","time":"16'","part":"Left foot","result":"Saved","side":86.4,"line":32.3,"y":53.2,"z":13.9},
+      {"event":2946481593,"key":"164757064","time":"62'","part":"Left foot","result":"Blocked","side":76.2,"line":60.7},
+      {"event":2946482403,"key":"184757064","time":"73'","part":"Left foot","result":"Saved","side":83.1,"line":17.3,"y":49.9,"z":30.4}
+    ]},
+    {"id":312,"gameId":4761484,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4761484","shots":[
+      {"event":2946697457,"key":"44761484","time":"21'","part":"Left foot","result":"Missed","side":80.5,"line":44.8},
+      {"event":2946699451,"key":"74761484","time":"35'","part":"Left foot","result":"Saved","side":79.1,"line":39.3,"y":52.7,"z":8.2},
+      {"event":2946699877,"key":"84761484","time":"40'","part":"Left foot","result":"Missed","side":85.9,"line":30.1},
+      {"event":2946702063,"key":"124761484","time":"52'","part":"Left foot","result":"Blocked","side":84.5,"line":56},
+      {"event":2946703183,"key":"154761484","time":"61'","part":"Left foot","result":"Saved","side":81.1,"line":26.8,"y":52.6,"z":15.2},
+      {"event":2946705035,"key":"184761484","time":"74'","part":"Left foot","result":"Blocked","side":86.1,"line":26.4}
+    ]},
+    {"id":314,"gameId":4773219,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4773219","shots":[
+      {"event":2947995613,"key":"14773219","time":"5'","part":"Left foot","result":"Saved","side":93.6,"line":32.3,"y":47.8,"z":5.1},
+      {"event":2948013645,"key":"54773219","time":"61'","part":"Left foot","result":"Blocked","side":76.4,"line":26.5},
+      {"event":2948019093,"key":"154773219","time":"90 + 8'","part":"Left foot","result":"Saved","side":76,"line":53,"y":45.9,"z":20.3},
+      {"event":2948020269,"key":"174773219","time":"101'","part":"Left foot","result":"Missed","side":78.1,"line":32.3}
+    ]},
+    {"id":316,"gameId":4750519,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4750519","shots":[
+      {"event":2960351307,"key":"24750519","time":"11'","part":"Left foot","result":"Missed","side":84.7,"line":36.4},
+      {"event":2960357057,"key":"34750519","time":"19'","part":"Left foot","result":"Saved","side":84.2,"line":33,"y":53.6,"z":24.1},
+      {"event":2960360355,"key":"54750519","time":"24'","part":"Left foot","result":"Blocked","side":84.9,"line":38.4},
+      {"event":2960370925,"key":"94750519","time":"41'","part":"Left foot","result":"Saved","side":90.3,"line":44.4,"y":48,"z":17.7},
+      {"event":2960385091,"key":"124750519","time":"53'","part":"Left foot","result":"Blocked","side":85.2,"line":37.6},
+      {"event":2960391659,"key":"214750519","time":"79'","part":"Left foot","result":"Blocked","side":81.2,"line":48.6},
+      {"event":2960394397,"key":"264750519","time":"90 + 2'","part":"Left foot","result":"Saved","side":76.7,"line":43.3,"y":50.3,"z":3.8}
+    ]},
+    {"id":320,"gameId":4672280,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4672280","shots":[
+      {"event":2997761435,"key":"74672280","time":"36'","part":"Left foot","result":"Missed","side":85.9,"line":26.6},
+      {"event":2997776503,"key":"214672280","time":"79'","part":"Right Foot","result":"Blocked","side":97.4,"line":35},
+      {"event":2997776909,"key":"224672280","time":"80'","part":"Left foot","result":"Saved","side":78.2,"line":30.1,"y":52.9,"z":15.2},
+      {"event":2997777285,"key":"234672280","time":"82'","part":"Left foot","result":"Blocked","side":84,"line":30.1},
+      {"event":2997779121,"key":"284672280","time":"88'","part":"Left foot","result":"Missed","side":84.2,"line":29.3},
+      {"event":2997780075,"key":"314672280","time":"90 + 2'","part":"Left foot","result":"Blocked","side":81,"line":24.7}
+    ]},
+    {"id":326,"gameId":4672077,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4672077","shots":[
+      {"event":2975008487,"key":"14672077","time":"2'","part":"Left foot","result":"Goal","side":90.8,"line":41.9,"y":53.3,"z":10.1},
+      {"event":2975011411,"key":"24672077","time":"8'","part":"Left foot","result":"Blocked","side":79.1,"line":46},
+      {"event":2975033293,"key":"124672077","time":"42'","part":"Left foot","result":"Missed","side":86.2,"line":47.7},
+      {"event":2975035743,"key":"144672077","time":"45 + 1'","part":"Left foot","result":"Blocked","side":88.3,"line":32.5},
+      {"event":2975054587,"key":"184672077","time":"60'","part":"Left foot","result":"Missed","side":90.5,"line":41.1},
+      {"event":2975059577,"key":"234672077","time":"69'","part":"Left foot","result":"Blocked","side":79.3,"line":39.3},
+      {"event":2975064789,"key":"264672077","time":"78'","part":"Left foot","result":"Missed","side":74.9,"line":37.4}
+    ]},
+    {"id":329,"gameId":4672313,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4672313","shots":[
+      {"event":2978144891,"key":"94672313","time":"33'","part":"Left foot","result":"Blocked","side":93.3,"line":27.9},
+      {"event":2978159775,"key":"144672313","time":"45 + 1'","part":"Left foot","result":"Missed","side":95.6,"line":31.6},
+      {"event":2978194287,"key":"174672313","time":"76'","part":"Left foot","result":"Blocked","side":80.8,"line":30.1}
+    ]}
+  ]
+}

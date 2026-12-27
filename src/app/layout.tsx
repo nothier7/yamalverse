@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import DonationPrompt from "./components/DonationPrompt";
 import Navbar from "./components/Navbar";
+import { directoryRoster } from "./lib/statsDirectoryRoster";
 import { DocumentLanguage, Footer, SkipToContent } from "./components/LocalizedShell";
 import AnalyticsWrapper from "./components/AnalyticsWrapper";
 import { PersonSchema, WebsiteSchema } from "./components/StructuredData";
@@ -76,7 +77,7 @@ export default function RootLayout({
         <WebsiteSchema />
         <PersonSchema />
         <SkipToContent />
-        <Navbar/>
+        <Navbar roster={directoryRoster} />
         <div id="page-content" tabIndex={-1} className="scroll-mt-16 outline-none">{children}</div>
         {process.env.VERCEL_ENV === 'production' && <AnalyticsWrapper />}
         <Footer />

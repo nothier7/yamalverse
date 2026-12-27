@@ -1,0 +1,12 @@
+{
+  "provider": "365Scores",
+  "method": "Recheck every shot for the same athlete, match, key, time, body part, result, position and expected metrics against 365scores-shot-gaps.json. Retain outcome.y and outcome.z for goals and saves only. See shot-calibration.json for independent coordinate checks.",
+  "placements": [
+    {"id":158,"key":"293912103","y":52.9,"z":5.1},
+    {"id":159,"key":"224039325","y":49.8,"z":16.5},
+    {"id":217,"key":"74178310","y":46.6,"z":17.7},
+    {"id":217,"key":"154178310","y":46.8,"z":13.9},
+    {"id":218,"key":"14340087","y":53.2,"z":13.3},
+    {"id":218,"key":"84340087","y":45.6,"z":2.5}
+  ]
+}

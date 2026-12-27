@@ -14,6 +14,7 @@ import { competitionLabel } from '../../lib/progression';
 import { OpponentMatchRow } from './OpponentHistory';
 import { ClasicoComparison, ClasicoMilestones } from './ClasicoRecord';
 import ClasicoTimeline from './ClasicoTimeline';
+import RivalryTimeline from './RivalryTimeline';
 
 const panel = 'min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50';
 const heading = 'border-b border-white/10 px-4 py-3 text-base font-semibold text-white';
@@ -129,6 +130,7 @@ export default function HeadToHeadView({ profile, report, summary, locale }: {
         </Link>
       </div>
       <Overview locale={locale} {...report} />
+      {!clasico && <RivalryTimeline report={report} slug={profile.slug} locale={locale} />}
       {clasico ? (
         <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-12">
           <ClasicoComparison locale={locale} matches={report.matches} />

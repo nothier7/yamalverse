@@ -24,10 +24,11 @@ test('all defense languages round trip, preserve filters and exclude unrelated p
 test('all report links round trip across languages without leaking tracking parameters', () => {
   for (const lang of ['fr','pt','ca'] as const) {
     const { items } = reportLinks(lang);
-    assert.equal(new Set(items.map(item => item.href)).size, 27);
+    assert.equal(new Set(items.map(item => item.href)).size, 28);
     for (const item of items) {
       const path = canonicalPath(item.href);
       const queries = new Map([
+        ['/on-off', 'team=club&role=sub&entry=behind'],
         ['/big-games/clutch', 'state=behind&type=assist&late=1'],
         ['/calendar', 'year=2025&team=international&stat=minutes'],
         ['/speed', 'competition=ucl&metric=sprints&period=2024-25'],
@@ -39,7 +40,7 @@ test('all report links round trip across languages without leaking tracking para
         ['/availability', 'team=club&season=2025-26&view=missed'],
         ['/stat-cards', 'match=135&format=story&style=paper&stats=goals.assists'],
         ['/shooting/xg-xa', 'team=international&period=year%3A2025&stat=xa'],
-        ['/shooting/shot-map', 'team=club&period=season%3A2024%2F25&fixture=249&view=goal&part=left&goals=1'],
+        ['/shooting/shot-map', 'team=club&period=season%3A2024%2F25&fixture=249&view=goal&part=left&goals=1&provider=fotmob'],
         ['/shooting/goalkeepers', 'keeper=1187702'],
         ['/chemistry/goal-combinations', 'partner=696679&direction=from-yamal'],
         ['/shooting/evolution', 'team=club&from=2024-25&to=2025-26'],
@@ -53,7 +54,7 @@ test('all report links round trip across languages without leaking tracking para
       const query = queries.get(path) ?? (path === '/top-right-lamine' ? 'season=2025&chart=radar&pair=shots&league=La+Liga&minutes=450&group=attackers&mode=totals&pin=p_other'
         : path === '/big-games' ? 'team=club&top=15&view=ranked' : 'mode=games&team=club&stat=goals&at=100');
       assert.equal(siteLanguage(item.href), lang);
-      assert.equal(engagementSurface(item.href), path.split('/')[1]);
+      assert.equal(engagementSurface(item.href), path === '/on-off' ? 'availability' : path.split('/')[1]);
       for (const language of siteLanguages) {
         const href = localizedPath(path, language);
         assert.ok(href);

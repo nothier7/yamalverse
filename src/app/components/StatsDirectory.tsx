@@ -8,42 +8,47 @@ import {
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { localizedPath, type SiteLanguage } from '../lib/siteLanguages';
-import { explorerPath, statsDirectory } from '../lib/statsDirectory';
+import { explorerPath, statsDirectory, type DirectoryRoster } from '../lib/statsDirectory';
 
-const icons = { matches: CalendarDays, shots: Goal, creation: Waypoints, comparison: ChartNoAxesCombined, movement: Activity, career: Trophy };
+const icons = { direct: Search, matches: CalendarDays, shots: Goal, creation: Waypoints, comparison: ChartNoAxesCombined, movement: Activity, career: Trophy };
 const copy = {
   en: {
+    example: 'Raphinha, Real Madrid, late goals…',
     button: 'Stats', menu: 'Stats menu', title: 'Explore stats', all: 'All stats', search: 'Search stats',
     clear: 'Clear search', empty: 'No matching reports', results: 'Results', close: 'Close',
   },
   es: {
+    example: 'Raphinha, Real Madrid, goles tardíos…',
     button: 'Datos', menu: 'Datos y estadísticas', title: 'Estadísticas', all: 'Ver todas', search: 'Buscar estadísticas',
     clear: 'Borrar búsqueda', empty: 'No hay resultados', results: 'Resultados', close: 'Cerrar',
   },
   fr: {
+    example: 'Raphinha, Real Madrid, buts tardifs…',
     button: 'Analyses', menu: 'Analyses', title: 'Analyses', all: 'Tout voir', search: 'Rechercher une statistique',
     clear: 'Effacer la recherche', empty: 'Aucun résultat', results: 'Résultats', close: 'Fermer',
   },
   pt: {
+    example: 'Raphinha, Real Madrid, gols tardios…',
     button: 'Análises', menu: 'Análises', title: 'Análises', all: 'Ver todas', search: 'Buscar estatísticas',
     clear: 'Limpar busca', empty: 'Nenhum resultado', results: 'Resultados', close: 'Fechar',
   },
   ca: {
+    example: 'Raphinha, Madrid, gols tardans…',
     button: 'Anàlisi', menu: 'Anàlisi', title: 'Anàlisi', all: 'Veure-ho tot', search: 'Cerca estadístiques',
     clear: 'Esborra la cerca', empty: 'Cap resultat', results: 'Resultats', close: 'Tanca',
   },
 };
 
-type Props = { locale: SiteLanguage };
+type Props = { locale: SiteLanguage; roster: DirectoryRoster };
 type Menu = { pathname: string; close: () => void };
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-300';
 
-function DirectoryContent({ locale, menu }: Props & { menu?: Menu }) {
+function DirectoryContent({ locale, menu, roster }: Props & { menu?: Menu }) {
   const text = copy[locale];
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
-  const groups = statsDirectory(locale, query);
+  const groups = statsDirectory(locale, query, roster);
   const count = groups.reduce((sum, group) => sum + group.items.length, 0);
 
   function clear() {
@@ -56,7 +61,7 @@ function DirectoryContent({ locale, menu }: Props & { menu?: Menu }) {
       <div className="flex min-w-0 flex-1 items-center rounded-lg border border-white/15 bg-[#0a1025] pl-3 focus-within:border-sky-300">
         <Search className="size-4 shrink-0 text-slate-400" aria-hidden />
         <input
-          type="text" role="searchbox" aria-label={text.search} placeholder={text.search}
+          type="text" role="searchbox" aria-label={text.search} placeholder={text.example}
           ref={input} value={query} data-autofocus={menu ? '' : undefined}
           className="h-11 min-w-0 flex-1 px-3 text-base text-white outline-none placeholder:text-slate-400"
           onChange={event => {
@@ -100,12 +105,13 @@ function DirectoryContent({ locale, menu }: Props & { menu?: Menu }) {
                 <Icon className="size-4 shrink-0 text-sky-300" aria-hidden />{title}
               </h2>
               <ul>
-                {items.map(({ label, href }) => (
+                {items.map(({ label, href, englishOnly }) => (
                   <li key={href}>
-                    <Link href={href} prefetch={false} onNavigate={menu?.close}
+                    <Link href={href} prefetch={false} onNavigate={menu?.close} hrefLang={englishOnly ? 'en' : undefined}
                       aria-current={menu?.pathname === href ? 'page' : undefined}
                       className={`flex min-h-11 items-center rounded-md px-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white aria-[current=page]:bg-sky-300/10 aria-[current=page]:text-sky-200 sm:min-h-8 ${focus}`}>
                       {label}
+                      {englishOnly && <span className="ml-2 text-xs text-slate-400" lang="en">EN</span>}
                     </Link>
                   </li>
                 ))}
@@ -118,13 +124,13 @@ function DirectoryContent({ locale, menu }: Props & { menu?: Menu }) {
   </>;
 }
 
-export default function StatsDirectory({ locale }: Props) {
+export default function StatsDirectory({ locale, roster }: Props) {
   return <div className="rounded-2xl border border-white/10 bg-[#111932] p-4 sm:p-6">
-    <DirectoryContent locale={locale} />
+    <DirectoryContent locale={locale} roster={roster} />
   </div>;
 }
 
-export function StatsMenu({ locale, pathname, className }: Props & { pathname: string; className: string }) {
+export function StatsMenu({ locale, pathname, className, roster }: Props & { pathname: string; className: string }) {
   const [open, setOpen] = useState(false);
   const text = copy[locale];
   const explorer = localizedPath(explorerPath, locale)!;
@@ -152,7 +158,7 @@ export function StatsMenu({ locale, pathname, className }: Props & { pathname: s
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <DirectoryContent locale={locale} menu={{ pathname, close }} />
+          <DirectoryContent locale={locale} roster={roster} menu={{ pathname, close }} />
         </DialogPanel>
       </div>
     </Dialog>

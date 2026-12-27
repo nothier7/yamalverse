@@ -41,6 +41,7 @@ export default function HomeClient({
         <SeasonSnapshot periods={snapshots} />
         <HomeFeatures matches={matches ?? []} lang="en">
           <Link prefetch={false} href="/stats">Explore all stats</Link>
+          <Link prefetch={false} href="/on-off">On &amp; off the pitch</Link>
           <Link prefetch={false} href="/big-games/clutch">Clutch performance</Link>
           <Link prefetch={false} href="/per90">Per 90</Link>
           <Link prefetch={false} href="/opponents">Opponents</Link>

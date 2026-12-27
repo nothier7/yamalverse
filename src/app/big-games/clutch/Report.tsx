@@ -136,7 +136,7 @@ export default async function Report({ searchParams, locale }: Props & { locale:
     {report ? <Results locale={locale} report={report} /> : <p role="alert">{names[locale].missing}</p>}
     <nav className="mt-7 flex flex-wrap gap-5">
       <Link className={link} href={localizedPath('/big-games', locale) ?? '/big-games'}>{big[locale]} →</Link>
-      {[analysis.pairs, analysis.map].map(a => <Link key={a.path} className={link} href={localizedPath(a.path, locale) ?? a.path}>
+      {[analysis.onOff, analysis.pairs, analysis.map].map(a => <Link key={a.path} className={link} href={localizedPath(a.path, locale) ?? a.path}>
         {a[locale]} →
       </Link>)}
     </nav>

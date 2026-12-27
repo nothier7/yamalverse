@@ -3,6 +3,7 @@ import type { HeadToHead } from '../../lib/headToHead';
 import { localeAlternates } from '../../lib/locale';
 import { OPPONENT_PROFILES, type OpponentProfile } from '../../lib/opponents';
 import { getMatchup } from '../../lib/queries/getRecords';
+import { opponentPreview } from '../../lib/opponentTimeline';
 import HeadToHeadView from '../ui/HeadToHeadView';
 
 export const revalidate = 300;
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${summary} Compare El Clásico goals, assists and ratings in La Liga and finals.`
     : `${summary} See every score, rating and contribution by ${profile.type === 'Club' ? 'season' : 'year'}.`;
   const url = `/opponents/${profile.slug}`;
-  const images = ['/og-image.jpeg'];
+  const images = [{ url: opponentPreview(profile.slug, 'en'), width: 1200, height: 630, alt: summary }];
   return {
     title,
     description,

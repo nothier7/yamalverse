@@ -35,9 +35,9 @@ type Coordinates = Pick<ShotPoint, 'x' | 'y' | 'goalY' | 'goalZ'>;
 const round = (n: number) => Math.round(n * 10) / 10;
 
 export function position(shot: Coordinates, view: View) {
-  return view === 'pitch'
-    ? { x: round(360 + (34 - shot.y) * 10), y: round(24 + (105 - shot.x) * 10) }
-    : { x: round(360 + (34 - shot.goalY) * 90), y: round(249.8 - shot.goalZ * 90) };
+  if (view === 'pitch') return { x: round(360 + (34 - shot.y) * 10), y: round(24 + (105 - shot.x) * 10) };
+  if (shot.goalY === null || shot.goalZ === null) throw new Error('Missing goal placement');
+  return { x: round(360 + (34 - shot.goalY) * 90), y: round(249.8 - shot.goalZ * 90) };
 }
 
 export function radius(shot: Pick<ShotPoint, 'xg'>, view: View) {

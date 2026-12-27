@@ -3,6 +3,7 @@ import { describeMatchupEs } from '../../../lib/headToHead';
 import { spanishPath } from '../../../lib/locale';
 import { OPPONENT_PROFILES } from '../../../lib/opponents';
 import { getMatchup } from '../../../lib/queries/getRecords';
+import { opponentPreview } from '../../../lib/opponentTimeline';
 import HeadToHeadView from '../../../opponents/ui/HeadToHeadView';
 import { spanishMetadata } from '../../metadata';
 
@@ -27,8 +28,10 @@ async function matchup({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props) {
-  const { profile, title, description } = await matchup(props);
-  return spanishMetadata('/opponents/' + profile.slug, title, description);
+  const { profile, title, description, summary } = await matchup(props);
+  const metadata = spanishMetadata('/opponents/' + profile.slug, title, description);
+  const images = [{ url: opponentPreview(profile.slug, 'es'), width: 1200, height: 630, alt: summary }];
+  return { ...metadata, openGraph: { ...metadata.openGraph, images }, twitter: { ...metadata.twitter, images } };
 }
 
 export default async function RivalPage(props: Props) {

@@ -47,11 +47,16 @@ function Report({ report, locale }: Panel) {
   const value = href({});
   return <>
     <ReportSelection report={report} locale={locale} href={options => href({ ...options, fixture: null })} />
-    <div className="mt-2 grid gap-2 sm:grid-cols-[1.5fr_1fr]">
-      <Filter label={c.match} value={value} choices={[
+    <div className="mt-2 grid gap-2 grid-cols-2 sm:grid-cols-[1.5fr_1fr_1fr]">
+      <div className="col-span-2 sm:col-span-1"><Filter label={c.match} value={value} choices={[
         { name: c.allGames + ' (' + games.length + ')', href: href({ fixture: null }) },
         ...games.toReversed().map(g => ({ name: gameDate(g.date, locale, true) + ' · ' +
           teamName(g.opponent ?? '', locale), href: href({ fixture: g.id }) })),
+      ]} /></div>
+      <Filter label={t.source} value={value} choices={[
+        { name: t.combined, href: href({ provider: 'all' }) },
+        { name: 'FotMob', href: href({ provider: 'fotmob' }) },
+        { name: '365Scores', href: href({ provider: '365scores' }) },
       ]} />
       <Filter label={t.body} value={value} choices={(['all', 'left', 'right', 'head'] as const)
         .map(part => ({ name: t[part], href: href({ part }) }))} />
@@ -71,7 +76,7 @@ function Report({ report, locale }: Panel) {
           </Link>
         </nav>
         {covered > 0 && <PlayActions key={url} locale={locale} url={url} image={shotImage(locale, filters, true)}
-          filename={'lamine-yamal-' + filters.view + '-' + filters.part + (filters.fixture ? '-' + filters.fixture : '') + '.png'} />}
+          filename={'lamine-yamal-' + filters.provider + '-' + filters.view + '-' + filters.part + (filters.fixture ? '-' + filters.fixture : '') + '.png'} />}
       </div>
       <div className="p-3 sm:p-5">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-1">
@@ -84,8 +89,11 @@ function Report({ report, locale }: Panel) {
         <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-3 text-xs text-slate-300">
           <span>{visible.length > 0 && t.inspect}</span>
           {fixture && <Link className={link} prefetch={false} href={gameHref(fixture.id, locale)}>{cardText[locale].details} →</Link>}
-          {report.source ? <a href={report.source} className={link}>FotMob ↗</a> : <span>FotMob</span>}
+          {report.source ? <a href={report.source} className={link}>{report.sources} ↗</a> : <span>{report.sources}</span>}
         </div>
+        {visible.some(s => s.provider === '365Scores') && <p className="mt-2 flex items-center gap-2 text-xs text-slate-300">
+          <span aria-hidden className="size-2.5 shrink-0 rounded-full border border-white bg-slate-400" />{t.supplement}
+        </p>}
       </div>
     </section>
     {covered > 0 && <Distribution report={report} locale={locale} />}

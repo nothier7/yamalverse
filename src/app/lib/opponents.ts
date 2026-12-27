@@ -32,10 +32,12 @@ export const OPPONENT_PROFILES: readonly OpponentProfile[] = [
   { slug: 'psg', name: 'PSG', type: 'Club', names: ['psg', 'paris s-g', 'paris saint-germain', 'paris saint germain'] },
   { slug: 'bayern-munich', name: 'Bayern Munich', type: 'Club', names: ['bayern munich', 'bayern munchen', 'fc bayern munchen', 'fc bayern munich'] },
   { slug: 'france', name: 'France', type: 'International', names: ['france'] },
+  { slug: 'athletic-club', name: 'Athletic Club', type: 'Club', names: ['athletic club', 'athletic bilbao', 'athletic club de bilbao', 'athletic de bilbao'] },
+  { slug: 'real-betis', name: 'Real Betis', type: 'Club', names: ['betis', 'real betis', 'real betis balompie'] },
+  { slug: 'villarreal', name: 'Villarreal', type: 'Club', names: ['villarreal', 'villarreal cf'] },
 ];
 
 const CLUB_ALIASES = [
-  { name: 'Betis', names: ['betis', 'real betis'] },
   { name: 'Levante', names: ['levante', 'levante ud'] },
 ];
 
@@ -50,6 +52,8 @@ export function profileForOpponent(name: string, type: MatchLogRow['type']) {
 
 function opponentIdentity(name: string, type: MatchLogRow['type']) {
   const profile = profileForOpponent(name, type);
+  // Retain the recorded Betis name for rankings and existing stat filter URLs.
+  if (profile?.slug === 'real-betis') return { name: 'Betis', names: profile.names };
   if (profile) return profile;
   const normalized = normalizeOpponentName(name);
   return (type === 'Club' && CLUB_ALIASES.find(({ names }) => names.includes(normalized)))

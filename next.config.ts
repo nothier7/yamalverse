@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     '/young-stars/club/preview': previewFontFiles,
     '/chart-builder/preview': previewFontFiles,
     '/comparison-preview': previewFontFiles,
+    '/on-off/chart': reportFonts,
+    '/opponents/preview': reportFonts,
     '/big-games/clutch/chart': reportFonts,
     '/big-games-preview': previewFontFiles,
     '/big-games/seasons/preview': previewFontFiles,

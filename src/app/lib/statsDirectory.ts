@@ -1,3 +1,6 @@
+import { COMPETITIONS } from './competitionRecords.ts';
+import { competitionName, teamName } from './footballNames.ts';
+import { OPPONENT_PROFILES } from './opponents.ts';
 import { analysis, reportLinks } from './reportLinks.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
@@ -12,6 +15,7 @@ const groups = [
       { path: '/calendar', en: 'Match calendar', es: 'Calendario', tags: 'fixtures schedule' },
       { path: '/big-games', en: 'Big games', es: 'Grandes partidos', tags: 'rankings top' },
       { ...analysis.clutch, tags: 'equalizers late goals remontadas' },
+      { ...analysis.onOff, tags: 'on off onoff substitutions sustituciones suplente remplaçant substituto suplent impact con y sin yamal' },
       { path: '/opponents', en: 'Opponents', es: 'Rivales' },
       { path: '/competitions', en: 'Competitions', es: 'Competiciones', tags: 'la liga champions league euros mundial world cup' },
       { path: '/knockouts', en: 'Knockouts', es: 'Eliminatorias' },
@@ -48,9 +52,9 @@ const groups = [
     key: 'comparison',
     heading: { en: 'Comparisons', es: 'Comparativas', fr: 'Comparaisons', pt: 'Comparações', ca: 'Comparacions' },
     reports: [
-      { path: '/yamal-vs-messi-vs-ronaldo', en: 'Yamal, Messi & CR7', es: 'Yamal, Messi y CR7', tags: 'lionel cristiano ronaldo' },
       { path: '/yamal-vs-messi', en: 'Yamal vs Messi', es: 'Yamal vs. Messi', tags: 'lionel' },
       { path: '/yamal-vs-ronaldo', en: 'Yamal vs Ronaldo', es: 'Yamal vs. Ronaldo', tags: 'cr7 cristiano' },
+      { path: '/yamal-vs-messi-vs-ronaldo', en: 'Yamal, Messi & CR7', es: 'Yamal, Messi y CR7', tags: 'lionel cristiano ronaldo' },
       { path: '/young-stars', en: 'Young stars' },
       { path: '/top-right-lamine', en: 'Top Right Lamine', es: 'Lamine arriba a la derecha', tags: 'radar' },
       { path: '/progression', en: 'Progression' },
@@ -87,18 +91,70 @@ const groups = [
 ] as const;
 
 type DirectoryItem = { path: string; en: string; tags?: string } & Partial<Record<SiteLanguage, string>>;
-type DirectoryGroup = { key: typeof groups[number]['key']; title: string; items: { label: string; href: string }[] };
+export type DirectoryRoster = { opponents: string[]; partners: [string, string][] };
+type Result = { label: string; href: string; englishOnly?: boolean };
+type DirectoryGroup = { key: typeof groups[number]['key'] | 'direct'; title: string; items: Result[] };
+
+const shortcuts = {
+  en: ['Quick links', 'Late goals', 'Late assists'],
+  es: ['Enlaces rápidos', 'Goles tardíos', 'Asistencias tardías'],
+  fr: ['Accès rapide', 'Buts tardifs', 'Passes décisives tardives'],
+  pt: ['Atalhos', 'Gols tardios', 'Assistências tardias'],
+  ca: ['Dreceres', 'Gols tardans', 'Assistències tardanes'],
+};
 
 function normalized(value: string) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[-/&.,]/g, ' ').trim();
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[-/&.,’'\s]+/g, ' ').trim();
 }
 
-export function statsDirectory(locale: SiteLanguage, query = ''): DirectoryGroup[] {
+function directResults(locale: SiteLanguage, terms: string[], roster?: DirectoryRoster) {
+  const words = terms.filter(t => !['vs', 'yamal', 'lamine', 'contra', 'contre'].includes(t));
+  const items: Result[] = [];
+  const search = words.join(' ');
+  if (search.length < 2) return items;
+
+  function add(path: string, label: string, names: string[], params?: Record<string, string>) {
+    const aliases = names.map(normalized);
+    const tokens = aliases.join(' ').split(' ');
+    if (!words.every(w => tokens.some(t => t.startsWith(w)))) return;
+    const local = localizedPath(path, locale);
+    const href = (local ?? path) + (params ? '?' + new URLSearchParams(params) : '');
+    const item = { label, href, englishOnly: !local };
+    if (aliases.includes(search)) items.unshift(item);
+    else items.push(item);
+  }
+
+  for (const p of OPPONENT_PROFILES) {
+    const name = teamName(p.name, locale);
+    const tags = p.slug === 'real-madrid' ? ['el clásico', 'el clàssic', 'el classico'] : [];
+    add('/opponents/' + p.slug, 'Yamal vs ' + name, [name, ...p.names, ...tags]);
+  }
+  for (const opponent of roster?.opponents ?? []) {
+    const name = teamName(opponent, locale);
+    add('/matches', 'Yamal vs ' + name, [name, opponent], { q: opponent });
+  }
+  for (const [id, name] of roster?.partners ?? []) {
+    add(analysis.pairs.path, 'Yamal ↔ ' + name, [name], { partner: id });
+  }
+  for (const c of COMPETITIONS) {
+    const name = competitionName(c.key, locale);
+    const tag = c.slug === 'champions-league' ? 'UCL' : c.slug === 'euros' ? 'eurocopa' : '';
+    add('/' + c.slug, name, [name, c.name, c.slug, c.key, tag]);
+  }
+  for (const [type, i] of [['goal', 1], ['assist', 2]] as const) {
+    add(analysis.clutch.path, shortcuts[locale][i] + ' · 76′+', Object.values(shortcuts).map(labels => labels[i]), { type, late: '1' });
+  }
+  return items;
+}
+
+export function statsDirectory(locale: SiteLanguage, query = '', roster?: DirectoryRoster): DirectoryGroup[] {
   const translated = locale === 'en' || locale === 'es' ? [] : reportLinks(locale).items;
   const labels = new Map(translated.map(item => [item.href, item.label]));
   const search = normalized(query);
   const terms = search.split(/\s+/).filter(Boolean);
   const result: DirectoryGroup[] = [];
+  const direct = directResults(locale, terms, roster);
+  if (direct.length) result.push({ key: 'direct', title: shortcuts[locale][0], items: direct });
   for (const group of groups) {
     const title = group.heading[locale];
     const items: DirectoryGroup['items'] = [];

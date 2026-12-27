@@ -33,6 +33,7 @@ export const extraRoutes = {
   '/dribbles': { fr: '/fr/dribbles', pt: '/pt/dribles', ca: '/ca/regats' },
   '/coverage': { fr: '/fr/couverture', pt: '/pt/cobertura', ca: '/ca/cobertura' },
   '/stats': { fr: '/fr/statistiques', pt: '/pt/estatisticas', ca: '/ca/estadistiques' },
+  '/on-off': { fr: '/fr/sur-le-terrain', pt: '/pt/em-campo', ca: '/ca/al-camp' },
   '/big-games/clutch': { fr: '/fr/grands-matchs/decisif', pt: '/pt/grandes-jogos/decisivo', ca: '/ca/grans-partits/decisiu' },
   '/big-games': { fr: '/fr/grands-matchs', pt: '/pt/grandes-jogos', ca: '/ca/grans-partits' },
   '/top-right-lamine': sharedSlug('top-right-lamine'),

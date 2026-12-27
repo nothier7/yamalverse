@@ -51,7 +51,7 @@ type Props = { shots: readonly ShotPoint[]; view: View; locale: SiteLanguage };
 
 export default function Plot({ shots, view, locale }: Props) {
   const t = copy[locale];
-  const [selected, select] = useState<number>();
+  const [selected, select] = useState<ShotPoint['id']>();
   const net = useId();
   const { width, height, lines } = frames[view];
   const points = useMemo(() => shots.map(shot => position(shot, view)), [shots, view]);
@@ -60,7 +60,7 @@ export default function Plot({ shots, view, locale }: Props) {
       const point = points[i];
       const goal = shot.result === 'goal';
       return <circle key={shot.id} cx={point.x} cy={point.y} r={radius(shot, view)}
-        stroke="#0b1330" strokeWidth={goal ? 1.6 : 1} fill={colors[shot.result]} fillOpacity={goal ? 1 : 0.67} />;
+        stroke={shot.provider === '365Scores' ? '#fff' : '#0b1330'} strokeWidth={shot.provider === '365Scores' ? 2 : goal ? 1.6 : 1} fill={colors[shot.result]} fillOpacity={goal ? 1 : 0.67} />;
     });
     return [marks.filter((_, i) => shots[i].result !== 'goal'), marks.filter((_, i) => shots[i].result === 'goal')];
   }, [points, shots, view]);
@@ -131,7 +131,7 @@ export default function Plot({ shots, view, locale }: Props) {
         </div>
         {shots.length > 1 && <input type="range" className="block h-9 w-full cursor-pointer accent-sky-300"
           min={1} max={shots.length} aria-label={t.inspect} value={i + 1}
-          aria-valuetext={[i + 1, opponent, date, minute, t[shot.result], t[shot.part], 'xG ' + xg, 'xGOT ' + xgot].join(' · ')}
+          aria-valuetext={[i + 1, shot.provider, opponent, date, minute, t[shot.result], t[shot.part], 'xG ' + xg, 'xGOT ' + xgot].join(' · ')}
           onChange={e => select(shots[e.currentTarget.valueAsNumber - 1].id)} />}
         <div aria-live="polite" aria-atomic="true">
           <Link prefetch={false} className="my-2 flex min-h-11 items-center gap-3 font-semibold text-sky-100 hover:underline"
@@ -143,6 +143,7 @@ export default function Plot({ shots, view, locale }: Props) {
             <strong className="text-lg text-white">{minute}</strong>
             <strong style={{ color }}>{t[shot.result]}</strong> · {t[shot.part]}
           </p>
+          <p className="mt-1 text-xs text-slate-300">{shot.provider}</p>
           <dl className="mt-3 grid grid-cols-2 gap-4 border-t border-white/10 pt-3">
             <div><dt className="text-xs text-slate-300">xG</dt><dd className="text-2xl font-semibold">{xg}</dd></div>
             <div><dt className="text-xs text-slate-300">xGOT</dt><dd className="text-2xl font-semibold">{xgot}</dd></div>

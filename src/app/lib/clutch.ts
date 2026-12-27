@@ -1,3 +1,4 @@
+import { postMatch } from './postMatch.ts';
 import sequences from '../../../scripts/backfills/score-sequences.json' with { type: 'json' };
 import { reportParams, reportScope, type ReportFilters } from './reportScope.ts';
 import { analysis } from './reportLinks.ts';
@@ -6,7 +7,7 @@ import { competitionKey } from './competitionKey.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
-const fixtures = new Map(sequences.reports.map(row => [row.id, row]));
+const fixtures = new Map([...sequences.reports, ...postMatch.sequence].map(row => [row.id, row]));
 export const states = ['all', 'level', 'behind', 'equalizer', 'ahead'] as const;
 export const kinds = ['all', 'goal', 'assist'] as const;
 type State = typeof states[number];
@@ -52,7 +53,8 @@ type Contribution = {
   impact: 'level' | 'equalizer' | 'narrow' | 'ahead';
 };
 
-function contributionLog(game: MatchLogRow): Contribution[] | null {
+export function contributionLog(game: Pick<MatchLogRow,
+  'id' | 'date' | 'team' | 'opponent' | 'competition' | 'result_score' | 'goals' | 'assists'>): Contribution[] | null {
   const source = fixtures.get(game.id);
   const score = readMatchScore(game.result_score);
   if (!source || !score || source.date !== game.date || source.team !== game.team || source.opponent !== game.opponent

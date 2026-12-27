@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import StatsDirectory from '../components/StatsDirectory';
 import { explorerPath } from '../lib/statsDirectory';
+import { directoryRoster } from '../lib/statsDirectoryRoster';
 import { languageTag, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 
 const copy = {
@@ -26,6 +27,6 @@ export function explorerMetadata(locale: SiteLanguage): Metadata {
 export function Explorer({ locale }: { locale: SiteLanguage }) {
   return <main lang={languageTag[locale]} className="mx-auto w-full max-w-6xl px-4 pb-16 pt-7 text-white sm:px-6 sm:pt-11">
     <h1 className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl">{copy[locale][0]}</h1>
-    <StatsDirectory locale={locale} />
+    <StatsDirectory locale={locale} roster={directoryRoster} />
   </main>;
 }

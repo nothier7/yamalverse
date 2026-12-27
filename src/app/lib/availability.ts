@@ -1,3 +1,4 @@
+import { postMatch } from './postMatch.ts';
 import historic from '../../../scripts/backfills/team-sheets-2023-26.json' with { type: 'json' };
 import autumn from '../../../scripts/backfills/team-sheets-2026-autumn.json' with { type: 'json' };
 import { noteByDate, reports } from './availabilityNotes.ts';
@@ -25,7 +26,7 @@ function entry(s: Sheet): Entry {
   throw Error('Inconsistent appearance ' + date);
 }
 
-export const teamSheets = [...historic, ...autumn].map(entry);
+export const teamSheets = [...historic, ...autumn, ...postMatch.sheet].map(entry);
 const scopes = ['all', 'club', 'international'] as const;
 const views = ['fixtures', 'missed', 'injuries'] as const;
 type Scope = typeof scopes[number];
@@ -61,10 +62,10 @@ export function summarizeSelection(rows: readonly Entry[]) {
   return { counts, played: counts.starting + counts.substitute, longest, streak };
 }
 
-export function availabilityReport(query: AvailabilityQuery) {
+export function availabilityReport(query: AvailabilityQuery, sheets = teamSheets) {
   const team = scopes.find(key => key === query.team) ?? 'all';
   const view = views.find(key => key === query.view) ?? 'fixtures';
-  const scope = teamSheets.filter(row => team === 'all' || row.team === (team === 'club' ? 'Barcelona' : 'Spain'));
+  const scope = sheets.filter(row => team === 'all' || row.team === (team === 'club' ? 'Barcelona' : 'Spain'));
   const periods = [...new Set(scope.map(row => period(row, team)))].reverse();
   const season = periods.find(p => p === query.season) ?? (query.season === 'all' ? 'all' : periods[0]);
   const fixtures = scope.filter(row => season === 'all' || period(row, team) === season);
@@ -81,10 +82,10 @@ export function availabilityReport(query: AvailabilityQuery) {
   return { filters: { team, season, view }, periods, groups, fixtures, injuries, ...summarizeSelection(fixtures) };
 }
 
-export function verifiedGap(latest: string, now: number) {
-  const tail = teamSheets.filter(row => row.date > latest);
+export function verifiedGap(latest: string, now: number, sheets = teamSheets) {
+  const tail = sheets.filter(row => row.date > latest);
   const through = tail.at(-1)?.date;
-  if (!through || latest !== teamSheets.findLast(row => row.id !== null)?.date ||
+  if (!through || latest !== sheets.findLast(row => row.id !== null)?.date ||
     now < Date.parse(latest) + 14 * 86400000 || now < Date.parse(through) + 86400000 ||
     now > Date.parse(through) + 31 * 86400000) return null;
   return { count: tail.length, through };

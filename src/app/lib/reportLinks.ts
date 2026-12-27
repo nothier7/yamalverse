@@ -7,6 +7,7 @@ const names = {
 };
 
 export const analysis = {
+  onOff: { path: '/on-off', en: 'On & off the pitch', es: 'Dentro y fuera del campo', fr: 'Avec et sans Yamal', pt: 'Com e sem Yamal', ca: 'Amb i sense Yamal' },
   clutch: { path: '/big-games/clutch', en: 'Clutch performance', es: 'Momentos decisivos', fr: 'Moments décisifs', pt: 'Momentos decisivos', ca: 'Moments decisius' },
   chemistry: { path: '/chemistry', en: 'Chemistry', es: 'Química', fr: 'Affinités', pt: 'Química', ca: 'Química' },
   threat: { path: '/attacking-threat', en: 'Attacking threat', es: 'Amenaza ofensiva', fr: 'Menace offensive', pt: 'Ameaça ofensiva', ca: 'Amenaça ofensiva' },
@@ -27,6 +28,7 @@ const reports = [
   { path: '/movement', fr: 'Sans ballon', pt: 'Sem a bola', ca: 'Sense pilota' },
   { path: '/availability', fr: 'Disponibilité', pt: 'Disponibilidade', ca: 'Disponibilitat' },
   analysis.clutch,
+  analysis.onOff,
   analysis.chemistry,
   analysis.threat,
   analysis.finishing,

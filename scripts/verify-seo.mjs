@@ -7,6 +7,9 @@ const matchups = new Map([
   ['/opponents/atletico-madrid', 'Atlético Madrid'],
   ['/opponents/psg', 'PSG'],
   ['/opponents/bayern-munich', 'Bayern Munich'],
+  ['/opponents/athletic-club', 'Athletic Club'],
+  ['/opponents/real-betis', 'Real Betis'],
+  ['/opponents/villarreal', 'Villarreal'],
   ['/opponents/france', 'France'],
 ]);
 const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/copa-del-rey', '/spanish-super-cup', '/world-cup', '/euros', '/nations-league'];
@@ -19,6 +22,8 @@ const chartRoutes = new Map([
   ['/chemistry', '/chemistry/chart'],
   ['/attacking-threat', '/attacking-threat/chart'],
   ['/shooting/shot-map', '/shooting/shot-map/chart'],
+  ...[...matchups.keys()].map(path => [path, '/opponents/preview']),
+  ['/on-off', '/on-off/chart'],
   ['/big-games/clutch', '/big-games/clutch/chart'],
   ['/shooting/goalkeepers', '/shooting/goalkeepers/chart'],
   ['/chemistry/goal-combinations', '/chemistry/goal-combinations/chart'],
@@ -42,6 +47,9 @@ const recordTranslations = new Map([
   ['/opponents/atletico-madrid', '/es/rivales/atletico-madrid'],
   ['/opponents/psg', '/es/rivales/psg'],
   ['/opponents/bayern-munich', '/es/rivales/bayern-munich'],
+  ['/opponents/athletic-club', '/es/rivales/athletic-club'],
+  ['/opponents/real-betis', '/es/rivales/real-betis'],
+  ['/opponents/villarreal', '/es/rivales/villarreal'],
   ['/opponents/france', '/es/rivales/francia'],
   ['/competitions', '/es/competiciones'],
   ['/finals', '/es/finales'],
@@ -62,6 +70,7 @@ const localized = new Map([
   ['/methodology', '/es/metodologia'],
 ]);
 const reports = [
+  { en: '/on-off', es: '/es/en-el-campo', fr: '/fr/sur-le-terrain', 'pt-BR': '/pt/em-campo', ca: '/ca/al-camp' },
   { en: '/stats', es: '/es/estadisticas', fr: '/fr/statistiques', 'pt-BR': '/pt/estatisticas', ca: '/ca/estadistiques' },
   { en: '/big-games/clutch', es: '/es/grandes-partidos/decisivo', fr: '/fr/grands-matchs/decisif', 'pt-BR': '/pt/grandes-jogos/decisivo', ca: '/ca/grans-partits/decisiu' },
   { en: '/speed', es: '/es/velocidad', fr: '/fr/vitesse', 'pt-BR': '/pt/velocidade', ca: '/ca/velocitat' },
@@ -199,6 +208,10 @@ function checkPage(path, html) {
         expected.set(key, period);
       }
       assert.notEqual(expected.get('from'), expected.get('to'), path);
+    }
+    if (chart === '/opponents/preview') {
+      assert.equal(image.searchParams.get('opponent'), translations.en.split('/').pop());
+      image.searchParams.delete('opponent');
     }
     if (chart === '/competitions/chart') {
       assert.equal(image.searchParams.get('competition'), translations.en.slice(1));
@@ -557,6 +570,7 @@ for (const locale of ['en', 'es']) {
 }
 await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
 await get('/shooting/shot-map/chart?locale=en&part=arbitrary', 400);
+await get('/on-off/chart?locale=en&entry=ahead&entry=behind', 400);
 await get('/big-games/clutch/chart?locale=en&state=level&state=behind', 400);
 await get('/shooting/evolution/chart?locale=en&from=2024-25&to=2024-25', 400);
 await get('/shooting/goalkeepers/chart?locale=en&keeper=170323&keeper=170323', 400);
@@ -627,6 +641,8 @@ for (const [path, query] of [
   ['/shooting/goalkeepers', 'keeper=1187702'],
   ['/chemistry/goal-combinations', 'partner=614834'],
   ['/chemistry/goal-combinations', 'partner=696679&direction=from-yamal'],
+  ['/on-off', 'role=sub&entry=behind'],
+  ['/shooting/shot-map', 'provider=365scores'],
   ['/big-games/clutch', 'state=behind&type=goal'],
   ['/shooting/evolution', 'team=club&from=2024-25&to=2025-26'],
   ['/passing/line-breaking', 'fixture=322'],

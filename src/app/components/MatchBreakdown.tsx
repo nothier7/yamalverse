@@ -1,5 +1,5 @@
 import { ArrowDown, CalendarDays, ChevronDown, GalleryVerticalEnd, Goal, MoveUpRight, Route, Shield, Waypoints } from 'lucide-react';
-import { shotSource, shotPath } from '../lib/shotMap';
+import { hasShotMap, shotPath } from '../lib/shotMap';
 import { chemistryArchive } from '../lib/chemistryData';
 import { pitchGames } from '../lib/pitchMapsData';
 import { cupGames } from '../lib/movement';
@@ -33,7 +33,7 @@ export function MatchTools({ match, locale }: Props) {
   const partners = chemistryArchive.games.some(g => g.id === match.id && g.date === match.date &&
     g.team === match.team && g.opponent === match.opponent && g.competition === match.competition &&
     g.score === match.result_score?.replace('–','-'));
-  const shots = shotSource(match)?.shots;
+  const shots = hasShotMap(match);
   const year = match.date.slice(0, 4);
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-t border-white/10 bg-[#0b142c] px-4 sm:px-6">

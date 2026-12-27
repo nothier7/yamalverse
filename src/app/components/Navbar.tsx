@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { StatsMenu } from './StatsDirectory';
+import type { DirectoryRoster } from '../lib/statsDirectory';
 import { siteLanguages, canonicalPath, languageNames, languageTag, localizedPath, siteLanguage, type SiteLanguage } from '../lib/siteLanguages';
 import { languageHref, viewParameters } from '../lib/locale';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
@@ -84,7 +85,7 @@ function FilteredLanguageMenu(props: MenuProps) {
   return <LanguageMenu {...props} search={search} />;
 }
 
-const Navbar = () => {
+const Navbar = ({ roster }: { roster: DirectoryRoster }) => {
   const pathname = usePathname();
   const current = siteLanguage(pathname);
   const path = canonicalPath(pathname);
@@ -115,7 +116,7 @@ const Navbar = () => {
             className={`${navLink} ${inMatches ? activeLink : ''}`}>
             {matches}
           </Link>
-          <StatsMenu key={pathname} locale={current} pathname={pathname} className={navLink} />
+          <StatsMenu key={pathname} locale={current} roster={roster} pathname={pathname} className={navLink} />
           {secondary ? <>
             <Link href={localizedPath('/defense', current)!} className={navLink + ' aria-[current=page]:bg-white/10 aria-[current=page]:text-white'}
               aria-current={path === '/defense' ? 'page' : undefined}>{defense}</Link>

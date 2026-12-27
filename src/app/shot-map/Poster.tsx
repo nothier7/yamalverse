@@ -22,7 +22,7 @@ function plot({ visible, filters: { view } }: ShotReport, size: number) {
     {sorted.map(shot => {
       const { x, y } = position(shot, view);
       return <circle key={shot.id} cx={x} cy={y} r={radius(shot, view)} fill={colors[shot.result]}
-        fillOpacity={shot.result === 'goal' ? 1 : 0.7} stroke="#0b1330" strokeWidth="1.5" />;
+        fillOpacity={shot.result === 'goal' ? 1 : 0.7} stroke={shot.provider === '365Scores' ? '#fff' : '#0b1330'} strokeWidth={shot.provider === '365Scores' ? 2 : 1.5} />;
     })}
   </svg>;
 }
@@ -70,7 +70,14 @@ export function poster(report: ShotReport, locale: SiteLanguage, square: boolean
       </div>
     </div>
     <div style={{ ...row, borderTop: rule, paddingTop: square ? 24 : 15, fontSize: textSize, color: muted }}>
-      <span>FotMob · {covered ? t.coverage + ': ' + covered + '/' + count : t.missing}</span>
+      <div style={row}>
+        {covered > report.supplemental && <span>FotMob</span>}
+        {report.supplemental > 0 && <div style={{ ...row, marginLeft: covered > report.supplemental ? 14 : 0 }}>
+          <span style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid #fff', marginRight: 6 }} />
+          <span>365Scores</span>
+        </div>}
+        <span style={{ marginLeft: 15 }}>{covered ? t.coverage + ': ' + covered + '/' + count : t.missing}</span>
+      </div>
       <span style={{ ...strong, color: 'white' }}>yamalverse.com</span>
     </div>
   </div>;

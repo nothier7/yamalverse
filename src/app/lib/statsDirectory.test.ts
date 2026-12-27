@@ -3,6 +3,10 @@ import test from 'node:test';
 import { canonicalPath, localizedPath, siteLanguages, siteLanguage } from './siteLanguages.ts';
 import { reportLinks } from './reportLinks.ts';
 import { statsDirectory } from './statsDirectory.ts';
+import { directoryRoster } from './statsDirectoryRoster.ts';
+import { OPPONENT_PROFILES } from './opponents.ts';
+import { COMPETITIONS } from './competitionRecords.ts';
+import { teamName, competitionName } from './footballNames.ts';
 
 const original = [
   '/chart-builder', '/young-stars', '/top-right-lamine', '/yamal-vs-messi-vs-ronaldo',
@@ -35,11 +39,39 @@ for (const lang of siteLanguages) {
       assert.equal(siteLanguage(href), lang);
       assert.equal(localizedPath(canonicalPath(href), lang), href);
     }
-    for (const route of ['/big-games/clutch', '/chemistry/goal-combinations', '/matches', '/defense']) {
+    for (const route of ['/big-games/clutch', '/on-off', '/chemistry/goal-combinations', '/matches', '/defense']) {
       assert.ok(hrefs.some(href => canonicalPath(href) === route), route);
     }
     assert.deepEqual(links(lang, '  cr7  messi ').map(canonicalPath), ['/yamal-vs-messi-vs-ronaldo']);
     assert.deepEqual(links(lang, 'xG xa').map(canonicalPath), ['/shooting/xg-xa']);
+  });
+
+  test('direct links, accents and explicit English fallbacks in ' + lang, () => {
+    const top = (query: string) => statsDirectory(lang, query, directoryRoster)[0]?.items[0];
+    const check = (query: string, path: string, params?: Record<string, string>) => {
+      const local = localizedPath(path, lang);
+      const result = top(query);
+      assert.equal(result?.href, (local ?? path) + (params ? '?' + new URLSearchParams(params) : ''), query);
+      assert.equal(!!result.englishOnly, !local, query);
+    };
+    assert.deepEqual(statsDirectory(lang, '', directoryRoster), statsDirectory(lang));
+    for (const p of OPPONENT_PROFILES) check(teamName(p.name, lang), '/opponents/' + p.slug);
+    for (const name of directoryRoster.opponents) check(teamName(name, lang), '/matches', { q: name });
+    for (const [partner, name] of directoryRoster.partners) check(name, '/chemistry/goal-combinations', { partner });
+    for (const c of COMPETITIONS) check(competitionName(c.key, lang), '/' + c.slug);
+    check('Yamal vs Real Madrid', '/opponents/real-madrid');
+    check('El Clasico', '/opponents/real-madrid');
+    check('atletico', '/opponents/atletico-madrid');
+    check('athletic bilbao', '/opponents/athletic-club');
+    check('Raphinha', '/chemistry/goal-combinations', { partner: '696679' });
+    check('fermin lopez', '/chemistry/goal-combinations', { partner: '1404415' });
+    check('UCL', '/champions-league');
+    check('on/off', '/on-off');
+    check('Messi', '/yamal-vs-messi');
+    check('cr7', '/yamal-vs-ronaldo');
+    const late = { en: 'late goals', es: 'goles tardios', fr: 'buts tardifs', pt: 'gols tardios', ca: 'gols tardans' };
+    check(late[lang], '/big-games/clutch', { type: 'goal', late: '1' });
+    assert.equal(top('Raphinha?partner=unverified'), undefined);
   });
 }
 

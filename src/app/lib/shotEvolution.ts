@@ -13,7 +13,7 @@ function periodKey(game: MatchLogRow, scope: MatchScope) {
 }
 
 function summarize(key: string, rows: MatchLogRow[]) {
-  const { visible, summary, games, covered } = shotReport(rows, new URLSearchParams());
+  const { visible, summary, games, covered } = shotReport(rows, new URLSearchParams('provider=fotmob'));
   const attempts = visible.length;
   const distance = visible.reduce((sum, p) => sum + Math.hypot(105 - p.x, 34 - p.y), 0);
   const xg = visible.reduce((sum, p) => sum + p.xg, 0);

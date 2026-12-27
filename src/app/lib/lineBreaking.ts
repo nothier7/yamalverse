@@ -1,3 +1,4 @@
+import { postMatch } from './postMatch.ts';
 import details from '../../../scripts/backfills/fotmob-shot-detail.json' with { type: 'json' };
 import passing from '../../../scripts/backfills/fotmob-line-breaks.json' with { type: 'json' };
 import { reportParams, reportScope, type ReportFilters } from './reportScope.ts';
@@ -7,7 +8,7 @@ import { shotSource } from './shotMap.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
 export const linePath = analysis.lines.path;
-const byId = new Map(details.reports.map(r => [r.id, r]));
+const byId = new Map([...details.reports, ...postMatch.detail].map(r => [r.id, r]));
 const denominators = new Map(passing.reports.map(r => [r.id, r]));
 type Filters = ReportFilters & { fixture: number | null };
 

@@ -51,7 +51,7 @@ export function compareOpponents(archive: readonly RecordMatch[], params: URLSea
   const preferred = international ? ['france', 'germany'] : ['real-madrid', 'atletico-madrid'];
   function pick(value: string | null, except?: string) {
     const available = records.filter(row => row.slug !== except);
-    return available.find(row => row.slug === value)
+    return available.find(row => row.slug === (value === 'betis' ? 'real-betis' : value))
       ?? available.find(row => row.slug === preferred[0])
       ?? available.find(row => row.slug === preferred[1])
       ?? available[0];

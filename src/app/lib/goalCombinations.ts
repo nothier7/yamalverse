@@ -1,3 +1,4 @@
+import { postMatch } from './postMatch.ts';
 import details from '../../../scripts/backfills/fotmob-shot-detail.json' with { type: 'json' };
 import assists from '../../../scripts/backfills/assist-recipients.json' with { type: 'json' };
 import context from '../../../scripts/backfills/goal-context.json' with { type: 'json' };
@@ -8,11 +9,11 @@ import { analysis } from './reportLinks.ts';
 import { identities, conflictingCredits } from './goalCombinationsEvidence.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
-const byFixture = new Map(details.reports.map(row => [row.id, row]));
-const receivers = new Map(assists.reports.map(row => [row.id, row]));
+const byFixture = new Map([...details.reports, ...postMatch.detail].map(row => [row.id, row]));
+const receivers = new Map([...assists.reports, ...postMatch.recipients].map(row => [row.id, row]));
 const missing = new Map(context.reports.map(row => [row.eventId, row]));
-const toPartner = new Map(identities.map(p => [p.espn, String(p.fotmob)]));
-const spellings = new Map([
+export const toPartner = new Map(identities.map(p => [p.espn, String(p.fotmob)]));
+export const spellings = new Map([
   [1404415, 'Fermín López'], [881771, 'Ferran Torres'], [361757, 'João Cancelo'],
   [178818, 'İlkay Gündoğan'], [794427, 'João Félix'], [940573, 'Eric García'],
 ]);

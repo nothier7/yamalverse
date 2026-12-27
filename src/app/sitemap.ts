@@ -17,6 +17,7 @@ const paths = [
   '/',
   '/matches',
   '/stats',
+  '/on-off',
   '/big-games/clutch',
   '/calendar',
   '/stat-cards',

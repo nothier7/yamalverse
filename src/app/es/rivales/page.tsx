@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { teamEs } from '../../lib/locale';
-import { buildOpponentRecords, rankOpponents } from '../../lib/opponents';
+import { spanishPath, teamEs } from '../../lib/locale';
+import { buildOpponentRecords, OPPONENT_PROFILES, rankOpponents } from '../../lib/opponents';
 import { getMatchLog } from '../../lib/queries/getMatchLog';
 import { spanishMetadata } from '../metadata';
 import Rivales from './Rivales';
@@ -23,9 +23,17 @@ export default async function OpponentsEs() {
         {most && `Más enfrentamientos: ${names} (${most} partidos${leaders.length > 1 ? ' por rival' : ''}). `}
         Consulta los goles y las asistencias de Yamal ante {records.length} clubes y selecciones.
       </p>
-      <Link href="/es/rivales/comparar" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-sky-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
-        Comparar rivales →
-      </Link>
+      <nav aria-label="Historiales por rival" className="mt-4 flex flex-wrap gap-x-5 border-y border-white/10 py-2 text-sm">
+        <Link href="/es/rivales/comparar" className="inline-flex min-h-10 items-center font-semibold text-sky-200 hover:underline">
+          Comparar rivales →
+        </Link>
+        {OPPONENT_PROFILES.map(({ slug, name }) => {
+          const href = spanishPath('/opponents/' + slug);
+          return href && <Link key={slug} href={href} className="inline-flex min-h-10 items-center text-indigo-200 hover:text-white hover:underline">
+            {teamEs(name)} →
+          </Link>;
+        })}
+      </nav>
       <Rivales rows={records.map(({ key, name, names, type, matches, complete, goals, assists, contributions }) => ({
         key, name, names, type, games: matches.length,
         goals: complete ? goals : null, assists: complete ? assists : null, contributions: complete ? contributions : null,

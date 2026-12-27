@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { availabilityHref, availabilityReport, teamSheets, verifiedGap } from './availability.ts';
+import { availabilityHref, availabilityReport as report, teamSheets as live, verifiedGap as gap } from './availability.ts';
 import { noteByDate, reports } from './availabilityNotes.ts';
+
+const teamSheets = live.filter(s => s.date <= '2026-12-19');
+const availabilityReport = (query: Parameters<typeof report>[0]) => report(query, teamSheets);
+const verifiedGap = (latest: string, now: number) => gap(latest, now, teamSheets);
 
 test('reviewed schedules use local dates, count appearances once and keep unused subs distinct', () => {
   const all = availabilityReport({ season: 'all' });

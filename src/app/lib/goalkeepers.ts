@@ -1,3 +1,4 @@
+import { postMatch } from './postMatch.ts';
 import details from '../../../scripts/backfills/fotmob-shot-detail.json' with { type: 'json' };
 import lineups from '../../../scripts/backfills/fotmob-keepers.json' with { type: 'json' };
 import type { MatchLogRow } from './queries/getMatchLog';
@@ -6,7 +7,7 @@ import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import { shotSource } from './shotMap.ts';
 
 export const keeperPath = '/shooting/goalkeepers';
-const records = new Map(details.reports.map(row => [row.id, row]));
+const records = new Map([...details.reports, ...postMatch.detail].map(row => [row.id, row]));
 const verified = new Map(lineups.reports.map(row => [row.id, row]));
 type Filters = ReportFilters & { keeper: number | null };
 type Duel = {
