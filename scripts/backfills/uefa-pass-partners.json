@@ -1,0 +1,648 @@
+{
+  "provider": "UEFA FAME",
+  "player_id": "250176450",
+  "players": {
+    "69173": "Jesús Navas",
+    "108501": "Wojciech Szczęsny",
+    "1900122": "Nacho",
+    "1906768": "Oriol Romeu",
+    "50327423": "Frenkie de Jong",
+    "150562676": "Pedro Porro",
+    "150711837": "Isco",
+    "250002096": "Robert Lewandowski",
+    "250005193": "Joselu",
+    "250005335": "İlkay Gündoğan",
+    "250006092": "Sergi Roberto",
+    "250007631": "Marc-André ter Stegen",
+    "250008348": "Marcos Alonso",
+    "250024448": "Dani Carvajal",
+    "250024456": "Álvaro Morata",
+    "250024746": "João Cancelo",
+    "250027046": "Aymeric Laporte",
+    "250040471": "Iñigo Martínez",
+    "250041718": "Andreas Christensen",
+    "250042422": "Alejandro Grimaldo",
+    "250047086": "José Gayà",
+    "250065301": "Aleix García",
+    "250076116": "Unai Simón",
+    "250076168": "Marc Cucurella",
+    "250080572": "Mikel Merino",
+    "250081720": "Dani Olmo",
+    "250082664": "Rodri",
+    "250087538": "Oscar Mingueza",
+    "250088246": "Marcus Rashford",
+    "250088320": "Ferran Torres",
+    "250096309": "Jules Koundé",
+    "250097180": "Mikel Oyarzabal",
+    "250101463": "João Félix",
+    "250103561": "Eric García",
+    "250106649": "Gabriel Jesus",
+    "250106963": "Álex Baena",
+    "250112513": "Robin Le Normand",
+    "250112880": "Raphinha",
+    "250115436": "Fabián Ruiz",
+    "250117036": "Anthony Gordon",
+    "250118131": "Joan García",
+    "250127347": "Karim Adeyemi",
+    "250129965": "Marc Casadó",
+    "250134170": "Ronald Araújo",
+    "250135416": "Alejandro Balde",
+    "250137666": "Oihan Sancet",
+    "250139255": "Gavi",
+    "250143679": "Martín Zubimendi",
+    "250143693": "Pedri",
+    "250163185": "Nico Williams",
+    "250164780": "Fermín López",
+    "250164781": "Sergi Domínguez",
+    "250165617": "Roony Bardghji",
+    "250171278": "David Raya",
+    "250171667": "Héctor Fort",
+    "250176453": "Pau Cubarsí",
+    "250176455": "Marc Guiu",
+    "250179137": "Iván Fresneda",
+    "250183609": "David García",
+    "250186228": "Samu",
+    "250190376": "Brian Fariñas",
+    "250190377": "Xavi Espart",
+    "250190383": "Marc Bernal",
+    "250192609": "Dro Fernández",
+    "250193534": "Pau Víctor",
+    "250194472": "Marc Pubill",
+    "250194474": "Dean Huijsen",
+    "250194503": "Daniel Vivian",
+    "250197533": "Roberto Fernández",
+    "250197801": "Gerard Martín"
+  },
+  "aliases": {
+    "250084709": {
+      "player_id": "50327423",
+      "matches": [
+        167,
+        175,
+        177
+      ],
+      "historical_canonical": "https://www.uefa.com/uefachampionsleague/clubs/players/250084709--frenkie-de-jong/",
+      "current": "https://www.uefa.com/uefachampionsleague/clubs/players/50327423--frenkie-de-jong/"
+    }
+  },
+  "matches": [
+    {
+      "id": 133,
+      "date": "2023-09-08",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036382",
+      "lineup": "https://match.uefa.com/v5/matches/2036382/lineups",
+      "passing_distribution_performed": {"250005193":1,"250024448":5,"250080572":2,"250082664":2,"250112513":3,"250115436":4,"250163185":3},
+      "passing_distribution_received": {"250024448":7,"250024456":1,"250027046":1,"250080572":6,"250082664":3,"250112513":1,"250115436":6,"250139255":1,"250163185":1}
+    },
+    {
+      "id": 134,
+      "date": "2023-09-12",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036405",
+      "lineup": "https://match.uefa.com/v5/matches/2036405/lineups",
+      "passing_distribution_performed": {"250005193":1,"250024448":16,"250024456":2,"250080572":3,"250082664":5,"250112513":5,"250139255":3,"250163185":2},
+      "passing_distribution_received": {"250005193":1,"250024448":15,"250027046":1,"250047086":1,"250080572":1,"250082664":8,"250112513":13,"250139255":5,"250163185":1}
+    },
+    {
+      "id": 136,
+      "date": "2023-09-19",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039192",
+      "lineup": "https://match.uefa.com/v5/matches/2039192/lineups",
+      "passing_distribution_performed": {"250005335":1,"250006092":4,"250007631":1,"250041718":1,"250096309":3,"250164780":3},
+      "passing_distribution_received": {"250002096":2,"250005335":2,"250006092":4,"250007631":1,"250024746":2,"250088320":2,"250096309":2,"250164780":3}
+    },
+    {
+      "id": 140,
+      "date": "2023-10-04",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039113",
+      "lineup": "https://match.uefa.com/v5/matches/2039113/lineups",
+      "passing_distribution_performed": {"1906768":1,"250002096":2,"250005335":2,"250024746":3,"250088320":2,"250096309":1,"250101463":5,"250134170":2,"250135416":1,"250139255":1},
+      "passing_distribution_received": {"1906768":1,"250005335":1,"250024746":6,"250088320":3,"250096309":1,"250101463":1,"250134170":6,"250135416":2,"250139255":3}
+    },
+    {
+      "id": 143,
+      "date": "2023-10-25",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039123",
+      "lineup": "https://match.uefa.com/v5/matches/2039123/lineups",
+      "passing_distribution_performed": {"1906768":2,"250005335":3,"250024746":16,"250088320":1,"250129965":1,"250134170":4,"250164780":6,"250176455":2},
+      "passing_distribution_received": {"1906768":4,"250005335":5,"250007631":1,"250008348":1,"250024746":16,"250040471":3,"250088320":3,"250129965":1,"250134170":4,"250135416":2,"250164780":5}
+    },
+    {
+      "id": 146,
+      "date": "2023-11-07",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039131",
+      "lineup": "https://match.uefa.com/v5/matches/2039131/lineups",
+      "passing_distribution_performed": {"250002096":1,"250005335":6,"250024746":10,"250101463":2,"250134170":3,"250164780":5},
+      "passing_distribution_received": {"250005335":6,"250024746":12,"250101463":1,"250134170":3,"250139255":2,"250143693":3,"250164780":4}
+    },
+    {
+      "id": 148,
+      "date": "2023-11-16",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036475",
+      "lineup": "https://match.uefa.com/v5/matches/2036475/lineups",
+      "passing_distribution_performed": {"69173":18,"250024448":1,"250065301":2,"250112513":2,"250139255":5,"250143679":5,"250171278":2,"250183609":1},
+      "passing_distribution_received": {"69173":14,"250005193":2,"250024448":3,"250065301":1,"250080572":1,"250097180":1,"250112513":12,"250139255":2,"250143679":6,"250183609":3}
+    },
+    {
+      "id": 149,
+      "date": "2023-11-19",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036497",
+      "lineup": "https://match.uefa.com/v5/matches/2036497/lineups",
+      "passing_distribution_performed": {"250024448":17,"250076116":1,"250112513":1,"250115436":2,"250137666":2,"250143679":1},
+      "passing_distribution_received": {"250024448":8,"250040471":1,"250082664":4,"250112513":7,"250137666":7,"250163185":1}
+    },
+    {
+      "id": 151,
+      "date": "2023-11-28",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039153",
+      "lineup": "https://match.uefa.com/v5/matches/2039153/lineups",
+      "passing_distribution_performed": {"250143693":1},
+      "passing_distribution_received": {"250005335":1,"250143693":1}
+    },
+    {
+      "id": 154,
+      "date": "2023-12-13",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039177",
+      "lineup": "https://match.uefa.com/v5/matches/2039177/lineups",
+      "passing_distribution_performed": {"1906768":6,"250005335":5,"250006092":2,"250024746":5,"250041718":1,"250088320":7,"250096309":1,"250135416":1,"250143693":5,"250164780":4,"250171667":5},
+      "passing_distribution_received": {"1906768":2,"250002096":5,"250005335":6,"250006092":1,"250024746":8,"250088320":7,"250096309":6,"250135416":1,"250143693":4,"250164780":7,"250171667":7,"250176455":1}
+    },
+    {
+      "id": 167,
+      "date": "2024-02-21",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039921",
+      "lineup": "https://match.uefa.com/v5/matches/2039921/lineups",
+      "passing_distribution_performed": {"250002096":1,"250005335":10,"250041718":2,"250084709":2,"250096309":4,"250143693":2},
+      "passing_distribution_received": {"250002096":1,"250005335":8,"250041718":3,"250084709":5,"250096309":6,"250134170":1,"250143693":3}
+    },
+    {
+      "id": 170,
+      "date": "2024-03-12",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2039927",
+      "lineup": "https://match.uefa.com/v5/matches/2039927/lineups",
+      "passing_distribution_performed": {"1906768":2,"250002096":2,"250005335":5,"250006092":2,"250007631":1,"250041718":1,"250096309":5,"250112880":1,"250164780":2},
+      "passing_distribution_received": {"1906768":1,"250002096":1,"250005335":10,"250006092":5,"250007631":1,"250024746":1,"250096309":8,"250112880":2,"250134170":2,"250164780":3,"250176453":1}
+    },
+    {
+      "id": 175,
+      "date": "2024-04-10",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2040495",
+      "lineup": "https://match.uefa.com/v5/matches/2040495/lineups",
+      "passing_distribution_performed": {"250002096":3,"250005335":2,"250006092":2,"250096309":7,"250112880":1},
+      "passing_distribution_received": {"250002096":7,"250005335":3,"250006092":5,"250007631":1,"250024746":1,"250084709":1,"250096309":6,"250112880":3}
+    },
+    {
+      "id": 177,
+      "date": "2024-04-16",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2040497",
+      "lineup": "https://match.uefa.com/v5/matches/2040497/lineups",
+      "passing_distribution_performed": {"250002096":1,"250005335":2,"250096309":2,"250112880":1},
+      "passing_distribution_received": {"250002096":2,"250005335":1,"250084709":1,"250096309":1,"250112880":1,"250134170":1,"250143693":1}
+    },
+    {
+      "id": 186,
+      "date": "2024-06-15",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036163",
+      "lineup": "https://match.uefa.com/v5/matches/2036163/lineups",
+      "passing_distribution_performed": {"250024448":6,"250024456":2,"250082664":3,"250115436":2,"250143693":1,"250163185":2},
+      "passing_distribution_received": {"250024448":7,"250076116":1,"250080572":1,"250082664":3,"250112513":2,"250115436":3,"250143693":3,"250163185":2}
+    },
+    {
+      "id": 187,
+      "date": "2024-06-20",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036175",
+      "lineup": "https://match.uefa.com/v5/matches/2036175/lineups",
+      "passing_distribution_performed": {"250024448":7,"250082664":3,"250112513":1,"250115436":5,"250143693":5,"250163185":3},
+      "passing_distribution_received": {"250024448":9,"250082664":5,"250112513":2,"250115436":3,"250143693":8,"250163185":1}
+    },
+    {
+      "id": 188,
+      "date": "2024-06-24",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036187",
+      "lineup": "https://match.uefa.com/v5/matches/2036187/lineups",
+      "passing_distribution_performed": {"250024456":1,"250143679":1,"250164780":4},
+      "passing_distribution_received": {"69173":3,"250024456":1,"250143679":3,"250164780":2,"250194503":1}
+    },
+    {
+      "id": 189,
+      "date": "2024-06-30",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036199",
+      "lineup": "https://match.uefa.com/v5/matches/2036199/lineups",
+      "passing_distribution_performed": {"69173":3,"250024448":16,"250027046":2,"250076168":1,"250080572":1,"250081720":6,"250082664":5,"250112513":2,"250115436":5,"250143693":8,"250163185":6},
+      "passing_distribution_received": {"69173":2,"250024448":21,"250024456":1,"250027046":2,"250076168":2,"250080572":5,"250081720":4,"250082664":9,"250112513":6,"250115436":3,"250143693":8,"250163185":6}
+    },
+    {
+      "id": 190,
+      "date": "2024-07-05",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036205",
+      "lineup": "https://match.uefa.com/v5/matches/2036205/lineups",
+      "passing_distribution_performed": {"250024448":2,"250024456":2,"250081720":2,"250082664":2,"250112513":1,"250115436":1,"250163185":2},
+      "passing_distribution_received": {"250024448":6,"250024456":3,"250027046":1,"250081720":1,"250082664":1,"250115436":1,"250163185":5}
+    },
+    {
+      "id": 191,
+      "date": "2024-07-09",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036209",
+      "lineup": "https://match.uefa.com/v5/matches/2036209/lineups",
+      "passing_distribution_performed": {"69173":5,"1900122":3,"250076116":1,"250081720":8,"250115436":5,"250163185":2},
+      "passing_distribution_received": {"69173":3,"1900122":6,"250027046":1,"250076116":2,"250076168":2,"250080572":3,"250081720":3,"250082664":6,"250115436":2,"250163185":3,"250194503":3}
+    },
+    {
+      "id": 192,
+      "date": "2024-07-14",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2036211",
+      "lineup": "https://match.uefa.com/v5/matches/2036211/lineups",
+      "passing_distribution_performed": {"250024448":9,"250024456":1,"250081720":2,"250112513":4,"250115436":2,"250143679":1,"250163185":5},
+      "passing_distribution_received": {"250024448":14,"250024456":1,"250027046":1,"250081720":6,"250082664":2,"250112513":4,"250115436":3,"250163185":7}
+    },
+    {
+      "id": 197,
+      "date": "2024-09-05",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2040049",
+      "lineup": "https://match.uefa.com/v5/matches/2040049/lineups",
+      "passing_distribution_performed": {"250024448":13,"250027046":2,"250042422":1,"250081720":4,"250112513":1,"250115436":1,"250143679":8,"250163185":6},
+      "passing_distribution_received": {"250024448":21,"250081720":4,"250112513":7,"250115436":3,"250143679":7,"250143693":2,"250163185":1}
+    },
+    {
+      "id": 198,
+      "date": "2024-09-08",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2040076",
+      "lineup": "https://match.uefa.com/v5/matches/2040076/lineups",
+      "passing_distribution_performed": {"250005193":2,"250024448":2,"250082664":1,"250115436":2,"250163185":2,"250194503":1},
+      "passing_distribution_received": {"250005193":1,"250024448":4,"250112513":1,"250115436":3,"250143693":2,"250163185":2}
+    },
+    {
+      "id": 200,
+      "date": "2024-09-19",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2042033",
+      "lineup": "https://match.uefa.com/v5/matches/2042033/lineups",
+      "passing_distribution_performed": {"250002096":4,"250096309":4,"250112880":2,"250129965":3,"250143693":4},
+      "passing_distribution_received": {"250002096":3,"250040471":2,"250096309":8,"250112880":3,"250129965":5,"250143693":5,"250176453":1}
+    },
+    {
+      "id": 204,
+      "date": "2024-10-01",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2041937",
+      "lineup": "https://match.uefa.com/v5/matches/2041937/lineups",
+      "passing_distribution_performed": {"250096309":8,"250112880":6,"250129965":1,"250143693":1,"250171667":5,"250176453":1},
+      "passing_distribution_received": {"250040471":4,"250088320":3,"250096309":4,"250112880":3,"250129965":1,"250135416":1,"250143693":2,"250171667":4,"250176453":7}
+    },
+    {
+      "id": 206,
+      "date": "2024-10-12",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2040116",
+      "lineup": "https://match.uefa.com/v5/matches/2040116/lineups",
+      "passing_distribution_performed": {"150562676":13,"250024456":6,"250042422":2,"250080572":1,"250115436":5,"250143679":2,"250143693":6,"250194503":3},
+      "passing_distribution_received": {"150562676":19,"250024456":6,"250027046":1,"250080572":1,"250097180":1,"250106963":2,"250115436":3,"250143679":6,"250143693":6,"250171278":1,"250194503":7}
+    },
+    {
+      "id": 208,
+      "date": "2024-10-23",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2041964",
+      "lineup": "https://match.uefa.com/v5/matches/2041964/lineups",
+      "passing_distribution_performed": {"50327423":1,"250002096":1,"250040471":1,"250112880":5,"250129965":5,"250135416":3,"250143693":5,"250164780":1,"250176453":3},
+      "passing_distribution_received": {"50327423":4,"250002096":3,"250040471":1,"250081720":1,"250096309":7,"250112880":1,"250129965":3,"250135416":3,"250143693":6,"250164780":2,"250176453":5}
+    },
+    {
+      "id": 211,
+      "date": "2024-11-06",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2041986",
+      "lineup": "https://match.uefa.com/v5/matches/2041986/lineups",
+      "passing_distribution_performed": {"50327423":3,"250002096":1,"250040471":2,"250096309":12,"250112880":5,"250129965":4,"250139255":3,"250143693":6,"250164780":1,"250176453":2,"250197801":1},
+      "passing_distribution_received": {"50327423":6,"250002096":1,"250040471":3,"250081720":2,"250096309":13,"250112880":1,"250129965":8,"250139255":3,"250143693":5,"250164780":1,"250164781":1,"250176453":10,"250197801":1}
+    },
+    {
+      "id": 215,
+      "date": "2024-12-11",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2042016",
+      "lineup": "https://match.uefa.com/v5/matches/2042016/lineups",
+      "passing_distribution_performed": {"50327423":1,"250002096":1,"250081720":2,"250088320":1,"250096309":6,"250112880":2,"250129965":5,"250143693":2,"250176453":4},
+      "passing_distribution_received": {"50327423":1,"250002096":2,"250081720":4,"250088320":1,"250096309":14,"250112880":3,"250129965":6,"250135416":1,"250143693":1,"250176453":5}
+    },
+    {
+      "id": 221,
+      "date": "2025-01-21",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2042059",
+      "lineup": "https://match.uefa.com/v5/matches/2042059/lineups",
+      "passing_distribution_performed": {"50327423":1,"250002096":2,"250088320":1,"250096309":3,"250103561":2,"250112880":3,"250129965":3,"250134170":3,"250135416":1,"250139255":4,"250143693":5,"250176453":1},
+      "passing_distribution_received": {"50327423":1,"250002096":2,"250096309":7,"250103561":5,"250112880":5,"250129965":5,"250134170":5,"250135416":1,"250139255":4,"250143693":12}
+    },
+    {
+      "id": 223,
+      "date": "2025-01-29",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2042070",
+      "lineup": "https://match.uefa.com/v5/matches/2042070/lineups",
+      "passing_distribution_performed": {"50327423":4,"250002096":4,"250088320":1,"250096309":14,"250112880":1,"250129965":1,"250134170":8,"250135416":1,"250139255":2,"250143693":6,"250164780":2},
+      "passing_distribution_received": {"108501":1,"50327423":5,"250002096":8,"250088320":2,"250096309":20,"250112880":6,"250134170":3,"250135416":1,"250139255":8,"250143693":4,"250164780":4}
+    },
+    {
+      "id": 231,
+      "date": "2025-03-05",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044823",
+      "lineup": "https://match.uefa.com/v5/matches/2044823/lineups",
+      "passing_distribution_performed": {"50327423":4,"250081720":2,"250096309":9,"250112880":3,"250134170":1,"250143693":3},
+      "passing_distribution_received": {"50327423":5,"250002096":4,"250081720":4,"250096309":9,"250134170":1,"250143693":4,"250176453":1}
+    },
+    {
+      "id": 232,
+      "date": "2025-03-11",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044783",
+      "lineup": "https://match.uefa.com/v5/matches/2044783/lineups",
+      "passing_distribution_performed": {"50327423":6,"250002096":3,"250040471":1,"250081720":1,"250096309":10,"250112880":3,"250134170":3,"250135416":1},
+      "passing_distribution_received": {"108501":1,"50327423":5,"250002096":2,"250081720":4,"250096309":19,"250112880":7,"250134170":3,"250135416":1,"250143693":5}
+    },
+    {
+      "id": 234,
+      "date": "2025-03-20",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2043056",
+      "lineup": "https://match.uefa.com/v5/matches/2043056/lineups",
+      "passing_distribution_performed": {"150562676":4,"250024456":3,"250112513":3,"250115436":2,"250143679":3,"250143693":2,"250163185":1},
+      "passing_distribution_received": {"150562676":6,"250024456":2,"250112513":4,"250115436":2,"250143679":4,"250143693":4,"250163185":4}
+    },
+    {
+      "id": 235,
+      "date": "2025-03-23",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2043060",
+      "lineup": "https://match.uefa.com/v5/matches/2043060/lineups",
+      "passing_distribution_performed": {"150562676":2,"250080572":1,"250081720":6,"250087538":9,"250112513":1,"250115436":2,"250143679":4,"250143693":4,"250163185":3,"250194474":1},
+      "passing_distribution_received": {"150562676":4,"250076116":1,"250081720":8,"250087538":13,"250097180":1,"250112513":8,"250115436":4,"250143679":5,"250143693":2,"250163185":3,"250194474":1}
+    },
+    {
+      "id": 240,
+      "date": "2025-04-09",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044851",
+      "lineup": "https://match.uefa.com/v5/matches/2044851/lineups",
+      "passing_distribution_performed": {"50327423":4,"250002096":2,"250096309":9,"250112880":7,"250135416":1,"250143693":1,"250164780":10,"250176453":3},
+      "passing_distribution_received": {"50327423":7,"250002096":1,"250040471":2,"250096309":11,"250112880":1,"250143693":8,"250164780":6,"250176453":7}
+    },
+    {
+      "id": 242,
+      "date": "2025-04-15",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044853",
+      "lineup": "https://match.uefa.com/v5/matches/2044853/lineups",
+      "passing_distribution_performed": {"50327423":7,"250002096":2,"250096309":5,"250139255":2,"250143693":1,"250164780":9,"250176453":1},
+      "passing_distribution_received": {"108501":1,"50327423":6,"250096309":11,"250112880":1,"250139255":4,"250143693":2,"250164780":13,"250197801":2}
+    },
+    {
+      "id": 246,
+      "date": "2025-04-30",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044856",
+      "lineup": "https://match.uefa.com/v5/matches/2044856/lineups",
+      "passing_distribution_performed": {"50327423":7,"250041718":1,"250081720":3,"250088320":3,"250096309":8,"250103561":9,"250112880":3,"250134170":2,"250139255":1,"250143693":6,"250164780":1,"250176453":4},
+      "passing_distribution_received": {"50327423":20,"250040471":1,"250081720":5,"250088320":3,"250096309":11,"250103561":15,"250112880":2,"250134170":1,"250143693":18,"250164780":3,"250176453":5}
+    },
+    {
+      "id": 248,
+      "date": "2025-05-06",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044859",
+      "lineup": "https://match.uefa.com/v5/matches/2044859/lineups",
+      "passing_distribution_performed": {"50327423":4,"250002096":1,"250081720":4,"250103561":11,"250112880":2,"250134170":1,"250139255":1,"250143693":9,"250171667":2,"250176453":4,"250197801":5},
+      "passing_distribution_received": {"50327423":19,"250002096":1,"250040471":1,"250081720":9,"250088320":1,"250103561":26,"250112880":4,"250134170":1,"250139255":1,"250143693":15,"250164780":1,"250171667":6,"250176453":1,"250193534":1}
+    },
+    {
+      "id": 253,
+      "date": "2025-06-05",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2043065",
+      "lineup": "https://match.uefa.com/v5/matches/2043065/lineups",
+      "passing_distribution_performed": {"150562676":9,"250076116":1,"250080572":3,"250081720":1,"250097180":3,"250112513":1,"250143679":4,"250143693":4,"250186228":1},
+      "passing_distribution_received": {"150562676":11,"250076116":1,"250080572":2,"250097180":2,"250112513":3,"250115436":1,"250143679":2,"250143693":4,"250163185":2,"250194474":3}
+    },
+    {
+      "id": 254,
+      "date": "2025-06-08",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044949",
+      "lineup": "https://match.uefa.com/v5/matches/2044949/lineups",
+      "passing_distribution_performed": {"150711837":3,"250080572":2,"250087538":15,"250097180":1,"250112513":1,"250115436":5,"250143679":7,"250143693":8,"250163185":2},
+      "passing_distribution_received": {"150562676":4,"150711837":2,"250087538":13,"250097180":3,"250112513":3,"250115436":5,"250143679":5,"250143693":19,"250163185":1,"250194474":1}
+    },
+    {
+      "id": 258,
+      "date": "2025-09-04",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044212",
+      "lineup": "https://match.uefa.com/v5/matches/2044212/lineups",
+      "passing_distribution_performed": {"150562676":10,"250024448":4,"250076168":1,"250080572":8,"250081720":1,"250082664":3,"250097180":4,"250143679":6,"250143693":7},
+      "passing_distribution_received": {"150562676":12,"250024448":3,"250076168":1,"250080572":7,"250081720":1,"250082664":3,"250097180":2,"250112513":4,"250143679":9,"250143693":6,"250163185":3,"250176453":3,"250194474":4}
+    },
+    {
+      "id": 259,
+      "date": "2025-09-07",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2044234",
+      "lineup": "https://match.uefa.com/v5/matches/2044234/lineups",
+      "passing_distribution_performed": {"150562676":7,"250080572":5,"250088320":3,"250097180":2,"250112513":1,"250143679":3,"250143693":4,"250163185":1},
+      "passing_distribution_received": {"150562676":10,"250080572":3,"250097180":4,"250112513":6,"250143679":2,"250143693":5,"250194474":2}
+    },
+    {
+      "id": 261,
+      "date": "2025-10-01",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2045938",
+      "lineup": "https://match.uefa.com/v5/matches/2045938/lineups",
+      "passing_distribution_performed": {"50327423":5,"250081720":4,"250088246":3,"250088320":6,"250096309":7,"250103561":2,"250143693":4},
+      "passing_distribution_received": {"108501":1,"50327423":2,"250002096":1,"250081720":3,"250088246":1,"250088320":3,"250096309":13,"250103561":10,"250143693":7,"250176453":2,"250190383":1}
+    },
+    {
+      "id": 263,
+      "date": "2025-10-21",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2045939",
+      "lineup": "https://match.uefa.com/v5/matches/2045939/lineups",
+      "passing_distribution_performed": {"50327423":4,"250088246":2,"250096309":8,"250129965":4,"250135416":1,"250143693":3,"250164780":5,"250192609":1},
+      "passing_distribution_received": {"50327423":3,"250096309":7,"250103561":1,"250129965":3,"250143693":9,"250164780":12,"250176453":3}
+    },
+    {
+      "id": 266,
+      "date": "2025-11-05",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2045969",
+      "lineup": "https://match.uefa.com/v5/matches/2045969/lineups",
+      "passing_distribution_performed": {"50327423":16,"250002096":1,"250081720":2,"250088246":1,"250088320":1,"250096309":15,"250103561":1,"250129965":3,"250134170":2,"250164780":11},
+      "passing_distribution_received": {"108501":1,"50327423":21,"250081720":4,"250088246":2,"250088320":1,"250096309":24,"250129965":6,"250134170":7,"250164780":12,"250197801":1}
+    },
+    {
+      "id": 269,
+      "date": "2025-11-25",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2045976",
+      "lineup": "https://match.uefa.com/v5/matches/2045976/lineups",
+      "passing_distribution_performed": {"50327423":4,"250041718":1,"250088320":2,"250096309":9,"250103561":6,"250164780":5},
+      "passing_distribution_received": {"50327423":9,"250002096":1,"250041718":1,"250088246":1,"250088320":1,"250096309":17,"250103561":5,"250118131":1,"250134170":1,"250164780":4,"250176453":1}
+    },
+    {
+      "id": 274,
+      "date": "2025-12-09",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2045995",
+      "lineup": "https://match.uefa.com/v5/matches/2045995/lineups",
+      "passing_distribution_performed": {"250088320":3,"250096309":33,"250103561":8,"250112880":2,"250135416":4,"250143693":10,"250164780":3,"250176453":5,"250197801":2},
+      "passing_distribution_received": {"50327423":2,"250002096":1,"250088246":4,"250088320":1,"250096309":38,"250103561":12,"250112880":3,"250143693":12,"250164780":3,"250176453":10,"250197801":1}
+    },
+    {
+      "id": 284,
+      "date": "2026-01-28",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2046033",
+      "lineup": "https://match.uefa.com/v5/matches/2046033/lineups",
+      "passing_distribution_performed": {"250002096":5,"250081720":3,"250088246":1,"250096309":27,"250103561":5,"250112880":5,"250118131":1,"250129965":1,"250134170":1,"250164780":4,"250176453":2,"250190383":2},
+      "passing_distribution_received": {"250002096":1,"250081720":6,"250088246":1,"250096309":38,"250103561":5,"250112880":4,"250118131":1,"250134170":2,"250164780":8,"250176453":4,"250190383":3,"250197801":1}
+    },
+    {
+      "id": 294,
+      "date": "2026-03-10",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2048051",
+      "lineup": "https://match.uefa.com/v5/matches/2048051/lineups",
+      "passing_distribution_performed": {"250002096":1,"250024746":1,"250081720":1,"250112880":2,"250118131":1,"250129965":1,"250134170":4,"250143693":5,"250164780":7,"250176453":1,"250190383":2,"250197801":1},
+      "passing_distribution_received": {"250002096":1,"250024746":1,"250081720":1,"250088320":1,"250112880":3,"250118131":1,"250134170":9,"250143693":6,"250164780":3,"250176453":4,"250190377":1,"250190383":5,"250197801":1}
+    },
+    {
+      "id": 297,
+      "date": "2026-03-18",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2048059",
+      "lineup": "https://match.uefa.com/v5/matches/2048059/lineups",
+      "passing_distribution_performed": {"250002096":2,"250112880":1,"250118131":1,"250134170":5,"250143693":5,"250164780":6,"250190377":3,"250190383":2},
+      "passing_distribution_received": {"250081720":1,"250088320":1,"250103561":2,"250118131":2,"250134170":6,"250143693":5,"250164780":4,"250176453":3,"250190377":4,"250190383":3,"250197801":2}
+    },
+    {
+      "id": 303,
+      "date": "2026-04-08",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2048065",
+      "lineup": "https://match.uefa.com/v5/matches/2048065/lineups",
+      "passing_distribution_performed": {"250024746":1,"250081720":3,"250088246":5,"250088320":1,"250096309":2,"250103561":6,"250118131":1,"250134170":2,"250135416":1,"250139255":3,"250143693":2,"250164780":1,"250197801":1},
+      "passing_distribution_received": {"250024746":2,"250081720":4,"250088246":1,"250096309":9,"250103561":6,"250118131":1,"250134170":4,"250139255":3,"250164780":5,"250176453":4,"250197801":2}
+    },
+    {
+      "id": 305,
+      "date": "2026-04-14",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2048067",
+      "lineup": "https://match.uefa.com/v5/matches/2048067/lineups",
+      "passing_distribution_performed": {"50327423":1,"250081720":8,"250088320":5,"250096309":14,"250103561":3,"250139255":6,"250143693":6,"250164780":2,"250197801":2},
+      "passing_distribution_received": {"50327423":6,"250024746":1,"250081720":10,"250088246":1,"250088320":4,"250096309":18,"250103561":3,"250139255":4,"250143693":12,"250164780":2,"250165617":1,"250197801":1}
+    },
+    {
+      "id": 319,
+      "date": "2026-09-09",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2049561",
+      "lineup": "https://match.uefa.com/v5/matches/2049561/lineups",
+      "passing_distribution_performed": {"250024746":1,"250081720":7,"250082664":3,"250096309":14,"250106649":2,"250112880":5,"250117036":2,"250127347":2,"250143693":2,"250164780":3,"250176453":2,"250190383":1},
+      "passing_distribution_received": {"250081720":10,"250082664":3,"250096309":14,"250106649":1,"250112880":2,"250117036":1,"250143693":11,"250164780":2,"250176453":4,"250190383":1}
+    },
+    {
+      "id": 326,
+      "date": "2026-09-26",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2048018",
+      "lineup": "https://match.uefa.com/v5/matches/2048018/lineups",
+      "passing_distribution_performed": {"250027046":2,"250076168":1,"250081720":9,"250082664":9,"250088320":3,"250097180":4,"250106963":1,"250115436":5,"250143693":1,"250176453":3,"250194472":4},
+      "passing_distribution_received": {"250027046":3,"250076116":1,"250081720":10,"250082664":5,"250088320":3,"250097180":5,"250106963":1,"250115436":7,"250143693":4,"250163185":1,"250176453":3,"250194472":13}
+    },
+    {
+      "id": 327,
+      "date": "2026-09-29",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2047999",
+      "lineup": "https://match.uefa.com/v5/matches/2047999/lineups",
+      "passing_distribution_performed": {"250106963":2,"250115436":3,"250143679":5,"250164780":6,"250176453":5,"250194472":6,"250194474":2},
+      "passing_distribution_received": {"250076116":1,"250097180":1,"250106963":2,"250115436":5,"250143679":5,"250143693":1,"250164780":7,"250176453":12,"250194472":7,"250194474":4}
+    },
+    {
+      "id": 328,
+      "date": "2026-10-03",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2047971",
+      "lineup": "https://match.uefa.com/v5/matches/2047971/lineups",
+      "passing_distribution_performed": {"250081720":4,"250082664":1,"250106963":1,"250112513":3,"250143693":1,"250179137":11,"250197533":2},
+      "passing_distribution_received": {"250081720":6,"250082664":2,"250106963":4,"250112513":9,"250143693":2,"250179137":8}
+    },
+    {
+      "id": 329,
+      "date": "2026-10-06",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2047946",
+      "lineup": "https://match.uefa.com/v5/matches/2047946/lineups",
+      "passing_distribution_performed": {"250027046":1,"250080572":2,"250081720":1,"250082664":7,"250097180":1,"250143679":1,"250143693":5,"250176453":11,"250194472":14},
+      "passing_distribution_received": {"250027046":1,"250080572":2,"250082664":5,"250097180":2,"250106963":1,"250143693":8,"250176453":16,"250194472":26}
+    },
+    {
+      "id": 331,
+      "date": "2026-10-13",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2049576",
+      "lineup": "https://match.uefa.com/v5/matches/2049576/lineups",
+      "passing_distribution_performed": {"250081720":5,"250082664":5,"250103561":6,"250106649":4,"250117036":2,"250127347":2,"250139255":2,"250143693":3,"250164780":7,"250176453":3,"250190383":1},
+      "passing_distribution_received": {"250024746":1,"250081720":1,"250082664":3,"250096309":2,"250103561":9,"250106649":3,"250117036":3,"250139255":3,"250143693":10,"250164780":11,"250176453":8}
+    },
+    {
+      "id": 333,
+      "date": "2026-10-20",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2049589",
+      "lineup": "https://match.uefa.com/v5/matches/2049589/lineups",
+      "passing_distribution_performed": {"250024746":4,"250082664":2,"250112880":2,"250117036":6,"250118131":1,"250127347":1,"250139255":1,"250143693":2,"250164780":5,"250176453":6,"250190377":8,"250190383":1,"250197801":2},
+      "passing_distribution_received": {"250024746":4,"250081720":1,"250082664":6,"250112880":1,"250117036":4,"250127347":1,"250139255":1,"250143693":4,"250164780":5,"250176453":12,"250190377":13,"250190383":6,"250197801":3}
+    },
+    {
+      "id": 336,
+      "date": "2026-11-03",
+      "team_id": "50080",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2049607",
+      "lineup": "https://match.uefa.com/v5/matches/2049607/lineups",
+      "passing_distribution_performed": {"250082664":1,"250112880":1,"250117036":1,"250139255":3,"250164780":6,"250176453":1,"250190376":13},
+      "passing_distribution_received": {"250024746":2,"250082664":1,"250106649":1,"250112880":4,"250117036":1,"250139255":4,"250143693":5,"250164780":6,"250176453":9,"250190376":13,"250190383":2}
+    },
+    {
+      "id": 320,
+      "date": "2026-11-15",
+      "team_id": "122",
+      "url": "https://matchstats.uefa.com/v1/player-statistics/2047904",
+      "lineup": "https://match.uefa.com/v5/matches/2047904/lineups",
+      "passing_distribution_performed": {"150562676":11,"250076168":1,"250097180":2,"250106963":3,"250143679":1,"250143693":5,"250163185":3,"250164780":5,"250194472":1,"250194474":1},
+      "passing_distribution_received": {"150562676":16,"250027046":1,"250080572":2,"250097180":3,"250106963":5,"250115436":1,"250143679":4,"250143693":10,"250164780":3,"250176453":1,"250194472":2,"250194474":8}
+    }
+  ]
+}

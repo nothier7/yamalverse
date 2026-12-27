@@ -268,6 +268,12 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - `/pitch-maps` counts all 62 UEFA appearances, but only 46 have zone breakdowns. Keep unavailable zones separate from confirmed zeros. `/movement` uses all eight World Cup reports; offers to receive are opportunities, not completed passes.
 - Applied [the comparison findings migration](../supabase/migrations/202612270003_comparison_findings.sql) in the production SQL editor on 27 December 2026, directly from the 001 checks. Verified both constraints validated (34 surfaces, 22 actions), row-level security still enabled and 181 events before and after. No CLI history table was present; reconcile before using CLI migrations. A draft open is not proof of a published post.
 
+### Passing partners and possession evidence — 27 December 2026
+
+- [UEFA passing partners](../scripts/backfills/uefa-pass-partners.json) cover the same 62 reports as the passing archive. Performed means Yamal to teammate; received means teammate to Yamal. Checked against reciprocal distributions and lineups. Match totals reconcile to 1,877 completed, 2,623 received. Resolve the historical Frenkie de Jong ID only for #167, #175 and #177.
+- [FotMob possession](../scripts/backfills/fotmob-possession.json) uses the 208 reviewed recovery reports and the original provider keys. All 208 have opposition-box touches, dispossessions and times dribbled past. The 15 league fixtures in 2026/27 match [FotMob’s 152 box touches](https://www.fotmob.com/leagues/87/stats/season/38843/players/touches_in_opp_box/team/8634/barcelona) through 2 December. Final-third passes are available in 181 reports and post-shot xG (expected_goals_on_target_variant) in 133. Missing values are null, not zero. Do not substitute post-shot data for pre-shot xG or xA.
+- Both sets are source archives, not database updates. Run `node --test scripts/possession-archive.test.mjs` to validate against existing match evidence.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.
