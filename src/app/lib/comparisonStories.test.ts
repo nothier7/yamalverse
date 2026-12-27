@@ -45,6 +45,8 @@ test('50 contributions counts the full crossing match independently for each pla
   assert.ok(story);
   assert.deepEqual(story.entries.map(e => [e.value, e.ga]), [[25,50],[98,51],[137,52]]);
   assert.deepEqual(story.entries.map(e => e.previousGames), [13,69,83]);
+  assert.equal(story.query.get('at'), '25');
+  assert.equal(story.maximum, 137);
   assert.equal(comparisonStory('50-goal-contributions', { ...rivals, yamal: yamal.slice(0, 24) }), null);
 });
 

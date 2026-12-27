@@ -4,18 +4,21 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import ShareActions from './ShareActions';
 import { shareUrl, track } from '../lib/engagement';
-import { capMilestones, compareStars, starQuery, type StarSelection } from '../lib/youngStars';
+import { capMilestones, compareStars, starQuery, modern, legends, type StarSelection } from '../lib/youngStars';
 import CapStrip from './CapStrip';
 
 const Share = dynamic(() => import('./Share'));
-const players = [
-  ['all', 'All'], ['mbappe', 'Mbappé'], ['neymar', 'Neymar'], ['vinicius', 'Vinícius Jr'],
-] as const;
-const control = 'min-h-11 rounded-md px-1 text-[13px] font-semibold text-slate-300 transition-colors hover:bg-white/10 aria-pressed:bg-[#bcdcff] aria-pressed:text-[#101c3d] sm:text-sm lg:px-4';
+const labels = {
+  mbappe: 'Mbappé', neymar: 'Neymar', vinicius: 'Vinícius Jr',
+  messi: 'Messi', ronaldo: 'Cristiano', pele: 'Pelé', maradona: 'Maradona',
+};
+const control = 'min-h-11 rounded-md px-1 text-[13px] font-semibold text-slate-300 transition-colors hover:bg-white/10 aria-pressed:bg-[#bcdcff] aria-pressed:text-[#101c3d] sm:text-sm';
 const group = 'grid rounded-lg border border-white/15 bg-[#0c152d] p-1';
 
 export default function Comparison({ initial }: { initial: StarSelection }) {
   const [selection, setSelection] = useState(initial);
+  const historical = selection.player === 'legends' || legends.some(id => id === selection.player);
+  const players = historical ? legends : modern;
   const report = compareStars(selection);
   const url = shareUrl('/young-stars', starQuery(selection));
 
@@ -27,14 +30,25 @@ export default function Comparison({ initial }: { initial: StarSelection }) {
 
   return (
     <section aria-label="Compare players">
-      <div className="grid gap-3 sm:grid-cols-[1.1fr_1fr] sm:gap-6">
+      <div className="mb-4 flex gap-6 border-b border-white/15">
+        {(['all', 'legends'] as const).map(key => (
+          <button key={key} type="button" aria-pressed={historical === (key === 'legends')}
+            className="-mb-px min-h-11 border-b-2 border-transparent text-sm font-semibold text-slate-300 hover:text-white aria-pressed:border-sky-300 aria-pressed:text-white"
+            onClick={() => change({ ...selection, player: key })}>
+            {key === 'all' ? 'Modern players' : 'Legends'}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3 md:grid-cols-[1.3fr_1fr] md:gap-6">
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-slate-200">Compare Yamal with</legend>
-          <div className={group + ' grid-cols-[.65fr_1fr_1fr_1.15fr]'}>
-            {players.map(([player, label]) => (
+          <div className={group + (historical ? ' grid-cols-[.6fr_1fr_1.3fr_.8fr_1.4fr]' : ' grid-cols-[.65fr_1fr_1fr_1.15fr]')}>
+            <button type="button" className={control} aria-pressed={selection.player === 'all' || selection.player === 'legends'}
+              onClick={() => change({ ...selection, player: historical ? 'legends' : 'all' })}>All</button>
+            {players.map(player => (
               <button type="button" key={player} className={control} aria-pressed={player === selection.player}
                 onClick={() => change({ ...selection, player })}>
-                {label}
+                {labels[player]}
               </button>
             ))}
           </div>
@@ -54,7 +68,10 @@ export default function Comparison({ initial }: { initial: StarSelection }) {
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-white/15 bg-[#0c152d] tabular-nums">
         <div className="flex items-center justify-between flex-wrap gap-x-4 gap-y-3 bg-[#121e3e] px-4 py-4 sm:px-6">
-          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{report.title}</h2>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{report.title}</h2>
+            <p className="mt-1 text-sm text-sky-200" aria-live="polite">{report.finding}</p>
+          </div>
           <ShareActions key={url} url={url}>
             {close => <Share selection={selection} report={report} url={url} close={close} />}
           </ShareActions>

@@ -5,7 +5,8 @@ import { actions, arrivalAction, engagementSurface, engagementSurfaces, isReport
 
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
   const sql = readFileSync(new URL('../../../supabase/migrations/202612270003_comparison_findings.sql', import.meta.url), 'utf8');
-  const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  const reports = readFileSync(new URL('../../../supabase/migrations/202612270004_analysis_reports.sql', import.meta.url), 'utf8');
+  const allowed = reports.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
   const allowedActions = sql.match(/check \(action in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowedActions.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...actions].sort());
@@ -34,7 +35,7 @@ test('new share actions are restricted to comparisons; only rejected counters ca
     assert.equal(readEngagement(new URLSearchParams({ surface: 'defense', action })), null);
     assert.ok(readEngagement(new URLSearchParams({ surface: 'milestones', action })));
   }
-  for (const surface of ['pitch-maps', 'movement', 'availability'] as const) {
+  for (const surface of ['pitch-maps', 'movement', 'availability', 'chemistry', 'attacking-threat', 'finishing'] as const) {
     assert.equal(engagementSurface('/' + surface), surface);
     assert.deepEqual(legacyEngagement({ surface, action: 'download' }), { surface: 'other', action: 'download' });
   }

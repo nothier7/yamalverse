@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { starClubArchive } from './starClubArchive.ts';
-import { youngStars, opponents } from './youngStars.ts';
+import { youngStars, modern } from './youngStars.ts';
 
 // Split at season ends and club changes so a missing cup match cannot hide in a career total.
 const periods: Record<string, [through: string, games: number, goals: number][]> = {
@@ -29,7 +29,7 @@ const periods: Record<string, [through: string, games: number, goals: number][]>
 
 test('club archives use unique player IDs and the same birthdays as the international archive', () => {
   assert.deepEqual(starClubArchive.map(p => p.id).sort(), Object.keys(periods).sort());
-  for (const id of opponents) {
+  for (const id of modern) {
     assert.equal(starClubArchive.find(p => p.id === id)?.born, youngStars[id].born);
   }
 });

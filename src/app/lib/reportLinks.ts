@@ -6,6 +6,12 @@ const names = {
   ca: { stats: 'Anàlisi', big: 'Grans partits', chart: 'Lamine a dalt a la dreta', trio: 'Yamal, Messi i CR7' },
 };
 
+export const analysis = {
+  chemistry: { path: '/chemistry', en: 'Chemistry', es: 'Química', fr: 'Affinités', pt: 'Química', ca: 'Química' },
+  threat: { path: '/attacking-threat', en: 'Attacking threat', es: 'Amenaza ofensiva', fr: 'Menace offensive', pt: 'Ameaça ofensiva', ca: 'Amenaça ofensiva' },
+  finishing: { path: '/finishing', en: 'Finishing', es: 'Definición', fr: 'Finition', pt: 'Finalização', ca: 'Definició' },
+} as const;
+
 const reports = [
   { path: '/calendar', fr: 'Calendrier', pt: 'Calendário', ca: 'Calendari' },
   { path: '/stat-cards', fr: 'Cartes de stats', pt: 'Cartões de estatísticas', ca: 'Targetes de dades' },
@@ -14,6 +20,9 @@ const reports = [
   { path: '/pitch-maps', fr: 'Cartes du terrain', pt: 'Mapas de campo', ca: 'Mapes de camp' },
   { path: '/movement', fr: 'Sans ballon', pt: 'Sem a bola', ca: 'Sense pilota' },
   { path: '/availability', fr: 'Disponibilité', pt: 'Disponibilidade', ca: 'Disponibilitat' },
+  analysis.chemistry,
+  analysis.threat,
+  analysis.finishing,
   { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },
   { path: '/shooting', fr: 'Tirs', pt: 'Finalizações', ca: 'Xuts' },
   { path: '/shooting/xg-xa', fr: 'xG et xA', pt: 'xG e xA', ca: 'xG i xA' },

@@ -5,7 +5,8 @@ export const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image
   'arrival', 'match_open', 'support_click', 'prompt_view', 'prompt_dismiss', 'prompt_click',
   'caption_copy', 'reddit_open', 'x_open', 'featured_open', 'reminder_open',
   'finding_view', 'finding_open', 'finding_arrival', 'story_open'] as const;
-export const tournamentReports = ['speed', 'euros', 'champions-league', 'world-cup', 'pitch-maps', 'movement', 'availability'] as const;
+export const tournamentReports = ['speed', 'euros', 'champions-league', 'world-cup', 'pitch-maps', 'movement', 'availability',
+  'chemistry', 'attacking-threat', 'finishing'] as const;
 const comparisons = ['yamal-vs-messi', 'yamal-vs-ronaldo', 'yamal-vs-messi-vs-ronaldo', 'milestones'] as const;
 const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 'dribbles', 'coverage', ...tournamentReports] as const;
 export const engagementSurfaces = [

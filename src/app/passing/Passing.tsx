@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { analysis } from '../lib/reportLinks';
 import ReportSelection from '../components/ReportSelection';
 import RatingBadge from '../components/RatingBadge';
 import TeamCrest from '../components/TeamCrest';
@@ -104,6 +105,7 @@ export default async function Passing({ searchParams, locale }: PassingProps & {
         </p>
       </> : <p className="my-6">{t.unavailable}</p>}
       <nav className="mt-6 flex flex-wrap gap-5 text-sm font-medium text-indigo-200">
+        <Link href={localizedPath('/chemistry', locale) ?? '/chemistry'}>{analysis.chemistry[locale]} →</Link>
         <Link href={localizedPath('/playmaking', locale) ?? '/playmaking'}>{t.playmaking} →</Link>
         <Link href={localizedPath('/shooting', locale) ?? '/shooting'}>{t.shooting} →</Link>
         <Link href={localizedPath('/coverage', locale) ?? '/coverage'}>{t.sources} →</Link>

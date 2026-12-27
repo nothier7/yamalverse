@@ -17,7 +17,7 @@ export function storyPoster(story: ComparisonStory, locale: SiteLanguage, square
   const l = storyCopy[locale];
   const text = names[locale];
   const games = story.mode === 'threshold';
-  const title = games ? l.threshold : l.labels[story.slug];
+  const title = games ? l.threshold(story.at) : l.labels[story.slug];
   const subtitle = games ? teams(locale, 'both').all : text.ga + ' · ' + teams(locale, 'both').all;
   return <div style={{ ...column, width: 1200, height: square ? 1200 : 630, justifyContent: 'space-between',
     backgroundColor: c.sheet, color: c.title, fontFamily: 'Geist', fontWeight: 500, paddingBottom: square ? 42 : 24 }}>

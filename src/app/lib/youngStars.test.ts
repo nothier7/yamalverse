@@ -1,6 +1,37 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { ageDays } from './careerRace.ts';
+import { messiArchive } from './messiArchive.ts';
+import { ronaldoArchive } from './ronaldoArchive.ts';
 import { capMilestones, compareStars, opponents, readStarSelection, starQuery, youngStars } from './youngStars.ts';
+
+test('historical scoring strips agree with every international goal, birthday and checkpoint in the race archives', () => {
+  const archives = { messi: messiArchive, ronaldo: ronaldoArchive };
+  for (const player of ['messi', 'ronaldo'] as const) {
+    const first20 = archives[player].filter(row => row.type === 'International').slice(0, 20);
+    const profile = youngStars[player];
+    assert.equal(ageDays(player, profile.born), 0);
+    assert.deepEqual(first20.map(row => row.goals), profile.goals);
+    for (const n of capMilestones) assert.equal(profile.dates[n], first20[n - 1].date);
+  }
+});
+
+test('legend presets use only senior national sides and preserve braces and hat-tricks', () => {
+  const expected = [
+    [1,0,0,1,0], [2,0,0,5,0], [2,2,1,12,1], [3,4,4,19,6], [6,6,7,25,8],
+  ];
+  capMilestones.forEach((caps, i) => {
+    const query = { player: 'legends', caps: String(caps) };
+    const selection = readStarSelection(query);
+    assert.deepEqual(Object.fromEntries(starQuery(selection)), query);
+    assert.deepEqual(compareStars(selection).rows.map(row => row.total), expected[i]);
+  });
+  assert.equal(youngStars.maradona.dates[10], '1979-08-02');
+  assert.equal(youngStars.maradona.dates[20], '1980-12-04');
+  assert.equal(youngStars.pele.goals[7], 3);
+  assert.equal(youngStars.pele.goals.filter(n => n === 3).length, 4);
+  assert.match(compareStars({ player: 'messi', caps: 20 }).finding, /6 goals each/);
+});
 
 test('matches the four international logs at each shared appearance cutoff', () => {
   const expected = [

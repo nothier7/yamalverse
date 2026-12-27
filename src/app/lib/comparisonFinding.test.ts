@@ -54,14 +54,20 @@ for (const locale of siteLanguages) {
     }
   });
 
-  test(locale + ': milestone drafts use all five localized story URLs and correct units', () => {
+  test(locale + ': milestone drafts use all localized story URLs and correct units', () => {
     for (const slug of storySlugs) {
-      const story = comparisonStory(slug, { yamal, ...rivals });
+      const next50 = Array.from({ length: 50 }, (_, i) => ({
+        ...yamal[0], date: new Date(Date.UTC(2026, 8, 1 + i)).toISOString().slice(0, 10), goals: i < 48 ? 1 : 0, assists: 0,
+      }));
+      const story = comparisonStory(slug, { yamal: [...yamal, ...next50], ...rivals });
       assert.ok(story);
       const post = storyPost(story, locale);
       const url = verifyPost(post);
       assert.equal(engagementSurface(url.pathname), 'milestones');
       assert.equal(url.pathname, (locale === 'en' ? '' : '/' + locale) + '/yamal-vs-messi-vs-ronaldo/' + slug);
+      if (slug === 'first-50-games') assert.match(post.caption, /Messi 20 .*Ronaldo 11/);
+      if (slug === 'first-200-games') assert.match(post.caption, /Messi 138 .*Ronaldo 78/);
+      if (slug === '100-goal-contributions') assert.match(post.caption, /100.*\n.*Messi 159 .*Ronaldo 236/);
       if (slug === '50-goal-contributions') assert.match(post.caption, /Messi 98 .*Ronaldo 137/);
     }
   });

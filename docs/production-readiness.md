@@ -274,6 +274,15 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - [FotMob possession](../scripts/backfills/fotmob-possession.json) uses the 208 reviewed recovery reports and the original provider keys. All 208 have opposition-box touches, dispossessions and times dribbled past. The 15 league fixtures in 2026/27 match [FotMob’s 152 box touches](https://www.fotmob.com/leagues/87/stats/season/38843/players/touches_in_opp_box/team/8634/barcelona) through 2 December. Final-third passes are available in 181 reports and post-shot xG (expected_goals_on_target_variant) in 133. Missing values are null, not zero. Do not substitute post-shot data for pre-shot xG or xA.
 - Both sets are source archives, not database updates. Run `node --test scripts/possession-archive.test.mjs` to validate against existing match evidence.
 
+### Chemistry, attacking threat, finishing and legends — 27 December 2026
+
+- `/chemistry` counts reconciled exchanges in the UEFA sample. A match with no exchange does not establish that two players never shared the pitch. [Portrait credits](../docs/partner-portraits.md) are linked from the network; exports use initials.
+- `/attacking-threat` compares equal windows of appearances with coverage by metric. `/finishing` compares only the 133 matches with both FotMob xG and xGOT through 2 December. Its rolling windows use paired matches, not every appearance. Neither missing xGOT nor an absent shot map means zero.
+- [UEFA attacking zones](../scripts/backfills/uefa-attacking-zones.json) preserve the original sparse 18-cell sequences for 46 delivery grids, 46 reception grids and 42 shot grids. Missing grids remain omitted. Player minutes are not shared minutes.
+- [FotMob shot events](../scripts/backfills/fotmob-shot-events.json) retain 675 shots from 178 matches, 21 explicitly empty maps and nine missing maps. Count on-target shots only when unblocked (238; 237 with post-shot xG). Eleven reports differ from their event sums by more than 0.005 for xG or xGOT. Keep these review flags; do not replace provider match totals with sums or export the evidence archive to clients. Run `node --test scripts/possession-archive.test.mjs` for both datasets.
+- [Young Stars](young-stars.md) compares senior international goals only. The three-player milestone pages retain Opta assists. A contribution threshold uses each player's first full crossing game, then links to the equal-games view at Yamal's crossing.
+- [Migration 004](../supabase/migrations/202612270004_analysis_reports.sql) extends the engagement surface constraint for the three new reports. Verify the existing surface list before applying; no match data changes are required.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

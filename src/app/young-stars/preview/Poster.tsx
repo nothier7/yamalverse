@@ -31,9 +31,9 @@ export function youngStarsPoster(selection: StarSelection) {
       </div>
       <div style={{ ...column, padding: '0 48px' }}>
         {rows.map(({ name, team, age, color, goals, total }, index) => (
-          <div key={name} style={{ ...row, height: pair ? 208 : 104, borderTop: index ? rule : 'none' }}>
+          <div key={name} style={{ ...row, height: 416 / rows.length, borderTop: index ? rule : 'none' }}>
             <div style={{ ...column, width: 330 }}>
-              <span style={{ ...strong, color, fontSize: pair ? 42 : 34 }}>{name}</span>
+              <span style={{ ...strong, color, fontSize: pair && name.length < 15 ? 40 : 32 }}>{name}</span>
               <span style={{ fontSize: pair ? 27 : 22, marginTop: 7, color: c.muted }}>{team} · {age}</span>
             </div>
             <CapStrip goals={goals} color={color} fixed />

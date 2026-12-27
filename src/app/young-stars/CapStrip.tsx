@@ -14,8 +14,10 @@ export default function CapStrip({ goals, color, fixed = false }: { goals: numbe
             <rect x="1" y="2" width="25" height="44" rx="5" fill={fill}
               stroke={count === undefined ? chartColors.grid : fill} strokeWidth="2"
               className="motion-safe:transition-colors" />
-            {count > 0 ? <circle cx="13.5" cy={count === 1 ? 24 : 16} r="6" fill={chartColors.sheet} /> : null}
-            {count === 2 ? <circle cx="13.5" cy="32" r="6" fill={chartColors.sheet} /> : null}
+            {Array.from({ length: count ?? 0 }, (_, n) => (
+              <circle key={n} cx="13.5" cy={24 + (n - (count - 1) / 2) * (count > 2 ? 12 : 16)}
+                r={count > 2 ? 4.5 : 6} fill={chartColors.sheet} />
+            ))}
           </g>
         );
       })}

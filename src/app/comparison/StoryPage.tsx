@@ -57,7 +57,7 @@ function Breakdown({ story, locale }: View) {
   ];
   return <div className="grid border-y border-white/15 lg:grid-cols-[1.35fr_1fr]">
     <figure className="flex flex-col justify-between gap-5 bg-[#0c152d] p-4 sm:p-6">
-      <figcaption className="font-semibold tracking-tight sm:text-lg">{games ? storyCopy[locale].threshold : text.ga}</figcaption>
+      <figcaption className="font-semibold tracking-tight sm:text-lg">{games ? storyCopy[locale].threshold(story.at) : text.ga}</figcaption>
       {story.entries.map(({ player, games: count, goals, assists, age, value }) => {
         const color = playerStyle[player].color;
         return <div key={player}>
@@ -129,7 +129,7 @@ export async function StoryPage({ params, locale }: StoryProps & { locale: SiteL
         </div>
         <Breakdown story={story} locale={locale} />
         <p className="mt-3 text-sm leading-6 text-slate-300">
-          {story.mode === 'age' ? t.ageNote : story.mode === 'games' ? t.gamesNote : l.note}
+          {story.mode === 'age' ? t.ageNote : story.mode === 'games' ? t.gamesNote : l.note(story.at)}
         </p>
         <p className="mt-6 max-w-3xl text-base leading-7 text-slate-100 sm:text-lg">{storyDetail(story, locale)}</p>
         <h2 className="mb-2 mt-8 text-lg font-semibold">{t.last}</h2>

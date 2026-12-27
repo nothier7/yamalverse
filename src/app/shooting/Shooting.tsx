@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { analysis } from '../lib/reportLinks';
 import ReportSelection from '../components/ReportSelection';
 import { expectedHref } from '../lib/expectedReport';
 import { shareUrl } from '../lib/engagement';
@@ -89,6 +90,7 @@ export default async function Shooting({ locale, searchParams }: ShootingProps &
       ) : <p className="my-6">{t.empty}</p>}
       <nav className="mt-6 flex flex-wrap gap-5 text-sm font-medium text-indigo-200">
         {[
+          [analysis.finishing.path, analysis.finishing[locale]], [analysis.threat.path, analysis.threat[locale]],
           ['/passing', t.passing], ['/playmaking', t.playmaking], ['/fouls-drawn', t.fouls],
           ['/coverage', t.coverage], ['/methodology', locale === 'es' ? 'Metodología' : 'Methodology'],
         ].map(([path, name]) => {

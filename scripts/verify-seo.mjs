@@ -16,6 +16,9 @@ const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/ins
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
   ['/pitch-maps', '/pitch-maps/chart'], ['/movement', '/movement/chart'],
+  ['/chemistry', '/chemistry/chart'],
+  ['/attacking-threat', '/attacking-threat/chart'],
+  ['/finishing', '/finishing/chart'],
   ['/speed', '/speed/chart'], ['/euros', '/competitions/chart'], ['/champions-league', '/competitions/chart'],
   ['/opponents/compare', '/opponents/compare/preview'], ['/world-cup', '/world-cup/chart'],
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
@@ -57,6 +60,9 @@ const reports = [
   { en: '/pitch-maps', es: '/es/mapas-de-campo', fr: '/fr/cartes-du-terrain', 'pt-BR': '/pt/mapas-de-campo', ca: '/ca/mapes-de-camp' },
   { en: '/movement', es: '/es/movimiento', fr: '/fr/deplacements', 'pt-BR': '/pt/movimento', ca: '/ca/moviment' },
   { en: '/availability', es: '/es/disponibilidad', fr: '/fr/disponibilite', 'pt-BR': '/pt/disponibilidade', ca: '/ca/disponibilitat' },
+  { en: '/chemistry', es: '/es/quimica', fr: '/fr/affinites', 'pt-BR': '/pt/quimica', ca: '/ca/quimica' },
+  { en: '/attacking-threat', es: '/es/amenaza-ofensiva', fr: '/fr/menace-offensive', 'pt-BR': '/pt/ameaca-ofensiva', ca: '/ca/amenaca-ofensiva' },
+  { en: '/finishing', es: '/es/definicion', fr: '/fr/finition', 'pt-BR': '/pt/finalizacao', ca: '/ca/definicio' },
   { en: '/calendar', es: '/es/calendario', fr: '/fr/calendrier', 'pt-BR': '/pt/calendario', ca: '/ca/calendari' },
   { en: '/stat-cards', es: '/es/tarjetas', fr: '/fr/cartes', 'pt-BR': '/pt/cartoes', ca: '/ca/targetes' },
   { en: '/passing', es: '/es/pases', fr: '/fr/passes', 'pt-BR': '/pt/passes', ca: '/ca/passades' },
@@ -243,7 +249,7 @@ for (const path of paths.filter(path => /^\/calendar\/\d+$/.test(path))) {
   const id = path.split('/').at(-1);
   register(Object.fromEntries(Object.entries(calendars).map(([lang, calendar]) => [lang, calendar + '/' + id])));
 }
-const milestones = ['age-18', 'age-19', 'first-100-games', 'first-150-games', '50-goal-contributions']
+const milestones = ['age-18', 'age-19', 'first-50-games', 'first-100-games', 'first-150-games', 'first-200-games', '50-goal-contributions', '100-goal-contributions']
   .map(slug => '/yamal-vs-messi-vs-ronaldo/' + slug);
 for (const story of milestones) chartRoutes.set(story, story + '/chart');
 for (const report of [...homeReports, ...milestones]) {
@@ -540,6 +546,8 @@ async function filteredPage(path) {
 for (const [path, filters] of [
   ['/chart-builder', 'metric=dribbles&compare=attempts&team=club&period=last10&style=bar&view=form'],
   ['/young-stars', 'player=vinicius&caps=10'],
+  ['/young-stars', 'player=legends&caps=20'],
+  ['/young-stars', 'player=pele&caps=15'],
   ['/young-stars/club', 'player=bellingham&games=25'],
   ['/young-stars/club', 'player=all&age=17&days=40'],
   ['/playmaking', 'team=club&period=season%3A2024%2F25&stat=assists&top=15&mode=total'],
@@ -585,6 +593,9 @@ for (const [path, query] of [
   ['/movement', 'fixture=314'],
   ['/pitch-maps', 'fixture=246&metric=losses'],
   ['/availability', 'team=club&season=2025-26'],
+  ['/chemistry', 'partner=250096309'],
+  ['/attacking-threat', 'team=club&season=2026-27&metric=shots&window=10'],
+  ['/finishing', 'team=club&season=2025-26&window=5'],
   ['/speed', 'competition=euro&metric=sprints'],
   ['/fouls-drawn', 'min=90&opponent=real-madrid'],
   ['/shooting', 'team=club&stat=accuracy'],

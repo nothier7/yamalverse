@@ -21,6 +21,8 @@ function storyAt({ race, score, stat }: View) {
     if (score.at === birthday(18)) return 'age-18';
     if (score.at === birthday(19)) return 'age-19';
   } else {
+    if (score.at === 50) return 'first-50-games';
+    if (score.at === 200) return 'first-200-games';
     if (score.at === 100) return 'first-100-games';
     if (score.at === 150) return 'first-150-games';
   }

@@ -5,6 +5,7 @@ import { createSupabaseServiceClient } from '../src/app/lib/supabaseServer.ts';
 
 const periods = [7, 28, 90];
 const labels = {
+  chemistry: 'Chemistry', 'attacking-threat': 'Attacking threat', finishing: 'Finishing',
   download: 'Downloads', copy_link: 'Link copies', copy_image: 'Image copies',
   share: 'Shares', arrival: 'Tagged arrivals', filter: 'Filters', compare: 'Comparisons',
   caption_copy: 'Captions copied', reddit_open: 'Reddit drafts', x_open: 'X drafts',

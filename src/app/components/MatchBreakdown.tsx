@@ -1,7 +1,9 @@
 import { ArrowDown, CalendarDays, ChevronDown, GalleryVerticalEnd, Goal, MoveUpRight, Route, Shield, Waypoints } from 'lucide-react';
+import { chemistryArchive } from '../lib/chemistryData';
 import { pitchGames } from '../lib/pitchMapsData';
 import { cupGames } from '../lib/movement';
 import Link from 'next/link';
+import { analysis } from '../lib/reportLinks';
 import { matchBreakdown, successRate, type BreakdownStat } from '../lib/breakdown';
 import type { MatchDetail } from '../lib/queries/getMatchDetail';
 import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
@@ -27,6 +29,9 @@ export function MatchTools({ match, locale }: Props) {
     cupGames.some(g => g.id === match.id && g.date === match.date && g.opponent === match.opponent &&
       g.score === match.result_score?.replace('–','-'));
   const report = map ? '/pitch-maps' : movement ? '/movement' : null;
+  const partners = chemistryArchive.games.some(g => g.id === match.id && g.date === match.date &&
+    g.team === match.team && g.opponent === match.opponent && g.competition === match.competition &&
+    g.score === match.result_score?.replace('–','-'));
   const year = match.date.slice(0, 4);
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-t border-white/10 bg-[#0b142c] px-4 sm:px-6">
@@ -38,12 +43,18 @@ export function MatchTools({ match, locale }: Props) {
         href={(localizedPath('/calendar', locale) ?? '/calendar') + '?year=' + year}>
         <CalendarDays aria-hidden size={16} />{t.calendar}
       </Link>
-      {report && <Link prefetch={false} className={link + ' col-span-2 w-fit text-sky-200'}
-        href={(localizedPath(report, locale) ?? report) + '?fixture=' + match.id}>
-        <Waypoints aria-hidden size={16} />{map
-          ? { en: 'Pitch maps', es: 'Mapas de campo', fr: 'Cartes du terrain', pt: 'Mapas de campo', ca: 'Mapes de camp' }[locale]
-          : { en: 'Off the ball', es: 'Sin balón', fr: 'Sans ballon', pt: 'Sem a bola', ca: 'Sense pilota' }[locale]} →
-      </Link>}
+      {(report || partners) && <div className="col-span-2 flex flex-wrap items-center gap-x-5">
+        {report && <Link prefetch={false} className={link + ' w-fit text-sky-200'}
+          href={(localizedPath(report, locale) ?? report) + '?fixture=' + match.id}>
+          <Waypoints aria-hidden size={16} />{map
+            ? { en: 'Pitch maps', es: 'Mapas de campo', fr: 'Cartes du terrain', pt: 'Mapas de campo', ca: 'Mapes de camp' }[locale]
+            : { en: 'Off the ball', es: 'Sin balón', fr: 'Sans ballon', pt: 'Sem a bola', ca: 'Sense pilota' }[locale]} →
+        </Link>}
+        {partners && <Link prefetch={false} className={link + ' text-sky-200'}
+          href={(localizedPath('/chemistry', locale) ?? '/chemistry') + '?fixture=' + match.id}>
+          {analysis.chemistry[locale]} →
+        </Link>}
+      </div>}
     </div>
   );
 }

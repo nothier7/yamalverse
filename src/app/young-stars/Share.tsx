@@ -13,6 +13,7 @@ type ShareProps = {
 export default function Share({ selection, report, url, close }: ShareProps) {
   const { rows, title, summary } = report;
   const headToHead = rows.length === 2;
+  const dense = rows.length === 5;
   const sources = selection.player === 'all' ? 'RFEF · RSSSF · FBref'
     : selection.player === 'vinicius' ? 'RFEF · FBref' : 'RFEF · RSSSF';
 
@@ -28,13 +29,13 @@ export default function Share({ selection, report, url, close }: ShareProps) {
       <text x="32" y="84" fontSize="38" fontWeight="750" letterSpacing="-1">{title}</text>
       <text x="32" y="114" fill={c.muted} fontSize="18">Senior internationals · Age at cap {selection.caps}</text>
       {rows.map((row, index) => (
-        <g key={row.name} transform={'translate(32 ' + (headToHead ? 226 + 211 * index : 176 + 122 * index) + ')'}>
-          <text fontSize={headToHead ? 34 : 25} fontWeight="700" fill={row.color}>{row.name}</text>
-          <text y="24" fontSize="16" fill={c.muted}>{row.team} · {row.dateLabel} · {row.age}</text>
-          <text x="656" y="19" textAnchor="end" fill={row.color} fontSize={headToHead ? 68 : 48} fontWeight="750">
+        <g key={row.name} transform={'translate(32 ' + (headToHead ? 226 + 211 * index : 172 + (dense ? 100 : 122) * index) + ')'}>
+          <text fontSize={headToHead ? 34 : 24} fontWeight="700" fill={row.color}>{row.name}</text>
+          <text x={dense ? 240 : 0} y={dense ? 0 : 24} fontSize="16" fill={c.muted}>{row.team} · {row.dateLabel} · {row.age}</text>
+          <text x="656" y={dense ? 0 : 19} textAnchor="end" fill={row.color} fontSize={headToHead ? 68 : dense ? 36 : 48} fontWeight="750">
             {row.total}
           </text>
-          <svg y={headToHead ? 52 : 34} width="656" height="50">
+          <svg y={headToHead ? 52 : dense ? 12 : 29} width="656" height="50">
             <CapStrip goals={row.goals} color={row.color} />
           </svg>
         </g>
