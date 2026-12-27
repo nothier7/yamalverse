@@ -17,7 +17,7 @@ give this job production service credentials, Stripe keys or provider keys.
    entire project, standalone directory, build directories or dry-run directory.
 3. Run `npm run cf:preview`, then `npm run cf:smoke` in a second terminal.
    Preview binds to 127.0.0.1:8787. Leave local Wrangler `.dev.vars*` files absent
-   for the test. The smoke test expects Studio and authenticated jobs to be disabled.
+   for the test. The smoke test expects Studio billing, packs and authenticated jobs to be disabled.
    It compares the default and live versions of match 158 in every language and
    four reports, verifies all five homepages, chart redirects and preview bytes,
    compares match navigation with Next's original payload and rejects direct cache access.
@@ -49,6 +49,9 @@ Use the wrapper commands below, not a raw deploy from the production config.
 4. `npm run cf:stage:deploy` publishes **only the staging Worker**, then tests
    the exact workers.dev URL returned by Wrangler, checked against the signed-in
    account's subdomain. No URL or key is required.
+   The runner verifies the current public archive against the reconciled match
+   evidence and the build before upload. For a fresh build and staging rehearsal
+   in one command, run `npm run cf:stage:refresh` instead.
    It leaves a locked Worker in place. A fresh run replaces its access digest;
    the random key lives in the runner and expires after 30 minutes at most.
 
@@ -57,12 +60,16 @@ Authenticated checks allow GET/HEAD only, exclude API and private paths, remove
 credentials and cookies, and force noindex and no-store. Do not attach production
 secrets, traffic routes, schedules, analytics or billing to this Worker.
 
+After gate checks, the first two document requests are the homepage. This
+measures the cost of verifying the archive before other reports can warm it.
 The report compares six canonical pages (one initial request and five more per
 host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
-social image links and prebuilt selection. Sixteen additional **staging-only**
-requests exercise the homepage, Studio, filtered Big Games, chart redirect and
-live match image, the two actual versioned social images and a match navigation
-request for React Server Components (RSC). A mismatch or failed probe exits nonzero. If the archive
+social image links and prebuilt selection. The 22 **staging-only** probes include
+the home pair, Studio, filtered Big Games, a chart redirect, a live match image,
+the two versioned social images and a match navigation request for React Server
+Components (RSC). They also require a real England filter, a Ronaldo project
+and two empty 404s from the staging gate for the workspace endpoint. No member
+credentials are sent. A mismatch or failed probe exits nonzero. If the archive
 changed after build, refresh the build before interpreting a fast-path failure.
 
 Client times are milliseconds; the first request is not necessarily cold and
@@ -70,7 +77,7 @@ p95 is only the slowest of five repeats. Live runs query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
-credentials stay out of the report. The 36 staging page requests and 16 probes
+credentials stay out of the report. The 36 staging page requests and 22 probes
 must each have one matching invocation; missing data, failed responses or CPU
 overruns set a nonzero exit status. To review results or missing permissions, open
 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
@@ -192,6 +199,70 @@ Cloudflare was slower on four of six initial document requests.
 samples exceeded it. Rehearse a completely cold homepage, archive changes,
 uncommon filter combinations, signed-in flows and multiple locations before
 moving traffic. Keep private rendering off the public fast path.
+
+## Phase 6: Studio and post-match rebuilds
+
+Only the anonymous default `/studio` document is packaged, using public match
+data and the editor's explicit public marker. Its build runs without Stripe or
+service credentials. Changes to the archive, any query, cookies, authentication
+and enabling either Studio billing or automatic downloads bypass this document.
+Workspace, branding, memberships, private packs and payments remain separate.
+
+After merging, set the GitHub Actions repository variable `CF_AUTO_REBUILD=true`
+to enable the read-only rebuild job in the existing post-match workflow.
+It uses the existing `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` secrets, not the service role or a deploy key.
+The reconciliation job calls the reusable workflow directly on main, including
+when there are no new matches (to pick up corrections). Video-only runs skip it.
+
+The job compares the full public archive and committed post-match evidence with
+the latest successful audit marker. A change or missing marker rebuilds the
+candidate and runs the staging dry run. Incomplete or conflicting data, a new
+main revision or a changed archive during generation prevent a successful mark.
+For template, schedule or news changes use **Rebuild Cloudflare staging candidate**
+on main with **force**. Only the digest marker persists; CI does not publish
+the Worker. Use `npm run cf:stage:refresh` from a current checkout to publish and
+measure a fresh gated build. Disabling the variable stops automated rebuilds.
+
+### Live rehearsal — 27 December 2026, 22:19:19–22:19:37 UTC
+
+Run `8019f6e6-33c9-470d-bb99-9f2ac3b4b774`, staging version
+`61330905-d4f0-48b1-bffb-d7b6029a70ac`, production
+`fb367719037bc521c134a851c42b0fa7958d5b5a`. Worker startup was 884 ms
+against the [one-second startup limit](https://developers.cloudflare.com/workers/platform/limits/).
+All 36 document pairs and 22 staging probes passed their HTTP assertions.
+All measured requests went through EWR. The API returned 403 and the CLI
+exited nonzero. The dashboard showed 65 invocations for this version:
+seven gate checks and 58 timed requests, matched by time, path, status and
+serial order, not by Ray ID. All outcomes were `ok`, but five CPU readings
+exceeded the 10 ms Free limit. Zero indicates less than 1 ms.
+
+| Page | First byte Vercel / CF (initial ms) | First byte Vercel / CF (repeat median ms) | CF CPU (all 6, ms) |
+| --- | ---: | ---: | --- |
+| /matches/158 | 227.9 / 167.5 | 61.1 / 45.9 | 0, 0, 0, 0, 0, 0 |
+| /big-games | 426.5 / 198.1 | 247.9 / 62.6 | 0, 0, 0, 0, 0, 0 |
+| /matches | 104.3 / 187.2 | 93.0 / 47.6 | 0, 0, 0, 0, 2, 0 |
+| /movement | 74.4 / 179.1 | 79.4 / 51.1 | 0, 0, 0, 0, 0, 0 |
+| /passing | 222.0 / 225.4 | 228.0 / 44.2 | 0, 0, 0, 0, 0, 0 |
+| /es/partidos/158 | 54.3 / 156.5 | 53.8 / 53.1 | 0, 0, 0, 0, 0, 1 |
+
+| Staging probe | CF CPU first / repeat (ms) |
+| --- | ---: |
+| Homepage before all other documents | 18 / 2 |
+| Default Studio | 0 / 0 |
+| Ranked Big Games, top 15 | 0 / 0 |
+| Legacy chart redirect | 0 / 1 |
+| Unversioned match PNG | 0 / 2 |
+| Top 20 England search | 402 / 67 |
+| Ronaldo project, goals at 100 games | 76 / 65 |
+| Protected workspace (expected 404) | 0 / 0 |
+| Versioned chart, archived PNG, match RSC (each) | 0 / 0 |
+
+**No cutover.** The default editor now fits, but cold homepage verification
+and both dynamic deep links exceeded budget. The homepage ran before archive
+warmup, not before Worker startup or gate requests. These checks cover neither
+live signed-in accounts nor another region. Test those separately before
+moving traffic. Do not send the rehearsal key to third-party probes.
 
 ## Cache behavior
 

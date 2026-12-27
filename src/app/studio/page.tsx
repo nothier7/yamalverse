@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChartNoAxesCombined, PanelsTopLeft } from 'lucide-react';
 import { raceData } from '../comparison/raceData';
-import { readProject } from '../lib/creatorStudio';
 import { readMatches, type MatchIndexProps } from '../matches/readView';
-import { studioBillingEnabled } from '../lib/studioBilling';
+import { studioShell } from './shell';
 import Editor from './Editor';
 
 const title = 'Lamine Yamal Creator Studio · Football videos and graphics';
@@ -19,8 +18,10 @@ export const metadata: Metadata = {
 export default async function Page({ searchParams }: MatchIndexProps) {
   const [matches, query] = await Promise.all([readMatches(), searchParams]);
   const data = raceData(matches, 'both');
+  const shell = studioShell(query);
   const link = 'inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-300 hover:text-white';
-  return <main className="mx-auto max-w-[1160px] px-3 pb-14 pt-5 text-white sm:px-6 sm:pt-7">
+  return <main data-yv-studio={data ? shell.snapshot : undefined}
+    className="mx-auto max-w-[1160px] px-3 pb-14 pt-5 text-white sm:px-6 sm:pt-7">
     <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Creator Studio</h1>
       <nav className="flex gap-5" aria-label="Other editors">
@@ -29,7 +30,8 @@ export default async function Page({ searchParams }: MatchIndexProps) {
       </nav>
     </header>
     {data?.opponents.rival === 'both'
-      ? <Editor automatic={process.env.STUDIO_PACK_DOWNLOADS_ENABLED==='true'} enabled={studioBillingEnabled()} data={{yamal:data.yamal, archive:data.opponents.archive}} initial={readProject(query)} />
+      ? <Editor automatic={shell.automatic} enabled={shell.enabled} initial={shell.initial}
+          data={{ yamal: data.yamal, archive: data.opponents.archive }} />
       : <p role="alert">The match log is unavailable. Please refresh to try again.</p>}
   </main>;
 }

@@ -15,7 +15,7 @@ png.writeUInt32BE(630, 20);
 
 async function run({ skip, stale, redirectTo = canonical, wrongCanonical } = {}) {
   const reads = new Set();
-  const count = await checkAssets(async (url, { redirect }) => {
+  const count = await checkAssets(async (url, { redirect, headers: sent }) => {
     assert.equal(url.origin, 'http://127.0.0.1:8787');
     assert.equal(redirect, 'manual');
     const path = url.pathname + url.search;
@@ -26,6 +26,12 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical } = {})
     }
     if (path.endsWith('&v=bad')) return new Response(null, { status: 400 });
     const headers = new Headers();
+    if (url.pathname === '/studio') {
+      if (url.search) return new Response('<canvas aria-label="Yamal vs Ronaldo"></canvas>');
+      if (!sent && skip !== path) headers.set('x-yv-page', 'prebuilt');
+      return new Response('<link rel="canonical" href="' + origin + '/studio"/>' +
+        '<main data-yv-studio="public"><section id="race-preview"></section></main>', { headers });
+    }
     if (path === chart || path === canonical || path.endsWith('.png')) {
       if (path !== skip && !path.startsWith('/card-archive/')) headers.set('x-yv-graphic', 'prebuilt');
       if (path === chart) {
@@ -54,6 +60,7 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical } = {})
 
 test('all five homepages require the Worker path and production canonical', async () => {
   await run();
+  await assert.rejects(run({ skip: '/studio' }), /Studio selection/);
   for (const skip of homes) await assert.rejects(run({ skip }), /homepage selection/);
   await assert.rejects(run({ wrongCanonical: '/pt' }), /canonical: \/pt/);
 });

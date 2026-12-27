@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
-import { compareHosts, deployedOrigin, probeDynamic } from './compare-hosts.mjs';
+import { deployedOrigin, rehearseHosts } from './compare-hosts.mjs';
 import { readMetrics, stagingAccount } from './staging-metrics.mjs';
 
 const [mode, ...extra] = process.argv.slice(2);
@@ -20,9 +20,8 @@ if (staging.name !== 'yamalverse-staging' || staging.main !== 'cloudflare/stagin
     readdirSync('.').some(name => /^\.dev\.vars(?:\.|$)/.test(name))) {
   throw new Error('Unsafe staging configuration or local Wrangler credentials. Use a clean build.');
 }
-verifyWorkerEnv();
-const workerEnv = readFileSync('.open-next/cloudflare/next-env.mjs', 'utf8');
-if (workerEnv.includes('NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN')) {
+const settings = verifyWorkerEnv();
+if (settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN) {
   throw new Error('Rebuild without the production web analytics token before staging.');
 }
 
@@ -90,6 +89,14 @@ try {
   if (remote) {
     account = stagingAccount(env);
     const expected = await account.origin();
+    // A manual deploy may reuse a previous build. Recheck the public rows
+    // after the audit, before publishing, without importing generated JS.
+    const { snapshot } = await import('./refresh-cloudflare.mjs');
+    const current = await snapshot(settings);
+    const manifest = JSON.parse(readFileSync('.open-next/pages.json', 'utf8'));
+    if (current.archive !== manifest.revisions.archive) {
+      throw new Error('Public archive changed. Rebuild with npm run cf:stage:refresh.');
+    }
     const deployed = run(['deploy', ...flags, ...vars, '--strict', '--no-autoconfig'], true);
     const startup = deployed.match(/Worker Startup Time:\s*([\d.]+)\s*ms/);
     console.log('Worker startup:', startup ? startup[1] + ' ms' : 'not reported');
@@ -105,8 +112,7 @@ try {
   }
   await checkGate();
   const start = Date.now();
-  const report = await compareHosts(origin, { key, collectFailures: remote });
-  report.dynamic = await probeDynamic(origin, { key, run: report.run, pages: report.results });
+  const report = await rehearseHosts(origin, { key, collectFailures: remote });
   if (report.dynamic.some(result => !result.ok) || report.results.some(row => row.failed.length)) process.exitCode = 1;
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));

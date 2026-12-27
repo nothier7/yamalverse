@@ -32,6 +32,7 @@ function checkModule(scan) {
     throw new AuditError('Worker environment is not public-only. Rebuild using the Cloudflare wrapper.');
   }
   scan(source, 'Worker environment');
+  return settings;
 }
 
 function secretScanner() {
@@ -91,8 +92,8 @@ function scanDirectory(path, area, scan) {
 function audit(includeArtifacts, directory = '.wrangler/dry-run') {
   try {
     const scan = secretScanner();
-    checkModule(scan);
-    if (!includeArtifacts) return;
+    const settings = checkModule(scan);
+    if (!includeArtifacts) return settings;
     const worker = scanDirectory(directory, 'Worker bundle', scan);
     const assets = scanDirectory('.open-next/assets', 'static assets', scan);
     if (!worker.scripts || !assets.files) throw new AuditError('Missing Worker code or static assets.');
@@ -105,7 +106,7 @@ function audit(includeArtifacts, directory = '.wrangler/dry-run') {
 }
 
 export function verifyWorkerEnv() {
-  audit(false);
+  return audit(false);
 }
 
 export function auditWorker(directory) {

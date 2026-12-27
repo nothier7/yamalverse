@@ -57,8 +57,13 @@ function rayId(headers) {
 
 // Keep expensive render checks off Vercel. Report every failure so one CPU
 // limit error does not hide the other routes in this measurement.
-export async function probeDynamic(origin, { key, run, request = fetch, pages }) {
+const search = '/big-games?view=ranked&top=20&q=England';
+const project = '/studio?rival=ronaldo&mode=games&stat=goals&at=100';
+const workspace = '/api/studio/workspace';
+
+export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false }) {
   check(origin === local || rehearsal.test(origin), 'Invalid rehearsal origin');
+  check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
   const results = [];
   const chart = pages?.find(row => row.path === '/movement')?.preview;
   const card = pages?.find(row => row.path === '/matches/158')?.preview;
@@ -66,16 +71,17 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages })
     check(/^\/movement\/chart\?locale=en&v=[a-f0-9]{16}$/.test(chart), 'Missing versioned chart');
     check(/^\/card-archive\/158\/[a-f0-9]{16}\/en-preview\.png$/.test(card), 'Missing archived card');
   }
-  for (const path of ['/', '/studio', '/big-games?view=ranked&top=15',
+  const probes = cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
     '/movement/chart?locale=en', '/cards/match/158/en-preview.png',
-    ...(pages ? [chart, card, '/matches/158?_rsc'] : [])]) {
+    search, project, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
+  for (const path of probes) {
     for (const round of ['first', 'repeat']) {
       const start = performance.now();
       const result = { path, round, ok: false };
       try {
         const rsc = path.endsWith('?_rsc');
         const res = await request(origin + path, {
-          headers: { Authorization: 'Bearer ' + key, 'X-YV-Benchmark': run + '-probe-' + results.length,
+          headers: { Authorization: 'Bearer ' + key, 'X-YV-Benchmark': run + (cold ? '-home-' : '-probe-') + results.length,
             ...(rsc ? { rsc: '1', accept: 'text/x-component' } : {}) },
           redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(20000),
         });
@@ -87,11 +93,14 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages })
         const marker = rsc ? 'x-yv-navigation' :
           path.endsWith('.png') || path.startsWith('/movement/') ? 'x-yv-graphic' : 'x-yv-page';
         result.prebuilt = res.headers.get(marker) === 'prebuilt';
-        if (path === '/studio') check(!res.headers.has(marker), 'Studio must stay dynamic');
+        if ([search, project, workspace].includes(path)) check(!res.headers.has(marker), 'Expected bypass');
         else if (path !== card) check(result.prebuilt, 'Expected prebuilt response');
         check(res.headers.get('x-robots-tag')?.includes('noindex') &&
           res.headers.get('cache-control')?.includes('no-store'), 'Missing staging guards');
-        if (rsc) {
+        check(!res.headers.has('set-cookie'), 'Unexpected staging cookie');
+        if (path === workspace) {
+          result.ok = res.status === 404 && !body.length;
+        } else if (rsc) {
           result.ok = res.status === 200 && type.startsWith('text/x-component') &&
             body.length > 0 && !/<!doctype html>/i.test(body.toString()) && !res.headers.has('x-yv-page');
         } else if (path.endsWith('.png') || path === chart) {
@@ -103,7 +112,15 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages })
             redirect.pathname === '/movement/chart' && /^\?locale=en&v=[a-f0-9]{16}$/.test(redirect.search) &&
             (!chart || redirect.href === origin + chart);
         } else {
-          result.ok = res.status === 200 && type.startsWith('text/html') && body.includes('<main');
+          const html = body.toString();
+          result.ok = res.status === 200 && type.startsWith('text/html') && html.includes('<main') &&
+            !html.includes('role="alert"') && !html.includes('NEXT_HTTP_ERROR_FALLBACK');
+          if (path === '/') result.ok &&= /data-yv-home="[a-f0-9]{64}"/.test(html);
+          if (path === '/studio') result.ok &&= html.includes('data-yv-studio="public"') && html.includes('id="race-preview"');
+          if (path === project) result.ok &&= !html.includes('data-yv-studio=') && html.includes('id="race-preview"') &&
+            /<canvas [^>]*aria-label="[^"]*Ronaldo/i.test(html);
+          if (path === search) result.ok &&= tags(html, 'meta').some(tag => tag.property === 'og:image' &&
+            tag.content?.startsWith(production + '/big-games-preview?') && new URL(tag.content).searchParams.get('q') === 'England');
         }
       } catch {
         result.ok = false;
@@ -112,6 +129,16 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages })
     }
   }
   return results;
+}
+
+// Home must be the first document after deployment. Otherwise the archive
+// check costs are attributed to a report and invisible in homepage timings.
+export async function rehearseHosts(origin, options) {
+  const run = randomUUID();
+  const home = await probeDynamic(origin, { ...options, run, cold: true });
+  const report = await compareHosts(origin, { ...options, run });
+  const rest = await probeDynamic(origin, { ...options, run, pages: report.results });
+  return { ...report, dynamic: [...home, ...rest] };
 }
 
 async function sample({ origin, path, key, id, request, now, collectFailures }) {
@@ -167,11 +194,10 @@ function times([first, ...warm]) {
 }
 
 export async function compareHosts(origin, {
-  key = process.env.YV_REHEARSAL_KEY, request = fetch, now = () => performance.now(), collectFailures = false,
+  key = process.env.YV_REHEARSAL_KEY, request = fetch, now = () => performance.now(), collectFailures = false, run = randomUUID(),
 } = {}) {
   check(typeof origin === 'string' && (origin === local || rehearsal.test(origin)), 'Invalid rehearsal origin');
   check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
-  const run = randomUUID();
   const results = [];
   for (const [index, path] of paths.entries()) {
     const vercel = [], cloudflare = [];

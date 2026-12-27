@@ -69,6 +69,20 @@ jobs:
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           node scripts/comparison-queue.mjs >> "$GITHUB_OUTPUT"
 
+  # A push made by GITHUB_TOKEN does not fire a second push workflow.
+  # Check after every successful reconciliation to catch corrections too.
+  cloudflare:
+    needs: reconcile
+    if: github.ref == 'refs/heads/main' && !inputs.video_match && vars.CF_AUTO_REBUILD == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/refresh-cloudflare.yml
+    with:
+      revision: ${{ needs.reconcile.outputs.revision }}
+    secrets:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
   comparisons:
     needs: reconcile
     if: needs.reconcile.outputs.videos != '[]' && needs.reconcile.outputs.videos != ''

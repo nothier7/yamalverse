@@ -19,6 +19,9 @@ const filters = ['view=ranked', 'view=ranked&top=10', 'view=ranked&top=15', 'vie
   'top=15', 'top=20', 'view=knockout', 'round=finals&view=knockout'];
 
 export function validatePage(path, html, locale) {
+  if (path === '/studio' && (locale !== 'en' || !/<main\b[^>]* data-yv-studio="public"/.test(html))) {
+    throw new Error('Studio build must contain only the public editor');
+  }
   if ((path !== '/' && !/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path)) ||
       !html.includes('<html lang="' + languageTag[locale] + '"') ||
       !html.includes('rel="canonical" href="' + SITE_ORIGIN + (path === '/' ? '' : path) + '"') ||
@@ -99,9 +102,10 @@ export async function preparePages(settings, root = process.cwd()) {
   // Snapshot the actual server-rendered HTML, including hydration data and
   // localized metadata. No remote redirects or arbitrary build URLs.
   await withStandalone(settings, root, async port => {
-    for (const target of [...bundled, ...reports, ...filters.map(q => '/big-games?' + q)]) {
+    for (const target of [...bundled, ...reports, '/studio', ...filters.map(q => '/big-games?' + q)]) {
       const [page, filter] = target.split('?');
-      await Promise.all(siteLanguages.map(async locale => {
+      const languages = page === '/studio' ? ['en'] : siteLanguages;
+      await Promise.all(languages.map(async locale => {
         const path = localizedPath(page, locale);
         if (!path) throw new Error('Missing translation: ' + page + ' ' + locale);
         const response = await fetch('http://127.0.0.1:' + port + path + (filter ? '?' + filter : ''), {

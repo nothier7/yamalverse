@@ -198,8 +198,4 @@ export function createStudioBilling(deps: Dependencies) {
   return { studioMember, GET, POST, webhook };
 }
 
-export function studioBillingEnabled() {
-  return defaults.config() !== null;
-}
-
 export const { studioMember, GET, POST, webhook } = createStudioBilling(defaults);

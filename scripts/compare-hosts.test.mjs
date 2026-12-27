@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareHosts, deployedOrigin, probeDynamic } from './compare-hosts.mjs';
+import { compareHosts, deployedOrigin, probeDynamic, rehearseHosts } from './compare-hosts.mjs';
 import { joinInvocations } from './staging-metrics.mjs';
 
 const prod = 'https://www.yamalverse.com';
@@ -8,6 +8,45 @@ const stage = 'https://yamalverse-staging.demo-account.workers.dev';
 const local = 'http://127.0.0.1:8788';
 const key = 'synthetic-credential';
 const routes = ['/matches/158', '/big-games', '/matches', '/movement', '/passing', '/es/partidos/158'];
+const chart = '/movement/chart?locale=en&v=0123456789abcdef';
+const card = '/card-archive/158/0123456789abcdef/en-preview.png';
+const search = '/big-games?view=ranked&top=20&q=England';
+const project = '/studio?rival=ronaldo&mode=games&stat=goals&at=100';
+const workspace = '/api/studio/workspace';
+const probes = ['/studio', '/big-games?view=ranked&top=15', '/movement/chart?locale=en',
+  '/cards/match/158/en-preview.png', search, project, workspace, chart, card, '/matches/158?_rsc'];
+
+function probeFixture(path) {
+  const headers = new Headers({ 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' });
+  if (path === workspace) return new Response(null, { status: 404, headers });
+  if (path.endsWith('?_rsc')) {
+    headers.set('x-yv-navigation', 'prebuilt');
+    headers.set('content-type', 'text/x-component');
+    return new Response('0:[]', { headers });
+  }
+  if (path.startsWith('/movement/') || path.endsWith('.png')) {
+    if (path !== card) headers.set('x-yv-graphic', 'prebuilt');
+    if (path === '/movement/chart?locale=en') {
+      headers.set('location', chart);
+      return new Response(null, { status: 307, headers });
+    }
+    const png = Buffer.alloc(24);
+    png.writeUInt32BE(0x89504e47);
+    png.writeUInt32BE(1200, 16);
+    png.writeUInt32BE(630, 20);
+    headers.set('content-type', 'image/png');
+    return new Response(png, { headers });
+  }
+  headers.set('content-type', 'text/html');
+  if (path !== project && path !== search) headers.set('x-yv-page', 'prebuilt');
+  const html = {
+    '/': '<main data-yv-home="' + 'a'.repeat(64) + '">Home</main>',
+    '/studio': '<main data-yv-studio="public"><section id="race-preview"></section></main>',
+    [project]: '<main><section id="race-preview"><canvas aria-label="Yamal vs Ronaldo"></canvas></section></main>',
+    [search]: '<main>England</main><meta property="og:image" content="' + prod + '/big-games-preview?locale=en&amp;q=England">',
+  };
+  return new Response(html[path] ?? '<main>stats</main>', { headers });
+}
 
 test('collects staging errors by Ray without counting failed requests as fast samples', async () => {
   let calls = 0;
@@ -57,54 +96,61 @@ test('use only the staging workers.dev target printed by this deploy', () => {
   }
 });
 
-test('dynamic probes stay on staging even for redirects and continue after errors', async () => {
-  let calls = 0;
+test('home runs first, then paired documents, then staging-only probes under one run ID', async () => {
+  const calls = [];
   const request = async (url, options) => {
-    calls++;
-    assert.equal(new URL(url).origin, stage);
-    assert.equal(options.redirect, 'manual');
-    assert.equal(options.headers.Authorization, 'Bearer ' + key);
-    const headers = { 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store', 'content-type': 'text/html' };
-    if (calls === 1) throw new Error(key);
-    if (url.includes('/movement/')) {
-      const location = calls === 7 ? '/movement/chart?locale=en&v=0123456789abcdef' : prod + '/movement/chart?locale=en&v=';
-      return new Response(null, { status: 307, headers: { ...headers, location, 'x-yv-graphic': 'prebuilt' } });
-    }
-    if (url.endsWith('.png')) return new Response(key, { status: 503, headers });
-    if (url !== stage + '/studio') headers['x-yv-page'] = 'prebuilt';
-    return new Response('<main>stats</main>', { headers });
+    const { origin, pathname, search } = new URL(url);
+    const path = pathname + search;
+    calls.push({ origin, path, ...options });
+    if (!routes.includes(path)) return probeFixture(path);
+    const { html, headers } = fixture(path, origin === stage);
+    return new Response(html, { headers });
   };
-  await assert.rejects(probeDynamic(prod, { request, key, run: 'test' }), /Invalid/);
-  const results = await probeDynamic(stage, { request, key, run: 'test' });
-  assert.equal(calls, 10);
-  assert.equal(results.filter(r => r.ok).length, 6);
-  assert.deepEqual(results.slice(6, 8).map(r => r.ok), [true, false]);
-  assert.equal(JSON.stringify(results).includes(key), false);
+  const { run, dynamic } = await rehearseHosts(stage, { request, key });
+  const twice = path => [path, path];
+  const documents = routes.flatMap(path => Array(12).fill(path));
+  assert.deepEqual(calls.map(c => c.path), [...twice('/'), ...documents, ...probes.flatMap(twice)]);
+  assert.deepEqual(dynamic.map(row => [row.path, row.round, row.ok]), ['/', ...probes].flatMap(path =>
+    [[path, 'first', true], [path, 'repeat', true]]));
+  for (const [i, call] of calls.entries()) {
+    assert.equal(call.redirect, 'manual');
+    assert.equal(call.credentials, 'omit');
+    if (call.origin === prod) {
+      assert.ok(routes.includes(call.path));
+      assert.equal(call.headers.Authorization, undefined);
+      continue;
+    }
+    assert.equal(call.origin, stage);
+    assert.equal(call.headers.Authorization, 'Bearer ' + key);
+    const benchmark = call.headers['X-YV-Benchmark'];
+    const offset = i - 2;
+    if (offset < 0) assert.equal(benchmark, run + '-home-' + i);
+    else if (offset < documents.length) {
+      assert.equal(benchmark, run + '-' + Math.floor(offset / 12) + '-' + Math.floor(offset / 2) % 6);
+    } else assert.equal(benchmark, run + '-probe-' + (offset - documents.length));
+    if (call.path.endsWith('?_rsc')) {
+      assert.equal(call.headers.rsc, '1');
+      assert.equal(call.headers.accept, 'text/x-component');
+    }
+  }
 });
 
-test('probe exact social images and React navigation, without following metadata off site', async () => {
-  const chart = '/movement/chart?locale=en&v=0123456789abcdef';
-  const card = '/card-archive/158/0123456789abcdef/en-preview.png';
+test('dynamic probes continue after errors and never follow offsite redirects or metadata', async () => {
   const pages = [{ path: '/movement', preview: chart }, { path: '/matches/158', preview: card }];
-  const request = async (url, options) => {
-    const headers = { 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' };
-    if (url.endsWith('?_rsc') && options.headers.rsc === '1' && options.headers.accept === 'text/x-component') {
-      return new Response('0:[]', { headers: { ...headers, 'content-type': 'text/x-component', 'x-yv-navigation': 'prebuilt' } });
-    }
-    if (url === stage + chart || url === stage + card) {
-      const png = Buffer.alloc(24);
-      png.writeUInt32BE(0x89504e47);
-      png.writeUInt32BE(1200, 16);
-      png.writeUInt32BE(630, 20);
-      return new Response(png, { headers: { ...headers, 'content-type': 'image/png', 'x-yv-graphic': 'prebuilt' } });
-    }
-    return new Response(null, { status: 503, headers });
+  const calls = [];
+  const request = async url => {
+    calls.push(url);
+    if (calls.length === 1) throw new Error(key);
+    const response = probeFixture(url.slice(stage.length));
+    if (response.status === 307) response.headers.set('location', prod + chart);
+    return response;
   };
   const result = await probeDynamic(stage, { pages, request, key, run: 'preview' });
-  assert.equal(result.length, 16);
-  assert.ok(result.slice(-6).every(r => r.ok));
+  assert.deepEqual(result.filter(r => !r.ok).map(r => r.path), ['/studio', '/movement/chart?locale=en', '/movement/chart?locale=en']);
+  assert.equal(JSON.stringify(result).includes(key), false);
   pages[1].preview = '//elsewhere.invalid' + card;
   await assert.rejects(probeDynamic(stage, { pages, request, key, run: 'preview' }), /archived card/);
+  assert.deepEqual(calls, probes.flatMap(path => [stage + path, stage + path]));
 });
 
 function fixture(path, staging) {
@@ -114,7 +160,7 @@ function fixture(path, staging) {
     headers.set('X-Robots-Tag', 'noindex, nofollow');
     headers.set('CF-Ray', '88aabbccddeeff11-SJC');
   }
-  const image = prod + '/movement/chart?locale=en&amp;v=0123456789abcdef';
+  const image = prod + (path === '/matches/158' ? card : chart.replace('&', '&amp;'));
   const html = '<html><head></head><body><main><h1>Match</h1>Goals: ' +
     (staging ? '1' : '<!-- -->1<script>hydration()</script>') + '</main>' +
     '<title>Yamal stats</title><link href="' + prod + path + '" rel="canonical">' +
@@ -170,6 +216,39 @@ test('serial pairs alternate, only staging receives credentials, statistics omit
   }
 });
 
+test('probes detect wrong page selection, lost projects, irrelevant metadata and private data', async () => {
+  for (const [path, change] of [
+    ['/', r => r.headers.delete('x-yv-page')],
+    ['/', r => { r.body = '<main>Missing home revision</main>'; }],
+    ['/studio', r => r.headers.delete('x-yv-page')],
+    ['/studio', r => { r.body = r.body.replace('data-yv-studio="public"', ''); }],
+    ['/studio', r => { r.body = r.body.replace('race-preview', 'empty'); }],
+    [project, r => { r.body = r.body.replace('Ronaldo', 'Messi'); }],
+    [project, r => { r.body = r.body.replace('<main>', '<main data-yv-studio="public">'); }],
+    [project, r => r.headers.set('x-yv-page', 'prebuilt')],
+    [search, r => { r.body = r.body.replace('q=England', 'q=France'); }],
+    [search, r => { r.body = r.body.replace(prod, stage); }],
+    [search, r => r.headers.set('x-yv-page', 'prebuilt')],
+    [workspace, r => { r.status = 200; }],
+    [workspace, r => { r.body = key; }],
+    [workspace, r => r.headers.set('set-cookie', key)],
+    [workspace, r => r.headers.delete('cache-control')],
+    [workspace, r => r.headers.delete('x-robots-tag')],
+  ]) {
+    const request = async url => {
+      const target = url.slice(stage.length);
+      const response = probeFixture(target);
+      if (target !== path) return response;
+      const altered = { status: response.status, headers: response.headers, body: await response.text() };
+      change(altered);
+      return new Response(altered.body, altered);
+    };
+    const results = await probeDynamic(stage, { request, run: 'negative', key, cold: path === '/' });
+    assert.deepEqual(results.filter(r => !r.ok).map(r => r.path), [path, path], String(change));
+    assert.equal(JSON.stringify(results).includes(key), false);
+  }
+});
+
 test('untrusted URLs and missing or malformed keys fail before any traffic', async () => {
   let count = 0;
   const request = () => { count++; };
@@ -178,10 +257,18 @@ test('untrusted URLs and missing or malformed keys fail before any traffic', asy
     stage + '?other=1', stage.replace('https', 'http'), stage.replace('demo-account', 'account.fake'),
     stage.replace('demo-account', '-account'), 'https://staging.demo.workers.dev',
     'http://localhost:8788', 'http://127.0.0.1:8787', local + '/..', undefined,
-  ]) await assert.rejects(compareHosts(url, { key, request }), /origin/);
-  for (const bad of ['', 'foo bar', 'key\r\nHost:other', null]) {
-    await assert.rejects(compareHosts(stage, { key: bad, request }), /YV_REHEARSAL_KEY/);
+  ]) {
+    await assert.rejects(compareHosts(url, { key, request }), /origin/);
+    await assert.rejects(probeDynamic(url, { key, request }), /origin/);
+    await assert.rejects(rehearseHosts(url, { key, request }), /origin/);
   }
+  for (const bad of ['', 'foo bar', 'key\r\nHost:other', null, 123]) {
+    await assert.rejects(compareHosts(stage, { key: bad, request }), /YV_REHEARSAL_KEY/);
+    await assert.rejects(probeDynamic(stage, { key: bad, request }), /YV_REHEARSAL_KEY/);
+    await assert.rejects(rehearseHosts(stage, { key: bad, request }), /YV_REHEARSAL_KEY/);
+  }
+  await assert.rejects(probeDynamic(stage, { request }), /YV_REHEARSAL_KEY/);
+  await assert.rejects(rehearseHosts(stage, { request }), /YV_REHEARSAL_KEY/);
   assert.equal(count, 0);
 });
 

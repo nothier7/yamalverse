@@ -30,6 +30,10 @@ export async function handle(request, env, ctx, app, charts, buildId, cache, pag
 
   const flight = navigation(request, url);
   if (!anonymousPage(request) && !flight) return run();
+  // The archive contains only the free, unconfigured editor. Never hide
+  // account features behind that snapshot or substitute a default project.
+  if (url.pathname === '/studio' && (url.search || flight ||
+      env.STUDIO_BILLING_ENABLED === 'true' || env.STUDIO_PACK_DOWNLOADS_ENABLED === 'true')) return run();
   if (pages && Object.hasOwn(pages.manifest.paths, url.pathname)) {
     const response = await builtPage({ ...pages, url, env, cache, cacheKey, ctx, client: request });
     if (response) return response;

@@ -10,10 +10,10 @@ import { checkStaticPages } from './check-static-pages.mjs';
 const origin = 'http://127.0.0.1:8787';
 const production = 'https://www.yamalverse.com';
 export async function checkAssets(request = fetch, read = readFile) {
-  async function get(path, status = 200) {
+  async function get(path, status = 200, headers) {
     const url = new URL(path, origin);
     assert.equal(url.origin, origin);
-    const res = await request(url, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
+    const res = await request(url, { redirect: 'manual', headers, signal: AbortSignal.timeout(20000) });
     assert.equal(res.status, status, path + ' HTTP ' + res.status);
     return res;
   }
@@ -40,7 +40,24 @@ export async function checkAssets(request = fetch, read = readFile) {
   }
 
   for (const lang of siteLanguages) await page(localizedPath('/', lang), true);
-  for (const path of ['/big-games', '/studio']) await page(path);
+  await page('/big-games');
+  const studio = await get('/studio');
+  assert.equal(studio.headers.get('x-yv-page'), 'prebuilt', 'Public Studio selection');
+  assert.ok(!studio.headers.has('set-cookie'));
+  const editor = await studio.text();
+  assert.match(editor, /<main\b[^>]* data-yv-studio="public"/);
+  assert.match(editor, /rel="canonical" href="https:\/\/www\.yamalverse\.com\/studio"/);
+  assert.ok(editor.includes('id="race-preview"'));
+  for (const headers of [{ cookie: 'session=loopback' }, { authorization: 'Bearer loopback' }]) {
+    const res = await get('/studio', 200, headers);
+    assert.ok(!res.headers.has('x-yv-page'), 'Session request received the public snapshot');
+    await res.body?.cancel();
+  }
+  const project = await get('/studio?rival=ronaldo&mode=games&stat=goals&at=100');
+  assert.ok(!project.headers.has('x-yv-page'));
+  const html = await project.text();
+  assert.ok(!html.includes('data-yv-studio='));
+  assert.match(html, /<canvas [^>]*aria-label="[^"]*Ronaldo/i);
   const archived = JSON.parse(await read('.next/cache/card-archive.json', 'utf8'));
   const ids = Object.keys(archived);
   assert.ok(ids.length);

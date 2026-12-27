@@ -58,6 +58,7 @@ async function setup() {
     return new Response('Next', { status: state.liveStatus ?? 200, headers: { 'Cache-Control': 'private, no-store' } });
   } };
   state.manifest = pages.manifest;
+  state.env = env;
   state.get = async (path, init, release = 'one') => {
     const tasks = [];
     const response = await handle(new Request(origin + path, init), env, { waitUntil: task => tasks.push(task) },
@@ -67,6 +68,30 @@ async function setup() {
   };
   return state;
 }
+
+test('Studio fast path serves only the fresh, anonymous free editor', async () => {
+  const s = await setup();
+  s.manifest.paths['/studio'] = 'archive';
+  const page = await s.get('/studio');
+  assert.equal(page.headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(await page.text(), '<main>/_yv-pages/studio.html.gz</main>');
+  for (const headers of [{ authorization: 'Bearer fixture' }, { cookie: 'session=fixture' }, { rsc: '1' }]) {
+    assert.equal(await (await s.get('/studio', { headers })).text(), 'Next');
+  }
+  for (const path of ['/studio?rival=messi', '/studio?code=example', '/api/studio/workspace']) {
+    assert.equal(await (await s.get(path)).text(), 'Next');
+  }
+  for (const flag of ['STUDIO_BILLING_ENABLED', 'STUDIO_PACK_DOWNLOADS_ENABLED']) {
+    s.env[flag] = 'true';
+    assert.equal(await (await s.get('/studio')).text(), 'Next');
+    delete s.env[flag];
+  }
+  s.now = 300;
+  s.rows.push({ id: 159, goals: 0 });
+  assert.equal(await (await s.get('/studio')).text(), 'Next');
+  assert.equal(s.assets.length, 1);
+  assert.equal(s.queries.length, 2);
+});
 
 test('localized match pages share only a five-minute digest per release', async () => {
   const s = await setup();

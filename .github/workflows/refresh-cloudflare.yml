@@ -1,0 +1,79 @@
+name: Rebuild Cloudflare staging candidate
+on:
+  workflow_call:
+    inputs:
+      revision:
+        required: true
+        type: string
+    secrets:
+      NEXT_PUBLIC_SUPABASE_URL:
+        required: true
+      NEXT_PUBLIC_SUPABASE_ANON_KEY:
+        required: true
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Rebuild unchanged data (e.g. after a template change)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-staging-rebuild
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      # Only look up the newest successful marker. An old A marker must not
+      # suppress a second correction when the archive goes A -> B -> A.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: prior
+        with:
+          path: .yv-cloudflare-check
+          key: yv-cf-check-v1-latest
+          restore-keys: yv-cf-check-v1-
+          lookup-only: true
+      - name: Check public archive against committed evidence before installing dependencies
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          YV_PREVIOUS_MARKER: ${{ steps.prior.outputs.cache-matched-key }}
+          YV_FORCE_REBUILD: ${{ inputs.force }}
+        run: node --experimental-strip-types scripts/refresh-cloudflare.mjs check
+      - if: steps.plan.outputs.rebuild == 'true'
+        run: npm ci
+      - if: steps.plan.outputs.rebuild == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: npm run cf:build
+      - if: steps.plan.outputs.rebuild == 'true'
+        run: npm run cf:stage:check
+      - name: Reject stale builds and record only the audited digest
+        if: steps.plan.outputs.rebuild == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          YV_EXPECTED_DIGEST: ${{ steps.plan.outputs.digest }}
+        run: node --experimental-strip-types scripts/refresh-cloudflare.mjs verify
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.plan.outputs.rebuild == 'true'
+        with:
+          path: .yv-cloudflare-check
+          key: yv-cf-check-v1-${{ steps.plan.outputs.digest }}-${{ github.run_id }}-${{ github.run_attempt }}
