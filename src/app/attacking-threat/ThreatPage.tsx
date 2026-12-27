@@ -8,7 +8,7 @@ import TeamCrest from '../components/TeamCrest';
 import Filter from '../shooting/Filter';
 import PlayActions from '../playmaking/PlayActions';
 import { readReport, type Props } from './data';
-import { labels, signed, sourceLabel, display } from './labels';
+import { labels, signed, sourceLabel, matchSource, display } from './labels';
 import Timeline from './Timeline';
 
 type Panel = { report: ThreatReport; lang: SiteLanguage };
@@ -36,7 +36,7 @@ function Diagram({ report, lang }: Panel) {
   const { now, before, change, key } = active;
   const t = labels[lang];
   return <section className="rounded-2xl border border-white/10 bg-[#0d1533] px-3 py-4 sm:p-6">
-    <h2 className="font-semibold text-sky-100 sm:text-lg">{t[key]} <span className="text-sm font-normal text-slate-300">· {sourceLabel(key)}</span></h2>
+    <h2 className="font-semibold text-sky-100 sm:text-lg">{t[key]} <span className="text-sm font-normal text-slate-300">· {sourceLabel(key, report.thirdSources.sample)}</span></h2>
     <div className="mb-4 mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-10">
       {before.played > 0 && <div className="flex flex-col gap-1">
         <span className="flex items-center gap-1.5 text-xs text-slate-300 sm:text-sm">
@@ -58,7 +58,7 @@ function Diagram({ report, lang }: Panel) {
   </section>;
 }
 
-function Breakdown({ report: { rows, filters, active }, lang }: Panel) {
+function Breakdown({ report: { rows, filters, active, thirdSources }, lang }: Panel) {
   const t = labels[lang];
   return <section className="mt-6">
     <table className="w-full table-fixed text-right text-xs sm:text-sm">
@@ -73,7 +73,7 @@ function Breakdown({ report: { rows, filters, active }, lang }: Panel) {
         <th scope="row" className="text-left font-medium">
           <Link prefetch={false} scroll={false} aria-current={row.key === active.key} href={threatHref(lang, { ...filters, metric: row.key })}
             className="flex min-h-12 flex-col justify-center py-2 pr-1 hover:underline">
-            {t[row.key]}<span className="text-[11px] font-normal text-slate-300">{sourceLabel(row.key)}</span>
+            {t[row.key]}<span className="text-[11px] font-normal text-slate-300">{sourceLabel(row.key, thirdSources.overall)}</span>
           </Link>
         </th>
         <td>{display(row.before)}</td><td className="font-semibold">{display(row.now)}</td>
@@ -89,17 +89,19 @@ function Matches({ report: { sample, active }, lang }: Panel) {
   const t = labels[lang];
   return <section className="mt-7">
     <h2 className="mb-2 text-xl font-semibold">{t.matches} · {t[active.key]}</h2>
-    <ol>{sample.toReversed().map(game =>
-      <li key={game.id} className="flex items-center gap-3 border-t border-white/10 text-sm">
+    <ol>{sample.toReversed().map(game => {
+      const source = matchSource(game, active.key);
+      return <li key={game.id} className="flex items-center gap-3 border-t border-white/10 text-sm">
         <Link className="flex min-h-14 grow items-center gap-3 hover:underline" prefetch={false} href={gameHref(game.id, lang)}>
           <TeamCrest team={game.opponent} size={24} />
           <span>{teamName(game.opponent, lang)} <span className="text-slate-300">{game.score?.replace('-', '–')}</span>
             <span className="block text-xs text-slate-300">{gameDate(game.date, lang, true)}{game.minutes !== null && ' · ' + game.minutes + '′'}</span>
           </span>
         </Link>
-        {game.source && sourceLabel(active.key) === 'FotMob' && <a className="py-3 text-xs text-sky-200 hover:underline" href={game.source}>FotMob ↗</a>}
+        {source && <a className="shrink-0 py-3 text-xs text-sky-200 hover:underline" href={source.url}>{source.name} ↗</a>}
         <strong className="w-7 text-right">{game.values[active.key] ?? '–'}</strong>
-      </li>)}</ol>
+      </li>;
+    })}</ol>
     <h2 className="mt-5 font-semibold">{t.source}</h2>
     <p className="mt-1 text-sm leading-relaxed text-slate-300">{t.note}</p>
     <Link className="mt-2 inline-block py-2 text-sm font-medium text-sky-200 hover:underline" href={localizedPath('/matches', lang) ?? '/matches'}>{t.archive} →</Link>

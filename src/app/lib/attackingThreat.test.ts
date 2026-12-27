@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import possession from '../../../scripts/backfills/fotmob-possession.json' with { type: 'json' };
+import supplements from '../../../scripts/backfills/365scores-final-third-gaps.json' with { type: 'json' };
+import { caption, matchSource, sourceLabel } from '../attacking-threat/labels.ts';
 import { competitionKey } from './competitionKey.ts';
 import { chartOptions, threatGames, threatHref, threatImage, threatReport } from './attackingThreat.ts';
 import { siteLanguages } from './siteLanguages.ts';
@@ -18,7 +20,8 @@ test('208 possession reports join the exact fixture, including normalized friend
   const report = threatReport(games, {});
   assert.ok(report);
   assert.deepEqual(report.active.overall, { played: 208, covered: 208, total: 1389 });
-  assert.deepEqual(report.rows.find(row => row.key === 'third')?.overall, { played: 208, covered: 181, total: 645 });
+  assert.deepEqual(report.rows.find(row => row.key === 'third')?.overall, { played: 208, covered: 186, total: 645 });
+  assert.deepEqual(report.thirdSources.overall, { fotmob: 181, scores365: 5 });
   assert.equal(report.active.now.total, 60);
   assert.equal(report.active.before.total, 43);
   assert.equal(report.active.change, 17);
@@ -30,6 +33,36 @@ test('208 possession reports join the exact fixture, including normalized friend
     assert.equal(game.values.box, null);
     assert.equal(game.values.shots, 2);
   }
+});
+
+test('only verified missing final-third reports use 365Scores, with independent links for each metric', () => {
+  assert.deepEqual(games.filter(g => g.thirdSupplement).map(g => g.id), [185, 279, 307, 308, 310]);
+  for (const row of supplements.reports) {
+    const game = games.find(g => g.id === row.id);
+    const fixture = fixtures.find(f => f.id === row.id);
+    assert.ok(game && fixture);
+    assert.equal(game.values.third, 0);
+    assert.deepEqual(matchSource(game, 'third'), { name: '365Scores', url: row.url });
+    for (const metric of ['box', 'dispossessed'] as const) {
+      assert.deepEqual(matchSource(game, metric), { name: 'FotMob', url: game.source });
+    }
+    const [mismatch] = threatGames([{ ...fixture, opponent: 'Wrong team' }]);
+    assert.equal(mismatch.values.third, null);
+    assert.equal(matchSource(mismatch, 'third'), null);
+  }
+  assert.equal(matchSource(games[0], 'third'), null);
+  assert.deepEqual(matchSource(games[1], 'third'), { name: 'FotMob', url: games[1].source });
+});
+
+test('Spain 2026 attributes the selected window separately from the full year', () => {
+  const report = threatReport(games, { team: 'international', season: '2026', metric: 'third' });
+  assert.ok(report);
+  assert.deepEqual(report.active.overall, { played: 15, covered: 15, total: 33 });
+  assert.equal(report.active.change, 11);
+  assert.deepEqual(report.thirdSources, { overall: { fotmob: 12, scores365: 3 }, sample: { fotmob: 9, scores365: 1 } });
+  assert.equal(sourceLabel('third', report.thirdSources.overall), 'FotMob (12) · 365Scores (3)');
+  assert.equal(sourceLabel('box', report.thirdSources.overall), 'FotMob');
+  for (const lang of siteLanguages) assert.ok(caption(report, lang).includes('FotMob (9) · 365Scores (1)'));
 });
 
 test('a partial group never becomes comparable by skipping a missing report', () => {

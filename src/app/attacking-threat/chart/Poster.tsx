@@ -57,7 +57,7 @@ export function poster(report: ThreatReport, lang: SiteLanguage, square: boolean
       </div>
     </div>
     <div style={{ ...row, color: muted, fontSize, borderTop: border, paddingTop: square ? 26 : 12 }}>
-      <span>{sourceLabel(key)}</span>
+      <span>{sourceLabel(key, report.thirdSources.sample)}</span>
       <span>{t.coverage}: {now.covered + before.covered}/{sample.length}</span>
     </div>
   </div>;

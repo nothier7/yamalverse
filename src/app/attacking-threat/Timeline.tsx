@@ -7,13 +7,14 @@ import type { SiteLanguage } from '../lib/siteLanguages';
 import { teamName, competitionName } from '../lib/footballNames';
 import TeamCrest from '../components/TeamCrest';
 import { gameDate, gameHref } from '../localizedGames/matchText';
-import { labels } from './labels';
+import { labels, matchSource } from './labels';
 
 export default function Timeline({ sample, ceiling, active, lang }: Pick<ThreatReport, 'sample' | 'ceiling' | 'active'> & { lang: SiteLanguage }) {
   const [index, setIndex] = useState(sample.length - 1);
   const current = sample[index];
   const t = labels[lang];
   const selected = current.values[active.key] ?? '–';
+  const provider = active.key === 'third' ? matchSource(current, active.key)?.name : null;
   const match = teamName(current.team, lang) + ' ' + (current.score?.replace('-', '–') ?? '–') + ' ' + teamName(current.opponent, lang);
   const date = gameDate(current.date, lang, true);
   return <div className="min-w-0">
@@ -37,7 +38,7 @@ export default function Timeline({ sample, ceiling, active, lang }: Pick<ThreatR
         </div>;
       })}
       <input type="range" min={0} max={sample.length - 1} value={index}
-        aria-label={t.inspect} aria-valuetext={date + ' · ' + match + ' · ' + t[active.key] + ': ' + selected}
+        aria-label={t.inspect} aria-valuetext={date + ' · ' + match + ' · ' + t[active.key] + ': ' + selected + (provider ? ' · ' + provider : '')}
         className="absolute inset-0 h-full w-full cursor-crosshair opacity-0"
         onPointerMove={e => {
           if (e.pointerType !== 'mouse' || e.buttons) return;
@@ -55,7 +56,7 @@ export default function Timeline({ sample, ceiling, active, lang }: Pick<ThreatR
       <Link prefetch={false} href={gameHref(current.id, lang)} className="min-w-0 grow text-sm font-semibold hover:underline sm:text-base">
         {match} ↗
         <span className="mt-0.5 block text-xs font-normal text-slate-300">{date} · {competitionName(current.competition, lang)}
-          {current.minutes !== null && ' · ' + current.minutes + '′'}</span>
+          {current.minutes !== null && ' · ' + current.minutes + '′'}{provider && ' · ' + provider}</span>
       </Link>
       <strong className="text-2xl text-amber-200" aria-label={t[active.key] + ': ' + selected}>{selected}</strong>
     </div>

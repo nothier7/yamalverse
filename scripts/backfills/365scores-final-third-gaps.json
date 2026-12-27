@@ -1,0 +1,112 @@
+{
+  "provider": "365Scores",
+  "through": "2026-12-02",
+  "player": "Lamine Yamal",
+  "athleteId": 131182,
+  "memberId": 67787784,
+  "method": [
+    "reports covers only explicit observations for fixtures where fotmob-possession.json has no passes_into_final_third value. controls contains positive Yamal observations from the same competitions already covered by FotMob. Keep these providers separate; do not overwrite FotMob nulls or infer missing counts.",
+    "Verify the ended game, UTC date, competition, teams, team-first score and game.members identity. FC Barcelona and Athletic Bilbao use the archive names. In the correct competitor's lineups.members row read type 80 (Passes Into Final Third), including numeric zero but never a missing stat. This is not a progressive or line-breaking pass count.",
+    "Cross-check type 45 (Touches) and type 19 (Passes Completed, numerator and denominator) against the matched FotMob reports. positiveControl is a teammate with a positive type 80 in the same lineup, not a team total. No assist or match-log edits."
+  ],
+  "reports": [
+    {
+      "id": 185, "date": "2024-06-08", "team": "Spain", "opponent": "Northern Ireland",
+      "competition": "Friendlies (M)", "score": "5-1",
+      "gameId": 4115276, "competitionId": 570, "teamId": 5050, "opponentId": 5037,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4115276",
+      "passes_into_final_third": 0, "touches": 40, "passes_completed": 19, "passes_attempted": 22,
+      "positiveControl": { "memberId": 1761371, "player": "Rodri Hernández", "value": 22 }
+    },
+    {
+      "id": 279, "date": "2026-01-07", "team": "Barcelona", "opponent": "Athletic Club",
+      "competition": "Supercopa de Espana", "score": "5-0",
+      "gameId": 4468942, "competitionId": 15, "teamId": 132, "opponentId": 144,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4468942",
+      "passes_into_final_third": 0, "touches": 16, "passes_completed": 6, "passes_attempted": 7,
+      "positiveControl": { "memberId": 4583279, "player": "Eric Garcia", "value": 14 }
+    },
+    {
+      "id": 307, "date": "2026-06-15", "team": "Spain", "opponent": "Cape Verde",
+      "competition": "FIFA World Cup", "score": "0-0",
+      "gameId": 4627904, "competitionId": 5930, "teamId": 5050, "opponentId": 5411,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4627904",
+      "passes_into_final_third": 0, "touches": 36, "passes_completed": 16, "passes_attempted": 19,
+      "positiveControl": { "memberId": 70894814, "player": "Pau Cubarsí", "value": 20 }
+    },
+    {
+      "id": 308, "date": "2026-06-21", "team": "Spain", "opponent": "Saudi Arabia",
+      "competition": "FIFA World Cup", "score": "4-0",
+      "gameId": 4627877, "competitionId": 5930, "teamId": 5050, "opponentId": 5087,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4627877",
+      "passes_into_final_third": 0, "touches": 52, "passes_completed": 29, "passes_attempted": 32,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 14 }
+    },
+    {
+      "id": 310, "date": "2026-07-02", "team": "Spain", "opponent": "Austria",
+      "competition": "FIFA World Cup", "score": "3-0",
+      "gameId": 4749273, "competitionId": 5930, "teamId": 5050, "opponentId": 5059,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4749273",
+      "passes_into_final_third": 0, "touches": 60, "passes_completed": 28, "passes_attempted": 31,
+      "positiveControl": { "memberId": 5887322, "player": "Pedro Porro", "value": 12 }
+    }
+  ],
+  "controls": [
+    {
+      "id": 158, "date": "2024-01-11", "team": "Barcelona", "opponent": "Osasuna",
+      "competition": "Supercopa de Espana", "score": "2-0",
+      "gameId": 3912103, "competitionId": 15, "teamId": 132, "opponentId": 143,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3912103",
+      "passes_into_final_third": 2, "touches": 51, "passes_completed": 30, "passes_attempted": 34,
+      "positiveControl": { "memberId": 1759529, "player": "Jules Koundé", "value": 19 }
+    },
+    {
+      "id": 172, "date": "2024-03-22", "team": "Spain", "opponent": "Colombia",
+      "competition": "Friendlies (M)", "score": "0-1",
+      "gameId": 4047236, "competitionId": 570, "teamId": 5050, "opponentId": 5071,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4047236",
+      "passes_into_final_third": 1, "touches": 11, "passes_completed": 6, "passes_attempted": 6,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 10 }
+    },
+    {
+      "id": 173, "date": "2024-03-26", "team": "Spain", "opponent": "Brazil",
+      "competition": "Friendlies (M)", "score": "3-3",
+      "gameId": 3990507, "competitionId": 570, "teamId": 5050, "opponentId": 2379,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3990507",
+      "passes_into_final_third": 3, "touches": 65, "passes_completed": 26, "passes_attempted": 29,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 13 }
+    },
+    {
+      "id": 217, "date": "2025-01-08", "team": "Barcelona", "opponent": "Athletic Club",
+      "competition": "Supercopa de Espana", "score": "2-0",
+      "gameId": 4178310, "competitionId": 15, "teamId": 132, "opponentId": 144,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4178310",
+      "passes_into_final_third": 4, "touches": 37, "passes_completed": 10, "passes_attempted": 18,
+      "positiveControl": { "memberId": 33309233, "player": "Pedri", "value": 12 }
+    },
+    {
+      "id": 218, "date": "2025-01-12", "team": "Barcelona", "opponent": "Real Madrid",
+      "competition": "Supercopa de Espana", "score": "5-2",
+      "gameId": 4340087, "competitionId": 15, "teamId": 132, "opponentId": 131,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4340087",
+      "passes_into_final_third": 2, "touches": 42, "passes_completed": 21, "passes_attempted": 23,
+      "positiveControl": { "memberId": 63096469, "player": "Marc Casadó", "value": 8 }
+    },
+    {
+      "id": 311, "date": "2026-07-06", "team": "Spain", "opponent": "Portugal",
+      "competition": "FIFA World Cup", "score": "1-0",
+      "gameId": 4757064, "competitionId": 5930, "teamId": 5050, "opponentId": 5028,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4757064",
+      "passes_into_final_third": 3, "touches": 61, "passes_completed": 25, "passes_attempted": 32,
+      "positiveControl": { "memberId": 1761371, "player": "Rodri Hernández", "value": 13 }
+    },
+    {
+      "id": 312, "date": "2026-07-10", "team": "Spain", "opponent": "Belgium",
+      "competition": "FIFA World Cup", "score": "2-1",
+      "gameId": 4761484, "competitionId": 5930, "teamId": 5050, "opponentId": 2373,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4761484",
+      "passes_into_final_third": 2, "touches": 80, "passes_completed": 39, "passes_attempted": 46,
+      "positiveControl": { "memberId": 70894814, "player": "Pau Cubarsí", "value": 12 }
+    }
+  ]
+}
