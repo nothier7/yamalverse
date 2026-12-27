@@ -119,6 +119,8 @@ test('FotMob shot maps distinguish missing reports from empty maps and exclude b
       assert.ok(inRange(shot.goalCrossedY, 68) && Number.isFinite(shot.goalCrossedZ) && shot.goalCrossedZ >= 0);
       assert.equal(typeof shot.isBlocked, 'boolean');
       assert.equal(typeof shot.isOnTarget, 'boolean');
+      assert.ok(['Header', 'LeftFoot', 'RightFoot'].includes(shot.shotType), 'Unsupported body part #' + shot.id);
+      assert.ok(['Goal', 'AttemptSaved', 'Miss', 'Post'].includes(shot.eventType), 'Unrecognized outcome #' + shot.id);
       assert.ok(inRange(shot.expectedGoals, 1));
       assert.ok(shot.expectedGoalsOnTarget === null || inRange(shot.expectedGoalsOnTarget, 1));
     }

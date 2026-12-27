@@ -23,6 +23,7 @@ export const extraRoutes = {
   '/finishing': { fr: '/fr/finition', pt: '/pt/finalizacao', ca: '/ca/definicio' },
   '/playmaking': { fr: '/fr/creation', pt: '/pt/criacao', ca: '/ca/creacio' },
   '/shooting/xg-xa': { fr: '/fr/tirs/xg-xa', pt: '/pt/finalizacoes/xg-xa', ca: '/ca/xuts/xg-xa' },
+  '/shooting/shot-map': { fr: '/fr/tirs/carte', pt: '/pt/finalizacoes/mapa', ca: '/ca/xuts/mapa' },
   '/shooting': { fr: '/fr/tirs', pt: '/pt/finalizacoes', ca: '/ca/xuts' },
   '/fouls-drawn': { fr: '/fr/fautes-subies', pt: '/pt/faltas-sofridas', ca: '/ca/faltes-rebudes' },
   '/dribbles': { fr: '/fr/dribbles', pt: '/pt/dribles', ca: '/ca/regats' },

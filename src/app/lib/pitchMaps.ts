@@ -7,7 +7,7 @@ export const pitchCompetitions = {
 };
 const codes = Object.keys(pitchCompetitions).filter((key): key is keyof typeof pitchCompetitions =>
   Object.hasOwn(pitchCompetitions, key));
-export const pitchMetrics = ['recoveries', 'losses'] as const;
+export const pitchMetrics = ['recoveries', 'losses', 'delivery', 'reception', 'attempts'] as const;
 export type PitchMetric = typeof pitchMetrics[number];
 export type PitchFilters = {
   competition: keyof typeof pitchCompetitions | null;
@@ -21,7 +21,7 @@ export function pitchParams({ competition, period, fixture, metric }: PitchFilte
   if (competition) params.set('competition', competition);
   if (period) params.set('period', period);
   if (fixture) params.set('fixture', String(fixture));
-  if (metric === 'losses') params.set('metric', metric);
+  if (metric !== 'recoveries') params.set('metric', metric);
   return params;
 }
 
@@ -53,22 +53,43 @@ export function pitchReport(games: readonly PitchGame[], query: Pick<URLSearchPa
 
   const cells = Array<number>(18).fill(0);
   let covered = 0;
-  let total = 0;
+  let total: number | null = 0;
   for (const g of selected) {
-    total += g[metric].total;
-    const zones = g[metric].zones;
+    const { total: count, zones } = g[metric];
+    total = total === null || count === null ? null : total + count;
     if (!zones) continue;
     covered++;
     zones.forEach((count, i) => { cells[i] += count; });
   }
   const mapped = cells.reduce((sum, n) => sum + n, 0);
   const own = cells.reduce((sum, n, i) => sum + (i % 6 < 3 ? n : 0), 0);
-  const map = covered ? { cells, mapped, own, opposition: mapped - own, peak: Math.max(...cells) } : null;
+  const opposition = mapped - own;
+  const map = covered ? { cells, mapped, own, opposition, peak: Math.max(...cells),
+    split: zoneSplit(metric, cells, mapped, own, opposition) } : null;
   const filters = { competition, period, fixture: match?.id ?? null, metric };
   return { available, periods, bySeason, sample, match, filters, count: selected.length, covered, total, map };
 }
 
 export type PitchReport = NonNullable<ReturnType<typeof pitchReport>>;
+
+function zoneSplit(metric: PitchMetric, cells: number[], mapped: number, own: number, opposition: number) {
+  if (metric === 'attempts') {
+    const central = cells.slice(6, 12).reduce((sum, n) => sum + n, 0);
+    return [['central', central], ['wide', mapped - central]] as const;
+  }
+  if (metric === 'delivery' || metric === 'reception') {
+    const finalThird = cells.reduce((sum, n, i) => i % 6 >= 4 ? sum + n : sum, 0);
+    return [['finalThird', finalThird], ['deeper', mapped - finalThird]] as const;
+  }
+  return [['own', own], ['opposition', opposition]] as const;
+}
+
+export function pitchAccent(metric: PitchMetric) {
+  if (metric === 'losses') return '#ffbf88';
+  if (metric === 'attempts') return '#ffda83';
+  if (metric === 'delivery' || metric === 'reception') return '#72ebd0';
+  return '#91ddff';
+}
 
 export function readPitchQuery(query: URLSearchParams) {
   const allowed = ['competition', 'period', 'fixture', 'metric', 'locale', 'format'];
@@ -89,6 +110,10 @@ export function readPitchQuery(query: URLSearchParams) {
 export function pitchColor(metric: PitchMetric, value: number, peak: number) {
   const palette = metric === 'losses'
     ? ['#14233b', '#493149', '#703b47', '#9e4844', '#ff9865', '#ffce86']
+    : metric === 'attempts'
+    ? ['#14233b', '#423343', '#68443d', '#8e5925', '#f6af45', '#ffdf88']
+    : metric === 'delivery' || metric === 'reception'
+    ? ['#14233b', '#153747', '#105362', '#126c70', '#2cc2ad', '#72ebd0']
     : ['#14233b', '#17405f', '#155574', '#11678d', '#46c1eb', '#9ceaff'];
   const level = peak > 0 ? Math.ceil(5 * Math.sqrt(value / peak)) : 0;
   return { backgroundColor: palette[level], color: level > 3 ? '#0b172a' : level ? '#ffffff' : '#abbfd5' };

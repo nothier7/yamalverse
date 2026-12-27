@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { analysis } from '../lib/reportLinks';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
 import { finishHref, finishImage, finishQuery, teams, windows, type FinishReport } from '../lib/finishing';
@@ -143,6 +144,7 @@ export default async function Finishing({searchParams, locale}: Props & {locale:
     </h1>
     {report ? <Report report={report} locale={locale} /> : <p role="alert" className="mt-5">{t.absent}</p>}
     <p className="mt-6 border-t border-white/10 py-4 text-sm leading-relaxed text-slate-300">{t.note}</p>
+    <Link className={link + ' mr-6 text-sm'} href={localizedPath(analysis.map.path, locale) ?? analysis.map.path}>{analysis.map[locale]} →</Link>
     <Link className={link + ' text-sm'} href={localizedPath('/shooting/xg-xa',locale) ?? '/shooting/xg-xa'}>{t.next} →</Link>
   </main>;
 }

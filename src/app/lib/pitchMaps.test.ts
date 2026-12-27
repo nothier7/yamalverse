@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fixtures from '../../../scripts/backfills/uefa-match-stats.json' with { type: 'json' };
-import { pitchGames } from './pitchMapsData.ts';
+import { attackingZones, pitchGames } from './pitchMapsData.ts';
+import { caption, labels } from '../pitch-maps/labels.ts';
+import { siteLanguages } from './siteLanguages.ts';
 import { languageHref } from './locale.ts';
 import { pitchReport, pitchHref, pitchImage, readPitchQuery } from './pitchMaps.ts';
 
@@ -57,5 +59,47 @@ test('tournament, period, match and stat persist through image export and langua
 test('pitch image requests cannot override counts or smuggle ambiguous filters', () => {
   for (const s of ['fixture=0', 'metric=goals', 'metric=losses&metric=losses', 'count=12', 'format=foo', 'period=1', 'competition=laliga']) {
     assert.equal(readPitchQuery(new URLSearchParams('locale=ca&' + s)), null);
+  }
+});
+
+test('UEFA attacking totals and mapped subsets remain distinct across all 62 reports', () => {
+  for (const [metric, total, mapped, covered, split] of [
+    ['delivery', 1877, 1385, 46, [['finalThird', 719], ['deeper', 666]]],
+    ['reception', 2623, 1951, 46, [['finalThird', 1139], ['deeper', 812]]],
+    ['attempts', 208, 152, 42, [['central', 109], ['wide', 43]]],
+  ] as const) {
+    const r = report('metric=' + metric);
+    assert.ok(r?.map);
+    assert.deepEqual([r.count, r.total, r.map.mapped, r.covered], [62, total, mapped, covered]);
+    assert.deepEqual(r.map.split, split);
+    for (const game of games) {
+      const sample = report('fixture=' + game.id + '&metric=' + metric);
+      assert.ok(sample);
+      assert.equal(sample.match?.id, game.id);
+      assert.ok(Number.isInteger(sample.total));
+      if (sample.map) assert.equal(sample.map.mapped, sample.total);
+    }
+    for (const locale of siteLanguages) {
+      assert.ok(caption(r, locale).includes(labels[locale][metric] + ': ' + total));
+      assert.ok(pitchHref(locale, r.filters).endsWith('?metric=' + metric));
+      for (const square of [false, true]) {
+        const url: URL = new URL(pitchImage(locale, r.filters, square), 'https://www.yamalverse.com');
+        assert.deepEqual(readPitchQuery(url.searchParams), { locale, square });
+        assert.deepEqual(report(url.search.slice(1))?.map, r.map);
+      }
+    }
+  }
+});
+
+test('an absent shot grid is not an empty map and malformed grids cannot supply locations', () => {
+  const zero = report('fixture=146&metric=attempts');
+  assert.equal(zero?.total, 0);
+  assert.equal(zero?.map, null);
+  assert.equal(report('fixture=133&metric=delivery')?.map, null);
+  assert.equal(report('fixture=246&metric=reception')?.map?.cells[16], 49);
+  const grid = ','.repeat(17);
+  assert.deepEqual(attackingZones(grid + '3', 3), [...Array(17).fill(0), 3]);
+  for (const raw of [undefined, '3', grid + '3.0', grid + '003,', grid + '2', grid + '-3']) {
+    assert.equal(attackingZones(raw, 3), null);
   }
 });

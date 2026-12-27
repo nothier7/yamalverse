@@ -10,6 +10,7 @@ export const analysis = {
   chemistry: { path: '/chemistry', en: 'Chemistry', es: 'Química', fr: 'Affinités', pt: 'Química', ca: 'Química' },
   threat: { path: '/attacking-threat', en: 'Attacking threat', es: 'Amenaza ofensiva', fr: 'Menace offensive', pt: 'Ameaça ofensiva', ca: 'Amenaça ofensiva' },
   finishing: { path: '/finishing', en: 'Finishing', es: 'Definición', fr: 'Finition', pt: 'Finalização', ca: 'Definició' },
+  map: { path: '/shooting/shot-map', en: 'Shot map', es: 'Mapa de remates', fr: 'Carte des tirs', pt: 'Mapa de chutes', ca: 'Mapa de xuts' },
 } as const;
 
 const reports = [
@@ -23,6 +24,7 @@ const reports = [
   analysis.chemistry,
   analysis.threat,
   analysis.finishing,
+  analysis.map,
   { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },
   { path: '/shooting', fr: 'Tirs', pt: 'Finalizações', ca: 'Xuts' },
   { path: '/shooting/xg-xa', fr: 'xG et xA', pt: 'xG e xA', ca: 'xG i xA' },

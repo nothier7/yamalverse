@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { pitchColor, type PitchReport } from '../lib/pitchMaps';
+import { pitchAccent, pitchColor, pitchParams, type PitchReport } from '../lib/pitchMaps';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import PitchLines from './PitchLines';
 import { labels } from './labels';
@@ -64,14 +64,14 @@ function Pitch({ metric, locale, map }: {
 export default function MapPanel({ report, locale }: Props) {
   const { covered, count, total, filters, map } = report;
   const t = labels[locale];
-  const accent = filters.metric === 'losses' ? '#ffbf88' : '#91ddff';
+  const accent = pitchAccent(filters.metric);
   return <div className={'grid items-center gap-5 sm:gap-8 ' + (map ? 'md:grid-cols-[minmax(0,1.8fr)_minmax(15rem,1fr)]' : '')}>
-    {map && <Pitch locale={locale} metric={filters.metric} map={map} />}
+    {map && <Pitch key={pitchParams(filters).toString()} locale={locale} metric={filters.metric} map={map} />}
     <div>
       <dl className="flex flex-wrap gap-x-7 gap-y-2" aria-live="polite">
         <div>
           <dt className="text-sm font-medium text-slate-300">{t[filters.metric]}</dt>
-          <dd className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">{total}</dd>
+          <dd className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">{total ?? '–'}</dd>
         </div>
         {map && covered !== count && <div>
           <dt className="text-sm font-medium text-slate-300">{t.mapped}</dt>
@@ -79,11 +79,11 @@ export default function MapPanel({ report, locale }: Props) {
         </div>}
       </dl>
       {map ? <div className="mt-5">
-        {[{ label: t.own, value: map.own }, { label: t.opposition, value: map.opposition }].map(({ label, value }) => {
+        {map.split.map(([key, value]) => {
           const portion = map.mapped ? value / map.mapped : 0;
-          return <div key={label} className="mt-4">
+          return <div key={key} className="mt-4">
             <div className="mb-2 flex items-center justify-between gap-2 text-sm">
-              <span>{label}</span>
+              <span>{t[key]}</span>
               <span className="font-semibold">{value}
                 {map.mapped > 0 && <span className="ml-2 text-slate-300">{Math.round(portion * 100)}%</span>}
               </span>

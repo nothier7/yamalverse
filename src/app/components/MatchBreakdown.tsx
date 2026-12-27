@@ -1,4 +1,5 @@
 import { ArrowDown, CalendarDays, ChevronDown, GalleryVerticalEnd, Goal, MoveUpRight, Route, Shield, Waypoints } from 'lucide-react';
+import { shotSource, shotPath } from '../lib/shotMap';
 import { chemistryArchive } from '../lib/chemistryData';
 import { pitchGames } from '../lib/pitchMapsData';
 import { cupGames } from '../lib/movement';
@@ -32,6 +33,7 @@ export function MatchTools({ match, locale }: Props) {
   const partners = chemistryArchive.games.some(g => g.id === match.id && g.date === match.date &&
     g.team === match.team && g.opponent === match.opponent && g.competition === match.competition &&
     g.score === match.result_score?.replace('–','-'));
+  const shots = shotSource(match)?.shots;
   const year = match.date.slice(0, 4);
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-t border-white/10 bg-[#0b142c] px-4 sm:px-6">
@@ -43,12 +45,16 @@ export function MatchTools({ match, locale }: Props) {
         href={(localizedPath('/calendar', locale) ?? '/calendar') + '?year=' + year}>
         <CalendarDays aria-hidden size={16} />{t.calendar}
       </Link>
-      {(report || partners) && <div className="col-span-2 flex flex-wrap items-center gap-x-5">
+      {(report || partners || shots) && <div className="col-span-2 flex flex-wrap items-center gap-x-5">
         {report && <Link prefetch={false} className={link + ' w-fit text-sky-200'}
           href={(localizedPath(report, locale) ?? report) + '?fixture=' + match.id}>
           <Waypoints aria-hidden size={16} />{map
             ? { en: 'Pitch maps', es: 'Mapas de campo', fr: 'Cartes du terrain', pt: 'Mapas de campo', ca: 'Mapes de camp' }[locale]
             : { en: 'Off the ball', es: 'Sin balón', fr: 'Sans ballon', pt: 'Sem a bola', ca: 'Sense pilota' }[locale]} →
+        </Link>}
+        {shots && <Link prefetch={false} className={link + ' text-sky-200'}
+          href={(localizedPath(shotPath, locale) ?? shotPath) + '?fixture=' + match.id}>
+          {analysis.map[locale]} →
         </Link>}
         {partners && <Link prefetch={false} className={link + ' text-sky-200'}
           href={(localizedPath('/chemistry', locale) ?? '/chemistry') + '?fixture=' + match.id}>

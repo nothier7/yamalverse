@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     '/pitch-maps/chart': previewFontFiles,
     '/chemistry/chart': [...previewFontFiles, './node_modules/@fontsource/geist/files/geist-latin-ext-800-normal.woff'],
     '/attacking-threat/chart': previewFontFiles,
+    '/shooting/shot-map/chart': previewFontFiles,
     '/finishing/chart': previewFontFiles,
     '/movement/chart': ['./public/crests/*.png', ...previewFontFiles],
     '/speed/chart': ['./public/crests/*.png', ...previewFontFiles],

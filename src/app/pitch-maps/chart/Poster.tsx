@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { pitchColor, type PitchReport } from '../../lib/pitchMaps';
+import { pitchAccent, pitchColor, type PitchReport } from '../../lib/pitchMaps';
 import type { SiteLanguage } from '../../lib/siteLanguages';
 import PitchLines from '../PitchLines';
 import { context, labels } from '../labels';
@@ -29,13 +29,13 @@ function grid(report: PitchReport, locale: SiteLanguage, square: boolean) {
 export function pitchPoster(report: PitchReport, locale: SiteLanguage, square: boolean) {
   const { filters, total, count, covered, map } = report;
   const t = labels[locale];
-  const accent = filters.metric === 'recoveries' ? '#91ddff' : '#ffbf88';
+  const accent = pitchAccent(filters.metric);
   const scope = context(report, locale);
   const lines = report.match ? scope.split(' · ') : [scope];
-  const details: [string, number][] = [[t.total, total]];
+  const details: [string, number | string][] = [[t.total, total ?? '–']];
   if (map) {
     if (covered !== count) details.push([t.mapped, map.mapped]);
-    details.push([t.own, map.own], [t.opposition, map.opposition]);
+    for (const [key, value] of map.split) details.push([t[key], value]);
   }
   return <div style={{ ...col, fontFamily: 'Geist', backgroundColor: '#0b1330', color: 'white',
     width: '100%', height: '100%', padding: square ? '58px 75px' : '30px 56px', fontWeight: 500 }}>

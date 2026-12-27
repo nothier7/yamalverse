@@ -91,6 +91,7 @@ export default async function Shooting({ locale, searchParams }: ShootingProps &
       <nav className="mt-6 flex flex-wrap gap-5 text-sm font-medium text-indigo-200">
         {[
           [analysis.finishing.path, analysis.finishing[locale]], [analysis.threat.path, analysis.threat[locale]],
+          [analysis.map.path, analysis.map[locale]],
           ['/passing', t.passing], ['/playmaking', t.playmaking], ['/fouls-drawn', t.fouls],
           ['/coverage', t.coverage], ['/methodology', locale === 'es' ? 'Metodología' : 'Methodology'],
         ].map(([path, name]) => {

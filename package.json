@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test --experimental-strip-types src/app/lib/*.test.ts src/app/lib/ai-insights/*.test.ts src/app/honours/*.test.ts scripts/uefa-match-stats.test.mjs scripts/uefa-match-detail.test.mjs scripts/uefa-defending.test.mjs scripts/fifa-movement.test.mjs scripts/fifa-progression.test.mjs scripts/team-sheets.test.mjs scripts/possession-archive.test.mjs scripts/fotmob-recoveries.test.mjs scripts/fotmob-expected.test.mjs scripts/validate-supplement.test.mjs scripts/donation-report.test.mjs scripts/engagement-dashboard.test.mjs",
+    "test": "node --test --experimental-strip-types src/app/lib/*.test.ts src/app/lib/ai-insights/*.test.ts src/app/honours/*.test.ts scripts/uefa-match-stats.test.mjs scripts/uefa-match-detail.test.mjs scripts/uefa-defending.test.mjs scripts/fifa-movement.test.mjs scripts/fifa-progression.test.mjs scripts/team-sheets.test.mjs scripts/possession-archive.test.mjs scripts/shot-detail.test.mjs scripts/fotmob-recoveries.test.mjs scripts/fotmob-expected.test.mjs scripts/validate-supplement.test.mjs scripts/donation-report.test.mjs scripts/engagement-dashboard.test.mjs",
     "typecheck": "tsc --noEmit --incremental false"
   },
   "dependencies": {

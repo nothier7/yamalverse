@@ -31,6 +31,7 @@ const paths = [
   '/availability',
   '/chemistry',
   '/attacking-threat',
+  '/shooting/shot-map',
   '/finishing',
   '/defense',
   '/shooting',

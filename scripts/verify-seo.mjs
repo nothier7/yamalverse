@@ -18,6 +18,7 @@ const chartRoutes = new Map([
   ['/pitch-maps', '/pitch-maps/chart'], ['/movement', '/movement/chart'],
   ['/chemistry', '/chemistry/chart'],
   ['/attacking-threat', '/attacking-threat/chart'],
+  ['/shooting/shot-map', '/shooting/shot-map/chart'],
   ['/finishing', '/finishing/chart'],
   ['/speed', '/speed/chart'], ['/euros', '/competitions/chart'], ['/champions-league', '/competitions/chart'],
   ['/opponents/compare', '/opponents/compare/preview'], ['/world-cup', '/world-cup/chart'],
@@ -62,6 +63,7 @@ const reports = [
   { en: '/availability', es: '/es/disponibilidad', fr: '/fr/disponibilite', 'pt-BR': '/pt/disponibilidade', ca: '/ca/disponibilitat' },
   { en: '/chemistry', es: '/es/quimica', fr: '/fr/affinites', 'pt-BR': '/pt/quimica', ca: '/ca/quimica' },
   { en: '/attacking-threat', es: '/es/amenaza-ofensiva', fr: '/fr/menace-offensive', 'pt-BR': '/pt/ameaca-ofensiva', ca: '/ca/amenaca-ofensiva' },
+  { en: '/shooting/shot-map', es: '/es/remates/mapa', fr: '/fr/tirs/carte', 'pt-BR': '/pt/finalizacoes/mapa', ca: '/ca/xuts/mapa' },
   { en: '/finishing', es: '/es/definicion', fr: '/fr/finition', 'pt-BR': '/pt/finalizacao', ca: '/ca/definicio' },
   { en: '/calendar', es: '/es/calendario', fr: '/fr/calendrier', 'pt-BR': '/pt/calendario', ca: '/ca/calendari' },
   { en: '/stat-cards', es: '/es/tarjetas', fr: '/fr/cartes', 'pt-BR': '/pt/cartoes', ca: '/ca/targetes' },
@@ -535,6 +537,7 @@ for (const locale of ['en', 'es']) {
   await checkPreview('/world-cup/chart?locale=' + locale + '&year=2026&format=square', 1200);
 }
 await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
+await get('/shooting/shot-map/chart?locale=en&part=arbitrary', 400);
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 async function filteredPage(path) {
@@ -595,6 +598,10 @@ for (const [path, query] of [
   ['/availability', 'team=club&season=2025-26'],
   ['/chemistry', 'partner=250096309'],
   ['/attacking-threat', 'team=club&season=2026-27&metric=shots&window=10'],
+  ['/shooting/shot-map', 'team=club&period=season%3A2024%2F25&fixture=249&view=goal&part=left&goals=1'],
+  ['/pitch-maps', 'fixture=246&metric=delivery'],
+  ['/pitch-maps', 'fixture=246&metric=reception'],
+  ['/pitch-maps', 'fixture=246&metric=attempts'],
   ['/finishing', 'team=club&season=2025-26&window=5'],
   ['/speed', 'competition=euro&metric=sprints'],
   ['/fouls-drawn', 'min=90&opponent=real-madrid'],
