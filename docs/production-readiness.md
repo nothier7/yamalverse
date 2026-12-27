@@ -297,6 +297,13 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - `/passing/line-breaking`: [71 FotMob reports](../scripts/backfills/fotmob-line-breaks.json) have 531 line-breaking passes, 5,920 minutes and 2,550 completed passes from 3,169 attempts. Calculate rates from the same reports, not the 5,914 site minutes for these matches. No line-breaking value in the other 137 reports does not mean zero.
 - For a refresh, reconcile fixture IDs, dates, scorelines and source URLs first. Validate the event IDs, player links, per-match totals and empty cases via `npm test`. These archives are additional evidence, not replacements for the match log. Run the production SEO crawl for all five locales and their filtered previews.
 
+### Additional evidence through 2 December 2026
+
+- [Assist recipients](../scripts/backfills/assist-recipients.json): the 73 **outgoing** assists in the Opta-definition archive match 73 scoring events in the 62 relevant ESPN summaries. Validate the scorer and Yamal against the same team roster and commentary. For seven matches ESPN omits the roster count, but the goal events reconcile to the match log. Keep that count null. The 22 recipient IDs belong to ESPN, not FotMob. The read-only archive audit compares each match as well as competition totals.
+- [Goal context](../scripts/backfills/goal-context.json): 21 goals **by** Yamal without a listed provider include eight penalties and one direct free kick. The build-up is not an assist ruling. Keep #191, #232 and #267 disputed. Never join incoming and outgoing player IDs across providers by number or name alone.
+- [Shot gaps](../scripts/backfills/shot-gaps.json): ESPN and LaLiga account for 16 shots in the nine games without FotMob maps. The three goals already count in the goal ledger. Keep the ten ESPN field positions in their native convention; the six verbal LaLiga zones are not precise locations. No additional keeper credit based solely on a starter.
+- [Passing context](../scripts/backfills/fotmob-passing-context.json) completes the FotMob match totals alongside the 71 existing line-breaking reports. Check 6,314/7,802 passes and 15,550 minutes across 208 appearances. Long balls (150 reports), crosses (184) and line-breaking passes (71) have different coverage. Never divide a partial total by all 208 games.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

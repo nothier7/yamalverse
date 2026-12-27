@@ -20,6 +20,7 @@ import { expectedUpdates } from './expected-evidence.mjs';
 import { recoveryFields } from './recovery-fields.mjs';
 import { supplementalReports } from './backfills/supplements.mjs';
 import { validateSupplement } from './validate-supplement.mjs';
+import assistRecipients from './backfills/assist-recipients.json' with { type: 'json' };
 import { checkTeamSheets } from './team-sheets.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -60,6 +61,19 @@ for (const [team, competition, games, assists] of [
   if (matches.length !== games || matches.some(row => row.assists == null) || recorded !== assists) {
     issues.push({ team, competition, reason: 'Review Opta assist baseline through 2026-12-02',
       expected: { games, assists }, actual: { games: matches.length, assists: recorded } });
+  }
+}
+// Competition sums can still match if an assist moves between two games.
+const assisted = rows.filter(row => row.date <= assistRecipients.through && row.assists > 0);
+const recipients = new Map(assistRecipients.reports.map(report => [report.id, report]));
+if (assisted.length !== recipients.size || recipients.size !== assistRecipients.reports.length) {
+  issues.push({ reason: 'Check assist recipient fixture coverage' });
+}
+for (const row of assisted) {
+  const report = recipients.get(row.id);
+  if (!report || report.date !== row.date || report.team !== row.team || report.opponent !== row.opponent ||
+      report.score !== row.result_score?.replace('–', '-') || report.goals.length !== row.assists) {
+    issues.push({ id: row.id, reason: 'Assist recipient evidence differs from match log' });
   }
 }
 const byId = new Map(rows.map(r => [r.id, r]));
@@ -160,6 +174,8 @@ const expected = new Map(rows.map(row => [row.id, fotmobExpected(row)]));
 const reported = [...expected.values()].filter(Boolean);
 const unresolved = field => (review.get('zero-' + field)?.ids ?? []).filter(id => expected.get(id)?.[field] == null);
 console.log(JSON.stringify({ latest: latest.date, ...coverage, issues,
+  assistRecipients: { through: assistRecipients.through, matches: recipients.size,
+    goals: assistRecipients.reports.reduce((sum, report) => sum + report.goals.length, 0) },
   expectedCoverage: {
     reports: reported.length, xg: reported.filter(v => v.xg != null).length,
     npxg: reported.filter(v => v.npxg != null).length, xa: reported.filter(v => v.xa != null).length,

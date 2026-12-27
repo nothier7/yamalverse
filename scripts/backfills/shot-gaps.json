@@ -1,0 +1,68 @@
+{
+  "player": "Lamine Yamal",
+  "method": "One independent commentary source per appearance without a FotMob map. ESPN: shooter is the first participant, not the player supplying a shot. LaLiga: Yamal named as shooter in each match comment. Score is team-first. Minutes are displayed minutes; LaLiga’s 45 may include stoppage time. Opposing starter is from the same source, not event attribution.",
+  "positions": "fieldPositionX and fieldPositionY are raw ESPN play values only, not metres or goal coordinates. LaLiga gives descriptive origins only. Do not impute points or merge with the FotMob map.",
+  "reports": [
+    {
+      "id":158,"date":"2024-01-11","team":"Barcelona","opponent":"Osasuna","score":"2-0","opposingStarter":{"athleteId":"191360","name":"Sergio Herrera"},"provider":"ESPN","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=689480",
+      "shots": [
+        {"minute":58,"period":2,"part":"left","result":"blocked","origin":"outside-box","playId":"42191039","fieldPositionX":0.442,"fieldPositionY":0.728},
+        {"minute":90,"added":3,"period":2,"part":"left","result":"goal","origin":"centre-box","playId":"42191179","fieldPositionX":0.25,"fieldPositionY":0.609}
+      ]
+    },
+    {
+      "id":159,"date":"2024-01-14","team":"Barcelona","opponent":"Real Madrid","score":"1-4","opposingStarter":{"athleteId":"257237","name":"Andriy Lunin"},"provider":"ESPN","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=695633",
+      "shots": [
+        {"minute":67,"period":2,"part":"left","result":"saved","origin":"outside-box","playId":"42215769","fieldPositionX":0.52,"fieldPositionY":0.681}
+      ]
+    },
+    {
+      "id":172,"date":"2024-03-22","team":"Spain","opponent":"Colombia","score":"0-1","provider":"ESPN","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/summary?event=698122",
+      "shots": [
+        {"minute":76,"period":2,"part":"left","result":"miss","origin":"outside-box","playId":"42728485","fieldPositionX":0.536,"fieldPositionY":0.382}
+      ]
+    },
+    {
+      "id":173,"date":"2024-03-26","team":"Spain","opponent":"Brazil","score":"3-3","provider":"ESPN","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/summary?event=696634",
+      "shots": [
+        {"minute":5,"period":1,"part":"left","result":"miss","origin":"centre-box","playId":"42750330","fieldPositionX":0.29,"fieldPositionY":0.573},
+        {"minute":16,"period":1,"part":"left","result":"miss","origin":"right-box","playId":"42750572","fieldPositionX":0.276,"fieldPositionY":0.703},
+        {"minute":59,"period":2,"part":"left","result":"miss","origin":"outside-box","playId":"42752029","fieldPositionX":0.574,"fieldPositionY":0.421}
+      ]
+    },
+    {
+      "id":185,"date":"2024-06-08","team":"Spain","opponent":"Northern Ireland","score":"5-1","provider":"ESPN","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/summary?event=701680",
+      "shots": [
+        {"minute":29,"period":1,"part":"left","result":"miss","origin":"outside-box","playId":"43279923","fieldPositionX":0.486,"fieldPositionY":0.609}
+      ]
+    },
+    {
+      "id":217,"date":"2025-01-08","team":"Barcelona","opponent":"Athletic Club","score":"2-0","opposingStarter":{"lineupId":1000303,"name":"Unai Simón"},"provider":"LaLiga","url":"https://www.laliga.com/partido/temporada-2024-2025-supercopa-de-espana-athletic-club-fc-barcelona-1","matchId":95267,
+      "shots": [
+        {"minute":23,"period":1,"part":"left","result":"saved","origin":"centre-box","commentKind":2},
+        {"minute":47,"period":2,"part":"left","result":"miss","origin":"outside-box","commentKind":10},
+        {"minute":52,"period":2,"part":"left","result":"goal","origin":"centre-box","commentKind":8,"goalId":368335}
+      ]
+    },
+    {
+      "id":218,"date":"2025-01-12","team":"Barcelona","opponent":"Real Madrid","score":"5-2","opposingStarter":{"lineupId":1002628,"name":"Thibaut Courtois"},"provider":"LaLiga","url":"https://www.laliga.com/partido/temporada-2024-2025-supercopa-de-espana-por-determinar-por-determinar-2","matchId":95269,
+      "shots": [
+        {"minute":2,"period":1,"part":"left","result":"saved","origin":"outside-box","commentKind":2},
+        {"minute":22,"period":1,"part":"left","result":"goal","origin":"centre-box","commentKind":8,"goalId":369186},
+        {"minute":45,"period":1,"part":"left","result":"blocked","origin":"outside-box","commentKind":1}
+      ]
+    },
+    {
+      "id":300,"date":"2026-03-27","team":"Spain","opponent":"Serbia","score":"3-0","provider":"ESPN","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/summary?event=401865041",
+      "shots": [
+        {"minute":19,"period":1,"part":"left","result":"post","origin":"outside-box","playId":"47317549","fieldPositionX":0.402,"fieldPositionY":0.562}
+      ]
+    },
+    {
+      "id":301,"date":"2026-03-31","team":"Spain","opponent":"Egypt","score":"0-0","provider":"ESPN","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/summary?event=401851847",
+      "shots": [
+        {"minute":2,"period":1,"part":"left","result":"miss","origin":"right-box","playId":"47335686","fieldPositionX":0.272,"fieldPositionY":0.691}
+      ]
+    }
+  ]
+}

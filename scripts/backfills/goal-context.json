@@ -1,0 +1,263 @@
+{
+  "player_id": 1467236,
+  "through": "2026-12-02",
+  "method": "All FotMob goal events without a named provider, joined to the original shot via fixture, event and shot ID. The situation is the raw FotMob value. Context and notes describe independently reported play, not assist classifications. Never use these entries to assign, remove or infer an Opta assist.",
+  "reports": [
+    {
+      "id": 141,
+      "date": "2023-10-08",
+      "eventId": 10638751,
+      "shotId": 2602530449,
+      "situation": "RegularPlay",
+      "context": "goal-mouth-scramble",
+      "note": "Félix was involved in the scramble before Yamal finished from close range.",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/3731073/granada-2-2-fc-barcelona-another-epic-fightback",
+        "https://www.barcablaugranes.com/2023/10/8/23907774/granada-barcelona-live-stream-lineups-time-tv-channel-how-to-watch-la-liga-online"
+      ]
+    },
+    {
+      "id": 165,
+      "date": "2024-02-11",
+      "eventId": 11096185,
+      "shotId": 2645594359,
+      "situation": "RegularPlay",
+      "context": "ball-recovery",
+      "note": "Yamal regained possession himself and scored from outside the area.",
+      "sources": [
+        "https://www.fcbarcelona.es/es/futbol/primer-equipo/noticias/3892232/barca-granada-lluvia-de-goles-con-poco-premio-3-3"
+      ]
+    },
+    {
+      "id": 191,
+      "disputed": true,
+      "date": "2024-07-09",
+      "eventId": 11596244,
+      "shotId": 2700112041,
+      "situation": "RegularPlay",
+      "context": "loose-ball",
+      "note": "UEFA describes a loose ball. LaLiga’s event commentary credits Álvaro Morata; FotMob lists no provider. Attribution remains unresolved.",
+      "sources": [
+        "https://www.uefa.com/uefaeuro/history/news/028f-1b556e06aaca-f8b15a8c0fdb-1000--spain-2-1-france-jesus-navas-and-lamine-yamal-s-joint-enter/",
+        "https://www.laliga.com/en-GB/match/temporada-2023-2024-uefa-euro-2024-por-determinar-por-determinar-6"
+      ]
+    },
+    {
+      "id": 194,
+      "date": "2024-08-24",
+      "eventId": 11717157,
+      "shotId": 2712638339,
+      "situation": "SetPiece",
+      "context": "set-piece-second-ball",
+      "note": "Yamal struck a loose ball after a free kick. His shot deflected off Lekue.",
+      "sources": [
+        "https://www.straitstimes.com/sport/football/lewandowski-strike-hands-barcelona-2-1-win-over-athletic-bilbao",
+        "https://www.laliga.com/en-GB/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-athletic-club-2",
+        "https://www.fcbarcelona.com/en/football/first-team/news/4094605/fc-barcelona-2-1-athletic-club-perfect-start-continues"
+      ]
+    },
+    {
+      "id": 199,
+      "date": "2024-09-15",
+      "eventId": 11792682,
+      "shotId": 2720910847,
+      "situation": "RegularPlay",
+      "context": "ball-recovery",
+      "note": "Yamal dispossessed David López before scoring.",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4119416/girona-1-4-fc-barcelona-dazzling-derby-victory/featured"
+      ]
+    },
+    {
+      "id": 232,
+      "disputed": true,
+      "date": "2025-03-11",
+      "eventId": 12519720,
+      "shotId": 2787092637,
+      "situation": "SetPiece",
+      "context": "set-piece-sequence",
+      "note": "LaLiga’s event commentary credits Raphinha with the cross after a set piece. FotMob lists no provider. Attribution remains unresolved.",
+      "sources": [
+        "https://theanalyst.com/articles/barcelona-3-1-benfica-stats-opta-champions-league",
+        "https://www.laliga.com/en-GB/match/temporada-2024-2025-champions-league-fc-barcelona-benfica-12"
+      ]
+    },
+    {
+      "id": 246,
+      "date": "2025-04-30",
+      "eventId": 12734827,
+      "shotId": 2808368433,
+      "situation": "RegularPlay",
+      "context": "solo-run",
+      "note": "Yamal dribbled into the area from the right and finished across goal.",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0298-1da5c3bc589c-c4df7635b884-1000--barcelona-33-inter-denzel-dumfries-double-helps-visitors-to-thrilling-draw/"
+      ]
+    },
+    {
+      "id": 253,
+      "date": "2025-06-05",
+      "eventId": 12857218,
+      "shotId": 2821368557,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.uefa.com/uefanationsleague/news/029a-1dee2a6fc8ff-0f1e5c7b3e2d-1000--spain-vs-france-report-yamal-sparkles-as-la-roja-edge-nin/"
+      ]
+    },
+    {
+      "id": 257,
+      "date": "2025-08-31",
+      "eventId": 13062495,
+      "shotId": 2842303869,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4353966/rayo-vallecano-11-fc-barcelona-held-at-vallecas"
+      ]
+    },
+    {
+      "id": 263,
+      "date": "2025-10-21",
+      "eventId": 13280217,
+      "shotId": 2862277939,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.fcbarcelona.com/en/news/4387068/barca-6-1-olympiacos-six-goals-ahead-of-the-clasico"
+      ]
+    },
+    {
+      "id": 267,
+      "disputed": true,
+      "date": "2025-11-09",
+      "eventId": 13380552,
+      "shotId": 2871965597,
+      "situation": "RegularPlay",
+      "context": "loose-ball",
+      "note": "The club’s English report describes a loose ball. Its Spanish account credits Rashford; another account says the cross was deflected. Keep this attribution unresolved.",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4399120/celta-vigo-2-4-fc-barcelona-closer-to-the-top/featured",
+        "https://penyes.fcbarcelona.com/es/noticias/4399120/celta-barca-mas-tres-y-a-tres-2-4/amp",
+        "https://www.fcbarcelonanoticias.com/en/laliga/celta-vigo-2-4-fc-barcelona-laliga-25-26-summary_315235_102.html",
+        "https://www.laliga.com/en-EG/match/temporada-2025-2026-laliga-ea-sports-rc-celta-fc-barcelona-12"
+      ]
+    },
+    {
+      "id": 273,
+      "date": "2025-12-06",
+      "eventId": 13488446,
+      "shotId": 2880600263,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4415523/betis-3-5-fc-barcelona-three-glorious-points"
+      ]
+    },
+    {
+      "id": 294,
+      "date": "2026-03-10",
+      "eventId": 13841228,
+      "shotId": 2909931349,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/02a3-2021300a438e-a8985394cedf-1000--champions-league-round-of-16-second-leg-barcelona-vs-newcastle-facts/"
+      ]
+    },
+    {
+      "id": 297,
+      "date": "2026-03-18",
+      "eventId": 13878553,
+      "shotId": 2913357653,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4471869/fc-barcelona-7-2-newcastle-united-magnificent-seven"
+      ]
+    },
+    {
+      "id": 304,
+      "date": "2026-04-11",
+      "eventId": 13983687,
+      "shotId": 2922572637,
+      "situation": "FastBreak",
+      "context": "keeper-challenge",
+      "note": "The ball rebounded off Yamal when the goalkeeper challenged him. He finished into an empty net.",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4485966/fc-barcelona-4-1-espanyol-closing-in-on-the-title",
+        "https://cadenaser.com/nacional/2026/04/11/fc-barcelona-4-1-rcd-espanyol-resumen-resultado-y-goles-del-partido-de-la-jornada-31-de-laliga-cadena-ser/"
+      ]
+    },
+    {
+      "id": 306,
+      "date": "2026-04-22",
+      "eventId": 14033326,
+      "shotId": 2927693653,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.fcbarcelona.com/en/news/4491553/fc-barcelona-1-0-celta-de-vigo-one-step-closer"
+      ]
+    },
+    {
+      "id": 319,
+      "date": "2026-09-09",
+      "eventId": 14410971,
+      "shotId": 2967035405,
+      "situation": "FreeKick",
+      "context": "direct-free-kick",
+      "note": "Yamal scored directly from the free kick won by Dani Olmo.",
+      "sources": [
+        "https://www.fcbarcelona.com/en/news/4574250/fc-barcelona-5-1-feyenoord-dancing-in-the-rain"
+      ]
+    },
+    {
+      "id": 323,
+      "date": "2026-09-13",
+      "eventId": 14433724,
+      "shotId": 2969293751,
+      "situation": "Penalty",
+      "context": "penalty",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4575841/levante-2-4-fc-barcelona-the-wins-keep-coming/featured"
+      ]
+    },
+    {
+      "id": 326,
+      "date": "2026-09-26",
+      "eventId": 14490337,
+      "shotId": 2975008487,
+      "situation": "RegularPlay",
+      "context": "ball-recovery",
+      "note": "Yamal took the ball from Marc Guéhi before scoring.",
+      "sources": [
+        "https://www.englandfootball.com/england/mens-senior-team/fixtures-results/2026-27/nations-league/england-spain-uefa-nations-league-saturday-26-september-2026-match-centre"
+      ]
+    },
+    {
+      "id": 333,
+      "date": "2026-10-20",
+      "eventId": 14610272,
+      "shotId": 2985154925,
+      "situation": "RegularPlay",
+      "context": "defensive-error",
+      "note": "Yamal capitalised on a defensive error and scored at the near post.",
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/4596285/pars-saintgermain-42-fc-barcelona-first-defeat"
+      ]
+    },
+    {
+      "id": 336,
+      "date": "2026-11-03",
+      "eventId": 14692829,
+      "shotId": 2992873429,
+      "situation": "RegularPlay",
+      "context": "defensive-error",
+      "note": "Villa’s report attributes the opener to a defensive mistake.",
+      "sources": [
+        "https://www.avfc.co.uk/news/2026/november/03/report-barcelona-v-aston-villa/"
+      ]
+    }
+  ]
+}
