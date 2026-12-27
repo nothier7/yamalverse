@@ -7,6 +7,15 @@ export const playerStyle = {
   ronaldo: { color: c.gold, dash: '1 7' },
 } satisfies Record<Player, { color: string; dash: string }>;
 
+// All three players share the same scale; unknown totals have no bar at all.
+export function raceStandings(score: Score, stat: Metric) {
+  const peak = Math.max(1, ...score.entries.map(({ line }) => line[stat] ?? 0));
+  return score.entries.map(({ player, line }) => {
+    const value = line[stat];
+    return { player, line, proportion: value === null ? null : value / peak };
+  });
+}
+
 // Move labels, not data points. Ties share a marker but each player gets a separate label.
 export function raceMarkers({ score, stat, y, min, max, spacing }: {
   score: Score; stat: Metric; y: (value: number) => number;

@@ -58,7 +58,7 @@ export function arrivalAction(url: URL) {
 
 export function isReportFilter(from: URL, to: URL) {
   return from.origin === to.origin && from.pathname === to.pathname && from.search !== to.search
-    && (canonicalPath(from.pathname) === '/calendar' || reports.some(name => name === engagementSurface(from.pathname)));
+    && (['/calendar', '/big-games/clutch'].includes(canonicalPath(from.pathname)) || reports.some(name => name === engagementSurface(from.pathname)));
 }
 
 export function track(action: typeof actions[number]) {

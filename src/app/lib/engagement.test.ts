@@ -60,6 +60,9 @@ test('report filters exclude downloads, section links and language switches', ()
   const page = new URL('https://www.yamalverse.com/es/remates?stat=accuracy');
   assert.ok(isReportFilter(page, new URL('/es/remates', page)));
   assert.ok(isReportFilter(page, new URL('?team=club', page)));
+  const clutch = new URL('/es/grandes-partidos/decisivo', page);
+  assert.equal(engagementSurface(clutch.pathname), 'big-games');
+  assert.ok(isReportFilter(clutch, new URL('?late=1', clutch)));
   for (const dest of ['#stats', '/shooting', '/shooting/chart?locale=es', 'https://example.org/es/remates']) {
     assert.equal(isReportFilter(page, new URL(dest, page)), false);
   }

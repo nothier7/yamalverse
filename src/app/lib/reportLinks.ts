@@ -7,12 +7,13 @@ const names = {
 };
 
 export const analysis = {
+  clutch: { path: '/big-games/clutch', en: 'Clutch performance', es: 'Momentos decisivos', fr: 'Moments décisifs', pt: 'Momentos decisivos', ca: 'Moments decisius' },
   chemistry: { path: '/chemistry', en: 'Chemistry', es: 'Química', fr: 'Affinités', pt: 'Química', ca: 'Química' },
   threat: { path: '/attacking-threat', en: 'Attacking threat', es: 'Amenaza ofensiva', fr: 'Menace offensive', pt: 'Ameaça ofensiva', ca: 'Amenaça ofensiva' },
   finishing: { path: '/finishing', en: 'Finishing', es: 'Definición', fr: 'Finition', pt: 'Finalização', ca: 'Definició' },
   map: { path: '/shooting/shot-map', en: 'Shot map', es: 'Mapa de remates', fr: 'Carte des tirs', pt: 'Mapa de chutes', ca: 'Mapa de xuts' },
   keepers: { path: '/shooting/goalkeepers', en: 'Goalkeeper battles', es: 'Duelos con porteros', fr: 'Duels face aux gardiens', pt: 'Duelos com goleiros', ca: 'Duels amb porters' },
-  pairs: { path: '/chemistry/goal-combinations', en: 'Goal combinations', es: 'Combinaciones de gol', fr: 'Passeurs décisifs', pt: 'Duplas de gol', ca: 'Combinacions de gol' },
+  pairs: { path: '/chemistry/goal-combinations', en: 'Goal partnerships', es: 'Socios de gol', fr: 'Duos devant le but', pt: 'Duplas de gol', ca: 'Socis de gol' },
   evolution: { path: '/shooting/evolution', en: 'Shot evolution', es: 'Evolución del remate', fr: 'Évolution des tirs', pt: 'Evolução dos chutes', ca: 'Evolució dels xuts' },
   lines: { path: '/passing/line-breaking', en: 'Line-breaking passes', es: 'Pases que rompen líneas', fr: 'Passes qui cassent les lignes', pt: 'Passes que quebram linhas', ca: 'Passades que trenquen línies' },
 } as const;
@@ -25,6 +26,7 @@ const reports = [
   { path: '/pitch-maps', fr: 'Cartes du terrain', pt: 'Mapas de campo', ca: 'Mapes de camp' },
   { path: '/movement', fr: 'Sans ballon', pt: 'Sem a bola', ca: 'Sense pilota' },
   { path: '/availability', fr: 'Disponibilité', pt: 'Disponibilidade', ca: 'Disponibilitat' },
+  analysis.clutch,
   analysis.chemistry,
   analysis.threat,
   analysis.finishing,

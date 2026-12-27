@@ -19,6 +19,7 @@ const chartRoutes = new Map([
   ['/chemistry', '/chemistry/chart'],
   ['/attacking-threat', '/attacking-threat/chart'],
   ['/shooting/shot-map', '/shooting/shot-map/chart'],
+  ['/big-games/clutch', '/big-games/clutch/chart'],
   ['/shooting/goalkeepers', '/shooting/goalkeepers/chart'],
   ['/chemistry/goal-combinations', '/chemistry/goal-combinations/chart'],
   ['/shooting/evolution', '/shooting/evolution/chart'],
@@ -61,6 +62,8 @@ const localized = new Map([
   ['/methodology', '/es/metodologia'],
 ]);
 const reports = [
+  { en: '/stats', es: '/es/estadisticas', fr: '/fr/statistiques', 'pt-BR': '/pt/estatisticas', ca: '/ca/estadistiques' },
+  { en: '/big-games/clutch', es: '/es/grandes-partidos/decisivo', fr: '/fr/grands-matchs/decisif', 'pt-BR': '/pt/grandes-jogos/decisivo', ca: '/ca/grans-partits/decisiu' },
   { en: '/speed', es: '/es/velocidad', fr: '/fr/vitesse', 'pt-BR': '/pt/velocidade', ca: '/ca/velocitat' },
   { en: '/pitch-maps', es: '/es/mapas-de-campo', fr: '/fr/cartes-du-terrain', 'pt-BR': '/pt/mapas-de-campo', ca: '/ca/mapes-de-camp' },
   { en: '/movement', es: '/es/movimiento', fr: '/fr/deplacements', 'pt-BR': '/pt/movimento', ca: '/ca/moviment' },
@@ -554,6 +557,7 @@ for (const locale of ['en', 'es']) {
 }
 await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
 await get('/shooting/shot-map/chart?locale=en&part=arbitrary', 400);
+await get('/big-games/clutch/chart?locale=en&state=level&state=behind', 400);
 await get('/shooting/evolution/chart?locale=en&from=2024-25&to=2024-25', 400);
 await get('/shooting/goalkeepers/chart?locale=en&keeper=170323&keeper=170323', 400);
 await get('/chemistry/goal-combinations/chart?locale=en&partner=none&count=7', 400);
@@ -622,6 +626,8 @@ for (const [path, query] of [
   ['/shooting/shot-map', 'team=club&period=season%3A2024%2F25&fixture=249&view=goal&part=left&goals=1'],
   ['/shooting/goalkeepers', 'keeper=1187702'],
   ['/chemistry/goal-combinations', 'partner=614834'],
+  ['/chemistry/goal-combinations', 'partner=696679&direction=from-yamal'],
+  ['/big-games/clutch', 'state=behind&type=goal'],
   ['/shooting/evolution', 'team=club&from=2024-25&to=2025-26'],
   ['/passing/line-breaking', 'fixture=322'],
   ['/pitch-maps', 'fixture=246&metric=delivery'],

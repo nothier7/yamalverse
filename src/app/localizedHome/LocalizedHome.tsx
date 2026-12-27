@@ -137,6 +137,7 @@ export default async function LocalizedHome({ lang }: { lang: ExtraLanguage }) {
         <HomeFeatures matches={rows} lang={lang}>
           <Link href={archive} prefetch={false}>{game.archive}</Link>
           <Link href={defense} prefetch={false}>{game.defense}</Link>
+          <Link prefetch={false} href={localizedPath('/stats', lang) ?? '/stats'}>{reports.label} →</Link>
           {reports.items.map(({ href, label }) => (
             <Link key={href} href={href} prefetch={false}>{label}</Link>
           ))}

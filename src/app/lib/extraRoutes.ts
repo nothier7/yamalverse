@@ -32,6 +32,8 @@ export const extraRoutes = {
   '/fouls-drawn': { fr: '/fr/fautes-subies', pt: '/pt/faltas-sofridas', ca: '/ca/faltes-rebudes' },
   '/dribbles': { fr: '/fr/dribbles', pt: '/pt/dribles', ca: '/ca/regats' },
   '/coverage': { fr: '/fr/couverture', pt: '/pt/cobertura', ca: '/ca/cobertura' },
+  '/stats': { fr: '/fr/statistiques', pt: '/pt/estatisticas', ca: '/ca/estadistiques' },
+  '/big-games/clutch': { fr: '/fr/grands-matchs/decisif', pt: '/pt/grandes-jogos/decisivo', ca: '/ca/grans-partits/decisiu' },
   '/big-games': { fr: '/fr/grands-matchs', pt: '/pt/grandes-jogos', ca: '/ca/grans-partits' },
   '/top-right-lamine': sharedSlug('top-right-lamine'),
   '/yamal-vs-messi': sharedSlug('yamal-vs-messi'),

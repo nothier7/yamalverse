@@ -3,6 +3,7 @@ import type { BigGameQuery } from '../lib/bigGameSocial';
 import { bigGameSeasonQuery } from '../lib/bigGameSeasons';
 import { localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import { topRightCopy } from '../lib/topRightCopy';
+import { analysis } from '../lib/reportLinks';
 import { pageText } from './pageText';
 import { getBigGameReport } from './report';
 import BigGamesView from './BigGamesView';
@@ -14,7 +15,7 @@ export type BigGamesPageProps = {
 export default async function BigGamesPage({ searchParams, locale }: BigGamesPageProps & { locale: SiteLanguage }) {
   const text = pageText[locale];
   const links = [
-    ['/finals', text.finals], ['/knockouts', text.knockouts], ['/competitions', text.competitions],
+    [analysis.clutch.path, analysis.clutch[locale]], ['/finals', text.finals], ['/knockouts', text.knockouts], ['/competitions', text.competitions],
     locale === 'es' ? ['/opponents', 'Rivales'] : ['/top-right-lamine', topRightCopy[locale].heading],
   ];
   const query = await searchParams;

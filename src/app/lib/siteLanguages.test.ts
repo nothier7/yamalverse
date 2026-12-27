@@ -24,10 +24,11 @@ test('all defense languages round trip, preserve filters and exclude unrelated p
 test('all report links round trip across languages without leaking tracking parameters', () => {
   for (const lang of ['fr','pt','ca'] as const) {
     const { items } = reportLinks(lang);
-    assert.equal(new Set(items.map(item => item.href)).size, 26);
+    assert.equal(new Set(items.map(item => item.href)).size, 27);
     for (const item of items) {
       const path = canonicalPath(item.href);
       const queries = new Map([
+        ['/big-games/clutch', 'state=behind&type=assist&late=1'],
         ['/calendar', 'year=2025&team=international&stat=minutes'],
         ['/speed', 'competition=ucl&metric=sprints&period=2024-25'],
         ['/pitch-maps', 'fixture=246&metric=losses'],
@@ -40,7 +41,7 @@ test('all report links round trip across languages without leaking tracking para
         ['/shooting/xg-xa', 'team=international&period=year%3A2025&stat=xa'],
         ['/shooting/shot-map', 'team=club&period=season%3A2024%2F25&fixture=249&view=goal&part=left&goals=1'],
         ['/shooting/goalkeepers', 'keeper=1187702'],
-        ['/chemistry/goal-combinations', 'partner=614834'],
+        ['/chemistry/goal-combinations', 'partner=696679&direction=from-yamal'],
         ['/shooting/evolution', 'team=club&from=2024-25&to=2025-26'],
         ['/passing/line-breaking', 'fixture=322'],
         ['/coverage', 'team=international&period=year%3A2025&competition=WCQ'],

@@ -6,7 +6,7 @@ import { plot, previewPlot } from '../lib/comparisonPreview';
 import type { ChartProps } from './Timeline';
 
 import { chartColors as c } from '../lib/chartColors';
-import { playerStyle } from '../lib/raceGraphic';
+import { playerStyle, raceStandings } from '../lib/raceGraphic';
 const row: CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center' };
 const strong: CSSProperties = { display: 'flex', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1 };
 const tick: CSSProperties = { position: 'absolute', display: 'flex', height: 32, alignItems: 'center' };
@@ -60,24 +60,28 @@ export function comparisonPoster(props: ChartProps) {
     <div style={{ ...row, padding: '0 48px' }}>
       {chart(props)}
       <div style={{ display: 'flex', width: 357, flexDirection: 'column' }}>
-        {score.entries.map(({ player, line }, i) => {
+        {raceStandings(score, stat).map(({ player, line, proportion }) => {
           const { first, name } = labels[player];
           const { color, dash } = playerStyle[player];
           const context = race.mode === 'games' && line.age !== undefined
             ? ageLabel(line.age, locale, player)
             : gameCount(line.games, locale);
-          return <div key={player} style={{ ...row, height: trio ? 119 : 144,
-            borderTop: i ? '2px solid ' + c.grid : 'none' }}>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ ...strong, fontSize: 25, color, alignItems: 'center' }}>
-                <svg width="40" height="12" viewBox="0 0 40 12">
-                  <path d="M2 6h30" stroke={color} strokeWidth="4" strokeLinecap="round" strokeDasharray={dash}/>
-                </svg>
-                {first} {name}
+          return <div key={player} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: trio ? 126 : 160 }}>
+            <div style={row}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ ...strong, fontSize: 25, color, alignItems: 'center' }}>
+                  <svg width="40" height="12" viewBox="0 0 40 12">
+                    <path d="M2 6h30" stroke={color} strokeWidth="4" strokeLinecap="round" strokeDasharray={dash}/>
+                  </svg>
+                  {first} {name}
+                </div>
+                <div style={{ display: 'flex', fontSize: 22, color: c.muted, marginTop: 9 }}>{context}</div>
               </div>
-              <div style={{ display: 'flex', fontSize: 22, color: c.muted, marginTop: 9 }}>{context}</div>
+              <div style={{ ...strong, fontSize: 66, color }}>{line[stat] ?? '—'}</div>
             </div>
-            <div style={{ ...strong, fontSize: 66, color }}>{line[stat] ?? '—'}</div>
+            {proportion !== null && <div style={{ display: 'flex', backgroundColor: c.grid, height: 7, marginTop: 14, borderRadius: 4 }}>
+              {proportion > 0 && <div style={{ display: 'flex', width: 357 * proportion, backgroundColor: color, borderRadius: 4 }}/>}
+            </div>}
           </div>;
         })}
       </div>

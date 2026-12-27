@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { track } from '../lib/engagement';
 import { comparisonFinding, comparisonPost } from '../lib/comparisonFinding';
 import { useFindingShare } from './FindingShare';
 import dynamic from 'next/dynamic';
-import { Check, ChevronLeft, ChevronRight, Share2, Link2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Share2, Link2, Pause, Play, ChartNoAxesCombined } from 'lucide-react';
 import { ageLabel, birthday, buildMatchup, compareAt, per90, selectionQuery,
   type Game, type Metric, type Opponents, type Player, type Score, type Selection, type Track } from '../lib/careerRace';
 import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
@@ -16,6 +16,8 @@ import { raceMoments, momentLabel } from '../lib/raceMoments';
 import Timeline from './Timeline';
 import { playerStyle } from '../lib/raceGraphic';
 import { chartColors as c } from '../lib/chartColors';
+import { playbackAt } from '../lib/raceBreakdown';
+import CareerBreakdown, { raceCopy } from './CareerBreakdown';
 
 const Share = dynamic(()=>import('./Share'));
 const button='inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-semibold transition-colors';
@@ -57,16 +59,23 @@ function Totals({score,stat,locale}:{score:Score;stat:Metric;locale:SiteLanguage
   </table>;
 }
 
-function Marker({point,locale,player}:{player:Player;point?:Track[number];locale:SiteLanguage}) {
+function Marker({point,locale,player,jumpTo}:{player:Player;point:Track[number];locale:SiteLanguage;jumpTo:(at:number)=>void}) {
   const t=translations[locale];
-  if(!point) return <span className="text-slate-400">{t.pending}</span>;
   const {last,games,age}=point;
   const content=<>
     <span className="font-semibold tabular-nums">{ageLabel(age,locale,player)}</span>
     <span className="block text-xs text-slate-300">{t.game} {games} · {raceDate(last.date,locale)}</span>
     <span className="block text-xs text-slate-300">vs {raceOpponent(last.opponent,locale)}</span>
   </>;
-  return last.id ? <Link className="hover:underline" href={raceMatch(last.id,locale)}>{content}</Link> : content;
+  return <>
+    {last.id ? <Link className="hover:underline" href={raceMatch(last.id,locale)}>{content}</Link> : content}
+    <button type="button" onClick={()=>jumpTo(point.at)}
+      className="inline-flex min-h-10 items-center gap-1 text-left text-xs font-medium text-blue-200 hover:underline">
+      <ChartNoAxesCombined size={14} aria-hidden className="hidden sm:block"/>
+      {raceCopy[locale].jump}
+      <span className="sr-only"> · {labels[player].name} · {t.game} {games}</span>
+    </button>
+  </>;
 }
 
 type ComparisonProps = Opponents & {yamal:Game[]; initial:Selection; locale:SiteLanguage};
@@ -77,6 +86,9 @@ export default function Comparison(props:ComparisonProps) {
   const trio=rival==='both';
   const scopes=teams(locale,rival);
   const [choice,setChoice]=useState(initial);
+  const [runFrom,setRunFrom]=useState<number|null>(null);
+  const playing=runFrom!==null;
+  const heading=useRef<HTMLHeadingElement>(null);
   const [show,setShow]=useState(false);
   const [clipboard,setClipboard]=useState<{url:string; status:'copied'|'manual'}>();
   const {mode,team,stat}=choice;
@@ -96,17 +108,49 @@ export default function Comparison(props:ComparisonProps) {
   const limit=race.limitedBy.map(p=>labels[p].name).join(' '+t.and+' ');
   const gap=age?score.yamal.games-score.other.games:
     score.yamal.minutes!==null && score.other.minutes!==null ? score.yamal.minutes-score.other.minutes : null;
-  // Keep the chart responsive without flooding browser history during a drag.
+  const { min, max }=race;
   useEffect(()=>{
-    if(choice===initial) return;
+    if(runFrom===null) return;
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pause=()=>setRunFrom(null);
+    const started=performance.now();
+    let previous=runFrom;
+    const timer=window.setInterval(()=>{
+      const next=playbackAt({min,max},runFrom,performance.now()-started);
+      if(next!==previous) {
+        setChoice(current=>({...current,at:next}));
+        previous=next;
+      }
+      if(next===max) pause();
+    },50);
+    motion.addEventListener('change',pause);
+    document.addEventListener('visibilitychange',pause);
+    return ()=>{
+      window.clearInterval(timer);
+      motion.removeEventListener('change',pause);
+      document.removeEventListener('visibilitychange',pause);
+    };
+  },[min,max,runFrom]);
+  function togglePlayback() {
+    if(playing) return setRunFrom(null);
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start=at===max ? min : at;
+    setChoice({...choice,at:start});
+    setClipboard(undefined);
+    setRunFrom(start);
+  }
+  // Persist the final position, not every frame of a replay or a drag.
+  useEffect(()=>{
+    if(playing || choice===initial) return;
     const timer=window.setTimeout(()=>{
       const search='?'+selectionQuery(choice);
       if(window.location.search!==search) window.history.replaceState(null,'',search);
       track('compare');
     }, 180);
     return ()=>window.clearTimeout(timer);
-  },[choice,initial]);
+  },[choice,initial,playing]);
   function change(next:Partial<Selection>, drag=false) {
+    setRunFrom(null);
     const updated={...choice,...next};
     if(updated.mode===mode && updated.team===team && updated.stat===stat &&
         Math.max(race.min,Math.min(race.max,updated.at??race.max))===at) return;
@@ -118,6 +162,7 @@ export default function Comparison(props:ComparisonProps) {
     change({at:Math.min(race.max,Math.max(race.min,position))},drag);
   }
   async function copyLink() {
+    setRunFrom(null);
     try {
       await navigator.clipboard.writeText(post.url);
       track('copy_link');
@@ -127,14 +172,16 @@ export default function Comparison(props:ComparisonProps) {
     }
   }
   const moments=[
-    [t.debut,(p:Track[number])=>p.games===1],
-    [t.firstGoal,(p:Track[number])=>!!p.goals],
-    [t.firstAssist,(p:Track[number])=>!!p.assists],
-    ['10 '+names[locale].goals.toLowerCase(),(p:Track[number])=>p.goals!==null && p.goals>=10],
-    ['50 '+t.ga,(p:Track[number])=>p.ga!==null && p.ga>=50],
-    [gameCount(100,locale),(p:Track[number])=>p.games===100],
-    ['100 '+t.ga,(p:Track[number])=>p.ga!==null && p.ga>=100],
-    [gameCount(200,locale),(p:Track[number])=>p.games===200],
+    [t.debut,'games',1],
+    [t.firstGoal,'goals',1],
+    [t.firstAssist,'assists',1],
+    ['10 '+names[locale].goals.toLowerCase(),'goals',10],
+    ['10 '+names[locale].assists.toLowerCase(),'assists',10],
+    ['25 '+names[locale][stat].toLowerCase(),stat,25],
+    ['50 '+t.ga,'ga',50],
+    [gameCount(100,locale),'games',100],
+    ['100 '+t.ga,'ga',100],
+    [gameCount(200,locale),'games',200],
   ] as const;
   return <>
     <nav aria-label={t.compare} className="mb-4 flex flex-wrap gap-1 text-sm font-semibold">
@@ -157,7 +204,7 @@ export default function Comparison(props:ComparisonProps) {
       </div>
     </header>
     <section onPointerUp={()=>{
-      if(choice!==initial && window.location.search!=='?'+selectionQuery(choice)) {
+      if(!playing && choice!==initial && window.location.search!=='?'+selectionQuery(choice)) {
         window.history.replaceState(null,'','?'+selectionQuery(choice));
       }
     }} className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e1431]">
@@ -179,7 +226,7 @@ export default function Comparison(props:ComparisonProps) {
         <div className="min-w-0 px-3 py-5 sm:px-6" style={{backgroundColor:c.sheet,color:c.title}}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-white/10 pb-3">
             <div>
-              <h2 className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl" aria-live="polite">{title}</h2>
+              <h2 ref={heading} tabIndex={-1} className="scroll-mt-28 text-xl font-bold tracking-tight tabular-nums sm:text-2xl" aria-live={playing?'off':'polite'}>{title}</h2>
               <p className="text-sm font-semibold text-slate-300">{names[locale][stat]}</p>
             </div>
             <button type="button" aria-live="polite" className={button+' hover:bg-white/10'} onClick={copyLink}>
@@ -206,9 +253,14 @@ export default function Comparison(props:ComparisonProps) {
             </div>)}
           </div>
           <Timeline locale={locale} race={race} score={score} stat={stat} onChange={position=>move(position,true)}/>
-          <div className="mt-1 flex items-center gap-3 border-t border-white/10 pt-3">
+          <div className="mt-1 flex items-center gap-2 border-t border-white/10 pt-3 sm:gap-3">
+            {max>min && <button type="button" onClick={togglePlayback}
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#bcdcff] px-3 text-sm font-semibold text-[#0c152d] hover:bg-white motion-reduce:hidden">
+              {playing?<Pause size={16} fill="currentColor" aria-hidden/>:<Play size={16} fill="currentColor" aria-hidden/>}
+              <span className="max-sm:sr-only">{playing?raceCopy[locale].pause:raceCopy[locale].play}</span>
+            </button>}
             <button className={step} disabled={at<=race.min} aria-label={age?t.prevDay:t.prevGame} onClick={()=>move(at-1)}><ChevronLeft size={16}/></button>
-            <input type="range" aria-label={age?t.days:t.count} aria-valuetext={title}
+            <input type="range" aria-label={age?t.days:t.count} aria-valuetext={title} onPointerDown={()=>setRunFrom(null)}
               className="h-10 w-full min-w-0 cursor-pointer scheme-dark" style={{accentColor:c.focus}} min={race.min} max={race.max} value={at} onChange={e=>move(e.target.valueAsNumber,true)}/>
             <button className={step} disabled={at>=race.max} aria-label={age?t.nextDay:t.nextGame} onClick={()=>move(at+1)}><ChevronRight size={16}/></button>
           </div>
@@ -227,7 +279,7 @@ export default function Comparison(props:ComparisonProps) {
             </div>}
             <button ref={ref} type="button" aria-haspopup="dialog"
               className={button+' bg-[#bcdcff] text-[#0c152d] hover:bg-white'}
-              onClick={()=>{recordOpen(); setShow(true);}}>
+              onClick={()=>{setRunFrom(null); recordOpen(); setShow(true);}}>
               <Share2 size={16} aria-hidden/>{finding?.action ?? t.share}
             </button>
           </div>
@@ -272,6 +324,7 @@ export default function Comparison(props:ComparisonProps) {
           {locale==='es'?'Las asistencias siguen el criterio de Opta':t.opta}.
         </a>}
     </p>
+    <CareerBreakdown {...view}/>
     <section className="mt-8">
       <h2 className="text-xl font-semibold">{t.milestones}</h2>
       <p className="my-2 text-sm text-slate-300">{scopes[team]} · {t.until}</p>
@@ -280,12 +333,21 @@ export default function Comparison(props:ComparisonProps) {
           <th scope="col" className={'w-1/4 py-3 font-medium text-slate-300 '+(trio?'max-sm:sr-only':'')}>{t.milestone}</th>
           {race.series.map(({player})=><th key={player} scope="col" className="py-3" style={{color:playerStyle[player].color}}>{labels[player].name}</th>)}
         </tr></thead>
-        <tbody>{moments.map(([name,hit])=>{
-          const marks=race.series.map(({player,points})=>({player,point:points.find(p=>p.at<=at && hit(p))}));
+        <tbody>{moments.map(([name,metric,target])=>{
+          const marks=score.entries.map(({player,points,line})=>({
+            player,missing:line[metric]===null,
+            point:points.find(p=>p.at<=at && (p[metric]??0)>=target),
+          }));
           if(name!==t.debut && !marks.some(mark=>mark.point)) return null;
           return <tr key={name} className="border-t border-white/10">
             <th scope="row" className={'py-3 pr-1 font-medium '+(trio?'max-sm:col-span-3 max-sm:pb-0 max-sm:text-slate-300':'')}>{name}</th>
-            {marks.map(({player,point})=><td key={player} className="py-3 sm:pr-2"><Marker locale={locale} player={player} point={point}/></td>)}
+            {marks.map(({player,point,missing})=><td key={player} className="py-3 sm:pr-2">
+              {point ? <Marker locale={locale} player={player} point={point} jumpTo={position=>{
+                change({at:position,stat:metric==='games'?stat:metric});
+                heading.current?.focus({preventScroll:true});
+                heading.current?.scrollIntoView({block:'start'});
+              }}/> : <span className="text-slate-400">{missing?t.missing:t.pending}</span>}
+            </td>)}
           </tr>;
         })}</tbody>
       </table>
