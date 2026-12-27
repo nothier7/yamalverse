@@ -1,7 +1,7 @@
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat, canEncodeVideo } from 'mediabunny';
 import type { BarRace } from '../lib/barRace';
 import type { SiteLanguage } from '../lib/siteLanguages';
-import { raceCanvas } from './raceCanvas';
+import { raceCanvas, type RacePreview } from './raceCanvas';
 
 const frameRate = 30;
 const size = {width:1080,height:1920};
@@ -24,14 +24,15 @@ export async function videoSettings() {
 
 export type VideoSettings = NonNullable<Awaited<ReturnType<typeof videoSettings>>>;
 
-export async function encodeRace({film,locale,settings,signal,notify}: {
-  film:BarRace; locale:SiteLanguage; settings:VideoSettings; signal:AbortSignal; notify:(percent:number)=>void;
+export async function encodeRace({film,locale,settings,signal,notify,skin}: {
+  skin?:RacePreview; film:BarRace; locale:SiteLanguage; settings:VideoSettings; signal:AbortSignal; notify:(percent:number)=>void;
 }){
   const canvas=document.createElement('canvas');
   const {width,height,codec,extension}=settings;
   canvas.width=width;
   canvas.height=height;
-  const draw=raceCanvas(canvas,film,locale);
+  if (skin?.preview) throw Error('Preview cannot be exported');
+  const draw=raceCanvas(canvas,film,locale,undefined,skin);
   const target=new BufferTarget();
   const format=extension==='mp4'?new Mp4OutputFormat({fastStart:'in-memory'}):new WebMOutputFormat();
   const output=new Output({format,target});

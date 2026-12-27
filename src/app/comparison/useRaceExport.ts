@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BarRace } from '../lib/barRace';
 import type { SiteLanguage } from '../lib/siteLanguages';
+import type { RacePreview } from './raceCanvas';
 import type { VideoSettings } from './encodeRace';
 
 type Job = {kind:'idle'} | {kind:'encoding'; percent:number} | {kind:'ready'; file:File; url:string} | {kind:'failed'};
@@ -11,7 +12,7 @@ type Job = {kind:'idle'} | {kind:'encoding'; percent:number} | {kind:'ready'; fi
 let capability: Promise<VideoSettings | null> | undefined;
 
 // Key the owning component by the project so a change cancels the previous render.
-export function useRaceExport(film: BarRace, locale: SiteLanguage, slug: string) {
+export function useRaceExport(film: BarRace, locale: SiteLanguage, slug: string, pro?:{skin:RacePreview;authorize:(signal:AbortSignal)=>Promise<void>}) {
   const active=useRef<AbortController | null>(null);
   const [settings,setSettings]=useState<VideoSettings | null>();
   const [job,setJob]=useState<Job>({kind:'idle'});
@@ -43,8 +44,10 @@ export function useRaceExport(film: BarRace, locale: SiteLanguage, slug: string)
     active.current=session;
     setJob({kind:'encoding',percent:0});
     try{
+      if (pro) await pro.authorize(signal);
+      signal.throwIfAborted();
       const {encodeRace}=await import('./encodeRace');
-      const blob=await encodeRace({film,locale,settings,signal,notify:percent=>{
+      const blob=await encodeRace({film,locale,settings,signal,skin:pro?.skin,notify:percent=>{
         if(!signal.aborted) setJob({kind:'encoding',percent});
       }});
       if(signal.aborted) return;

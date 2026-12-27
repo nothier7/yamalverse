@@ -4,6 +4,7 @@ import { ChartNoAxesCombined, PanelsTopLeft } from 'lucide-react';
 import { raceData } from '../comparison/raceData';
 import { readProject } from '../lib/creatorStudio';
 import { readMatches, type MatchIndexProps } from '../matches/readView';
+import { studioBillingEnabled } from '../lib/studioBilling';
 import Editor from './Editor';
 
 const title = 'Lamine Yamal Creator Studio · Football videos and graphics';
@@ -28,7 +29,7 @@ export default async function Page({ searchParams }: MatchIndexProps) {
       </nav>
     </header>
     {data?.opponents.rival === 'both'
-      ? <Editor data={{yamal:data.yamal, archive:data.opponents.archive}} initial={readProject(query)} />
+      ? <Editor automatic={process.env.STUDIO_PACK_DOWNLOADS_ENABLED==='true'} enabled={studioBillingEnabled()} data={{yamal:data.yamal, archive:data.opponents.archive}} initial={readProject(query)} />
       : <p role="alert">The match log is unavailable. Please refresh to try again.</p>}
   </main>;
 }

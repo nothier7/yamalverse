@@ -6,27 +6,52 @@ import { studioView, type Project, type StudioData } from '../lib/creatorStudio'
 import { track } from '../lib/engagement';
 import Preview from './Preview';
 import Controls from './Controls';
-import Design, { looks } from './Design';
+import Design, { useBrandSkin } from './Design';
 import Export from './Export';
-import Waitlist from './Waitlist';
+import dynamic from 'next/dynamic';
+import { defaultBrand, type Brand } from '../lib/studioBrand';
+import { useAccount, type Account as Profile } from './member';
+
+const Account=dynamic(()=>import('./Account'));
+const Kits=dynamic(()=>import('./Kits'));
+const Waitlist=dynamic(()=>import('./Waitlist'));
 
 const tab='flex min-h-12 flex-1 items-center justify-center gap-2 border-b-2 border-transparent text-sm font-semibold text-slate-400 transition-colors hover:text-white aria-pressed:border-[#a6d6ff] aria-pressed:text-white';
 
-export default function Editor({data,initial}:{data:StudioData;initial:Project}) {
-  const [project,setProject]=useState(initial);
-  const [design,setDesign]=useState(false);
-  const [index,setIndex]=useState(0);
-  const [handle,setHandle]=useState('');
-  const [waiting,setWaiting]=useState(false);
-  const opened=useRef(false);
-  const view=useMemo(()=>studioView(data,project),[data,project]);
-  const skin=useMemo(()=>index||handle ? {...looks[index],handle:handle?'@'+handle:''} : undefined,[index,handle]);
+type Props={data:StudioData;initial:Project;enabled:boolean;automatic:boolean};
 
+export default function Editor(props:Props) {
+  const opened=useRef(false);
   useEffect(()=>{
     if (opened.current) return;
     opened.current=true;
     track('studio_open');
   },[]);
+  const {account,refresh}=useAccount(props.enabled);
+  const [panel,show]=useState<'account'|'waitlist'|null>(null);
+  const user=account.kind==='member'?account.id+':'+account.pro:'guest';
+  const waitlist=()=>{track('waitlist_open');show('waitlist');};
+  return <>
+    <Workspace key={user} {...props} account={account} open={()=>show('account')} join={waitlist}/>
+    {panel==='account' && <Account account={account} enabled={props.enabled} close={()=>show(null)} join={waitlist} refresh={refresh}/>}
+    {panel==='waitlist' && <Waitlist close={()=>show(null)}/>}
+  </>;
+}
+
+function Workspace({data,initial,enabled,automatic,account,open,join}:Props & {account:Profile;open:()=>void;join:()=>void}) {
+  const [project,setProject]=useState(initial);
+  const [design,setDesign]=useState(false);
+  const [brand,setBrand]=useState(defaultBrand);
+  const [revision,increment]=useState(0);
+  const paid=account.kind==='member' && account.pro;
+  const {skin,loading,error}=useBrandSkin(brand,paid);
+  const pro=paid && skin && !skin.preview && !loading && !error ? {skin,id:account.id} : undefined;
+  function apply(next:Brand) {
+    setBrand(next);
+    increment(n=>n+1);
+  }
+  const view=useMemo(()=>studioView(data,project),[data,project]);
+
 
   useEffect(()=>{
     if (project===initial || !view) return;
@@ -50,13 +75,13 @@ export default function Editor({data,initial}:{data:StudioData;initial:Project})
             <SlidersHorizontal size={16}/>Comparison
           </button>
           <button className={tab} type="button" aria-pressed={design} onClick={()=>{
-            if (!design) track('creator_preview');
+            if (!design && !paid) track('creator_preview');
             setDesign(true);
           }}><Palette size={16}/>Branding</button>
         </div>
         <div className="grow px-4 py-5 sm:px-6">
           {design ?
-            <Design index={index} choose={setIndex} handle={handle} changeHandle={setHandle}/> :
+            <Design brand={brand} onChange={apply} pro={paid}/> :
             <Controls view={view} update={change}/>}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-white/10 px-4 py-1 sm:px-6 md:hidden">
@@ -68,18 +93,20 @@ export default function Editor({data,initial}:{data:StudioData;initial:Project})
           }}><ArrowUp size={15}/>Back to preview</button>
         </div>
         <div className="border-t border-white/10 px-4 pt-4 pb-1 sm:px-6">
-          <Export key={view.path} view={view} branded={!skin}/>
+          {paid && !pro ? <p role="status" className="pb-4 text-sm">{loading?'Loading logo…':'Couldn’t prepare your design. Remove the logo or reset the design.'}</p> :
+            <Export key={view.path+(pro?'pro'+revision:'free')} view={view} branded={!!pro || !skin} pro={pro}/>}
         </div>
-        <button type="button" onClick={()=>{track('waitlist_open');setWaiting(true);}}
-          className="group flex w-full items-center justify-between gap-3 border-t border-white/10 bg-[#14203c] px-4 py-4 text-left hover:bg-[#1a294a] sm:px-6">
-          <span>
-            <span className="block text-sm font-semibold text-[#ffda83]">Join the founding creator waitlist</span>
-            <span className="mt-1 block text-xs text-slate-300">Custom branding, saved presets and post-match packs.</span>
-          </span>
-          <ArrowUpRight size={18} className="shrink-0 text-[#ffda83] transition-transform group-hover:-translate-y-0.5"/>
-        </button>
+        <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#14203c] px-4 py-2.5 sm:px-6">
+          <button type="button" onClick={open} className="flex min-h-11 items-center gap-2 text-left text-sm font-semibold text-[#ffda83] hover:underline">
+            {paid?'Creator Pro · Account':account.kind==='offline'?'Check account':account.kind==='member'?'Upgrade · Creator Pro':enabled?'Sign in · Creator Pro':'Explore Creator Pro'}
+            <ArrowUpRight size={16}/>
+          </button>
+          {pro ? <a href="#studio-library" className="py-3 text-sm text-sky-200 hover:underline">Kits & packs</a> :
+            !enabled && <button type="button" className="min-h-11 text-sm font-medium text-sky-200 hover:underline" onClick={join}>Join waitlist</button>}
+        </div>
       </div>
     </div>
-    {waiting && <Waitlist close={()=>setWaiting(false)}/>}
+    {pro && <Kits pro={pro} data={data} locale={view.selected.locale} automatic={automatic} brand={brand} revision={revision}
+      apply={kit=>{apply(kit.brand);change({locale:kit.locale});setDesign(true);document.getElementById('race-preview')?.scrollIntoView();}}/>}
   </>;
 }

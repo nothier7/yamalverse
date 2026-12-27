@@ -12,7 +12,7 @@ import { comparisonPack } from './comparison-pack.mjs';
 const width = 1080, height = 1920, fps = 30;
 const command = (key, fallback) => process.env[key] || fallback;
 
-function loadFont() {
+export function loadFont() {
   for (const weight of [500, 700, 800]) {
     const path = new URL('../node_modules/@fontsource/geist/files/geist-latin-' + weight + '-normal.woff2', import.meta.url);
     assert.ok(GlobalFonts.registerFromPath(fileURLToPath(path), 'Geist'), 'Cannot load Geist ' + weight);
@@ -30,16 +30,17 @@ export function verifyClip(streams, frames) {
   assert.equal(Number(stream.nb_read_frames), frames, 'Incomplete render');
 }
 
-async function encode(clip, path) {
+export async function encode(clip, path, { locale = 'en', skin } = {}) {
   const canvas = createCanvas(width, height);
-  const draw = raceCanvas(canvas, clip.film, 'en', 'Geist');
+  const draw = raceCanvas(canvas, clip.film, locale, 'Geist', skin);
+  const env = skin ? { PATH: process.env.PATH } : process.env;
   const count = Math.ceil(fps * clip.film.duration);
   const encoder = spawn(command('FFMPEG_PATH', 'ffmpeg'), [
     '-hide_banner', '-loglevel', 'error', '-n', '-f', 'rawvideo', '-pixel_format', 'rgba',
     '-video_size', width + 'x' + height, '-framerate', String(fps), '-i', 'pipe:0',
     '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p',
     '-movflags', '+faststart', path,
-  ], { stdio: ['pipe', 'ignore', 'inherit'] });
+  ], { env, stdio: ['pipe', 'ignore', skin ? 'ignore' : 'inherit'] });
   const done = new Promise((accept, reject) => {
     encoder.once('error', reject);
     encoder.once('close', code => code === 0 ? accept() : reject(Error('FFmpeg exited with ' + code)));
@@ -61,9 +62,9 @@ async function encode(clip, path) {
   }
   const probe = execFileSync(command('FFPROBE_PATH', 'ffprobe'), [
     '-v', 'error', '-count_frames', '-show_streams', '-of', 'json', path,
-  ], { encoding: 'utf8' });
+  ], { env, encoding: 'utf8', stdio: skin ? ['ignore', 'pipe', 'ignore'] : undefined });
   verifyClip(JSON.parse(probe).streams, count);
-  process.stdout.write(clip.slug + ': ' + count + ' frames verified\n');
+  if (!skin) process.stdout.write(clip.slug + ': ' + count + ' frames verified\n');
 }
 
 export async function renderPack(pack, root, render = encode) {

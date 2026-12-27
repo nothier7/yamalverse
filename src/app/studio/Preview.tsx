@@ -48,10 +48,10 @@ export default function Preview({view, skin}: {view:StudioView; skin?:RacePrevie
 
   return <section id="race-preview" tabIndex={-1} aria-label="Race preview" className="scroll-mt-16 flex min-w-0 flex-col bg-[#080f22]">
     <div className="flex items-center justify-between px-4 py-3 text-xs font-medium text-slate-300 sm:px-6">
-      <span className={skin ? 'text-amber-200' : ''}>{skin ? 'Creator preview' : 'Preview'}</span>
+      <span className={skin ? 'text-amber-200' : ''}>{skin?.preview ? 'Creator preview' : skin ? 'Pro · export preview' : 'Preview'}</span>
       <span className="tabular-nums">9:16 · PNG 1080 × 1920</span>
     </div>
-    <div className="grid grow place-items-center py-3 sm:py-5" style={{
+    <div className="grid grow content-center justify-items-center py-3 sm:py-5 md:sticky md:top-16" style={{
       backgroundImage: 'radial-gradient(circle, #475a812f 1px, transparent 1.3px)', backgroundSize:'15px 15px'
     }}>
       <canvas width="720" height="1280" ref={canvas} role="img" aria-label={post.caption}
