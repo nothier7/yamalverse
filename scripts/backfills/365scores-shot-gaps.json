@@ -1,0 +1,80 @@
+{
+  "provider": "365Scores",
+  "player": "Lamine Yamal",
+  "athleteId": 131182,
+  "memberId": 67787784,
+  "method": "Separate lineup and shot-chart observations for appearances missing FotMob shot maps. For each linked game check game.id, UTC date, ended status, competitionId, score and game.members (name, athleteId and competitorId). Keep game.chartEvents.events whose playerId matches that member id and gameId matches the fixture. Score is team-first; FC Barcelona and Athletic Bilbao use archive names. Result is outcome.name.",
+  "scope": "The lineup block is from that competitor's lineups.members row with id = memberId. Types: 27 goals, 26 assists, 3 shots, 76 expected goals, 78 expected assists, 79 expected goals on target (null if omitted). Shots retain raw xg/xgot event strings, '-' is unavailable. Line and side are native provider positions, not metres. Match totals are not shot sums (#217: 0.76 vs 0.75). Keep separate from FotMob and archive totals.",
+  "reports": [
+    {
+      "id":158,"gameId":3912103,"date":"2024-01-11","competitionId":15,"team":"Barcelona","opponent":"Osasuna","score":"2-0","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3912103",
+      "lineup": {"goals":1,"assists":0,"shots":2,"xg":0.13,"xa":0.32,"xgot":0.27},
+      "shots": [
+        {"key":"183912103","time":"58'","result":"Blocked","xg":"0.01","xgot":"-","line":27.2,"side":77.9,"bodyPart":"Left foot"},
+        {"key":"293912103","time":"90 + 3'","result":"Goal","xg":"0.12","xgot":"0.27","line":39.1,"side":87.5,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":159,"gameId":4039325,"date":"2024-01-14","competitionId":15,"team":"Barcelona","opponent":"Real Madrid","score":"1-4","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4039325",
+      "lineup": {"goals":0,"assists":0,"shots":1,"xg":0.02,"xa":0.01,"xgot":0.02},
+      "shots": [
+        {"key":"224039325","time":"67'","result":"Saved","xg":"0.02","xgot":"0.02","line":31.9,"side":74,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":172,"gameId":4047236,"date":"2024-03-22","competitionId":570,"team":"Spain","opponent":"Colombia","score":"0-1","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4047236",
+      "lineup": {"goals":0,"assists":0,"shots":1,"xg":0.02,"xa":0.03,"xgot":null},
+      "shots": [
+        {"key":"144047236","time":"76'","result":"Missed","xg":"0.02","xgot":"-","line":61.8,"side":73.2,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":173,"gameId":3990507,"date":"2024-03-26","competitionId":570,"team":"Spain","opponent":"Brazil","score":"3-3","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3990507",
+      "lineup": {"goals":0,"assists":1,"shots":3,"xg":0.24,"xa":0.1,"xgot":null},
+      "shots": [
+        {"key":"13990507","time":"5'","result":"Missed","xg":"0.18","xgot":"-","line":42.7,"side":85.5,"bodyPart":"Left foot"},
+        {"key":"33990507","time":"16'","result":"Missed","xg":"0.04","xgot":"-","line":29.7,"side":86.2,"bodyPart":"Left foot"},
+        {"key":"203990507","time":"59'","result":"Missed","xg":"0.02","xgot":"-","line":57.9,"side":71.3,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":185,"gameId":4115276,"date":"2024-06-08","competitionId":570,"team":"Spain","opponent":"Northern Ireland","score":"5-1","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4115276",
+      "lineup": {"goals":0,"assists":2,"shots":1,"xg":0.02,"xa":1.4,"xgot":null},
+      "shots": [
+        {"key":"94115276","time":"29'","result":"Missed","xg":"0.02","xgot":"-","line":39.1,"side":75.7,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":217,"gameId":4178310,"date":"2025-01-08","competitionId":15,"team":"Barcelona","opponent":"Athletic Club","score":"2-0","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4178310",
+      "lineup": {"goals":1,"assists":0,"shots":3,"xg":0.76,"xa":0.04,"xgot":0.72},
+      "shots": [
+        {"key":"74178310","time":"23'","result":"Saved","xg":"0.08","xgot":"0.24","line":53.7,"side":85.8,"bodyPart":"Left foot"},
+        {"key":"134178310","time":"47'","result":"Missed","xg":"0.01","xgot":"0.00","line":35.8,"side":73.1,"bodyPart":"Left foot"},
+        {"key":"154178310","time":"52'","result":"Goal","xg":"0.66","xgot":"0.48","line":43.1,"side":91.6,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":218,"gameId":4340087,"date":"2025-01-12","competitionId":15,"team":"Barcelona","opponent":"Real Madrid","score":"5-2","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4340087",
+      "lineup": {"goals":1,"assists":0,"shots":3,"xg":0.48,"xa":0.02,"xgot":0.92},
+      "shots": [
+        {"key":"14340087","time":"2'","result":"Saved","xg":"0.02","xgot":"0.08","line":30.3,"side":78.7,"bodyPart":"Left foot"},
+        {"key":"84340087","time":"22'","result":"Goal","xg":"0.42","xgot":"0.84","line":51.2,"side":86.1,"bodyPart":"Left foot"},
+        {"key":"184340087","time":"45 + 4'","result":"Blocked","xg":"0.04","xgot":"0.00","line":34.6,"side":81.3,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":300,"gameId":4688163,"date":"2026-03-27","competitionId":570,"team":"Spain","opponent":"Serbia","score":"3-0","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4688163",
+      "lineup": {"goals":0,"assists":0,"shots":1,"xg":0.07,"xa":0.16,"xgot":null},
+      "shots": [
+        {"key":"44688163","time":"19'","result":"Post","xg":"0.07","xgot":"0.00","line":43.8,"side":79.9,"bodyPart":"Left foot"}
+      ]
+    },
+    {
+      "id":301,"gameId":4690387,"date":"2026-03-31","competitionId":570,"team":"Spain","opponent":"Egypt","score":"0-0","url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4690387",
+      "lineup": {"goals":0,"assists":0,"shots":1,"xg":0.05,"xa":0.31,"xgot":null},
+      "shots": [
+        {"key":"24690387","time":"2'","result":"Missed","xg":"0.05","xgot":"0.00","line":30.9,"side":86.4,"bodyPart":"Left foot"}
+      ]
+    }
+  ]
+}
