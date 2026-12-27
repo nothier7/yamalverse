@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     '/opponents/compare/preview': ['./public/crests/*.png', ...previewFontFiles],
     '/world-cup/chart': ['./public/crests/*.png', './public/spain.png', ...previewFontFiles],
     '/competitions/chart': ['./public/crests/*.png', './public/spain.png', ...previewFontFiles],
+    '/pitch-maps/chart': previewFontFiles,
+    '/movement/chart': ['./public/crests/*.png', ...previewFontFiles],
     '/speed/chart': ['./public/crests/*.png', ...previewFontFiles],
     '/yamal-vs-messi-vs-ronaldo/*/chart': previewFontFiles,
     '/playmaking/chart': previewFontFiles,

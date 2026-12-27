@@ -3,19 +3,32 @@ import { canonicalPath } from './siteLanguages.ts';
 
 export const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
   'arrival', 'match_open', 'support_click', 'prompt_view', 'prompt_dismiss', 'prompt_click',
-  'caption_copy', 'reddit_open', 'x_open', 'featured_open', 'reminder_open'] as const;
-export const tournamentReports = ['speed', 'euros', 'champions-league', 'world-cup'] as const;
+  'caption_copy', 'reddit_open', 'x_open', 'featured_open', 'reminder_open',
+  'finding_view', 'finding_open', 'finding_arrival', 'story_open'] as const;
+export const tournamentReports = ['speed', 'euros', 'champions-league', 'world-cup', 'pitch-maps', 'movement', 'availability'] as const;
+const comparisons = ['yamal-vs-messi', 'yamal-vs-ronaldo', 'yamal-vs-messi-vs-ronaldo', 'milestones'] as const;
 const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 'dribbles', 'coverage', ...tournamentReports] as const;
 export const engagementSurfaces = [
-  'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
-  'yamal-vs-messi-vs-ronaldo', 'milestones', 'top-right-lamine', ...reports, 'support', 'other',
+  'big-games', 'opponents', 'matches', ...comparisons, 'top-right-lamine', ...reports, 'support', 'other',
   'chart-builder', 'young-stars', 'calendar', 'stat-cards', 'progression', 'club', 'international', 'home', 'young-stars-club', 'honours',
 ] as const;
 
 export function readEngagement(params: URLSearchParams) {
   const action = actions.find(a => a === params.get('action'));
   const surface = engagementSurfaces.find(s => s === params.get('surface'));
+  if ((action?.startsWith('finding_') || action === 'story_open') && !comparisons.some(c => c === surface)) return null;
   return action && surface && params.size === 2 ? { action, surface } : null;
+}
+
+// Only called after a constraint rejected the entire write. Never change the
+// meaning of a count just because the production database is one release behind.
+export function legacyEngagement(event: NonNullable<ReturnType<typeof readEngagement>>) {
+  const { action, surface } = event;
+  if (action === 'finding_open' || action === 'finding_view' || action === 'story_open') return null;
+  if (action === 'finding_arrival') return { action: 'arrival', surface } as const;
+  if (surface === 'milestones') return { action, surface: 'yamal-vs-messi-vs-ronaldo' } as const;
+  if (tournamentReports.some(s => s === surface)) return { action, surface: 'other' } as const;
+  return null;
 }
 
 export function engagementSurface(pathname: string) {
@@ -32,7 +45,12 @@ export function arrivalAction(url: URL) {
   if (params.getAll('utm_source').length !== 1 || params.getAll('utm_medium').length !== 1) return null;
   const source = params.get('utm_source');
   const medium = params.get('utm_medium');
-  if (source === 'statcard' && medium === 'share') return 'arrival';
+  if (source === 'statcard' && medium === 'share') {
+    const finding = params.getAll('utm_content');
+    if (finding.length === 1 && finding[0] === 'finding'
+        && comparisons.some(c => c === engagementSurface(url.pathname))) return 'finding_arrival';
+    return 'arrival';
+  }
   if (source === 'calendar' && medium === 'reminder' && /^\/(calendar|matches)\/\d+$/.test(canonicalPath(url.pathname))) return 'reminder_open';
   return null;
 }

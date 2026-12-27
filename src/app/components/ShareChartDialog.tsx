@@ -70,12 +70,16 @@ export default function ShareChartDialog({filename, title, text, close, children
   const t = labels[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const previewed = useRef(false);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     const opener = document.activeElement;
     element.showModal();
-    track('preview');
+    if (!previewed.current) {
+      previewed.current = true;
+      track('preview');
+    }
     return () => {
       element.close();
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true});

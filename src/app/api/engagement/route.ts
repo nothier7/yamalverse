@@ -1,4 +1,4 @@
-import { readEngagement, tournamentReports } from '../../lib/engagement';
+import { legacyEngagement, readEngagement } from '../../lib/engagement';
 import { SITE_ORIGIN } from '../../lib/siteOrigin';
 import { createSupabaseServiceClient } from '../../lib/supabaseServer';
 
@@ -24,12 +24,15 @@ export async function POST(request: Request) {
   if (used >= 60 || counts.size >= 5000) return new Response(null, { status: 429 });
   counts.set(address, used + 1);
   const db = createSupabaseServiceClient();
-  const record = (surface: typeof event.surface) =>
-    db.rpc('record_engagement', { p_action: event.action, p_surface: surface });
-  let { error } = await record(event.surface);
-  // An older surface constraint rejects the insert before incrementing any counts.
-  if (error?.code === '23514' && (event.surface === 'milestones' || tournamentReports.some(s => s === event.surface))) {
-    ({ error } = await record(event.surface === 'milestones' ? 'yamal-vs-messi-vs-ronaldo' : 'other'));
+  // Each retry drops one unsupported dimension, first action then surface.
+  for (let current = event, attempt = 0; attempt < 3; attempt++) {
+    const { error } = await db.rpc('record_engagement', {
+      p_action: current.action, p_surface: current.surface,
+    });
+    if (!error) return new Response(null, { status: 204 });
+    const retry = error.code === '23514' && legacyEngagement(current);
+    if (!retry) break;
+    current = retry;
   }
-  return new Response(null, { status: error ? 503 : 204 });
+  return new Response(null, { status: 503 });
 }

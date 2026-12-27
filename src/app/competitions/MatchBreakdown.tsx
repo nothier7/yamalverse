@@ -90,6 +90,10 @@ export default function MatchBreakdown({ run, index, locale }: { run: UefaRun; i
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-6 sm:text-sm">
         <a className="text-indigo-200 hover:underline" href={report.source}>{es ? 'Datos UEFA' : 'UEFA data'} ↗</a>
+        {report.thirds && <Link href={localeAlternates('/pitch-maps', locale).canonical + '?fixture=' + run.games[index].match.id}
+          prefetch={false} className="text-indigo-200 hover:underline">
+          {es ? 'Mapa de recuperaciones y pérdidas' : 'Recovery & loss map'} →
+        </Link>}
         <Link href={localeAlternates('/speed', locale).canonical + '?' + params} className="text-indigo-200 hover:underline">
           {es ? 'Rendimiento físico' : 'Physical stats'} →
         </Link>

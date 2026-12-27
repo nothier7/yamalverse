@@ -9,6 +9,8 @@ const labels = {
   share: 'Shares', arrival: 'Tagged arrivals', filter: 'Filters', compare: 'Comparisons',
   caption_copy: 'Captions copied', reddit_open: 'Reddit drafts', x_open: 'X drafts',
   featured_open: 'Featured comparison opens', reminder_open: 'Calendar returns',
+  finding_view: 'Findings shown', finding_open: 'Finding share opens',
+  finding_arrival: 'Finding link arrivals', story_open: 'Milestone links clicked',
   'young-stars-club': 'Young stars · clubs', 'young-stars': 'Young stars · caps',
   preview: 'Previews', match_open: 'Match opens', support_click: 'Support clicks',
   prompt_view: 'Prompt views', prompt_click: 'Prompt clicks', prompt_dismiss: 'Prompt dismissals',
@@ -72,6 +74,7 @@ export function summarize({ dates, rows }, days, surface = '', action = '') {
     current: period(window.slice(days)), previous: period(window.slice(0, days)),
     pairs: [...pairs.values()], totals,
     ctr: totals.prompt_view ? (totals.prompt_click ?? 0) / totals.prompt_view : null,
+    findingRate: totals.finding_view ? (totals.finding_open ?? 0) / totals.finding_view : null,
   };
 }
 
@@ -151,6 +154,7 @@ function dashboard(snapshot, summarize, labels, actions, surfaces) {
     get('totals').innerHTML = actions.map(key =>
       `<div><dt>${name(key)}</dt><dd>${number(totals[key] ?? 0)}</dd></div>`).join('');
     get('ctr').textContent = ctr == null ? '—' : (100 * ctr).toFixed(2) + '%';
+    get('finding-rate').textContent = result.findingRate == null ? '—' : (100 * result.findingRate).toFixed(2) + '%';
     pairs = result.pairs;
     table();
   }
@@ -250,7 +254,10 @@ export async function dashboardHtml(snapshot) {
     <h2>Action totals</h2>
     <p>All actions in this period</p>
     <dl id="totals"></dl>
-    <dl><div><dt>Prompt clicks / views</dt><dd id="ctr"></dd></div></dl>
+    <dl>
+      <div><dt>Prompt clicks / views</dt><dd id="ctr"></dd></div>
+      <div><dt>Finding share opens / views</dt><dd id="finding-rate"></dd></div>
+    </dl>
   </section>
 </main>
 <section>
@@ -269,6 +276,7 @@ export async function dashboardHtml(snapshot) {
 </section>
 <footer>
   <p>Zero means no recorded events. Collection gaps and inactive days look the same.</p>
+  <p>Finding views and share opens count once per page mount. Finding link arrivals are separate from other tagged arrivals and can come from a copied link without a share open.</p>
   <p>Tagged arrivals include reloads. Draft opens and copies do not prove publication. Support clicks exclude prompt clicks. Neither confirms a donation.</p>
 </footer>
 <script>(${dashboard})(${json(snapshot)}, ${summarize}, ${json(labels)}, ${json(actions)}, ${json(engagementSurfaces)});</script>

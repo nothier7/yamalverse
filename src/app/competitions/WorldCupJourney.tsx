@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Trophy } from 'lucide-react';
 import { gameLabels, type WorldCupRun } from '../lib/worldCup';
 import { dateEs, teamEs, type Locale } from '../lib/locale';
+import { localizedPath } from '../lib/siteLanguages';
 import { formatMatchDate } from '../lib/matchSummary';
 import { shareUrl, track } from '../lib/engagement';
 import RatingBadge from '../components/RatingBadge';
@@ -156,6 +157,11 @@ function Journey({ run, locale, query }: Props & { query?: Pick<URLSearchParams,
             <a href={moment.source} className="whitespace-nowrap text-xs text-indigo-200 hover:underline">RFEF ↗</a>
           </p>}
           {moment && <FifaStats locale={locale} data={moment.fifa} />}
+          {moment && year === '2026' && <Link prefetch={false}
+            className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-sky-200 hover:underline"
+            href={(localizedPath('/movement', locale) ?? '/movement') + '?fixture=' + moment.id}>
+            {es ? 'Desmarques y rupturas de líneas' : 'Off the ball & breaking lines'} →
+          </Link>}
         </div>
         <button type="button" aria-label={es ? 'Partido siguiente' : 'Next match'} disabled={selected >= games.length - 1}
           onClick={() => change(selected + 1)} className={arrow}><ChevronRight size={20} /></button>

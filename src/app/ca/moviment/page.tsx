@@ -1,0 +1,10 @@
+import MovementPage from '../../movement/MovementPage';
+import { movementMetadata, type MovementProps } from '../../movement/data';
+
+export function generateMetadata(props: MovementProps) {
+  return movementMetadata(props, 'ca');
+}
+
+export default function Page(props: MovementProps) {
+  return <MovementPage {...props} locale="ca" />;
+}

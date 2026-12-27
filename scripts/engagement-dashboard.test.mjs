@@ -60,6 +60,22 @@ test('uses a weighted prompt CTR for the selected feature, separate from ordinar
   assert.equal(summarize(snapshot, 28, 'support').ctr, null);
 });
 
+test('sharing opportunities are not slider changes, previews or arrivals', async () => {
+  const surface = 'yamal-vs-messi-vs-ronaldo';
+  const snapshot = await engagementSnapshot(mock([
+    row('2027-01-01', 'finding_view', 4, surface),
+    row('2027-01-01', 'finding_open', 1, surface),
+    row('2027-01-01', 'compare', 30, surface),
+    row('2027-01-01', 'preview', 3, surface),
+    row('2027-01-01', 'finding_arrival', 5, 'milestones'),
+    row('2027-01-01', 'finding_view', 6, 'milestones'),
+  ]), now);
+  assert.equal(summarize(snapshot, 28, surface).findingRate, .25);
+  assert.equal(summarize(snapshot, 28).findingRate, .1);
+  assert.equal(summarize(snapshot, 28, 'milestones').findingRate, 0);
+  assert.equal(summarize(snapshot, 28, 'availability').findingRate, null);
+});
+
 test('accepts no events but rejects truncated, duplicate, invalid or unexpected counters', async () => {
   const empty = summarize(await engagementSnapshot(mock([]), now), 28);
   assert.equal(empty.current.sum, 0);

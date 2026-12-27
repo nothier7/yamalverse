@@ -5,7 +5,6 @@ import { ageLabel, per90 } from '../lib/careerRace';
 import { gameCount, labels, names, raceMatch, raceOpponent, racePath, rate, shortDate, teams } from '../lib/careerRaceLabels';
 import { storyChart, storyPath, type ComparisonStory } from '../lib/comparisonStories';
 import { storySlug } from '../lib/comparisonStorySlugs';
-import { shareUrl } from '../lib/engagement';
 import { playerStyle } from '../lib/raceGraphic';
 import { languageTag, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { SITE_ORIGIN } from '../lib/siteOrigin';
@@ -13,7 +12,8 @@ import PlayActions from '../playmaking/PlayActions';
 import { Methodology, StoryLinks } from './RacePage';
 import { copy } from './copy';
 import { notes } from './notes';
-import { storyCopy, storyDetail, storySummary } from './storyCopy';
+import { storyCopy, storyDetail, storyPost, storySummary } from './storyCopy';
+import { StoryShare } from './FindingShare';
 import { getStory } from './storyData';
 
 export type StoryProps = { params: Promise<{ milestone: string }> };
@@ -100,6 +100,7 @@ export async function StoryPage({ params, locale }: StoryProps & { locale: SiteL
   const t = copy[locale];
   const l = storyCopy[locale];
   const path = storyPath(slug, locale);
+  const post = story && storyPost(story, locale);
   const schema = {
     '@context': 'https://schema.org', '@type': 'Article', headline: title, description,
     mainEntityOfPage: SITE_ORIGIN + path, image: SITE_ORIGIN + image, inLanguage: languageTag[locale],
@@ -116,12 +117,15 @@ export async function StoryPage({ params, locale }: StoryProps & { locale: SiteL
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg">{description}</p>
       </header>
-      {story && <>
+      {story && post && <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-medium">{teams(locale, 'both').all} · {t.opta}</p>
-          <PlayActions locale={locale} url={shareUrl(path, new URLSearchParams())} image={image + '&format=square'}
-            filename={'yamal-messi-ronaldo-' + slug + '-' + locale + '.png'} />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <PlayActions key={path} locale={locale} url={post.url} image={image + '&format=square'}
+              filename={'yamal-messi-ronaldo-' + slug + '-' + locale + '.png'} />
+            <StoryShare key={post.url} post={post} locale={locale} />
+          </div>
         </div>
         <Breakdown story={story} locale={locale} />
         <p className="mt-3 text-sm leading-6 text-slate-300">

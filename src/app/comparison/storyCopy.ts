@@ -1,5 +1,7 @@
 import { ageLabel } from '../lib/careerRace.ts';
-import type { ComparisonStory } from '../lib/comparisonStories';
+import { storyPath, type ComparisonStory } from '../lib/comparisonStories.ts';
+import { labels, names, teams } from '../lib/careerRaceLabels.ts';
+import { shareUrl } from '../lib/engagement.ts';
 import type { StorySlug } from '../lib/comparisonStorySlugs';
 import type { SiteLanguage } from '../lib/siteLanguages';
 
@@ -102,6 +104,14 @@ export const storyCopy = {
   age18: StoryTemplate; age19: StoryTemplate; first100: StoryTemplate;
   first150: StoryTemplate; tied: StoryTemplate; fifty: StoryTemplate;
 }>;
+
+export function storyPost(story: ComparisonStory, locale: SiteLanguage) {
+  const t = storyCopy[locale];
+  const headline = story.mode === 'threshold' ? t.threshold : t.labels[story.slug] + ' · ' + names[locale].ga;
+  const totals = story.entries.map(e => labels[e.player].name + ' ' + e.value).join(' / ');
+  const caption = [headline, totals, teams(locale, 'both').all].join('\n');
+  return { caption, url: shareUrl(storyPath(story.slug, locale), new URLSearchParams({ utm_content: 'finding' })) };
+}
 
 export function storySummary(story: ComparisonStory, locale: SiteLanguage) {
   const t = storyCopy[locale];

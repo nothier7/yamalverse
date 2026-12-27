@@ -15,6 +15,7 @@ const tools = ['/chart-builder', '/young-stars', '/young-stars/club'];
 const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/opponents/compare', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
+  ['/pitch-maps', '/pitch-maps/chart'], ['/movement', '/movement/chart'],
   ['/speed', '/speed/chart'], ['/euros', '/competitions/chart'], ['/champions-league', '/competitions/chart'],
   ['/opponents/compare', '/opponents/compare/preview'], ['/world-cup', '/world-cup/chart'],
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
@@ -53,6 +54,9 @@ const localized = new Map([
 ]);
 const reports = [
   { en: '/speed', es: '/es/velocidad', fr: '/fr/vitesse', 'pt-BR': '/pt/velocidade', ca: '/ca/velocitat' },
+  { en: '/pitch-maps', es: '/es/mapas-de-campo', fr: '/fr/cartes-du-terrain', 'pt-BR': '/pt/mapas-de-campo', ca: '/ca/mapes-de-camp' },
+  { en: '/movement', es: '/es/movimiento', fr: '/fr/deplacements', 'pt-BR': '/pt/movimento', ca: '/ca/moviment' },
+  { en: '/availability', es: '/es/disponibilidad', fr: '/fr/disponibilite', 'pt-BR': '/pt/disponibilidade', ca: '/ca/disponibilitat' },
   { en: '/calendar', es: '/es/calendario', fr: '/fr/calendrier', 'pt-BR': '/pt/calendario', ca: '/ca/calendari' },
   { en: '/stat-cards', es: '/es/tarjetas', fr: '/fr/cartes', 'pt-BR': '/pt/cartoes', ca: '/ca/targetes' },
   { en: '/passing', es: '/es/pases', fr: '/fr/passes', 'pt-BR': '/pt/passes', ca: '/ca/passades' },
@@ -578,6 +582,9 @@ for (const [path, query] of [
   ['/coverage', 'team=club&competition=La+Liga'],
   ['/dribbles', 'team=club&season=2025%2F26'],
   ['/passing', 'team=club&source=pitchapi'],
+  ['/movement', 'fixture=314'],
+  ['/pitch-maps', 'fixture=246&metric=losses'],
+  ['/availability', 'team=club&season=2025-26'],
   ['/speed', 'competition=euro&metric=sprints'],
   ['/fouls-drawn', 'min=90&opponent=real-madrid'],
   ['/shooting', 'team=club&stat=accuracy'],

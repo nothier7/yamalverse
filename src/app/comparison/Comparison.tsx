@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { shareUrl, track } from '../lib/engagement';
+import { track } from '../lib/engagement';
+import { comparisonFinding, comparisonPost } from '../lib/comparisonFinding';
+import { useFindingShare } from './FindingShare';
 import dynamic from 'next/dynamic';
-import { Check, ChevronLeft, ChevronRight, ImageDown, Link2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Share2, Link2 } from 'lucide-react';
 import { ageLabel, birthday, buildMatchup, compareAt, per90, selectionQuery,
   type Game, type Metric, type Opponents, type Player, type Score, type Selection, type Track } from '../lib/careerRace';
 import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
@@ -76,12 +78,17 @@ export default function Comparison(props:ComparisonProps) {
   const scopes=teams(locale,rival);
   const [choice,setChoice]=useState(initial);
   const [show,setShow]=useState(false);
-  const [copy,setCopy]=useState<''|'copied'|'manual'>('');
+  const [clipboard,setClipboard]=useState<{url:string; status:'copied'|'manual'}>();
   const {mode,team,stat}=choice;
   const race=useMemo(()=>buildMatchup(yamal,props,mode,team),[yamal,props,mode,team]);
-  const swings=useMemo(()=>raceMoments(race,stat).slice(0,3),[race,stat]);
+  const swings=useMemo(()=>raceMoments(race,stat),[race,stat]);
   const score=compareAt(race,choice.at);
   const {at}=score;
+  const view={race,score,stat,locale};
+  const finding=comparisonFinding(view,swings);
+  const post=comparisonPost(view,finding);
+  const {ref, recordOpen}=useFindingShare(!!finding);
+  const copy=clipboard?.url===post.url ? clipboard.status : '';
   const age=mode==='age';
   const points=age?[16,17,18,19,20,21,22,23,24].map(birthday):
     race.max<50?[1,5,10,20,30]:[25,50,100,150,200,250,300];
@@ -101,23 +108,22 @@ export default function Comparison(props:ComparisonProps) {
   },[choice,initial]);
   function change(next:Partial<Selection>, drag=false) {
     const updated={...choice,...next};
+    if(updated.mode===mode && updated.team===team && updated.stat===stat &&
+        Math.max(race.min,Math.min(race.max,updated.at??race.max))===at) return;
     if(!drag) window.history.replaceState(null,'','?'+selectionQuery(updated));
     setChoice(updated);
-    setCopy('');
+    setClipboard(undefined);
   }
   function move(position:number, drag=false) {
     change({at:Math.min(race.max,Math.max(race.min,position))},drag);
   }
   async function copyLink() {
-    const url=new URL(window.location.href);
-    url.search=selectionQuery({...choice,at}).toString();
     try {
-      await navigator.clipboard.writeText(shareUrl(url.pathname, url.searchParams));
+      await navigator.clipboard.writeText(post.url);
       track('copy_link');
-      setCopy('copied');
+      setClipboard({url:post.url,status:'copied'});
     } catch {
-      window.history.replaceState(null,'',url.href);
-      setCopy('manual');
+      setClipboard({url:post.url,status:'manual'});
     }
   }
   const moments=[
@@ -176,14 +182,11 @@ export default function Comparison(props:ComparisonProps) {
               <h2 className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl" aria-live="polite">{title}</h2>
               <p className="text-sm font-semibold text-slate-300">{names[locale][stat]}</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" aria-haspopup="dialog" className={button+' bg-[#bcdcff] text-[#0c152d] hover:bg-white'} onClick={()=>setShow(true)}>
-                <ImageDown size={17}/>{t.share}
-              </button>
-              <button type="button" aria-live="polite" className={button+' hover:bg-white/10'} onClick={copyLink}>
-                {copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}{copy?t[copy]:t.copy}
-              </button>
-            </div>
+            <button type="button" aria-live="polite" className={button+' hover:bg-white/10'} onClick={copyLink}>
+              {copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}{copy==='copied'?t.copied:t.copy}
+            </button>
+            {copy==='manual' && <input readOnly autoFocus aria-label={t.copy} value={post.url}
+              onFocus={e=>e.currentTarget.select()} className="min-h-11 w-full rounded-lg border border-white/20 px-3 text-sm"/>}
           </div>
           <div className={'mb-3 grid '+(trio?'grid-cols-3 gap-1 text-center':'grid-cols-2 gap-3')}>
             {score.entries.map(({player,line})=><div key={player} className="min-w-0 first:text-left last:text-right">
@@ -214,6 +217,20 @@ export default function Comparison(props:ComparisonProps) {
               onClick={()=>move(n)}>{age?(locale==='en'?ageLabel(n).split(' ')[0]:ageLabel(n,locale)):n}</button>)}
             <button className={jump} aria-pressed={at===race.max} onClick={()=>move(race.max)}>{t.latest}</button>
           </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/15 pt-3">
+            {finding && <div className="min-w-0 flex-[1_1_15rem] text-sm leading-6 tabular-nums">
+              <p className="font-semibold text-white">{finding.headline}</p>
+              <p className="text-slate-300">{finding.detail}
+                {finding.story && <Link href={finding.story.href} prefetch={false} data-milestone-story
+                  className="ml-2 inline-block font-medium text-[#bcdcff] hover:underline">{finding.story.label} →</Link>}
+              </p>
+            </div>}
+            <button ref={ref} type="button" aria-haspopup="dialog"
+              className={button+' bg-[#bcdcff] text-[#0c152d] hover:bg-white'}
+              onClick={()=>{recordOpen(); setShow(true);}}>
+              <Share2 size={16} aria-hidden/>{finding?.action ?? t.share}
+            </button>
+          </div>
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-4 sm:p-6 lg:border-l lg:border-t-0">
           <Totals locale={locale} score={score} stat={stat}/>
@@ -235,7 +252,7 @@ export default function Comparison(props:ComparisonProps) {
           {swings.length > 0 && (
             <div className="mt-5 border-t border-white/10 pt-4">
               <h3 className="mb-1 text-sm font-semibold">{t.milestones} · {names[locale][stat]}</h3>
-              {swings.map(m => (
+              {swings.slice(0,3).map(m => (
                 <button key={m.at+'-'+m.rival} type="button" aria-pressed={m.at===at} onClick={()=>move(m.at)}
                   className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-2 rounded-md py-2 text-left text-xs font-medium text-slate-200 hover:bg-white/5 aria-pressed:text-blue-300">
                   {momentLabel(m, locale)}
@@ -273,6 +290,6 @@ export default function Comparison(props:ComparisonProps) {
         })}</tbody>
       </table>
     </section>
-    {show && <Share locale={locale} race={race} score={score} stat={stat} close={()=>setShow(false)}/>}
+    {show && <Share key={post.url} {...view} post={post} close={()=>setShow(false)}/>}
   </>;
 }

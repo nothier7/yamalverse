@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actions, arrivalAction, engagementSurface, engagementSurfaces, isReportFilter, readEngagement, shareUrl } from './engagement.ts';
+import { actions, arrivalAction, engagementSurface, engagementSurfaces, isReportFilter, legacyEngagement, readEngagement, shareUrl } from './engagement.ts';
 
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
-  const sql = readFileSync(new URL('../../../supabase/migrations/202612270001_sharing.sql', import.meta.url), 'utf8');
-  const surfaces = readFileSync(new URL('../../../supabase/migrations/202612270002_tournament_reports.sql', import.meta.url), 'utf8');
-  const allowed = surfaces.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  const sql = readFileSync(new URL('../../../supabase/migrations/202612270003_comparison_findings.sql', import.meta.url), 'utf8');
+  const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
   const allowedActions = sql.match(/check \(action in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowedActions.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...actions].sort());
@@ -28,6 +27,32 @@ test('localized report and comparison events have distinct aggregate categories 
       assert.deepEqual(readEngagement(new URLSearchParams({ surface, action: 'download' })), { surface: name, action: 'download' });
     }
   }
+});
+
+test('new share actions are restricted to comparisons; only rejected counters can use the legacy mapping', () => {
+  for (const action of ['finding_view', 'finding_open', 'story_open', 'finding_arrival']) {
+    assert.equal(readEngagement(new URLSearchParams({ surface: 'defense', action })), null);
+    assert.ok(readEngagement(new URLSearchParams({ surface: 'milestones', action })));
+  }
+  for (const surface of ['pitch-maps', 'movement', 'availability'] as const) {
+    assert.equal(engagementSurface('/' + surface), surface);
+    assert.deepEqual(legacyEngagement({ surface, action: 'download' }), { surface: 'other', action: 'download' });
+  }
+  assert.equal(legacyEngagement({ surface: 'milestones', action: 'finding_view' }), null);
+  const old = legacyEngagement({ surface: 'milestones', action: 'finding_arrival' });
+  assert.deepEqual(old, { action: 'arrival', surface: 'milestones' });
+  const oldest = legacyEngagement(old);
+  assert.deepEqual(oldest, { action: 'arrival', surface: 'yamal-vs-messi-vs-ronaldo' });
+  assert.equal(legacyEngagement(oldest), null);
+});
+
+test('the finding tag does not claim other surfaces or ambiguous arrivals', () => {
+  const page = new URL('https://www.yamalverse.com/speed?utm_content=finding&utm_source=statcard&utm_medium=share');
+  assert.equal(arrivalAction(page), 'arrival');
+  page.pathname = '/yamal-vs-messi';
+  assert.equal(arrivalAction(page), 'finding_arrival');
+  page.searchParams.append('utm_content', 'other');
+  assert.equal(arrivalAction(page), 'arrival');
 });
 
 test('report filters exclude downloads, section links and language switches', () => {

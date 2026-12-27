@@ -53,7 +53,7 @@ export function StoryLinks({ locale, current }: { locale: SiteLanguage; current?
     <h2 className="font-semibold">{heading}</h2>
     <div className="mt-1 flex flex-wrap gap-x-5 text-sm font-medium">
       {storySlugs.filter(slug => slug !== current).map(slug =>
-        <Link key={slug} href={storyPath(slug, locale)} prefetch={false}
+        <Link key={slug} href={storyPath(slug, locale)} data-milestone-story prefetch={false}
           className="inline-flex min-h-11 items-center text-blue-200 transition-colors hover:text-white hover:underline">
           {storyCopy[locale].labels[slug]} →
         </Link>)}

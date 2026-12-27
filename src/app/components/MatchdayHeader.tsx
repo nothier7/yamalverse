@@ -1,6 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { verifiedGap } from '../lib/availability';
+import { copy as history, sheetDate } from '../availability/labels';
+import { localizedPath } from '../lib/siteLanguages';
 import { availability, update } from '../lib/matchday';
 import { fixtureHref } from '../lib/kickoff';
 import { cardText } from '../localizedGames/matchText';
@@ -112,6 +115,8 @@ function NextMatch({ data, lang, matches }: MatchdayProps) {
 }
 
 export default function MatchdayHeader({ data, matches, lang }: MatchdayProps) {
+  const latest = matches.at(-1);
+  const gap = latest && verifiedGap(latest.date, data.now);
   return (
     <header>
       <div className="mb-5 flex items-center gap-3 sm:gap-4">
@@ -123,7 +128,16 @@ export default function MatchdayHeader({ data, matches, lang }: MatchdayProps) {
       </div>
       <div className="grid items-start gap-4 rounded-2xl border border-white/10 bg-[#111635] p-4 sm:p-5 md:grid-cols-2 md:gap-7 lg:gap-10 lg:pl-7">
         <NextMatch data={data} lang={lang} matches={matches} />
-        <LatestMatch match={matches.at(-1)} locale={lang} loading={false} />
+        <div>
+          <LatestMatch match={latest} locale={lang} loading={false} />
+          {gap && <Link href={(localizedPath('/availability', lang) ?? '/availability') + '?view=missed'}
+            className="mt-1 flex min-h-11 items-center justify-between gap-3 px-2 text-sm text-sky-200 hover:underline">
+            <span>{history[lang].gap}: <strong>{gap.count}</strong>
+              <span className="block text-xs text-slate-300">{history[lang].through} {sheetDate(gap.through, lang)}</span>
+            </span>
+            <span aria-hidden>→</span>
+          </Link>}
+        </div>
       </div>
     </header>
   );
