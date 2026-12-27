@@ -83,6 +83,12 @@ function Explorer({ page, matches, locale, query }: Props & { query: Pick<URLSea
 
   function select(next: Split, group?: string) {
     const params = recordQuery(page, next, group);
+    if (page.slug === 'world-cup') {
+      for (const key of ['fixture', 'metric']) {
+        const value = query.get(key);
+        if (value) params.set(key, value);
+      }
+    }
     window.history.replaceState(null, '', params.size ? path + '?' + params : path);
     track('filter');
     setLimit(STEP);

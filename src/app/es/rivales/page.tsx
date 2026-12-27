@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { teamEs } from '../../lib/locale';
 import { buildOpponentRecords, rankOpponents } from '../../lib/opponents';
 import { getMatchLog } from '../../lib/queries/getMatchLog';
@@ -22,6 +23,9 @@ export default async function OpponentsEs() {
         {most && `Más enfrentamientos: ${names} (${most} partidos${leaders.length > 1 ? ' por rival' : ''}). `}
         Consulta los goles y las asistencias de Yamal ante {records.length} clubes y selecciones.
       </p>
+      <Link href="/es/rivales/comparar" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-sky-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
+        Comparar rivales →
+      </Link>
       <Rivales rows={records.map(({ key, name, names, type, matches, complete, goals, assists, contributions }) => ({
         key, name, names, type, games: matches.length,
         goals: complete ? goals : null, assists: complete ? assists : null, contributions: complete ? contributions : null,

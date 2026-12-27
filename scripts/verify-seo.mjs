@@ -12,9 +12,10 @@ const matchups = new Map([
 const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/copa-del-rey', '/spanish-super-cup', '/world-cup', '/euros', '/nations-league'];
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
 const tools = ['/chart-builder', '/young-stars', '/young-stars/club'];
-const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
+const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/opponents/compare', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
+  ['/opponents/compare', '/opponents/compare/preview'], ['/world-cup', '/world-cup/chart'],
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
   ['/passing', '/passing/chart'], ['/defense', '/defense/chart'],
   ['/shooting/xg-xa', '/shooting/xg-xa/chart'],
@@ -45,6 +46,7 @@ const recordTranslations = new Map([
 const localized = new Map([
   ...recordTranslations,
   ['/opponents', '/es/rivales'],
+  ['/opponents/compare', '/es/rivales/comparar'],
   ['/honours', '/es/palmares'], ['/seasons', '/es/temporadas'],
   ['/methodology', '/es/metodologia'],
 ]);
@@ -96,7 +98,8 @@ function checkPage(path, html) {
   assert.doesNotMatch(meta('robots') ?? '', /\bnoindex\b/i, path);
   const comparison = canonicalUrl.pathname.match(/\/yamal-vs-(messi|ronaldo|messi-vs-ronaldo)$/);
   assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
-  const chart = chartRoutes.get(translations?.en);
+  const chart = translations?.en === '/big-games' && new URL(path, canonicalOrigin).searchParams.has('against')
+    ? '/big-games/seasons/preview' : chartRoutes.get(translations?.en);
   const studio = translations?.en === '/stat-cards';
   const tool = tools.includes(canonicalUrl.pathname);
   if (!tool && !comparison && !chart && !studio) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
@@ -159,6 +162,10 @@ function checkPage(path, html) {
     assert.ok(meta('og:image:alt')?.trim(), path + ' image alt');
     const expected = new URL(path, canonicalOrigin).searchParams;
     for (const key of ['page', 'utm_source', 'utm_medium']) expected.delete(key);
+    if (translations?.en === '/opponents/compare' && expected.size === 0) {
+      expected.set('left', 'real-madrid');
+      expected.set('right', 'atletico-madrid');
+    }
     image.searchParams.delete('locale');
     for (const actual of [image.searchParams, record.searchParams]) {
       assert.deepEqual([...actual].sort(), [...expected].sort(), path + ' shared filters');
@@ -293,11 +300,21 @@ for await (const [path, html] of pagesToCheck()) {
       assert.ok(links.includes(localized.get(key)), path + ' missing ' + key);
     }
   }
+  if (path === '/world-cup' || path === '/es/mundial') {
+    assert.match(body, /id="world-cup-2026"/);
+    assert.match(body, /fifatrainingcentre\.com/);
+    assert.match(body, /Saudi Arabia|Arabia Saudí/);
+    assert.match(body, /download="lamine-yamal-world-cup-2026.png"/);
+  }
   if (path === '/es/rivales/real-madrid') {
     assert.match(titles.at(-1), /El Clásico/);
     assert.match(body, /Filtrar partidos del Clásico/);
   }
-  if (path.startsWith('/es/rivales/')) {
+  if (path === '/opponents/compare' || path === '/es/rivales/comparar') {
+    assert.match(body, /Real Madrid/);
+    assert.match(body, /Atlético/);
+    assert.match(body, /download=/);
+  } else if (path.startsWith('/es/rivales/')) {
     assert.match(body, /Último enfrentamiento/);
     const heading = body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1].replace(/<[^>]+>/g, '');
     assert.match(heading, /^Lamine Yamal vs\. .+/, path);
@@ -470,14 +487,14 @@ await get('/cards/match/0/en-preview.png', 404);
 await get('/cards/match/133/en-story.png?style=ink&stats=goals.goals', 400);
 await get('/cards/match/133/en-story.png?style=ink&stats=goals.assists.minutes.unverified', 400);
 await get('/cards/match/123/en-unknown.png', 404);
-async function checkPreview(path) {
+async function checkPreview(path, height = 630) {
   const png = await fetch(new URL(path, base), { redirect: 'error', signal: AbortSignal.timeout(20000) });
   assert.equal(png.status, 200, path);
   assert.equal(png.headers.get('content-type'), 'image/png');
   const bytes = Buffer.from(await png.arrayBuffer());
   assert.equal(bytes.readUInt32BE(0), 0x89504e47);
   assert.equal(bytes.readUInt32BE(16), 1200);
-  assert.equal(bytes.readUInt32BE(20), 630);
+  assert.equal(bytes.readUInt32BE(20), height);
 }
 for (const lang of ['es', 'en', 'fr', 'pt', 'ca']) {
   const id = details[0].split('/').at(-1);
@@ -488,6 +505,13 @@ await get('/young-stars/preview?player=all&caps=99', 400);
 await get('/chart-builder/preview?metric=forged', 400);
 await get('/comparison-preview?locale=en&rival=both&stat=fake', 400);
 await get('/defense/chart?locale=en&stat=fake', 400);
+await get('/world-cup/chart?locale=en&year=2026&format=fake', 400);
+await get('/opponents/compare/preview?locale=en&left=psg&right=psg', 400);
+await get('/big-games/seasons/preview?locale=en&sample=equal', 400);
+for (const locale of ['en', 'es']) {
+  await checkPreview('/world-cup/chart?locale=' + locale);
+  await checkPreview('/world-cup/chart?locale=' + locale + '&year=2026&format=square', 1200);
+}
 await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
@@ -513,6 +537,9 @@ for (const [path, filters] of [
   ['/es/faltas-recibidas', 'team=international&period=year%3A2024&min=90'],
   ...Object.values(bigGames).map(path => [path, 'team=club&view=ranked&top=15']),
   ['/es/grandes-partidos', 'team=international&view=knockout&round=finals'],
+  ['/opponents/compare', 'left=real-madrid&right=psg&season=2025-26&stage=knockouts'],
+  ['/es/rivales/comparar', 'team=international&left=france&right=germany&year=2024'],
+  ...Object.values(bigGames).map(path => [path, 'season=2025%2F26&against=2024%2F25&sample=equal']),
 ]) {
   const body = await filteredPage(path + '?' + filters + '&utm_source=statcard&utm_medium=share');
   const preview = attributes(body, 'meta').find(tag => tag.property === 'og:image');

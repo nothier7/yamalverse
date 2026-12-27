@@ -92,7 +92,11 @@ test('language switch carries only the current page’s view, not tracking or un
     ['/yamal-vs-messi-vs-ronaldo', 'mode=games&team=club&stat=goals&at=100'],
     ['/matches', 'team=international&year=2025&q=Francia'],
     ['/opponents/real-madrid', 'stage=La+Liga'],
+    ['/opponents/compare', 'left=real-madrid&right=psg&season=2025-26&stage=knockouts'],
+    ['/opponents/compare', 'team=international&left=france&right=germany&year=2026'],
+    ['/big-games', 'top=15&season=2026%2F27&against=2025%2F26&sample=equal'],
     ['/knockouts', 'split=Stage&group=Quarter-final'],
+    ['/world-cup', 'split=Stage&group=Final&fixture=313&metric=speed'],
     ['/champions-league', 'split=Season&group=2024%2F25'],
   ]) {
     const spanish = spanishPath(path);

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { bigGameQuery, type BigGameQuery } from '../lib/bigGameSocial';
+import type { BigGameQuery } from '../lib/bigGameSocial';
+import { bigGameSeasonQuery } from '../lib/bigGameSeasons';
 import { localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import { topRightCopy } from '../lib/topRightCopy';
 import { pageText } from './pageText';
@@ -17,7 +18,7 @@ export default async function BigGamesPage({ searchParams, locale }: BigGamesPag
     locale === 'es' ? ['/opponents', 'Rivales'] : ['/top-right-lamine', topRightCopy[locale].heading],
   ];
   const query = await searchParams;
-  const report = await getBigGameReport(bigGameQuery(query), locale);
+  const report = await getBigGameReport(bigGameSeasonQuery(query), locale);
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">

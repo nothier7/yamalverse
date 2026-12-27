@@ -61,6 +61,9 @@ export default async function Page() {
       </header>
       <nav aria-label="Head-to-head records" className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-1 border-y border-white/10 py-2 text-sm">
         <h2 className="w-full font-semibold text-white sm:w-auto">Head-to-head</h2>
+        <Link href="/opponents/compare" className="inline-flex min-h-10 items-center gap-1 font-semibold text-sky-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
+          Compare opponents <ArrowRight aria-hidden className="size-4" />
+        </Link>
         {OPPONENT_PROFILES.map(({ name, slug }) => (
           <Link key={slug} href={`/opponents/${slug}`}
             className="inline-flex min-h-9 items-center gap-1 rounded-sm font-medium text-indigo-200 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">

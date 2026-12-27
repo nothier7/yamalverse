@@ -1,6 +1,8 @@
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import TeamCrest from '../components/TeamCrest';
 import type { BigGameReport } from '../lib/bigGameReport';
+import type { BigGameSeasons } from '../lib/bigGameSeasons';
+import SeasonComparison from './SeasonComparison';
 import PerformanceComparison from './PerformanceComparison';
 import ShareBigGames from './ShareBigGames';
 import Link from 'next/link';
@@ -80,14 +82,20 @@ function MatchRow({ entry, cutoff, locale }: { entry: BigGameEntry; cutoff: Rank
   );
 }
 
-export default function BigGamesView({ report, requestedPage, locale }: { report: BigGameReport; requestedPage: string | null; locale: SiteLanguage }) {
+export default function BigGamesView({ report, requestedPage, locale }: {
+  report: BigGameReport & { comparison: BigGameSeasons | null }; requestedPage: string | null; locale: SiteLanguage;
+}) {
   const text = logText[locale];
   const stats = statsText[locale];
   const method = methodText[locale];
   const decimal = new Intl.NumberFormat(languageTag[locale], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const { filters, options, qualifying, rankedCounts, totals, ratings, card } = report;
+  const { filters, options, qualifying, rankedCounts, totals, ratings, card, comparison } = report;
   const { scope, active, cutoff, query } = filters;
   const preserved = bigGameParams(filters);
+  const seasonParams = comparison?.expanded ? {
+    season: comparison.sides[0].name, against: comparison.sides[1].name, sample: comparison.sample,
+  } : null;
+  if (seasonParams) for (const [key, value] of Object.entries(seasonParams)) preserved.set(key, value);
   const pages = Math.max(1, Math.ceil(qualifying.length / PAGE_SIZE));
   const page = Math.min(pages, positiveInteger(requestedPage) ?? 1);
   const shown = qualifying.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -137,7 +145,10 @@ export default function BigGamesView({ report, requestedPage, locale }: { report
         </div>
       </section>
 
-      <BigGameFilters locale={locale} key={preserved.toString()} filters={filters} options={options} rankedCounts={rankedCounts} />
+      <BigGameFilters locale={locale} key={preserved.toString()} filters={filters} options={options} rankedCounts={rankedCounts}
+        seasonParams={seasonParams} />
+
+      {comparison && <SeasonComparison key={comparison.href} model={comparison} locale={locale} />}
 
       {card && <PerformanceComparison report={report} locale={locale} />}
 

@@ -6,6 +6,8 @@ import { spanishMetadata } from '../es/metadata';
 import { getRecord } from '../lib/queries/getRecords';
 import { summarizeTeamMatches } from '../lib/teamStats';
 import RecordExplorer from './RecordExplorer';
+import WorldCupJourney from './WorldCupJourney';
+import { worldCupCopy, worldCupRuns } from '../lib/worldCup';
 
 const inCompetition = {
   finals: 'en finales',
@@ -48,6 +50,14 @@ function coverage(page: RecordPage, locale: Locale) {
 export async function recordMetadata(slug: string, locale: Locale): Promise<Metadata> {
   const { page, matches } = await getRecord(slug);
   const url = '/' + page.slug;
+  if (page.slug === 'world-cup') {
+    const { title, description } = worldCupCopy(matches, locale);
+    const alternates = localeAlternates(url, locale);
+    const images = [{ url: '/world-cup/chart?locale=' + locale, width: 1200, height: 630, alt: description }];
+    return { title, description, alternates,
+      openGraph: { title, description, url: alternates.canonical, images, locale: locale === 'es' ? 'es_ES' : 'en_US' },
+      twitter: { card: 'summary_large_image', title, description, images } };
+  }
   if (locale === 'es') {
     const line = scoringLine(summarizeTeamMatches(matches), locale);
     return spanishMetadata(url, `${heading(page, locale)}: goles y asistencias`,
@@ -65,6 +75,7 @@ export default async function RecordView({ slug, locale }: { slug: string; local
   const { page, matches } = await getRecord(slug);
   const es = locale === 'es';
   const isFinals = page.slug === 'finals';
+  const cups = page.slug === 'world-cup' ? worldCupRuns(matches) : [];
   const isUcl = page.slug === 'champions-league';
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-7 text-white sm:px-6 sm:py-10">
@@ -77,6 +88,7 @@ export default async function RecordView({ slug, locale }: { slug: string; local
       <h1 className="mt-6 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{heading(page, locale)}</h1>
       <p className="mt-2 text-lg font-medium text-slate-100">{scoringLine(summarizeTeamMatches(matches), locale)}.</p>
       <p className="mt-1 text-sm leading-relaxed text-slate-300">{coverage(page, locale)}</p>
+      {cups.map(run => <WorldCupJourney key={run.year} run={run} locale={locale} />)}
       <RecordExplorer key={page.slug} page={page} matches={matches} locale={locale} />
       <div className="mt-7 flex flex-wrap justify-between gap-4 text-sm text-indigo-200">
         {es ? <Link href="/es/grandes-partidos" className="hover:underline">Ver grandes partidos →</Link> :

@@ -42,6 +42,7 @@ const paths = [
   '/motm',
   '/dribbles',
   '/opponents',
+  '/opponents/compare',
   ...OPPONENT_PROFILES.map(({ slug }) => `/opponents/${slug}`),
   '/honours',
   '/records',

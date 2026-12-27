@@ -127,9 +127,11 @@ const ROUND_GROUPS = ['exact', 'onward'] as const;
 const CONTROL = 'min-h-11 min-w-0 rounded-lg border border-white/15 bg-slate-950/60 px-2 text-sm text-slate-100 scheme-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const CHOICE = 'flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-medium text-slate-300 transition-colors peer-not-checked:hover:bg-white/10 peer-checked:bg-indigo-200 peer-checked:font-semibold peer-checked:text-slate-950 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-300 sm:text-sm';
 
-type Props = Pick<ReturnType<typeof getBigGameSelection>, 'filters' | 'options' | 'rankedCounts'> & { locale: SiteLanguage };
+type Props = Pick<ReturnType<typeof getBigGameSelection>, 'filters' | 'options' | 'rankedCounts'> & {
+  locale: SiteLanguage; seasonParams: { season: string; against: string; sample: string } | null;
+};
 
-export default function BigGameFilters({ filters, options, rankedCounts, locale }: Props) {
+export default function BigGameFilters({ filters, options, rankedCounts, locale, seasonParams }: Props) {
   const text = filterText[locale];
   const { scope, active, view, cutoff, round, query } = filters;
   const [team, setTeam] = useState(scope === 'all' ? '' : scope.toLowerCase());
@@ -144,6 +146,8 @@ export default function BigGameFilters({ filters, options, rankedCounts, locale 
 
   return (
     <Form action={bigGamesPath(locale)} prefetch={false} onSubmit={() => track('filter')} aria-label={text.filters} className="mb-5 grid gap-2">
+      {seasonParams && team !== 'international' && !period.startsWith('year:') &&
+        Object.entries(seasonParams).map(([name, value]) => <input type="hidden" key={name} name={name} value={value} />)}
       <div className="grid gap-2 md:grid-cols-2">
         <fieldset className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950/60 p-1">
           <legend className="sr-only">{text.views}</legend>

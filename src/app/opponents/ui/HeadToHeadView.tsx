@@ -85,6 +85,8 @@ export default function HeadToHeadView({ profile, report, summary, locale }: {
   const es = locale === 'es';
   const name = es ? teamEs(profile.name) : profile.name;
   const clasico = profile.slug === 'real-madrid';
+  const comparison = new URLSearchParams({ left: profile.slug });
+  if (profile.type === 'International') comparison.set('team', 'international');
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 text-white sm:px-6 sm:pt-8">
       <div className="flex items-center justify-between gap-3">
@@ -120,6 +122,12 @@ export default function HeadToHeadView({ profile, report, summary, locale }: {
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
       )}
+      <div>
+        <Link href={(es ? '/es/rivales/comparar?' : '/opponents/compare?') + comparison}
+          className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-sky-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
+          {es ? 'Comparar con otro rival' : 'Compare with another opponent'} →
+        </Link>
+      </div>
       <Overview locale={locale} {...report} />
       {clasico ? (
         <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-12">

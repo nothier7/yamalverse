@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { appearances, goals, assists } = report.totals;
   const stats = goals === null || assists === null ? 'Match history' : `${goals}G, ${assists}A in ${appearances} games`;
   const clasico = profile.slug === 'real-madrid';
-  const title = `Lamine Yamal vs ${profile.name}: ${clasico ? 'El Clásico Stats' : stats}`;
+  const title = `Lamine Yamal vs ${profile.name}: ${stats}` + (clasico ? ' · El Clásico' : '');
   const description = clasico
     ? `${summary} Compare El Clásico goals, assists and ratings in La Liga and finals.`
     : `${summary} See every score, rating and contribution by ${profile.type === 'Club' ? 'season' : 'year'}.`;

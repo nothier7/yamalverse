@@ -24,6 +24,7 @@ const routes = new Map([
   ['/methodology', '/es/metodologia'],
   ['/seasons', '/es/temporadas'],
   ['/opponents', '/es/rivales'],
+  ['/opponents/compare', '/es/rivales/comparar'],
   ['/opponents/real-madrid', '/es/rivales/real-madrid'],
   ['/opponents/atletico-madrid', '/es/rivales/atletico-madrid'],
   ['/opponents/psg', '/es/rivales/psg'],
@@ -50,7 +51,7 @@ const viewKeys = new Map([
   ['/calendar', ['year', 'team', 'stat']],
   ['/stat-cards', ['match', 'format', 'style', 'stats']],
   ['/matches', ['team', 'competition', 'season', 'year', 'q', 'page']],
-  ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page']],
+  ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page', 'season', 'against', 'sample']],
   ['/top-right-lamine', ['season', 'chart', 'pair', 'league', 'minutes', 'group', 'mode', 'pin']],
   ['/playmaking', ['team', 'period', 'stat', 'top', 'mode']],
   ['/dribbles', ['team', 'competition', 'season', 'year', 'page']],
@@ -64,11 +65,12 @@ const viewKeys = new Map([
   ['/yamal-vs-ronaldo', ['mode', 'team', 'stat', 'at']],
   ['/yamal-vs-messi-vs-ronaldo', ['mode', 'team', 'stat', 'at']],
   ['/opponents/real-madrid', ['stage']],
+  ['/opponents/compare', ['team', 'left', 'right', 'season', 'year', 'stage']],
 ]);
 
 for (const [en, es] of Object.entries(recordSlugs)) {
   routes.set('/' + en, '/es/' + es);
-  viewKeys.set('/' + en, ['split', 'group']);
+  viewKeys.set('/' + en, en === 'world-cup' ? ['split', 'group', 'fixture', 'metric'] : ['split', 'group']);
 }
 
 function translatePath(path: string, target: Locale) {
