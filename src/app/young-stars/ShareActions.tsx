@@ -27,8 +27,8 @@ export default function ShareActions({ url, children }: Props) {
           {copy === 'copied' ? <Check size={16} /> : <Link2 size={16} />}
           <span aria-live="polite">{copy === 'copied' ? 'Copied' : 'Copy link'}</span>
         </button>
-        <button type="button" className={action + ' bg-[#bcdcff] text-[#101c3d] hover:bg-white'} onClick={() => setPreview(true)}>
-          <ImageDown size={17} />Share PNG
+        <button type="button" className={action + ' bg-[#bcdcff] text-[#101c3d] hover:bg-white'} onClick={() => setPreview(true)} aria-haspopup="dialog">
+          <ImageDown size={17} />Share chart
         </button>
       </div>
       {copy === 'manual' ? (

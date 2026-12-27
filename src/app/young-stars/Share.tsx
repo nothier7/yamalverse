@@ -17,7 +17,7 @@ export default function Share({ selection, report, url, close }: ShareProps) {
     : selection.player === 'vinicius' ? 'RFEF · FBref' : 'RFEF · RSSSF';
 
   return (
-    <ShareChartDialog title={summary} text={summary + ' · ' + url} close={close}
+    <ShareChartDialog title={summary} post={{ caption: summary, url }} text={summary + ' · ' + url} close={close}
       filename={'young-stars-' + selection.player + '-' + selection.caps + '-caps.png'}>
       <rect width="720" height="720" fill={c.sheet} />
       <rect width="720" height="134" fill={c.header} />

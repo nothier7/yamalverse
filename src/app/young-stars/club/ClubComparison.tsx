@@ -77,15 +77,18 @@ export default function ClubComparison({ initial, lineup }: { initial: ClubSelec
         <div className="bg-[#121e3e] px-4 pt-4 pb-1 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{report.title}</h2>
-            <div className="flex flex-wrap gap-1" role="group" aria-label="Quick cutoffs">
-              {stops.map(n => (
-                <button type="button" key={n} aria-pressed={n === at} onClick={() => change({ ...selection, at: n })}
-                  aria-label={clubCutoff(mode, n)}
-                  className="min-h-10 min-w-9 rounded-md px-2 text-sm font-medium text-slate-300 hover:bg-white/10 aria-pressed:bg-white/10 aria-pressed:text-[#ffcf59]">
-                  {mode === 'age' ? clubCutoff(mode, n).replace('Age ', '') : n}
-                </button>
-              ))}
-            </div>
+            <ShareActions key={url} url={url}>
+              {close => <ClubShare report={report} selection={selection} url={url} close={close} />}
+            </ShareActions>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Quick cutoffs">
+            {stops.map(n => (
+              <button type="button" key={n} aria-pressed={n === at} onClick={() => change({ ...selection, at: n })}
+                aria-label={clubCutoff(mode, n)}
+                className="min-h-10 min-w-9 rounded-md px-2 text-sm font-medium text-slate-300 hover:bg-white/10 aria-pressed:bg-white/10 aria-pressed:text-[#ffcf59]">
+                {mode === 'age' ? clubCutoff(mode, n).replace('Age ', '') : n}
+              </button>
+            ))}
           </div>
           <input type="range" aria-label={mode === 'age' ? 'Age cutoff' : 'Club appearances'} min={min}
             max={max} value={at} aria-valuetext={clubCutoff(mode, at)}
@@ -114,9 +117,6 @@ export default function ClubComparison({ initial, lineup }: { initial: ClubSelec
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-4 sm:px-6">
           <p className="text-sm text-slate-300">One coloured block per goal · Grouped in fives</p>
-          <ShareActions key={url} url={url}>
-            {close => <ClubShare report={report} selection={selection} url={url} close={close} />}
-          </ShareActions>
         </div>
       </div>
     </section>

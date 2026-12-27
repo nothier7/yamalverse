@@ -11,7 +11,7 @@ export default function ClubShare({ report, selection, url, close }: Props) {
   const compact = rows.length > 4;
   const file = ['young-stars-club', selection.player, selection.mode, selection.at].join('-') + '.png';
   return (
-    <ShareChartDialog title={summary} text={summary + ' · ' + url} close={close} filename={file}>
+    <ShareChartDialog title={summary} post={{ caption: summary, url }} text={summary + ' · ' + url} close={close} filename={file}>
       <rect width="720" height="720" fill={c.sheet} />
       <rect width="720" height="115" fill={c.header} />
       <path d="M32 36l15-15h10L42 36z" fill={c.gold} />

@@ -210,6 +210,20 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - Five Spain matches have matching completed/attempted cross counts from ESPN and FotMob. Do not use all-zero provider feeds without corroboration. Seven big-chance counts have additional player and event evidence, including #161. Leave #133, #134, #158, #300 and #301 open.
 - Public readback: 21 previously empty fields in 16 games, no populated values changed, empty dry rerun. Key passes 208/208, big chances created 203/208, both cross fields 186/208.
 
+### Shareable comparisons, matchdays and title campaigns — 27 December 2026
+
+- Check the PNG, draft caption and tagged URL against the same selected score, team scope, metric and cutoff. The browser can confirm starting a download, not that a file was saved. The inline support link never blocks export. A Reddit or X draft is not a published post.
+- [Migration 202612270001](../supabase/migrations/202612270001_sharing.sql) applied in the Supabase SQL editor. Before/after: 176 actions, row security enabled. Reconcile migration history before using the CLI. Club comparisons now use `young-stars-club`; earlier totals under `young-stars` cannot be split. Honours, captions, draft opens, homepage comparison opens and calendar returns have separate counters.
+- Five calendar locales use an ESPN event ID, not a match-log ID. Only timed fixtures within 30 days enter the sitemap. An .ics link carries `utm_source=calendar&utm_medium=reminder` to the fixture and on to a verified report. A missing report does not establish that Yamal sat out. Check /calendar/401882754 and /es/calendario/698956.
+- Check the eight team campaigns in /honours and /es/palmares against their filtered archives, with season keys for Barcelona and years for Spain. League championships have no final. A missing or ambiguous winning final stays unavailable.
+
+### Cup and friendly evidence — 27 December 2026
+
+- [Penalty ledger](../scripts/backfills/penalties-won.mjs): 17 verified exclusions, not default zeroes. Check team penalty attempts and match events, including misses, against FotMob's match events or shot maps. Positive controls #201 (missed), #253 and #257. #159 and #219 were opponent penalties. [Gavi](https://www.realmadrid.com/en-US/news/football/first-team/reports/cronica-final-supercopa-de-espana-12-01-2025) won #218 and [Pedri](https://as.com/futbol/copa_del_rey/es-penalti-de-pubill-a-pedri-da-rodilla-contra-rodilla-f202603-n/) won #292. Disregard the overturned decision in #245 and the own goal in #288.
+- [024](../scripts/backfills/supplemental-024.json): 18 cross pairs. Eight nonzero attempts use player reports, completions and attempted crosses. The ten explicit zero pairs also reconcile to other players' completed/attempted team totals: #151 4/12, #172 10/22, #177 1/6, #190 4/9, #217 1/8, #223 4/15, #225 1/4, #234 2/16, #238 2/12, #300 1/8. Hold #149 and #279 (conflict), #158 and #159 (partial logs fail positive controls).
+- [025](../scripts/backfills/supplemental-025.json): no Yamal shot assists or key passes; Spain's two big chances created in #300 belong to Fornals and Torres; four in #301 to Grimaldo, Barrenetxea, Huijsen and Muñoz. Hold #133 (ambiguous shot), #134 (conflicting creation) and #158 (partial report).
+- Public pre/post comparison: 55 null fields filled across 32 games; rerun empty. Penalties won 208/208, crosses 204/208, big chances created 205/208. No new eligible PitchAPI progression pairs; 168/208 remain covered across providers.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

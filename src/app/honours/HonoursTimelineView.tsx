@@ -1,12 +1,12 @@
 'use client';
 
-import { ArrowRight, ArrowUpRight, Award, Trophy } from 'lucide-react';
+import { ArrowUpRight, Award, ChevronDown, Trophy } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
-import { matchHref } from '../lib/matchSummary';
+import { useId, useState } from 'react';
 import { competitionEs, teamEs, type Locale } from '../lib/locale';
-import { honours } from './honoursData';
-import { buildHonoursTimeline, type HonourFilter, type HonourFinal, type HonourOccurrence } from './honoursTimeline';
+import { matchHref } from '../lib/matchSummary';
+import type { buildHonoursTimeline, HonourFilter, HonourOccurrence } from './honoursTimeline';
+import CampaignDetails from './CampaignDetails';
 
 const FILTERS: { value: HonourFilter; en: string; es: string }[] = [
   { value: 'all', en: 'All honours', es: 'Todos' },
@@ -41,42 +41,63 @@ const SOURCE_NAMES = new Map([
 const LINK = 'inline-flex min-h-8 items-center gap-1 rounded-sm text-xs font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 
 function TimelineEntry({ entry, es }: { entry: HonourOccurrence; es: boolean }) {
-  const { honour, period, finalId } = entry;
+  const { honour, period, campaign } = entry;
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
+  const action = expanded ? (es ? 'Ocultar campaña' : 'Hide campaign') : (es ? 'Ver campaña' : 'Explore campaign');
   const officialSource = SOURCE_NAMES.get(new URL(honour.sourceUrl).hostname.replace(/^www\./, '')) ?? (es ? 'Fuente oficial' : 'Official source');
   const team = honour.category === 'team' ? honour.team : null;
   const title = es ? awardsEs.get(honour.title) ?? competitionEs(honour.title) : honour.title;
   const category = es ? (team ? teamEs(team) : 'Premio individual') : team ?? 'Individual award';
   return (
-    <li className="grid gap-1 px-3 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:px-4">
+    <li className={`grid gap-1 px-3 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-4 sm:px-4 ${expanded ? 'bg-slate-800/50' : ''}`}>
       <div className="flex min-w-0 items-center gap-3">
         <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-lg ${team ? 'bg-amber-300/10 text-amber-200' : 'bg-indigo-300/10 text-indigo-200'}`}>
           {team ? <Trophy className="size-4" /> : <Award className="size-4" />}
         </span>
         <div className="min-w-0">
           <p className="text-sm font-semibold leading-tight text-white">{title}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{category} · {period}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+            {category} · {period}
+            {campaign?.kind === 'cup' && campaign.final ? (
+              <> · <Link href={es ? '/es/partidos/' + campaign.final.id : matchHref(campaign.final.id)}
+                prefetch={false} className="rounded-sm text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300"
+                aria-label={`${es ? 'Ver final:' : 'View final for'} ${title} ${period}`}>
+                {es ? 'Ver final' : 'View final'}
+              </Link></>
+            ) : null}
+          </p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-11 sm:justify-end sm:pl-0">
-        {finalId !== null ? (
-          <Link href={es ? '/es/partidos/' + finalId : matchHref(finalId)} prefetch={false} className={`${LINK} text-indigo-200`}
-            aria-label={`${es ? 'Ver final:' : 'View final for'} ${title} ${period}`}>
-            {es ? 'Ver final' : 'View final'} <ArrowRight aria-hidden="true" className="size-3" />
-          </Link>
+        {campaign ? (
+          <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls={panelId}
+            className={`${LINK} min-h-11 cursor-pointer text-amber-100`} aria-label={`${action}: ${title} ${period}`}>
+            {action} <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          </button>
         ) : null}
         <a href={honour.sourceUrl} target="_blank" rel="noreferrer" className={`${LINK} text-slate-300`}
           aria-label={es ? `Fuente: ${officialSource}, ${title} ${period}` : `${officialSource} source for ${title} ${period}`}>
           {officialSource} <ArrowUpRight aria-hidden="true" className="size-3" />
         </a>
       </div>
+      {campaign ? (
+        <div id={panelId} hidden={!expanded} className="sm:col-span-2">
+          {expanded ? <CampaignDetails es={es} campaign={campaign} /> : null}
+        </div>
+      ) : null}
     </li>
   );
 }
 
-export default function HonoursTimelineView({ finals, locale = 'en' }: { finals: HonourFinal[]; locale?: Locale }) {
+export default function HonoursTimelineView({ timeline, locale = 'en' }: {
+  timeline: ReturnType<typeof buildHonoursTimeline>; locale?: Locale;
+}) {
   const es = locale === 'es';
   const [filter, setFilter] = useState<HonourFilter>('all');
-  const timeline = buildHonoursTimeline(honours, finals, filter);
+  const visible = filter === 'all' ? timeline : timeline.map(({ year, entries }) => ({
+    year, entries: entries.filter(({ honour }) => honour.category === filter),
+  })).filter(({ entries }) => entries.length);
 
   return (
     <section aria-labelledby="honours-timeline">
@@ -95,7 +116,7 @@ export default function HonoursTimelineView({ finals, locale = 'en' }: { finals:
         </div>
       </div>
       <div className="space-y-4">
-        {timeline.map(({ year, entries }) => (
+        {visible.map(({ year, entries }) => (
           <section key={year} aria-labelledby={`honours-${year}`}
             className="grid gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-4">
             <h3 id={`honours-${year}`} className="border-l-2 border-amber-300/60 pl-2 text-base font-semibold tabular-nums text-slate-200 sm:self-start sm:py-2 sm:text-lg">

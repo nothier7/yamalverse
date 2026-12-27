@@ -7,6 +7,9 @@ const periods = [7, 28, 90];
 const labels = {
   download: 'Downloads', copy_link: 'Link copies', copy_image: 'Image copies',
   share: 'Shares', arrival: 'Tagged arrivals', filter: 'Filters', compare: 'Comparisons',
+  caption_copy: 'Captions copied', reddit_open: 'Reddit drafts', x_open: 'X drafts',
+  featured_open: 'Featured comparison opens', reminder_open: 'Calendar returns',
+  'young-stars-club': 'Young stars · clubs', 'young-stars': 'Young stars · caps',
   preview: 'Previews', match_open: 'Match opens', support_click: 'Support clicks',
   prompt_view: 'Prompt views', prompt_click: 'Prompt clicks', prompt_dismiss: 'Prompt dismissals',
 };
@@ -266,7 +269,7 @@ export async function dashboardHtml(snapshot) {
 </section>
 <footer>
   <p>Zero means no recorded events. Collection gaps and inactive days look the same.</p>
-  <p>Tagged arrivals include reloads. Copies do not prove shares. Support clicks exclude prompt clicks. Neither confirms a donation.</p>
+  <p>Tagged arrivals include reloads. Draft opens and copies do not prove publication. Support clicks exclude prompt clicks. Neither confirms a donation.</p>
 </footer>
 <script>(${dashboard})(${json(snapshot)}, ${summarize}, ${json(labels)}, ${json(actions)}, ${json(engagementSurfaces)});</script>
 </body></html>`;

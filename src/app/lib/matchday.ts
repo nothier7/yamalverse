@@ -28,34 +28,72 @@ function validId(id: unknown): id is string {
   return typeof id === 'string' && /^\d+$/.test(id);
 }
 
-function validKickoff(date: string, now: number) {
+export function validEventId(id: unknown): id is string {
+  return typeof id === 'string' && /^[1-9]\d{0,9}$/.test(id);
+}
+
+function validKickoff(date: string) {
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z$/.test(date)) return false;
   const ms = Date.parse(date);
-  return ms > now && new Date(ms).toISOString().slice(0, 16) === date.slice(0, 16);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 16) === date.slice(0, 16);
+}
+
+type EventData = Record<string, unknown>;
+type Result = { kind: 'final'; fixture: Fixture; teamScore: number; opponentScore: number };
+export type FixtureEvent = Result | { kind: 'pending'; fixture: Fixture } |
+  { kind: 'upcoming'; fixture: Fixture; selection: Selection };
+
+function parseEvent(event: EventData, team: Team, summary: boolean) {
+  const games = list(event.competitions).filter(g => g.id === event.id);
+  const [game] = games;
+  if (games.length !== 1 || !game || !validEventId(game.id) || typeof game.date !== 'string' ||
+      !validKickoff(game.date) || !object(game.status) || !object(game.status.type)) return null;
+  const sides = list(game.competitors);
+  const home = sides.find(s => s.homeAway === 'home');
+  const away = sides.find(s => s.homeAway === 'away');
+  if (sides.length !== 2 || !home || !away || !object(home.team) || !object(away.team) ||
+      !validId(home.team.id) || !validId(away.team.id) || home.team.id === away.team.id ||
+      (home.team.id !== teams[team] && away.team.id !== teams[team])) return null;
+  const atHome = home.team.id === teams[team];
+  const opponent = atHome ? away.team.displayName : home.team.displayName;
+  if (typeof opponent !== 'string' || !opponent.trim() || opponent.trim() === team || !object(event.league) ||
+      typeof event.league.slug !== 'string' || typeof event.league.name !== 'string') return null;
+  const fixture: Fixture = {
+    id: game.id, team, home: atHome ? team : opponent.trim(), away: atHome ? opponent.trim() : team,
+    competition: competitions.get(event.league.slug) ?? event.league.name, kickoff: game.date,
+    timed: summary ? event.timeValid === true && game.timeValid !== false : game.timeValid === true && event.timeValid !== false,
+  };
+  return { fixture, status: game.status.type, own: atHome ? home.score : away.score, other: atHome ? away.score : home.score };
 }
 
 export function parseSchedule(data: unknown, team: Team, now: number): Fixture[] | null {
   if (!object(data) || !object(data.team) || data.team.id !== teams[team] || !Array.isArray(data.events)) return null;
   const fixtures: Fixture[] = [];
   for (const event of list(data.events)) {
-    const game = list(event.competitions).find(g => g.id === event.id);
-    if (!game || !validId(game.id) || typeof game.date !== 'string' ||
-        !validKickoff(game.date, now) || !object(game.status) ||
-        !object(game.status.type) || game.status.type.name !== 'STATUS_SCHEDULED') continue;
-    const sides = list(game.competitors);
-    const home = sides.find(s => s.homeAway === 'home')?.team;
-    const away = sides.find(s => s.homeAway === 'away')?.team;
-    if (!object(home) || !object(away) || !validId(home.id) || !validId(away.id) || home.id === away.id || (home.id !== teams[team] && away.id !== teams[team])) continue;
-    const opponent = home.id === teams[team] ? away.displayName : home.displayName;
-    if (typeof opponent !== 'string' || !opponent.trim() || !object(event.league) ||
-        typeof event.league.slug !== 'string' || typeof event.league.name !== 'string') continue;
-    fixtures.push({
-      id: game.id, team, home: home.id === teams[team] ? team : opponent, away: away.id === teams[team] ? team : opponent,
-      competition: competitions.get(event.league.slug) ?? event.league.name,
-      kickoff: game.date, timed: game.timeValid === true && event.timeValid !== false,
-    });
+    const parsed = parseEvent(event, team, false);
+    if (parsed && parsed.status.name === 'STATUS_SCHEDULED' && parsed.status.completed !== true &&
+        Date.parse(parsed.fixture.kickoff) > now) fixtures.push(parsed.fixture);
   }
   return fixtures.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
+}
+
+// The schedule rolls over at kickoff. Look up the original event ID, never the next opponent.
+export function parseEventSummary(data: unknown, id: string, now: number): FixtureEvent | null {
+  if (!object(data) || !object(data.header) || data.header.id !== id) return null;
+  const game = parseEvent(data.header, 'Barcelona', true) ?? parseEvent(data.header, 'Spain', true);
+  if (!game) return null;
+  const { fixture, status, own, other } = game;
+  if (status.name === 'STATUS_SCHEDULED' && status.completed !== true) {
+    return Date.parse(fixture.kickoff) > now
+      ? { kind: 'upcoming', fixture, selection: readLineup(data, fixture) }
+      : { kind: 'pending', fixture };
+  }
+  if (Date.parse(fixture.kickoff) > now) return null;
+  if (status.state === 'in') return { kind: 'pending', fixture };
+  if (status.state !== 'post' || status.completed !== true || typeof status.name !== 'string' ||
+      !/^STATUS_(?:FULL_TIME|FINAL(?:_AET|_PEN)?)$/.test(status.name) || typeof own !== 'string' ||
+      typeof other !== 'string' || !/^\d{1,2}$/.test(own) || !/^\d{1,2}$/.test(other)) return null;
+  return { kind: 'final', fixture, teamScore: Number(own), opponentScore: Number(other) };
 }
 
 export type Selection = 'starting' | 'bench' | 'absent' | 'unknown';

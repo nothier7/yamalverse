@@ -1,4 +1,4 @@
-import { nextGames, parseSchedule, readLineup, teams, type Selection } from '../matchday';
+import { nextGames, parseEventSummary, parseSchedule, readLineup, teams, validEventId, type Fixture, type FixtureEvent } from '../matchday';
 
 async function espn(path: string): Promise<unknown> {
   try {
@@ -12,19 +12,34 @@ async function espn(path: string): Promise<unknown> {
   return null;
 }
 
-export async function getMatchday() {
+export async function getSchedule() {
   const [barcelona, spain] = await Promise.all(
     [teams.Barcelona, teams.Spain].map(id => espn('teams/' + id + '/schedule?fixture=true')),
   );
   const now = Date.now();
   const club = parseSchedule(barcelona, 'Barcelona', now);
   const country = parseSchedule(spain, 'Spain', now);
-  const [fixture] = nextGames(club, country, now);
-  let selection: Selection = 'unknown';
+  return { fixtures: nextGames(club, country, now), now, partial: club === null || country === null };
+}
+
+async function selectionFor(fixture: Fixture | undefined, now: number) {
   if (fixture?.timed && Date.parse(fixture.kickoff) - now < 4 * 3600_000) {
-    selection = readLineup(await espn('summary?event=' + fixture.id), fixture);
+    return readLineup(await espn('summary?event=' + fixture.id), fixture);
   }
-  return { fixture, selection, now, partial: club === null || country === null };
+  return 'unknown';
+}
+
+export async function getMatchday() {
+  const { fixtures: [fixture], now, partial } = await getSchedule();
+  return { fixture, selection: await selectionFor(fixture, now), now, partial };
+}
+
+export async function getFixtureEvent(id: string): Promise<FixtureEvent | null> {
+  if (!validEventId(id)) return null;
+  const { fixtures, now } = await getSchedule();
+  const fixture = fixtures.find(game => game.id === id);
+  if (fixture) return { kind: 'upcoming', fixture, selection: await selectionFor(fixture, now) };
+  return parseEventSummary(await espn('summary?event=' + id), id, now);
 }
 
 export type Matchday = Awaited<ReturnType<typeof getMatchday>>;

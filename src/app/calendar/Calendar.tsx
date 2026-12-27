@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import RatingBadge from '../components/RatingBadge';
 import TeamCrest from '../components/TeamCrest';
 import { teamName } from '../lib/footballNames';
@@ -11,6 +12,8 @@ import Filter from '../shooting/Filter';
 import { labels as teamLabels } from '../shooting/labels';
 import Heatmap from './Heatmap';
 import { labels } from './labels';
+import { matchdayText } from './matchdayText';
+import UpcomingFixtures from './UpcomingFixtures';
 
 export type Props = { searchParams: Promise<CalendarQuery> };
 
@@ -33,7 +36,10 @@ export default async function Calendar({ searchParams, lang }: Props & { lang: S
   const [rows, query] = await Promise.all([readMatches(), searchParams]);
   const report = rows && calendarReport(rows, query);
   const t = labels[lang];
-  if (!report) return <main className="mx-auto max-w-5xl p-6"><h1>{t.title}</h1><p role="alert">{t.error}</p></main>;
+  if (!report) return <main className="mx-auto max-w-5xl p-6">
+    <h1>{t.title}</h1><p role="alert">{t.error}</p>
+    <UpcomingFixtures lang={lang} scope="all" />
+  </main>;
   const { filters, years, matches, measured, result } = report;
   const { year, stat, scope } = filters;
   const latest = matches.at(-1);
@@ -49,7 +55,10 @@ export default async function Calendar({ searchParams, lang }: Props & { lang: S
         <h1 className="text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t.title}</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-200">{t.intro}</p>
       </div>
-      <Link className="inline-flex min-h-10 items-center text-sm font-medium text-teal-200 hover:underline" href={archive}>{cardText[lang].all} →</Link>
+      <div className="flex flex-wrap gap-x-5 text-sm font-medium text-teal-200">
+        <a className="inline-flex min-h-10 items-center hover:underline" href="#upcoming">{matchdayText[lang].upcoming} ↓</a>
+        <Link className="inline-flex min-h-10 items-center hover:underline" href={archive}>{cardText[lang].all} →</Link>
+      </div>
     </header>
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
       <nav aria-label={t.team} className="flex rounded-lg bg-[#0c1530] p-1">
@@ -100,5 +109,8 @@ export default async function Calendar({ searchParams, lang }: Props & { lang: S
         <Heatmap key={calendarHref(lang, filters)} year={year} stat={stat} lang={lang} matches={matches} />
       </>}
     </section>
+    <div id="upcoming" className="scroll-mt-24">
+      <Suspense fallback={null}><UpcomingFixtures lang={lang} scope={scope} /></Suspense>
+    </div>
   </main>;
 }

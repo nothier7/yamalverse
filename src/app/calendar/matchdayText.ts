@@ -1,0 +1,42 @@
+export const matchdayText = {
+  en: {
+    upcoming: 'Upcoming fixtures', more: 'More fixtures', recent: 'Recent appearances',
+    history: 'Previous meetings', empty: 'No earlier appearances on record.',
+    milestones: 'Career milestones within reach', needed: 'Needed',
+    pending: 'No verified Yamal report yet. If he played, this link will open his report once it’s verified.',
+    unavailable: 'We can’t confirm this fixture right now. Check the calendar for the latest schedule.',
+    archiveError: 'Match history is temporarily unavailable.',
+  },
+  es: {
+    upcoming: 'Próximos partidos', more: 'Más partidos', recent: 'Últimas actuaciones',
+    history: 'Enfrentamientos anteriores', empty: 'No hay actuaciones anteriores registradas.',
+    milestones: 'Hitos al alcance en su carrera', needed: 'Faltan',
+    pending: 'Aún no hay ficha verificada de Yamal. Si jugó, este enlace abrirá su ficha cuando esté verificada.',
+    unavailable: 'Ahora no podemos confirmar este partido. Consulta el calendario actualizado.',
+    archiveError: 'El historial no está disponible temporalmente.',
+  },
+  fr: {
+    upcoming: 'Prochains matchs', more: 'Autres matchs', recent: 'Dernières apparitions',
+    history: 'Confrontations précédentes', empty: 'Aucune apparition précédente enregistrée.',
+    milestones: 'Caps à portée de main en carrière', needed: 'Reste',
+    pending: 'Pas encore de fiche vérifiée pour Yamal. S’il a joué, ce lien ouvrira sa fiche après vérification.',
+    unavailable: 'Match non confirmé pour le moment. Consultez le calendrier à jour.',
+    archiveError: 'L’historique des matchs est temporairement indisponible.',
+  },
+  pt: {
+    upcoming: 'Próximos jogos', more: 'Mais jogos', recent: 'Atuações recentes',
+    history: 'Confrontos anteriores', empty: 'Nenhuma atuação anterior registrada.',
+    milestones: 'Marcas ao alcance na carreira', needed: 'Faltam',
+    pending: 'Ainda não há ficha verificada de Yamal. Se ele jogou, este link abrirá a ficha após a verificação.',
+    unavailable: 'Não podemos confirmar este jogo agora. Consulte o calendário atualizado.',
+    archiveError: 'O histórico de jogos está temporariamente indisponível.',
+  },
+  ca: {
+    upcoming: 'Propers partits', more: 'Més partits', recent: 'Últimes actuacions',
+    history: 'Enfrontaments anteriors', empty: 'No hi ha actuacions anteriors registrades.',
+    milestones: 'Fites a l’abast en la seva carrera', needed: 'Falten',
+    pending: 'Encara no hi ha fitxa verificada de Yamal. Si ha jugat, aquest enllaç obrirà la fitxa un cop verificada.',
+    unavailable: 'Ara no podem confirmar aquest partit. Consulta el calendari actualitzat.',
+    archiveError: 'L’historial de partits no està disponible temporalment.',
+  },
+};

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
+import SharePost from './SharePost';
+import type { SocialPost } from '../lib/socialPost';
 import { track } from '../lib/engagement';
 import type { SiteLanguage } from '../lib/siteLanguages';
+
+const support = {
+  en: 'Support Yamalverse', es: 'Apoya a Yamalverse', fr: 'Soutenir Yamalverse',
+  pt: 'Apoie o Yamalverse', ca: 'Dona suport a Yamalverse',
+};
 
 const labels = {
   en: {
@@ -55,7 +62,8 @@ async function png(svg: SVGSVGElement) {
   }
 }
 
-export default function ShareChartDialog({filename, title, text, close, children, locale='en'}: {
+export default function ShareChartDialog({filename, title, text, close, children, post, locale='en'}: {
+  post?: SocialPost;
   locale?: SiteLanguage;
   filename: string; title: string; text: string; close: () => void; children: React.ReactNode;
 }) {
@@ -75,6 +83,7 @@ export default function ShareChartDialog({filename, title, text, close, children
   }, []);
 
   const [image,setImage] = useState<File>();
+  const [downloaded, setDownloaded] = useState(false);
   const [message,setMessage] = useState('');
   useEffect(() => {
     let active = true;
@@ -91,6 +100,7 @@ export default function ShareChartDialog({filename, title, text, close, children
     a.href = url;
     a.download = filename;
     a.click();
+    setDownloaded(true);
     track('download');
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
@@ -114,26 +124,36 @@ export default function ShareChartDialog({filename, title, text, close, children
   }
 
   return <dialog ref={dialog} onCancel={close} aria-label={t.dialog}
-    className="m-auto max-h-[94dvh] w-[min(94vw,75vh,640px)] overflow-y-auto rounded-2xl border border-white/15 bg-[#131c3d] p-3 text-white backdrop:bg-black/75">
+    className={'m-auto max-h-[94dvh] overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#101932] p-3 text-white backdrop:bg-black/75 ' +
+      (post ? 'w-[min(94vw,970px)] md:p-5' : 'w-[min(94vw,75vh,640px)]')}>
     <header className="mb-3 flex items-center justify-between px-1">
       <h2 className="font-semibold">{t.preview}</h2>
       <button type="button" aria-label={t.close} className="grid size-11 place-items-center rounded-md hover:bg-white/10" onClick={close}><X size={20}/></button>
     </header>
-    <svg ref={svg} width="720" height="720" viewBox="0 0 720 720"
-      className="h-auto w-full" fontFamily="system-ui, sans-serif" fill="#fff" role="img" aria-label={title}>
-      {children}
-    </svg>
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <p className="text-xs text-slate-300" role="status">{message || '1440 × 1440'}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={share} disabled={!image}
-          className="flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold disabled:opacity-60">
-          <Share2 size={16}/>{image && navigator.canShare?.({files:[image]})?t.share:t.copy}
-        </button>
-        <button type="button" onClick={save} disabled={!image}
-          className="flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold disabled:opacity-60">
-          <Download size={16}/>{t.save}
-        </button>
+    <div className={post ? 'grid items-center gap-x-6 md:grid-cols-[minmax(0,1fr)_minmax(270px,34%)]' : ''}>
+      <svg ref={svg} width="720" height="720" viewBox="0 0 720 720"
+        className="mx-auto h-auto w-full max-w-[min(100%,78dvh)]" fontFamily="system-ui, sans-serif" fill="#fff" role="img" aria-label={title}>
+        {children}
+      </svg>
+      <div className="min-w-0">
+        <div className={'mt-3 flex flex-wrap items-center justify-between gap-2 ' + (post ? 'md:mt-0' : '')}>
+          <p className="text-xs text-slate-300" role="status">{message || '1440 × 1440'}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={share} disabled={!image}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold hover:bg-white/10 disabled:opacity-60">
+              <Share2 size={16}/>{image && navigator.canShare?.({files:[image]})?t.share:t.copy}
+            </button>
+            <button type="button" onClick={save} disabled={!image}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#bcdcff] px-4 py-2 text-sm font-semibold text-[#101932] hover:bg-white disabled:opacity-60">
+              <Download size={16}/>{t.save}
+            </button>
+          </div>
+        </div>
+        {downloaded && <p role="status" className="mt-3 text-sm text-[#ffda73]">
+          <a href="https://buymeacoffee.com/yamalverse" target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-10 items-center underline underline-offset-4 hover:text-white">{support[locale]} ↗</a>
+        </p>}
+        {post && <SharePost post={post} locale={locale} />}
       </div>
     </div>
   </dialog>;

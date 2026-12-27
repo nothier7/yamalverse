@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { penaltyReports } from './backfills/penalties-won.mjs';
 import recoveryReports from './backfills/recoveries-fotmob.json' with { type: 'json' };
+import friendlyReviews from './backfills/supplemental-025.json' with { type: 'json' };
+import crossReviews from './backfills/supplemental-024.json' with { type: 'json' };
 import matchReviews from './backfills/supplemental-023.json' with { type: 'json' };
 import internationalReviews from './backfills/supplemental-022.json' with { type: 'json' };
 import creationReviews from './backfills/supplemental-021.json' with { type: 'json' };
+
+const matchEvidence = [...creationReviews, ...internationalReviews, ...matchReviews, ...crossReviews, ...friendlyReviews];
 
 const fo = 'https://footholics.com';
 const tube = 'https://thefootballtube.com';
@@ -76,10 +80,7 @@ export function validateSupplement(report) {
     return;
   }
   // A fixture can be reviewed in several batches for different fields.
-  const reviewed = matchReviews.find(row => row.id === id && fields.some(key => key in row.stats))
-    ?? ('big_chances_created' in stats
-      ? creationReviews.find(row => row.id === id) ?? internationalReviews.find(row => row.id === id)
-      : undefined);
+  const reviewed = matchEvidence.find(row => row.id === id && fields.some(key => key in row.stats));
   if (reviewed) {
     const fixture = recoveryReports.find(row => row.id === id);
     assert.ok(fixture && fixture.url === sources[0]?.url && fixture.team === team && fixture.date === date &&

@@ -285,3 +285,49 @@ for (const [id, date, player, match, confirmation, report] of playerCells) {
   if (report) sources.push({ name: 'Match report', url: report });
   penaltyReports.push({ id, date, team, opponent, competition, score, stats: { penalties_won: 0 }, sources });
 }
+
+// Team-level exclusion, not a zero-filled player feed. The reviewed team had
+// no attempts (null winner), or exactly one, won by the named teammate.
+// ESPN penaltyKickShots + events, or full commentary for Copa matches,
+// cross-checked with FotMob shots and events including missed penalties.
+// #159 and #219: opposition only; #245: overturned; #288: exclude own goal.
+const cupAndFriendlyReviews = [
+  [158, '2024-01-11', 'Osasuna', '2-0', 689480, null],
+  [159, '2024-01-14', 'Real Madrid', '1-4', 695633, null],
+  [217, '2025-01-08', 'Athletic Club', '2-0', 712533, null],
+  [218, '2025-01-12', 'Real Madrid', '5-2', 712534, 'Gavi'],
+  [219, '2025-01-15', 'Betis', '5-1', 729687, null],
+  [229, '2025-02-25', 'Atletico Madrid', '4-4', 732586, null],
+  [238, '2025-04-02', 'Atletico Madrid', '1-0', 732588, null],
+  [245, '2025-04-26', 'Real Madrid', '3-2', 735156, null],
+  [276, '2025-12-16', 'Guadalajara', '2-0', 762534, null],
+  [279, '2026-01-07', 'Athletic Club', '5-0', 748115, null],
+  [280, '2026-01-11', 'Real Madrid', '3-2', 748117, null],
+  [281, '2026-01-15', 'R. Racing Club', '2-0', 401846959, null],
+  [286, '2026-02-03', 'Albacete', '2-1', 401856363, null],
+  [288, '2026-02-12', 'Atletico Madrid', '0-4', 401859849, null],
+  [292, '2026-03-03', 'Atletico Madrid', '3-0', 401859850, 'Pedri'],
+  [300, '2026-03-27', 'Serbia', '3-0', 401865041, null],
+  [301, '2026-03-31', 'Egypt', '0-0', 401851847, null],
+];
+
+for (const [id, date, opponent, score, eventId, awardedTo] of cupAndFriendlyReviews) {
+  const row = matchLedger.find(r => r.id === id && r.date === date && r.opponent === opponent && r.score === score);
+  const spain = id === 300 || id === 301;
+  const cup = [158, 159, 217, 218, 279, 280].includes(id) ? 'Supercopa de Espana' : 'Copa del Rey';
+  if (!row || row.team !== (spain ? 'Spain' : 'Barcelona') || row.competition !== (spain ? 'Friendly' : cup)) {
+    throw new Error('Unexpected cup or friendly fixture #' + id);
+  }
+  const sources = [
+    { name: 'FotMob', url: row.url },
+    { name: 'ESPN', url: 'https://www.espn.com/soccer/commentary/_/gameId/' + eventId },
+  ];
+  if (id === 218 && awardedTo === 'Gavi') {
+    sources.push({ name: 'Real Madrid', url: 'https://www.realmadrid.com/en-US/news/football/first-team/reports/cronica-final-supercopa-de-espana-12-01-2025' });
+  } else if (id === 292 && awardedTo === 'Pedri') {
+    sources.push({ name: 'AS', url: 'https://as.com/futbol/copa_del_rey/es-penalti-de-pubill-a-pedri-da-rodilla-contra-rodilla-f202603-n/' });
+  } else if (awardedTo !== null || id === 218 || id === 292) {
+    throw new Error('Unreviewed penalty winner #' + id);
+  }
+  penaltyReports.push({ id, date, team: row.team, opponent, competition: row.competition, score, stats: { penalties_won: 0 }, sources });
+}

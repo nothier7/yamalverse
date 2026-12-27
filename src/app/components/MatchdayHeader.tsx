@@ -1,6 +1,9 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { availability, update } from '../lib/matchday';
+import { fixtureHref } from '../lib/kickoff';
+import { cardText } from '../localizedGames/matchText';
 import { competitionName, teamName } from '../lib/footballNames';
 import type { Matchday } from '../lib/queries/getMatchday';
 import type { MatchLogRow } from '../lib/queries/getMatchLog';
@@ -10,7 +13,7 @@ import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
 import { LatestMatch } from './RecentFormSection';
 import TeamCrest from './TeamCrest';
 
-const labels = {
+export const matchdayLabels = {
   en: {
     next: 'Next match', listed: 'Next listed match', unknown: 'Squad not confirmed', pending: 'Kickoff TBC',
     starting: 'Yamal starts', bench: 'Yamal is on the bench', absent: 'Yamal not listed in the squad',
@@ -45,7 +48,7 @@ type MatchdayProps = { data: Matchday; lang: SiteLanguage; matches: MatchLogRow[
 
 function NextMatch({ data, lang, matches }: MatchdayProps) {
   const { fixture, selection, now, partial } = data;
-  const copy = labels[lang];
+  const copy = matchdayLabels[lang];
   if (!fixture) return (
     <section className="self-center py-4">
       <h2 className={eye}>{copy.next}</h2>
@@ -72,7 +75,8 @@ function NextMatch({ data, lang, matches }: MatchdayProps) {
           {competitionName(fixture.competition, lang)} <ArrowUpRight size={14} aria-hidden />
         </a>
       </div>
-      <div className="my-4 flex flex-wrap items-center justify-between gap-3">
+      <Link href={fixtureHref(fixture.id, lang)} prefetch={false}
+        className="my-4 flex flex-wrap items-center justify-between gap-3 rounded-lg hover:text-indigo-200 focus-visible:outline-2">
         <div className="grid gap-2">
           {[fixture.home, fixture.away].map(name => (
             <div key={name} className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
@@ -87,7 +91,7 @@ function NextMatch({ data, lang, matches }: MatchdayProps) {
           </span>
           {day}
         </time>
-      </div>
+      </Link>
       {fixture.timed && <KickoffClock initial={now} fixture={fixture} lang={lang}
         title={teamName(fixture.home, lang) + ' – ' + teamName(fixture.away, lang) + ' · ' + competitionName(fixture.competition, lang)} />}
       <p className="border-t border-white/10 pt-2.5 text-[13px] text-slate-200">
@@ -100,6 +104,9 @@ function NextMatch({ data, lang, matches }: MatchdayProps) {
         {copy[status]}
       </p>
       <FixtureHistory fixture={fixture} matches={matches} lang={lang} absent={status === 'absent'} />
+      <Link href={fixtureHref(fixture.id, lang)} prefetch={false} className={external + ' min-h-10 text-sm'}>
+        {cardText[lang].details} →
+      </Link>
     </section>
   );
 }

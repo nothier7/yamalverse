@@ -36,6 +36,7 @@ export default function KickoffClock({ fixture, lang, title, initial }: {
       // even after the schedule rolls over to the following fixture.
       const atKickoff = now >= start && lastRefresh.current < start;
       if (atKickoff) followUntil.current = start + 3 * 3600_000;
+      if (now > start + 24 * 3600_000) return;
       const inWindow = now >= start - 4 * 3600_000 || now < followUntil.current;
       if (atKickoff || (inWindow && now - lastRefresh.current >= 300_000)) {
         lastRefresh.current = now;
@@ -52,7 +53,7 @@ export default function KickoffClock({ fixture, lang, title, initial }: {
   }, [start, initial, router]);
 
   function save() {
-    const ics = calendarFile(fixture, title, Date.now());
+    const ics = calendarFile(fixture, title, Date.now(), lang);
     if (!ics) return;
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const link = document.createElement('a');

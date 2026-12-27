@@ -1,0 +1,62 @@
+[
+  {
+    "id": 300,
+    "date": "2026-03-27",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "Friendly",
+    "score": "3-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5249576?player=1467236"
+      },
+      {
+        "name": "PlaymakerStats",
+        "url": "https://www.playmakerstats.com/live/2026-03-27-espanha-servia/12133424"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.friendly/events/401865041/competitions/401865041/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  },
+  {
+    "id": 301,
+    "date": "2026-03-31",
+    "team": "Spain",
+    "opponent": "Egypt",
+    "competition": "Friendly",
+    "score": "0-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "key_passes": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5137675?player=1467236"
+      },
+      {
+        "name": "PlaymakerStats",
+        "url": "https://www.playmakerstats.com/live/2026-03-31-espanha-egipto/12003451"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.friendly/events/401851847/competitions/401851847/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  }
+]

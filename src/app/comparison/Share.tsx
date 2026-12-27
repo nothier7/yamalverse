@@ -14,12 +14,14 @@ export default function Share({race,score,stat,locale,close}:ChartProps & {close
   const subtitle=cutoff(race.mode,score.at,locale)+' · '+teams(locale,race.rival)[race.team];
   const filename=racePath(race.rival,'en').slice(1)+'-'+[race.mode,score.at,race.team,stat].join('-')+(locale==='en'?'':'-'+locale)+'.png';
   const url=shareUrl(racePath(race.rival,locale),selectionQuery({mode:race.mode,team:race.team,stat,at:score.at}));
+  const scores = score.entries.map(({player, line}) => labels[player].name + ' ' + (line[stat] ?? '—'));
+  const caption = names[locale][stat] + ' · ' + subtitle + '\n' + scores.join('  /  ');
   const columns=[t.games,names[locale].goals,locale==='fr'?'Passes déc.':names[locale].assists,t.ga,t.ga+' / 90'];
   const sources=['Yamalverse'];
   if(race.rival!=='ronaldo') sources.push(locale==='en'?'Raul Coelho’s messi-stats':'messi-stats de Raul Coelho');
   if(race.rival!=='messi') sources.push('Messi vs Ronaldo');
   sources.push('RSSSF');
-  return <ShareChartDialog locale={locale} title={title} text={title+' · '+subtitle+' · '+url} filename={filename} close={close}>
+  return <ShareChartDialog locale={locale} title={title} text={caption+'\n'+url} post={{caption, url}} filename={filename} close={close}>
     <rect width="720" height="720" fill={c.sheet} />
     <rect width="720" height="118" fill={c.header}/>
     <path d="M32 36l15-15h10L42 36z" fill={c.gold}/>

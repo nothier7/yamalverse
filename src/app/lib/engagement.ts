@@ -2,12 +2,13 @@ import { SITE_ORIGIN } from './siteOrigin.ts';
 import { canonicalPath } from './siteLanguages.ts';
 
 export const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
-  'arrival', 'match_open', 'support_click', 'prompt_view', 'prompt_dismiss', 'prompt_click'] as const;
+  'arrival', 'match_open', 'support_click', 'prompt_view', 'prompt_dismiss', 'prompt_click',
+  'caption_copy', 'reddit_open', 'x_open', 'featured_open', 'reminder_open'] as const;
 const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 'dribbles', 'coverage'] as const;
 export const engagementSurfaces = [
   'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
   'yamal-vs-messi-vs-ronaldo', 'top-right-lamine', ...reports, 'support', 'other',
-  'chart-builder', 'young-stars', 'calendar', 'stat-cards', 'progression', 'club', 'international', 'home',
+  'chart-builder', 'young-stars', 'calendar', 'stat-cards', 'progression', 'club', 'international', 'home', 'young-stars-club', 'honours',
 ] as const;
 
 export function readEngagement(params: URLSearchParams) {
@@ -17,9 +18,21 @@ export function readEngagement(params: URLSearchParams) {
 }
 
 export function engagementSurface(pathname: string) {
-  const section = canonicalPath(pathname).split('/')[1];
+  const path = canonicalPath(pathname);
+  if (path === '/young-stars/club') return 'young-stars-club';
+  const section = path.split('/')[1];
   if (!section) return 'home';
   return engagementSurfaces.find(name => name === section) ?? 'other';
+}
+
+export function arrivalAction(url: URL) {
+  const params = url.searchParams;
+  if (params.getAll('utm_source').length !== 1 || params.getAll('utm_medium').length !== 1) return null;
+  const source = params.get('utm_source');
+  const medium = params.get('utm_medium');
+  if (source === 'statcard' && medium === 'share') return 'arrival';
+  if (source === 'calendar' && medium === 'reminder' && /^\/(calendar|matches)\/\d+$/.test(canonicalPath(url.pathname))) return 'reminder_open';
+  return null;
 }
 
 export function isReportFilter(from: URL, to: URL) {

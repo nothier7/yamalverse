@@ -221,6 +221,11 @@ function register(translations) {
 }
 for (const [en, es] of localized) register({ en, es });
 for (const translations of [homes, archives, defense, bigGames, ...reports]) register(translations);
+const calendars = reports.find(report => report.en === '/calendar');
+for (const path of paths.filter(path => /^\/calendar\/\d+$/.test(path))) {
+  const id = path.split('/').at(-1);
+  register(Object.fromEntries(Object.entries(calendars).map(([lang, calendar]) => [lang, calendar + '/' + id])));
+}
 for (const report of homeReports) {
   register(Object.fromEntries(Object.entries(homes).map(([lang, home]) => [lang, (home === '/' ? '' : home) + report])));
 }

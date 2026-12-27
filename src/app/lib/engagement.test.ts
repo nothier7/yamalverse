@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actions, engagementSurface, engagementSurfaces, isReportFilter, readEngagement, shareUrl } from './engagement.ts';
+import { actions, arrivalAction, engagementSurface, engagementSurfaces, isReportFilter, readEngagement, shareUrl } from './engagement.ts';
 
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
-  const sql = readFileSync(new URL('../../../supabase/migrations/202612260003_expected_and_prompts.sql', import.meta.url), 'utf8');
-  const surfaces = readFileSync(new URL('../../../supabase/migrations/202612260004_engagement_tools.sql', import.meta.url), 'utf8');
-  const allowed = surfaces.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  const sql = readFileSync(new URL('../../../supabase/migrations/202612270001_sharing.sql', import.meta.url), 'utf8');
+  const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
   const allowedActions = sql.match(/check \(action in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowedActions.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...actions].sort());
@@ -61,4 +60,17 @@ test('share URLs preserve the comparison and label arrivals', () => {
   const link = new URL(shareUrl('/yamal-vs-messi', new URLSearchParams('at=20&stat=goals')));
   assert.equal(link.searchParams.get('at'), '20');
   assert.equal(link.searchParams.get('utm_source'), 'statcard');
+});
+
+test('calendar reminders, trophy and club exports stay separate from ordinary comparisons', () => {
+  const visit = (path: string) => arrivalAction(new URL(path, 'https://www.yamalverse.com'));
+  const reminder = '?utm_source=calendar&utm_medium=reminder';
+  assert.equal(visit('/calendar/12345' + reminder), 'reminder_open');
+  assert.equal(visit('/es/partidos/206' + reminder), 'reminder_open');
+  assert.equal(visit('/matches' + reminder), null);
+  assert.equal(visit('/calendar/12345' + reminder + '&utm_medium=share'), null);
+  assert.equal(visit('/young-stars/club?games=100&utm_source=statcard&utm_medium=share'), 'arrival');
+  assert.equal(visit('/young-stars/club?utm_source=statcard'), null);
+  assert.equal(engagementSurface('/young-stars/club'), 'young-stars-club');
+  assert.equal(engagementSurface('/es/palmares'), 'honours');
 });

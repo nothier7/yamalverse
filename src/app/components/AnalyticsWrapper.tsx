@@ -3,7 +3,7 @@
 import { canonicalPath } from '../lib/siteLanguages';
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
-import { isReportFilter, track } from '../lib/engagement';
+import { arrivalAction, isReportFilter, track } from '../lib/engagement';
 
 // Defer analytics loading - loads after hydration (bundle-defer-third-party)
 const Analytics = dynamic(
@@ -18,12 +18,13 @@ const SpeedInsights = dynamic(
 
 export default function AnalyticsWrapper() {
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('utm_source') === 'statcard' && params.get('utm_medium') === 'share') track('arrival');
+    const arrival = arrivalAction(new URL(window.location.href));
+    if (arrival) track(arrival);
     function follow(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a');
       if (!link?.href) return;
+      if (link.hasAttribute('data-featured-comparison')) track('featured_open');
       if (link.closest('main') && isReportFilter(new URL(window.location.href), new URL(link.href))) track('filter');
       if (link.origin === window.location.origin && /^\/matches\/\d+$/.test(canonicalPath(link.pathname))) track('match_open');
       if (link.href === 'https://buymeacoffee.com/yamalverse' && !link.hasAttribute('data-donation-prompt')) track('support_click');

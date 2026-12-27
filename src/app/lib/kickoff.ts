@@ -1,4 +1,12 @@
-import type { Fixture } from './matchday';
+import { validEventId, type Fixture } from './matchday.ts';
+import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
+import { SITE_ORIGIN } from './siteOrigin.ts';
+
+export const calendarSource = '?utm_source=calendar&utm_medium=reminder';
+
+export function fixtureHref(id: string, lang: SiteLanguage) {
+  return (localizedPath('/calendar', lang) ?? '/calendar') + '/' + id;
+}
 
 export function countdown(kickoff: number, now: number) {
   const minutes = Math.ceil((kickoff - now) / 60_000);
@@ -24,13 +32,16 @@ function calendarText(key: string, text: string) {
   return line;
 }
 
-export function calendarFile(fixture: Fixture, title: string, now: number) {
+export function calendarFile(fixture: Fixture, title: string, now: number, lang: SiteLanguage = 'en') {
   const start = Date.parse(fixture.kickoff);
-  if (!fixture.timed || !Number.isFinite(start) || start <= now) return null;
+  if (!fixture.timed || !validEventId(fixture.id) || !Number.isFinite(start) || start <= now) return null;
+  const url = SITE_ORIGIN + fixtureHref(fixture.id, lang) + calendarSource;
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yamalverse//Matchday//EN', 'BEGIN:VEVENT',
     'UID:fixture-' + fixture.id + '@yamalverse.com', 'DTSTAMP:' + timestamp(now),
     'DTSTART:' + timestamp(start), 'DURATION:PT2H', calendarText('SUMMARY', title),
-    'URL:https://www.espn.com/soccer/match/_/gameId/' + fixture.id, 'END:VEVENT', 'END:VCALENDAR', '',
+    calendarText('URL', url), calendarText('DESCRIPTION', 'Yamalverse · ' + url),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT15M', calendarText('DESCRIPTION', title),
+    'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n');
 }

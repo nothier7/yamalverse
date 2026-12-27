@@ -3,6 +3,8 @@ import { RECORDS } from './lib/competitionRecords';
 import { STORIES } from './lib/insights';
 import { archivePaths } from './lib/matchArchiveContext';
 import { OPPONENT_PROFILES } from './lib/opponents';
+import { getSchedule } from './lib/queries/getMatchday';
+import { fixtureHref } from './lib/kickoff';
 import { getMatchLog } from './lib/queries/getMatchLog';
 import { SITE_ORIGIN } from './lib/siteOrigin';
 import { extraLanguages, extraPath } from './lib/extraRoutes';
@@ -52,10 +54,15 @@ const paths = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const matches = await getMatchLog();
+  const [matches, { fixtures, now }] = await Promise.all([getMatchLog(), getSchedule()]);
   // Preserve the last good sitemap on a failed refresh.
   if (!matches?.length) throw new Error('Cannot generate sitemap without the match archive');
-  return [...paths, ...archivePaths(matches)].flatMap((path) => {
+  // Avoid speculative fixture dates; completed games belong in the match archive.
+  const cutoff = now + 30 * 86_400_000;
+  const upcoming = fixtures
+    .filter(f => f.timed && Date.parse(f.kickoff) > now && Date.parse(f.kickoff) <= cutoff)
+    .map(f => fixtureHref(f.id, 'en'));
+  return [...paths, ...new Set(upcoming), ...archivePaths(matches)].flatMap((path) => {
     const spanish = spanishPath(path);
     const urls = [path, spanish, ...extraLanguages.map(lang => extraPath(path, lang))];
     return urls.filter(Boolean).map(url => ({ url: SITE_ORIGIN + url }));

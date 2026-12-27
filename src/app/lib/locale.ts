@@ -77,6 +77,7 @@ function translatePath(path: string, target: Locale) {
     if (!path.startsWith(source)) continue;
     const rest = path.slice(source.length);
     if (!rest || (rest.startsWith('?') && viewKeys.has(en)) ||
+      (en === '/calendar' && /^\/[1-9]\d{0,9}$/.test(rest)) ||
       (en === '/matches' && /^\/[1-9]\d*$/.test(rest)) ||
       (en === '/seasons' && /^\/(?:spain-\d{4}|\d{4}-\d{2})$/.test(rest))) return destination + rest;
   }

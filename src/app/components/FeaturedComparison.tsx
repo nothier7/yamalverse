@@ -22,7 +22,7 @@ export default function FeaturedComparison({ matches, lang }: { matches: MatchLo
   const max = Math.max(1, ...entries.map(entry => entry.line.ga ?? 0));
   const query = selectionQuery({ mode: 'games', stat: 'ga', team: 'all', at });
   return (
-    <Link href={racePath('both', lang) + '?' + query} prefetch={false}
+    <Link data-featured-comparison href={racePath('both', lang) + '?' + query} prefetch={false}
       className="group grid items-center gap-x-8 gap-y-4 rounded-xl border border-slate-700 bg-[#0c152d] p-5 transition-colors hover:bg-[#121e3e] focus-visible:outline-2 focus-visible:outline-indigo-300 sm:grid-cols-[1fr_1fr] lg:grid-cols-[1fr_1.25fr_auto] lg:px-7">
       <div>
         <p className="text-xs font-semibold text-indigo-200">{cutoff('games', at, lang)} · {teams(lang, 'both').all}</p>

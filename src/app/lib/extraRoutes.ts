@@ -31,7 +31,8 @@ function translate(path: string, lang: ExtraLanguage, reverse: boolean) {
     const to = reverse ? en : localized[lang];
     if (!path.startsWith(from)) continue;
     const suffix = path.slice(from.length);
-    if (!suffix || (en === '/matches' && /^(?:\/[1-9]\d*|\?page=[1-9]\d*)$/.test(suffix))) return to + suffix;
+    if (!suffix || (en === '/calendar' && /^\/[1-9]\d{0,9}$/.test(suffix)) ||
+      (en === '/matches' && /^(?:\/[1-9]\d*|\?page=[1-9]\d*)$/.test(suffix))) return to + suffix;
   }
   return null;
 }

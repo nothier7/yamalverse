@@ -53,9 +53,11 @@ export default function Comparison({ initial }: { initial: StarSelection }) {
       </div>
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-white/15 bg-[#0c152d] tabular-nums">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-[#121e3e] px-4 py-4 sm:px-6">
+        <div className="flex items-center justify-between flex-wrap gap-x-4 gap-y-3 bg-[#121e3e] px-4 py-4 sm:px-6">
           <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{report.title}</h2>
-          <p className="text-sm text-slate-300">One slot per cap · One dot per goal</p>
+          <ShareActions key={url} url={url}>
+            {close => <Share selection={selection} report={report} url={url} close={close} />}
+          </ShareActions>
         </div>
         <p className="sr-only" aria-live="polite">{report.summary}</p>
         <ul className="divide-y divide-white/10 px-4 sm:px-6">
@@ -83,12 +85,9 @@ export default function Comparison({ initial }: { initial: StarSelection }) {
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-4 sm:px-6">
           <p className="text-sm text-slate-300">
-            Age at cap {selection.caps} · Includes friendlies
+            One dot per goal · Includes friendlies · Age at cap {selection.caps}
             {selection.caps < 20 ? <span className="block">Outlined slots are outside the cutoff.</span> : null}
           </p>
-          <ShareActions key={url} url={url}>
-            {close => <Share selection={selection} report={report} url={url} close={close} />}
-          </ShareActions>
         </div>
       </div>
     </section>

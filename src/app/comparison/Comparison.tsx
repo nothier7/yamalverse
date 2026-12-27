@@ -16,7 +16,7 @@ import { playerStyle } from '../lib/raceGraphic';
 import { chartColors as c } from '../lib/chartColors';
 
 const Share = dynamic(()=>import('./Share'));
-const button='inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-medium hover:bg-white/10';
+const button='inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-semibold transition-colors';
 const switcher='flex rounded-lg bg-[#090e26] p-1';
 const option='flex-1 sm:whitespace-nowrap rounded-md px-2 py-2 sm:px-3 text-sm font-medium text-slate-300 transition-colors hover:text-white aria-pressed:bg-[#33416c] aria-pressed:text-white';
 const jump = 'min-h-10 rounded-md px-2 text-sm font-semibold text-slate-300 hover:bg-white/10 aria-pressed:bg-blue-400/15 aria-pressed:text-blue-200 sm:px-3';
@@ -171,9 +171,19 @@ export default function Comparison(props:ComparisonProps) {
       </div>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_375px]">
         <div className="min-w-0 px-3 py-5 sm:px-6" style={{backgroundColor:c.sheet,color:c.title}}>
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/10 pb-3">
-            <h2 className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl" aria-live="polite">{title}</h2>
-            <p className="text-sm font-semibold text-slate-300">{names[locale][stat]}</p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-white/10 pb-3">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl" aria-live="polite">{title}</h2>
+              <p className="text-sm font-semibold text-slate-300">{names[locale][stat]}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" aria-haspopup="dialog" className={button+' bg-[#bcdcff] text-[#0c152d] hover:bg-white'} onClick={()=>setShow(true)}>
+                <ImageDown size={17}/>{t.share}
+              </button>
+              <button type="button" aria-live="polite" className={button+' hover:bg-white/10'} onClick={copyLink}>
+                {copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}{copy?t[copy]:t.copy}
+              </button>
+            </div>
           </div>
           <div className={'mb-3 grid '+(trio?'grid-cols-3 gap-1 text-center':'grid-cols-2 gap-3')}>
             {score.entries.map(({player,line})=><div key={player} className="min-w-0 first:text-left last:text-right">
@@ -203,11 +213,6 @@ export default function Comparison(props:ComparisonProps) {
             {points.filter(n=>n<race.max).map(n=><button key={n} className={jump} aria-pressed={at===n}
               onClick={()=>move(n)}>{age?(locale==='en'?ageLabel(n).split(' ')[0]:ageLabel(n,locale)):n}</button>)}
             <button className={jump} aria-pressed={at===race.max} onClick={()=>move(race.max)}>{t.latest}</button>
-          </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-2 border-t border-white/10 pt-4">
-            <button className={button} onClick={copyLink}>{copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}
-              {copy?t[copy]:t.copy}</button>
-            <button className={button+' bg-indigo-600 hover:bg-indigo-500'} onClick={()=>setShow(true)}><ImageDown size={16}/>{t.share}</button>
           </div>
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-4 sm:p-6 lg:border-l lg:border-t-0">

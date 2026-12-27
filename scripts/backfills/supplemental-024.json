@@ -1,0 +1,566 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044566?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-594902461254701780?&matchId=9212020101408149580"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=uefa-european-championship-qualifiers&season=all"
+      }
+    ]
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "stats": {
+      "crosses_completed": 2,
+      "crosses_attempted": 7
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044567?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-6490527216094812472?&matchId=6174125092766547139"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=uefa-european-championship-qualifiers&season=all"
+      }
+    ]
+  },
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044569?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-482540055711625763?&matchId=8207341363730692626"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=uefa-european-championship-qualifiers&season=all"
+      }
+    ]
+  },
+  {
+    "id": 151,
+    "date": "2023-11-28",
+    "team": "Barcelona",
+    "opponent": "Porto",
+    "competition": "Champions Lg",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4314992?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-23-24"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2023-11-28"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2023-11-28"
+      }
+    ]
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4405511?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-5001588515132910839?&matchId=4369367831660637708"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=copa-del-rey&season=all"
+      }
+    ]
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4414345?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-4206921226181953827?&matchId=4759013631818225610"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=friendlies&season=all"
+      }
+    ]
+  },
+  {
+    "id": 173,
+    "date": "2024-03-26",
+    "team": "Spain",
+    "opponent": "Brazil",
+    "competition": "Friendlies (M)",
+    "score": "3-3",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 6
+    },
+    "check": {
+      "assists": 1,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4401921?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-4332831369908282305?&matchId=7455543146575826518"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=friendlies&season=all"
+      }
+    ]
+  },
+  {
+    "id": 177,
+    "date": "2024-04-16",
+    "team": "Barcelona",
+    "opponent": "Paris S-G",
+    "competition": "Champions Lg",
+    "score": "1-4",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 1,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4446286?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-23-24"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2024-04-16"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2024-04-16"
+      }
+    ]
+  },
+  {
+    "id": 185,
+    "date": "2024-06-08",
+    "team": "Spain",
+    "opponent": "Northern Ireland",
+    "competition": "Friendlies (M)",
+    "score": "5-1",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 3
+    },
+    "check": {
+      "assists": 2,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4462843?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-4951330611762413526?&matchId=3863236574756679322"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=friendlies&season=all"
+      }
+    ]
+  },
+  {
+    "id": 190,
+    "date": "2024-07-05",
+    "team": "Spain",
+    "opponent": "Germany",
+    "competition": "UEFA Euro",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 1,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4043979?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/eurocopa-2024"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-8737158786335460419?&matchId=5027828334539966521"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=uefa-european-championship&season=all"
+      }
+    ]
+  },
+  {
+    "id": 198,
+    "date": "2024-09-08",
+    "team": "Spain",
+    "opponent": "Switzerland",
+    "competition": "UEFA Nations League",
+    "score": "4-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "check": {
+      "assists": 1,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4422028?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-280448528441243251?&matchId=4649418743385248083"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=uefa-nations-league&season=all"
+      }
+    ]
+  },
+  {
+    "id": 206,
+    "date": "2024-10-12",
+    "team": "Spain",
+    "opponent": "Denmark",
+    "competition": "UEFA Nations League",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4422030?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-4777881701491194841?&matchId=584196459192944788"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=uefa-nations-league&season=all"
+      }
+    ]
+  },
+  {
+    "id": 217,
+    "date": "2025-01-08",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4579037?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/supercopa-espana-24-25"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=super-cup&season=all"
+      }
+    ]
+  },
+  {
+    "id": 223,
+    "date": "2025-01-29",
+    "team": "Barcelona",
+    "opponent": "Atalanta",
+    "competition": "Champions Lg",
+    "score": "2-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4621536?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/champions-24-25"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+completed+on+2025-01-29"
+      },
+      {
+        "name": "StatMuse",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+crosses+attempted+on+2025-01-29"
+      }
+    ]
+  },
+  {
+    "id": 225,
+    "date": "2025-02-06",
+    "team": "Barcelona",
+    "opponent": "Valencia",
+    "competition": "Copa del Rey",
+    "score": "5-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4717295?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-24-25"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-7291550485005627535?&matchId=8403491312230204348"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=copa-del-rey&season=all"
+      }
+    ]
+  },
+  {
+    "id": 234,
+    "date": "2025-03-20",
+    "team": "Spain",
+    "opponent": "Netherlands",
+    "competition": "UEFA Nations League",
+    "score": "2-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4679441?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-1808541161313251100?&matchId=8631883964232238241"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=uefa-nations-league&season=all"
+      }
+    ]
+  },
+  {
+    "id": 238,
+    "date": "2025-04-02",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "1-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 1,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4731571?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-24-25"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=copa-del-rey&season=all"
+      }
+    ]
+  },
+  {
+    "id": 300,
+    "date": "2026-03-27",
+    "team": "Spain",
+    "opponent": "Serbia",
+    "competition": "Friendly",
+    "score": "3-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5249576?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.friendly/events/401865041/competitions/401865041/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      },
+      {
+        "name": "ESPN team",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.friendly/events/401865041/competitions/401865041/competitors/164/statistics?lang=en&region=us"
+      },
+      {
+        "name": "footydatalab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=friendlies&season=all"
+      }
+    ]
+  }
+]

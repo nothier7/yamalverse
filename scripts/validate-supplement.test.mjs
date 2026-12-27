@@ -1,4 +1,6 @@
 import test from 'node:test';
+import reviewed25 from './backfills/supplemental-025.json' with { type: 'json' };
+import reviewed24 from './backfills/supplemental-024.json' with { type: 'json' };
 import reviewed23 from './backfills/supplemental-023.json' with { type: 'json' };
 import reviewed22 from './backfills/supplemental-022.json' with { type: 'json' };
 import assert from 'node:assert/strict';
@@ -88,25 +90,48 @@ test('explicit zeroes require the right player, season, tournament and second ma
 });
 
 test('only reviewed PKwon zeroes pass; the known positives stay out of the write plan', () => {
-  assert.equal(penaltyReports.length, 177);
+  assert.equal(penaltyReports.length, 194);
   assert.deepEqual(penaltyLogs.flatMap(log => log.entries.filter(([, n]) => n)).map(([id]) => id), [166, 180, 201, 213, 221]);
-  assert.equal(new Set(penaltyReports.map(r => r.id)).size, 177);
+  assert.equal(new Set(penaltyReports.map(r => r.id)).size, 194);
   assert.ok(!penaltyReports.some(r => [257, 306, 323, 338, 322].includes(r.id)));
   assert.deepEqual(penaltyReports.filter(r => r.sources[0].name === 'SportFeeds').map(r => r.id), [284, 291, 303, 305, 310]);
   assert.equal(penaltyReports.find(r => r.id === 261).sources[1].url,
     'https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+penalties+won+on+October+1+2025');
-  assert.deepEqual(penaltyReports.filter(r => r.team === 'Spain').map(r => r.id), [186, 187, 188, 189, 190, 191, 192, 310, 133, 134, 148, 149, 172, 185, 197, 198, 206, 234, 235, 254, 258, 259, 307, 308, 309, 311, 312, 314, 326, 327, 328, 329]);
-  assert.deepEqual(penaltyReports.filter(r => r.sources.length === 3).map(r => r.id), [289, 294, 295, 297, 315, 324, 235]);
+  assert.deepEqual(penaltyReports.filter(r => r.team === 'Spain').map(r => r.id), [186, 187, 188, 189, 190, 191, 192, 310, 133, 134, 148, 149, 172, 185, 197, 198, 206, 234, 235, 254, 258, 259, 307, 308, 309, 311, 312, 314, 326, 327, 328, 329, 300, 301]);
+  assert.deepEqual(penaltyReports.filter(r => r.sources.length === 3).map(r => r.id), [289, 294, 295, 297, 315, 324, 235, 218, 292]);
   for (const row of penaltyReports) {
     for (const source of row.sources) {
       assert.throws(() => validateSupplement({ ...row, sources: row.sources.filter(s => s !== source) }));
     }
     validateSupplement(row);
     for (const change of [
-      { date: '2020-06-30' }, { score: '0-99' }, { opponent: 'Other' }, { id: 166 }, { competition: 'Friendly' },
+      { date: '2020-06-30' }, { score: '0-99' }, { opponent: 'Other' }, { id: 166 }, { competition: 'Unknown' },
       { stats: { penalties_won: 1 } }, { stats: { penalties_won: 0, assists: 1 } },
       { sources: row.sources.map(s => ({ ...s, url: s.url + '?wrong' })) },
     ]) assert.throws(() => validateSupplement({ ...row, ...change }));
+  }
+});
+
+test('friendly chance reviews guard player key passes, assists and all three reports', () => {
+  assert.deepEqual(reviewed25.map(row => row.id), [300, 301]);
+  for (const row of reviewed25) {
+    validateSupplement(row);
+    assert.deepEqual(row.stats, { big_chances_created: 0 });
+    assert.deepEqual(row.check, { goals: 0, assists: 0, key_passes: 0 });
+    assert.throws(() => validateSupplement({ ...row, check: { ...row.check, key_passes: 1 } }));
+    assert.throws(() => validateSupplement({ ...row, sources: row.sources.slice(0, 2) }));
+  }
+});
+
+test('cross reviews require an exact player, fixture, both counts and all corroborating sources', () => {
+  assert.deepEqual(reviewed24.map(row => [row.id, row.stats.crosses_completed, row.stats.crosses_attempted]),
+    [[133,0,1],[134,2,7],[148,0,3],[151,0,0],[161,0,1],[172,0,0],[173,1,6],[177,0,0],[185,1,3],[190,0,0],[198,0,1],[206,0,3],[217,0,0],[223,0,0],[225,0,0],[234,0,0],[238,0,0],[300,0,0]]);
+  for (const row of reviewed24) {
+    assert.ok(row.sources.length >= 2 && row.stats.crosses_completed <= row.stats.crosses_attempted);
+    validateSupplement(row);
+    assert.throws(() => validateSupplement({ ...row, sources: row.sources.slice(0, 1) }));
+    assert.throws(() => validateSupplement({ ...row, stats: { ...row.stats, crosses_attempted: 100 } }));
+    assert.throws(() => validateSupplement({ ...row, stats: { crosses_completed: 0 } }));
   }
 });
 
