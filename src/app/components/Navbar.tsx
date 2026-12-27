@@ -16,6 +16,7 @@ const activeLink = 'bg-white/10 text-white';
 const menuItem = 'flex min-h-10 items-center rounded-md px-3 text-sm text-slate-200 data-[focus]:bg-white/10 aria-[current=page]:bg-indigo-300/15 aria-[current=page]:text-indigo-100 focus-visible:outline-2 focus-visible:outline-indigo-300';
 
 const MORE_LINKS = [
+  { label: 'Creator Studio', href: '/studio' },
   { label: 'Insights', href: '/insights' },
   { label: 'Records', href: '/records' },
   { label: 'Data coverage', href: '/coverage' },

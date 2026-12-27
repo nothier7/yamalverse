@@ -3,7 +3,7 @@ import { canonicalPath } from './siteLanguages.ts';
 const visitsKey = 'yamalverse:donation:visits:v1';
 const shownKey = 'yamalverse:donation:shown:v1';
 const cooldownMs = 30 * 24 * 60 * 60 * 1000;
-const excluded = /^\/(?:support|privacy|feedback|contact|terms|api|_not-found|not-found|error|404|500)(?:\/|$)/;
+const excluded = /^\/(?:studio|support|privacy|feedback|contact|terms|api|_not-found|not-found|error|404|500)(?:\/|$)/;
 
 type PromptStorage = {
   sessionStorage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

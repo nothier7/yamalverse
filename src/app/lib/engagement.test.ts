@@ -3,13 +3,40 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { actions, arrivalAction, engagementSurface, engagementSurfaces, isReportFilter, legacyEngagement, readEngagement, shareUrl } from './engagement.ts';
 
+const studioOnly = ['studio_open', 'export_png', 'export_video', 'creator_preview', 'waitlist_open', 'waitlist_accepted'];
+
+test('Studio events have no free-form fields, cross-feature attribution or legacy downgrade', () => {
+  const surface = engagementSurface('/studio');
+  assert.equal(surface, 'studio');
+  for (const action of [...studioOnly, 'caption_copy', 'copy_link', 'preview', 'filter']) {
+    const params: URLSearchParams = new URLSearchParams({ surface, action });
+    const event = readEngagement(params);
+    assert.deepEqual(event, { surface, action });
+    assert.equal(legacyEngagement(event), null);
+    for (const field of ['email', 'handle', 'caption', 'surface', 'action']) {
+      const extra = new URLSearchParams(params);
+      extra.append(field, 'example');
+      assert.equal(readEngagement(extra), null);
+    }
+  }
+  for (const action of studioOnly) {
+    for (const other of engagementSurfaces.filter(name => name !== 'studio')) {
+      assert.equal(readEngagement(new URLSearchParams({ surface: other, action })), null);
+    }
+  }
+  for (const action of ['waitlist_paid', 'finding_view', 'story_open', 'name@example.org']) {
+    assert.equal(readEngagement(new URLSearchParams({ surface, action })), null);
+  }
+});
+
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
-  const sql = readFileSync(new URL('../../../supabase/migrations/202612270003_comparison_findings.sql', import.meta.url), 'utf8');
-  const reports = readFileSync(new URL('../../../supabase/migrations/202612270004_analysis_reports.sql', import.meta.url), 'utf8');
-  const allowed = reports.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  const sql = readFileSync(new URL('../../../supabase/migrations/202612270006_studio_engagement.sql', import.meta.url), 'utf8');
+  const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
   const allowedActions = sql.match(/check \(action in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowedActions.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...actions].sort());
+  const restricted = sql.match(/check \(surface = 'studio' or action not in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  assert.deepEqual([...restricted.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), studioOnly.toSorted());
   for (const path of ['/', '/es', '/ca', '/pt', '/fr']) assert.equal(engagementSurface(path), 'home');
   for (const name of ['young-stars', 'chart-builder', 'stat-cards', 'calendar', 'progression', 'international', 'club']) {
     assert.equal(engagementSurface('/' + name), name);

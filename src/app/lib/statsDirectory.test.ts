@@ -9,7 +9,7 @@ import { COMPETITIONS } from './competitionRecords.ts';
 import { teamName, competitionName } from './footballNames.ts';
 
 const original = [
-  '/chart-builder', '/young-stars', '/top-right-lamine', '/yamal-vs-messi-vs-ronaldo',
+  '/studio', '/chart-builder', '/young-stars', '/top-right-lamine', '/yamal-vs-messi-vs-ronaldo',
   '/yamal-vs-messi', '/yamal-vs-ronaldo', '/progression', '/seasons',
   '/opponents', '/calendar', '/stat-cards', '/big-games',
   '/playmaking', '/defense', '/passing', '/speed',

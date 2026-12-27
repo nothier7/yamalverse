@@ -16,7 +16,7 @@ const matchups = new Map([
 const records = ['/finals', '/knockouts', '/champions-league', '/la-liga', '/copa-del-rey', '/spanish-super-cup', '/world-cup', '/euros', '/nations-league'];
 const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/insights/el-clasico'];
 const tools = ['/chart-builder', '/young-stars', '/young-stars/club'];
-const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/opponents/compare', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
+const priorityPaths = ['/studio', ...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/opponents/compare', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
   ['/pitch-maps', '/pitch-maps/chart'], ['/movement', '/movement/chart'],
@@ -590,6 +590,7 @@ await get('/shooting/goalkeepers/chart?locale=en&keeper=170323&keeper=170323', 4
 await get('/chemistry/goal-combinations/chart?locale=en&partner=none&count=7', 400);
 await get('/chemistry/goal-combinations/chart?locale=en&team=club&partner=1202110', 404);
 await get('/passing/line-breaking/chart?locale=en&fixture=128', 404);
+checkPage('/studio?rival=messi&at=100', await get('/studio?rival=messi&at=100'));
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 async function filteredPage(path) {

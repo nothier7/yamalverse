@@ -8,11 +8,10 @@ import { track } from '../lib/engagement';
 import { raceCanvas } from './raceCanvas';
 import { raceCopy } from './CareerBreakdown';
 import type { ChartProps } from './Timeline';
-import type { VideoSettings } from './encodeRace';
+import { useRaceExport } from './useRaceExport';
 import { videoLabels } from './videoLabels';
 
 const control='inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold';
-type Job = {kind:'idle'} | {kind:'encoding'; percent:number} | {kind:'ready'; file:File; url:string} | {kind:'failed'};
 
 export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
@@ -20,14 +19,12 @@ export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {
   const seek=useRef<HTMLInputElement>(null);
   const renderer=useRef<ReturnType<typeof raceCanvas> | null>(null);
   const time=useRef(0);
-  const active=useRef<AbortController | null>(null);
   const [playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [settings,setSettings]=useState<VideoSettings | null>();
-  const [job,setJob]=useState<Job>({kind:'idle'});
   const {at}=score;
   const film=useMemo(()=>barRace({race,stat,at}),[race,stat,at]);
   const t=videoLabels[locale];
-  const url=job.kind==='ready'?job.url:null;
+  const slug=[racePath(race.rival,'en').slice(1),race.mode,at,race.team,stat,locale].join('-');
+  const {job,settings,render,cancel}=useRaceExport(film,locale,slug);
   const label=names[locale][stat]+' · '+cutoff(race.mode,at,locale);
   const finalResult=score.entries.map(e=>labels[e.player].name+': '+(e.line[stat]??'—')).join(', ');
 
@@ -37,25 +34,17 @@ export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {
     const prev=body.style.overflow;
     body.style.overflow='hidden';
     node?.showModal();
-    let closed=false;
-    import('./encodeRace').then(m=>m.videoSettings()).then(v=>{
-      if(!closed) setSettings(v);
-    }).catch(()=>{ if(!closed) setSettings(null); });
     const pause=()=>setPlaying(false);
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
     document.addEventListener('visibilitychange',pause);
     motion.addEventListener('change',pause);
     return ()=>{
-      closed=true;
       document.removeEventListener('visibilitychange',pause);
       motion.removeEventListener('change',pause);
-      active.current?.abort();
       node?.close();
       body.style.overflow=prev;
     };
   },[]);
-
-  useEffect(()=>()=>{if(url) URL.revokeObjectURL(url);},[url]);
 
   useEffect(()=>{
     const element=canvas.current;
@@ -76,35 +65,6 @@ export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {
     if(playing) id=requestAnimationFrame(tick);
     return ()=>cancelAnimationFrame(id);
   },[film,playing,locale]);
-
-  function cancel(){
-    active.current?.abort();
-    active.current=null;
-    setJob({kind:'idle'});
-  }
-
-  async function render(){
-    if(!settings || active.current) return;
-    const session=new AbortController();
-    const {signal}=session;
-    active.current=session;
-    setPlaying(false);
-    setJob({kind:'encoding',percent:0});
-    try{
-      const {encodeRace}=await import('./encodeRace');
-      const blob=await encodeRace({film,locale,settings,signal,notify:percent=>{
-        if(!signal.aborted) setJob({kind:'encoding',percent});
-      }});
-      if(signal.aborted) return;
-      const slug=[racePath(race.rival,'en').slice(1),race.mode,at,race.team,stat,locale].join('-');
-      const file=new File([blob],slug+'.'+settings.extension,{type:blob.type});
-      setJob({kind:'ready',file,url:URL.createObjectURL(file)});
-    } catch {
-      if(!signal.aborted) setJob({kind:'failed'});
-    } finally {
-      if(active.current===session) active.current=null;
-    }
-  }
 
   async function share(file:File){
     try{
@@ -149,7 +109,7 @@ export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {
           <button className={control+' border border-white/20'} aria-label={t.share} onClick={()=>share(job.file)}><Share2 size={18}/></button>}
       </div> : settings===null ? <p role="status" className="text-sm text-slate-300">{t.unsupported}</p>
       : <>
-        <button type="button" onClick={render} disabled={!settings}
+        <button type="button" onClick={()=>{setPlaying(false); void render();}} disabled={!settings}
           className={control+' w-full bg-[#bcdcff] text-[#0c152d] hover:bg-white disabled:opacity-60'}>
           {t.export} {settings && ' · '+settings.extension.toUpperCase()}
         </button>

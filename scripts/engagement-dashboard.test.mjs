@@ -47,6 +47,27 @@ test('paginates all 180 UTC dates and keeps filters, trend and prior period in s
   assert.deepEqual(filtered.pairs, [{ surface: 'matches', action: 'download', current: 9, previous: 7 }]);
 });
 
+test('Studio reports download requests, preview interest and waitlist responses without addresses', async () => {
+  const totals = { studio_open: 15, export_png: 7, export_video: 4, creator_preview: 9, waitlist_open: 8, waitlist_accepted: 2 };
+  const snapshot = await engagementSnapshot(mock([
+    row('2026-12-25', 'waitlist_accepted', 3, 'studio'),
+    row('2027-01-01', 'download', 4, 'matches'),
+    ...Object.entries(totals).map(([action, total]) => ({
+      ...row('2027-01-02', action, total, 'studio'), email: 'hidden@example.org',
+    })),
+  ]), now);
+  const report = summarize(snapshot, 7, 'studio', 'waitlist_accepted');
+  assert.deepEqual(report.totals, totals);
+  assert.equal(report.current.sum, 2);
+  assert.equal(report.previous.sum, 3);
+  const html = await dashboardHtml(snapshot);
+  for (const label of ['Creator Studio', 'PNG export requests', 'Video export requests', 'Creator previews', 'Waitlist opens', 'Waitlist requests accepted']) {
+    assert.ok(html.includes(label), label);
+  }
+  assert.doesNotMatch(html, /hidden@example.org/);
+  await assert.rejects(engagementSnapshot(mock([row('2027-01-01', 'waitlist_accepted', 4)]), now), /Invalid/);
+});
+
 test('uses a weighted prompt CTR for the selected feature, separate from ordinary support clicks', async () => {
   const snapshot = await engagementSnapshot(mock([
     row('2027-01-01', 'prompt_view', 20),

@@ -349,6 +349,13 @@ These three source-specific archives supplement the 208 appearances through 2 De
 - [FIFA passing networks](../scripts/backfills/fifa-pass-partners.json): 118 teammate-match pairs, 224 passes to named recipients and 331 received. Belgium has 40 attributed passes vs 41 completed; leave one unassigned. Pedro Porro leads (79 sent, 93 received).
 - [Ronaldo in 2007](https://www.messivsronaldo.app/calendar-year-stats/2007/): 60 additional senior games, 34 goals and 11 Opta assists. The first 236 records stay unchanged.
 
+### Creator Studio · phase one
+
+- Before publishing, apply [waitlist storage](../supabase/migrations/202612270005_creator_waitlist.sql) then [Studio counters](../supabase/migrations/202612270006_studio_engagement.sql). Keep the Supabase service role server-only. Outside Vercel production the signup route accepts only a loopback database and otherwise returns 503.
+- Check /studio on a phone, play and scrub, then try a palette and a handle. Free PNG and video downloads keep the Yamalverse design. The handle stays in memory; URLs include only comparison options. The PNG is 1080 × 1920. Video uses AVC in MP4 where supported, otherwise WebM, with 720 × 1280 fallback. PNG and copy remain available without video support.
+- A consenting address is stored once with its first signup time, for launch updates only. No account, billing, automatic email or verified-address claim. Use a controlled address for the live check. Verify duplicate signups leave one row and revoke test consent by removing that exact row. Never export addresses into [the aggregate report](engagement-dashboard.md). Accepted requests are not unique creators.
+- [FIFA attempts and open-play crosses](../scripts/backfills/fifa-attempts-crosses.json): eight Spain reports with page numbers. Keep 29 open-play crosses separate from the broader 40 in distribution. Neither individual completions nor Opta assists can be inferred from the crossing tables.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

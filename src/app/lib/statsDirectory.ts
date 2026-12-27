@@ -84,6 +84,7 @@ const groups = [
       { path: '/per90', en: 'Per 90' },
       { path: '/motm', en: 'MOTM', tags: 'man of the match awards' },
       { path: '/honours', en: 'Honours', es: 'Palmarés', tags: 'titles trophies titulos' },
+      { path: '/studio', en: 'Creator Studio', tags: 'graphics video editor bar race branding' },
       { path: '/chart-builder', en: 'Chart builder' },
       { path: '/stat-cards', en: 'Stat cards', es: 'Tarjetas de estadísticas' },
       { path: '/coverage', en: 'Data coverage', es: 'Cobertura de datos' },

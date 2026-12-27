@@ -64,6 +64,7 @@ export default function HomeClient({
           <Link prefetch={false} href="/finishing">Finishing</Link>
           <Link href="/defense" prefetch={false}>Defense</Link>
           <Link href="/calendar" prefetch={false}>Match calendar</Link>
+          <Link href="/studio" prefetch={false}>Creator Studio</Link>
           <Link href="/stat-cards" prefetch={false}>Stat cards</Link>
           <Link href="/dribbles" prefetch={false}>Dribbles</Link>
           <Link href="/coverage" prefetch={false}>Data coverage</Link>

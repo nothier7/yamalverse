@@ -36,6 +36,13 @@ A failed refresh leaves the previous snapshot in place; check its UTC timestamp.
 - Featured comparison opens belong to Home. A tagged calendar reminder may
   land under Calendar before kickoff or Matches after a verified report is
   available. Add those two reminder counts for the total.
+- Select **Creator Studio** to compare opens, PNG and video export requests,
+  Creator previews, waitlist opens and accepted waitlist requests. Requests
+  do not confirm saved files. Accepted responses include repeat submissions;
+  they are not unique addresses, payments or a visitor conversion rate.
+  No email, social handle, caption text or waitlist record is in the report.
+  Apply [the Studio engagement migration](../supabase/migrations/202612270006_studio_engagement.sql)
+  before deploying: unsupported counts are not relabeled as Other or Downloads.
 - A zero means no event was recorded. Days without activity, collection gaps
   and periods before tracking started are indistinguishable. New features only
   get separate counts once the site and database support them. Older events

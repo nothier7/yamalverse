@@ -99,6 +99,9 @@ export default function Comparison(props:ComparisonProps) {
   const swings=useMemo(()=>raceMoments(race,stat),[race,stat]);
   const score=compareAt(race,choice.at);
   const {at}=score;
+  const studioQuery=selectionQuery({...choice,at});
+  studioQuery.set('rival',rival);
+  studioQuery.set('locale',locale);
   const view={race,score,stat,locale};
   const finding=comparisonFinding(view,swings);
   const post=comparisonPost(view,finding);
@@ -286,11 +289,17 @@ export default function Comparison(props:ComparisonProps) {
                   className="ml-2 inline-block font-medium text-[#bcdcff] hover:underline">{finding.story.label} →</Link>}
               </p>
             </div>}
-            <button ref={ref} type="button" aria-haspopup="dialog"
-              className={button+' bg-[#bcdcff] text-[#0c152d] hover:bg-white'}
-              onClick={()=>{setRunFrom(null); recordOpen(); setShow(true);}}>
-              <Share2 size={16} aria-hidden/>{finding?.action ?? t.share}
-            </button>
+            <div className="flex flex-col items-start gap-1 sm:items-center">
+              <button ref={ref} type="button" aria-haspopup="dialog"
+                className={button+' bg-[#bcdcff] text-[#0c152d] hover:bg-white'}
+                onClick={()=>{setRunFrom(null); recordOpen(); setShow(true);}}>
+                <Share2 size={16} aria-hidden/>{finding?.action ?? t.share}
+              </button>
+              <Link href={'/studio?'+studioQuery} hrefLang="en" prefetch={false}
+                className="inline-flex min-h-8 items-center rounded-sm text-sm text-[#bcdcff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+                {t.studio}
+              </Link>
+            </div>
           </div>
         </div>
         <aside className="border-t border-white/10 bg-[#111937] p-4 sm:p-6 lg:border-l lg:border-t-0">

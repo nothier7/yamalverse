@@ -22,6 +22,7 @@ const paths = [
   '/big-games/clutch',
   '/calendar',
   '/stat-cards',
+  '/studio',
   '/chart-builder',
   '/young-stars',
   '/young-stars/club',

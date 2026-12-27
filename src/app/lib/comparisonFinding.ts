@@ -90,6 +90,7 @@ export function comparisonPost(view: View, finding: ReturnType<typeof comparison
   let note = finding ? finding.headline + ' · ' + finding.detail : '';
   if (finding?.kind === 'tie') note = stat === 'ga' ? finding.detail : finding.headline;
   if (finding?.kind === 'milestone') note = finding.headline;
-  const caption = [key, scores.join(' / '), note].filter(Boolean).join('\n');
-  return { caption, url };
+  const standings = scores.join(' / ');
+  const caption = [key, standings, note].filter(Boolean).join('\n');
+  return { caption, url, standings };
 }

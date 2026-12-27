@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { actions, engagementSurfaces } from '../src/app/lib/engagement.ts';
+import { actions, engagementSurfaces, readEngagement } from '../src/app/lib/engagement.ts';
 import { createSupabaseServiceClient } from '../src/app/lib/supabaseServer.ts';
 
 const periods = [7, 28, 90];
@@ -12,6 +12,9 @@ const labels = {
   featured_open: 'Featured comparison opens', reminder_open: 'Calendar returns',
   finding_view: 'Findings shown', finding_open: 'Finding share opens',
   finding_arrival: 'Finding link arrivals', story_open: 'Milestone links clicked',
+  studio: 'Creator Studio', studio_open: 'Studio opens', creator_preview: 'Creator previews',
+  export_png: 'PNG export requests', export_video: 'Video export requests',
+  waitlist_open: 'Waitlist opens', waitlist_accepted: 'Waitlist requests accepted',
   'young-stars-club': 'Young stars · clubs', 'young-stars': 'Young stars · caps',
   preview: 'Previews', match_open: 'Match opens', support_click: 'Support clicks',
   prompt_view: 'Prompt views', prompt_click: 'Prompt clicks', prompt_dismiss: 'Prompt dismissals',
@@ -38,7 +41,8 @@ export async function engagementSnapshot(db, now = new Date()) {
     for (const { day, surface, action, total } of data) {
       const key = [day, surface, action].join(':');
       const amount = Number(total);
-      if (!dates.includes(day) || !engagementSurfaces.includes(surface) || !actions.includes(action)
+      if (!dates.includes(day) || typeof surface !== 'string' || typeof action !== 'string'
+        || !readEngagement(new URLSearchParams({ surface, action }))
         || keys.has(key) || !['string', 'number'].includes(typeof total) || !/^[1-9]\d*$/.test(total)
         || !Number.isSafeInteger(sum + amount)) {
         throw new Error('Invalid engagement counter');
@@ -277,6 +281,7 @@ export async function dashboardHtml(snapshot) {
 </section>
 <footer>
   <p>Zero means no recorded events. Collection gaps and inactive days look the same.</p>
+  <p>Studio exports count requests, not saved files. Accepted waitlist requests can include repeats and do not count unique signups or payments.</p>
   <p>Finding views and share opens count once per page mount. Finding link arrivals are separate from other tagged arrivals and can come from a copied link without a share open.</p>
   <p>Tagged arrivals include reloads. Draft opens and copies do not prove publication. Support clicks exclude prompt clicks. Neither confirms a donation.</p>
 </footer>

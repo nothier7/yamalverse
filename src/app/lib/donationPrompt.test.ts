@@ -29,7 +29,7 @@ test('the third distinct content page qualifies; reloads, translations and filte
 
 test('support, utility and error routes neither count nor prompt', () => {
   const tab = browser();
-  const skipped = ['/privacy', '/support', '/feedback?type=correction', '/404', '/error', '/_not-found', '/api/archive'];
+  const skipped = ['/studio?at=100', '/privacy', '/support', '/feedback?type=correction', '/404', '/error', '/_not-found', '/api/archive'];
   for (const path of skipped) assert.equal(visitDonationPage(path, tab), false);
   assert.equal(tab.sessionStorage.entries.size, 0);
   assert.equal(visitDonationPage('/', tab), false);

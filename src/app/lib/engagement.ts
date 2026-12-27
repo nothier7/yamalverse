@@ -1,22 +1,24 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
 import { canonicalPath } from './siteLanguages.ts';
 
+const studioActions = ['studio_open', 'export_png', 'export_video', 'creator_preview', 'waitlist_open', 'waitlist_accepted'] as const;
 export const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
   'arrival', 'match_open', 'support_click', 'prompt_view', 'prompt_dismiss', 'prompt_click',
   'caption_copy', 'reddit_open', 'x_open', 'featured_open', 'reminder_open',
-  'finding_view', 'finding_open', 'finding_arrival', 'story_open'] as const;
+  'finding_view', 'finding_open', 'finding_arrival', 'story_open', ...studioActions] as const;
 export const tournamentReports = ['speed', 'euros', 'champions-league', 'world-cup', 'pitch-maps', 'movement', 'availability',
   'chemistry', 'attacking-threat', 'finishing'] as const;
 const comparisons = ['yamal-vs-messi', 'yamal-vs-ronaldo', 'yamal-vs-messi-vs-ronaldo', 'milestones'] as const;
 const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 'dribbles', 'coverage', ...tournamentReports] as const;
 export const engagementSurfaces = [
   'big-games', 'opponents', 'matches', ...comparisons, 'top-right-lamine', ...reports, 'support', 'other',
-  'chart-builder', 'young-stars', 'calendar', 'stat-cards', 'progression', 'club', 'international', 'home', 'young-stars-club', 'honours',
+  'chart-builder', 'young-stars', 'calendar', 'stat-cards', 'studio', 'progression', 'club', 'international', 'home', 'young-stars-club', 'honours',
 ] as const;
 
 export function readEngagement(params: URLSearchParams) {
   const action = actions.find(a => a === params.get('action'));
   const surface = engagementSurfaces.find(s => s === params.get('surface'));
+  if (surface !== 'studio' && studioActions.some(a => a === action)) return null;
   if ((action?.startsWith('finding_') || action === 'story_open') && !comparisons.some(c => c === surface)) return null;
   return action && surface && params.size === 2 ? { action, surface } : null;
 }

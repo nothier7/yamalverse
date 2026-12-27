@@ -18,7 +18,7 @@ const yamal: Game[] = Array.from({ length: 150 }, (_, i) => ({
   goals: i < 40 ? 1 : 0, assists: i < 49 ? 1 : 0, minutes: 90, opponent: 'Example',
 }));
 
-function verifyPost(post: ReturnType<typeof comparisonPost>) {
+function verifyPost(post: ReturnType<typeof comparisonPost> | ReturnType<typeof storyPost>) {
   const url = new URL(post.url);
   assert.equal(arrivalAction(url), 'finding_arrival');
   const drafts = draftLinks(post);
