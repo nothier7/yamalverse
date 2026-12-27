@@ -10,6 +10,7 @@ const reports = [
   { path: '/calendar', fr: 'Calendrier', pt: 'Calendário', ca: 'Calendari' },
   { path: '/stat-cards', fr: 'Cartes de stats', pt: 'Cartões de estatísticas', ca: 'Targetes de dades' },
   { path: '/passing', fr: 'Passes', pt: 'Passes', ca: 'Passades' },
+  { path: '/speed', fr: 'Vitesse et distance', pt: 'Velocidade e distância', ca: 'Velocitat i distància' },
   { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },
   { path: '/shooting', fr: 'Tirs', pt: 'Finalizações', ca: 'Xuts' },
   { path: '/shooting/xg-xa', fr: 'xG et xA', pt: 'xG e xA', ca: 'xG i xA' },

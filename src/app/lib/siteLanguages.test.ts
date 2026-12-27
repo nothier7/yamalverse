@@ -24,11 +24,12 @@ test('all defense languages round trip, preserve filters and exclude unrelated p
 test('all report links round trip across languages without leaking tracking parameters', () => {
   for (const lang of ['fr','pt','ca'] as const) {
     const { items } = reportLinks(lang);
-    assert.equal(new Set(items.map(item => item.href)).size, 14);
+    assert.equal(new Set(items.map(item => item.href)).size, 15);
     for (const item of items) {
       const path = canonicalPath(item.href);
       const queries = new Map([
         ['/calendar', 'year=2025&team=international&stat=minutes'],
+        ['/speed', 'competition=ucl&metric=sprints&period=2024-25'],
         ['/stat-cards', 'match=135&format=story&style=paper&stats=goals.assists'],
         ['/shooting/xg-xa', 'team=international&period=year%3A2025&stat=xa'],
         ['/coverage', 'team=international&period=year%3A2025&competition=WCQ'],

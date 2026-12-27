@@ -10,6 +10,9 @@ import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLangua
 import { teamName } from '../lib/footballNames';
 import { notes } from './notes';
 import { copy } from './copy';
+import { storyPath } from '../lib/comparisonStories';
+import { storySlugs, type StorySlug } from '../lib/comparisonStorySlugs';
+import { storyCopy } from './storyCopy';
 
 const sources = {
   ronaldo:'https://www.fpf.pt/Portals/0/Documentos/Noticias/Sele%C3%A7%C3%B5es/Sele%C3%A7%C3%A3o%20A/Mundial%202014/Media%20Guide/MediaGuide%20v1306.pdf#page=16',
@@ -39,11 +42,26 @@ export default async function RacePage({searchParams,locale,rival}: RacePageProp
       <Comparison locale={locale} yamal={data.yamal} {...data.opponents} initial={initial} key={rival+':'+JSON.stringify(initial)}/> :
       <div><h1 className="text-3xl font-semibold">Lamine Yamal vs {title}</h1>
         <p role="alert" className="my-4">{notes[locale].error}</p></div>}
+    {rival === 'both' && <StoryLinks locale={locale} />}
     <Methodology locale={locale} rival={rival} />
   </main>;
 }
 
-function Methodology({ locale, rival }: { locale: SiteLanguage; rival: Matchup }) {
+export function StoryLinks({ locale, current }: { locale: SiteLanguage; current?: StorySlug }) {
+  const heading = { en: 'Milestone stories', es: 'Historias de sus hitos', fr: 'Moments clés', pt: 'Marcos da carreira', ca: 'Fites destacades' }[locale];
+  return <nav aria-label={heading} className="mt-8 border-y border-white/15 py-4">
+    <h2 className="font-semibold">{heading}</h2>
+    <div className="mt-1 flex flex-wrap gap-x-5 text-sm font-medium">
+      {storySlugs.filter(slug => slug !== current).map(slug =>
+        <Link key={slug} href={storyPath(slug, locale)} prefetch={false}
+          className="inline-flex min-h-11 items-center text-blue-200 transition-colors hover:text-white hover:underline">
+          {storyCopy[locale].labels[slug]} →
+        </Link>)}
+    </div>
+  </nav>;
+}
+
+export function Methodology({ locale, rival, story = false }: { locale: SiteLanguage; rival: Matchup; story?: boolean }) {
   const t = notes[locale];
   const messi = rival !== 'ronaldo';
   const ronaldo = rival !== 'messi';
@@ -61,8 +79,7 @@ function Methodology({ locale, rival }: { locale: SiteLanguage; rival: Matchup }
   return (
     <section className="mt-10 max-w-3xl space-y-3 text-sm leading-6 text-slate-300">
       <h2 className="text-xl font-semibold text-white">{t.heading}</h2>
-      <p>{t.age}</p>
-      <p>{t.games}</p>
+      {!story && <><p>{t.age}</p><p>{t.games}</p></>}
       <p>{t.scope(clubs, countries)}</p>
       <p id={locale === 'es' ? 'asistencias' : 'assists'} className="scroll-mt-20">
         {t.opta} <Link className="underline" href={(methodology ?? '/methodology')+'#assists'}>

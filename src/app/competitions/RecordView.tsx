@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { connection } from 'next/server';
 import type { Metadata } from 'next';
 import { scoringLine, type RecordPage } from '../lib/competitionRecords';
 import { localeAlternates, type Locale } from '../lib/locale';
@@ -6,8 +7,11 @@ import { spanishMetadata } from '../es/metadata';
 import { getRecord } from '../lib/queries/getRecords';
 import { summarizeTeamMatches } from '../lib/teamStats';
 import RecordExplorer from './RecordExplorer';
+import UefaJourney from './UefaJourney';
 import WorldCupJourney from './WorldCupJourney';
 import { worldCupCopy, worldCupRuns } from '../lib/worldCup';
+import { uefaRuns } from '../lib/uefaRuns';
+import { chartUrl, timelineMetrics } from '../lib/uefaTimeline';
 
 const inCompetition = {
   finals: 'en finales',
@@ -47,9 +51,28 @@ function coverage(page: RecordPage, locale: Locale) {
   return 'Spain appearances in the tournament proper. Qualifiers are counted separately.';
 }
 
-export async function recordMetadata(slug: string, locale: Locale): Promise<Metadata> {
+export async function recordMetadata(slug: string, locale: Locale, search: Promise<Record<string, string | string[] | undefined>>): Promise<Metadata> {
   const { page, matches } = await getRecord(slug);
   const url = '/' + page.slug;
+  if (page.slug === 'champions-league' || page.slug === 'euros') {
+    const query = await search;
+    const params = new URLSearchParams();
+    if (matches.some(m => String(m.id) === query.fixture) && typeof query.fixture === 'string') params.set('fixture', query.fixture);
+    const metric = timelineMetrics.find(key => key === query.metric);
+    if (metric) params.set('metric', metric);
+    const es = locale === 'es';
+    const line = scoringLine(summarizeTeamMatches(matches), locale);
+    const title = heading(page, locale) + (es ? ': goles y asistencias' : ': Goals & Assists');
+    const description = es
+      ? 'Lamine Yamal suma ' + line + ' ' + inCompetition[page.slug] + '. Consulta su velocidad punta, toques, pases y valoración en cada partido.'
+      : 'Lamine Yamal has ' + line + ' in ' + page.name + '. Compare his top speed, touches, passing and rating in each match.';
+    const alternates = localeAlternates(url, locale);
+    const shared = alternates.canonical + (params.size ? '?' + params : '');
+    const images = [{ url: chartUrl(page.slug, locale, params), width: 1200, height: 630, alt: description }];
+    return { title, description, alternates,
+      openGraph: { title, description, url: shared, images, locale: es ? 'es_ES' : 'en_US' },
+      twitter: { card: 'summary_large_image', title, description, images } };
+  }
   if (page.slug === 'world-cup') {
     const { title, description } = worldCupCopy(matches, locale);
     const alternates = localeAlternates(url, locale);
@@ -72,6 +95,7 @@ export async function recordMetadata(slug: string, locale: Locale): Promise<Meta
 }
 
 export default async function RecordView({ slug, locale }: { slug: string; locale: Locale }) {
+  if (slug === 'champions-league' || slug === 'euros') await connection();
   const { page, matches } = await getRecord(slug);
   const es = locale === 'es';
   const isFinals = page.slug === 'finals';
@@ -89,6 +113,8 @@ export default async function RecordView({ slug, locale }: { slug: string; local
       <p className="mt-2 text-lg font-medium text-slate-100">{scoringLine(summarizeTeamMatches(matches), locale)}.</p>
       <p className="mt-1 text-sm leading-relaxed text-slate-300">{coverage(page, locale)}</p>
       {cups.map(run => <WorldCupJourney key={run.year} run={run} locale={locale} />)}
+      {(page.slug === 'champions-league' || page.slug === 'euros') &&
+        <UefaJourney runs={uefaRuns(page.slug, matches)} locale={locale} />}
       <RecordExplorer key={page.slug} page={page} matches={matches} locale={locale} />
       <div className="mt-7 flex flex-wrap justify-between gap-4 text-sm text-indigo-200">
         {es ? <Link href="/es/grandes-partidos" className="hover:underline">Ver grandes partidos →</Link> :

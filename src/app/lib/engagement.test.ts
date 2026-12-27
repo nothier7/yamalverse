@@ -5,7 +5,8 @@ import { actions, arrivalAction, engagementSurface, engagementSurfaces, isReport
 
 test('localized report and comparison events have distinct aggregate categories supported in SQL', () => {
   const sql = readFileSync(new URL('../../../supabase/migrations/202612270001_sharing.sql', import.meta.url), 'utf8');
-  const allowed = sql.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
+  const surfaces = readFileSync(new URL('../../../supabase/migrations/202612270002_tournament_reports.sql', import.meta.url), 'utf8');
+  const allowed = surfaces.match(/check \(surface in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowed.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...engagementSurfaces].sort());
   const allowedActions = sql.match(/check \(action in \(([\s\S]+?)\)\)/)?.[1] ?? '';
   assert.deepEqual([...allowedActions.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), [...actions].sort());
@@ -40,6 +41,8 @@ test('report filters exclude downloads, section links and language switches', ()
 
 test('Spanish engagement counts use the existing feature categories without retaining a route or ID', () => {
   assert.equal(engagementSurface('/es/grandes-partidos'), 'big-games');
+  assert.equal(engagementSurface('/es/eurocopa'), 'euros');
+  assert.equal(engagementSurface('/ca/yamal-vs-messi-vs-ronaldo/age-19'), 'milestones');
   assert.equal(engagementSurface('/es/yamal-vs-messi'), 'yamal-vs-messi');
   assert.equal(engagementSurface('/es/partidos/194'), 'matches');
   assert.equal(engagementSurface('/es/rivales'), 'opponents');

@@ -1,3 +1,5 @@
+import { storySlugs } from './comparisonStorySlugs.ts';
+
 export const extraLanguages = ['fr', 'pt', 'ca'] as const;
 export type ExtraLanguage = typeof extraLanguages[number];
 
@@ -12,6 +14,7 @@ export const extraRoutes = {
   '/matches': { fr: '/fr/matchs', pt: '/pt/jogos', ca: '/ca/partits' },
   '/defense': { fr: '/fr/defense', pt: '/pt/defesa', ca: '/ca/defensa' },
   '/passing': { fr: '/fr/passes', pt: '/pt/passes', ca: '/ca/passades' },
+  '/speed': { fr: '/fr/vitesse', pt: '/pt/velocidade', ca: '/ca/velocitat' },
   '/playmaking': { fr: '/fr/creation', pt: '/pt/criacao', ca: '/ca/creacio' },
   '/shooting/xg-xa': { fr: '/fr/tirs/xg-xa', pt: '/pt/finalizacoes/xg-xa', ca: '/ca/xuts/xg-xa' },
   '/shooting': { fr: '/fr/tirs', pt: '/pt/finalizacoes', ca: '/ca/xuts' },
@@ -31,6 +34,7 @@ function translate(path: string, lang: ExtraLanguage, reverse: boolean) {
     const to = reverse ? en : localized[lang];
     if (!path.startsWith(from)) continue;
     const suffix = path.slice(from.length);
+    if (en === '/yamal-vs-messi-vs-ronaldo' && storySlugs.some(slug => '/' + slug === suffix)) return to + suffix;
     if (!suffix || (en === '/calendar' && /^\/[1-9]\d{0,9}$/.test(suffix)) ||
       (en === '/matches' && /^(?:\/[1-9]\d*|\?page=[1-9]\d*)$/.test(suffix))) return to + suffix;
   }

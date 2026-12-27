@@ -15,6 +15,7 @@ const tools = ['/chart-builder', '/young-stars', '/young-stars/club'];
 const priorityPaths = [...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/opponents/compare', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
 const chartRoutes = new Map([
+  ['/speed', '/speed/chart'], ['/euros', '/competitions/chart'], ['/champions-league', '/competitions/chart'],
   ['/opponents/compare', '/opponents/compare/preview'], ['/world-cup', '/world-cup/chart'],
   ['/playmaking', '/playmaking/chart'], ['/big-games', '/big-games-preview'],
   ['/passing', '/passing/chart'], ['/defense', '/defense/chart'],
@@ -51,6 +52,7 @@ const localized = new Map([
   ['/methodology', '/es/metodologia'],
 ]);
 const reports = [
+  { en: '/speed', es: '/es/velocidad', fr: '/fr/vitesse', 'pt-BR': '/pt/velocidade', ca: '/ca/velocitat' },
   { en: '/calendar', es: '/es/calendario', fr: '/fr/calendrier', 'pt-BR': '/pt/calendario', ca: '/ca/calendari' },
   { en: '/stat-cards', es: '/es/tarjetas', fr: '/fr/cartes', 'pt-BR': '/pt/cartoes', ca: '/ca/targetes' },
   { en: '/passing', es: '/es/pases', fr: '/fr/passes', 'pt-BR': '/pt/passes', ca: '/ca/passades' },
@@ -167,6 +169,10 @@ function checkPage(path, html) {
       expected.set('right', 'atletico-madrid');
     }
     image.searchParams.delete('locale');
+    if (chart === '/competitions/chart') {
+      assert.equal(image.searchParams.get('competition'), translations.en.slice(1));
+      image.searchParams.delete('competition');
+    }
     for (const actual of [image.searchParams, record.searchParams]) {
       assert.deepEqual([...actual].sort(), [...expected].sort(), path + ' shared filters');
     }
@@ -233,7 +239,10 @@ for (const path of paths.filter(path => /^\/calendar\/\d+$/.test(path))) {
   const id = path.split('/').at(-1);
   register(Object.fromEntries(Object.entries(calendars).map(([lang, calendar]) => [lang, calendar + '/' + id])));
 }
-for (const report of homeReports) {
+const milestones = ['age-18', 'age-19', 'first-100-games', 'first-150-games', '50-goal-contributions']
+  .map(slug => '/yamal-vs-messi-vs-ronaldo/' + slug);
+for (const story of milestones) chartRoutes.set(story, story + '/chart');
+for (const report of [...homeReports, ...milestones]) {
   register(Object.fromEntries(Object.entries(homes).map(([lang, home]) => [lang, (home === '/' ? '' : home) + report])));
 }
 for (const path of details) {
@@ -481,6 +490,9 @@ await get('/es/rivales/desconocido', 404);
 await get('/es/torneo-desconocido', 404);
 await get('/unknown-record', 404);
 await get('/insights/unknown-story', 404);
+await get('/yamal-vs-messi-vs-ronaldo/age-99', 404);
+await get('/speed/chart?locale=es&source=fifa&competition=ucl', 400);
+await get('/competitions/chart?competition=euros&locale=en&fixture=246', 404);
 await get('/seasons/unknown-season', 404);
 for (const path of Object.values(archives)) await get(path + '?page=999999', 404);
 await get('/cards/match/0/en-preview.png', 404);
@@ -530,6 +542,10 @@ for (const [path, filters] of [
   ['/es/creacion-de-juego', 'team=international&stat=crosses'],
   ['/passing', 'team=club&period=season%3A2025%2F26&competition=La+Liga&source=pitchapi'],
   ['/es/pases', 'team=international&period=year%3A2024&source=archive'],
+  ['/speed', 'competition=ucl&metric=distance&period=2024-25'],
+  ['/es/velocidad', 'source=fifa&metric=sprints'],
+  ['/champions-league', 'fixture=246&metric=speed'],
+  ['/es/eurocopa', 'fixture=192&metric=speed'],
   ...Object.values(defense).map(path => [path, 'team=club&period=season%3A2025%2F26&competition=La+Liga&stat=tackles&mode=per90']),
   ['/shooting', 'team=club&period=season%3A2024%2F25&competition=La+Liga&stat=accuracy'],
   ['/es/remates', 'team=international&stat=accuracy'],
@@ -542,6 +558,12 @@ for (const [path, filters] of [
   ...Object.values(bigGames).map(path => [path, 'season=2025%2F26&against=2024%2F25&sample=equal']),
 ]) {
   const body = await filteredPage(path + '?' + filters + '&utm_source=statcard&utm_medium=share');
+  if (path === '/champions-league' || path === '/es/eurocopa') {
+    const query = new URLSearchParams(filters);
+    const name = path === '/champions-league' ? 'champions-league' : 'euros';
+    const filename = ['lamine-yamal', name, query.get('fixture'), query.get('metric')].join('-') + '.png';
+    assert.equal(attributes(body, 'a').find(a => a.download)?.download, filename, path + ' first fixture');
+  }
   const preview = attributes(body, 'meta').find(tag => tag.property === 'og:image');
   const image = new URL(preview.content.replaceAll('&amp;', '&'));
   await checkPreview(image.pathname + image.search);
@@ -556,6 +578,7 @@ for (const [path, query] of [
   ['/coverage', 'team=club&competition=La+Liga'],
   ['/dribbles', 'team=club&season=2025%2F26'],
   ['/passing', 'team=club&source=pitchapi'],
+  ['/speed', 'competition=euro&metric=sprints'],
   ['/fouls-drawn', 'min=90&opponent=real-madrid'],
   ['/shooting', 'team=club&stat=accuracy'],
   ['/playmaking', 'team=international&stat=crosses'],

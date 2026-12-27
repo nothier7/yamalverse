@@ -114,6 +114,7 @@ export default async function HomeEs() {
           <Link prefetch={false} href="/es/top-right-lamine">Lamine arriba a la derecha</Link>
           <Link prefetch={false} href="/es/creacion-de-juego">Creación de juego</Link>
           <Link prefetch={false} href="/es/pases">Pases</Link>
+          <Link prefetch={false} href="/es/velocidad">Velocidad y distancia</Link>
           <Link prefetch={false} href="/es/defensa">Defensa</Link>
           <Link prefetch={false} href="/es/regates">Regates</Link>
           <Link prefetch={false} href="/es/cobertura">Cobertura de datos</Link>

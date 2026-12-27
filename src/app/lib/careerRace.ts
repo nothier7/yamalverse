@@ -80,7 +80,7 @@ export function per90(total:Count, minutes:Count) {
   return total !== null && minutes !== null && minutes > 0 ? 90*total/minutes : null;
 }
 
-function track(rows:readonly Game[], player:Player, mode: Mode, team: Scope) {
+export function careerTrack(rows:readonly Game[], player:Player, mode: Mode, team: Scope) {
   let minutes:Count=0, goals:Count=0, assists:Count=0;
   return rows.filter(m => team === 'all' || m.type.toLowerCase() === team)
     .sort((a,b)=>a.date.localeCompare(b.date))
@@ -93,11 +93,11 @@ function track(rows:readonly Game[], player:Player, mode: Mode, team: Scope) {
       return {last, age, games, at:mode==='age'?positionAt(player,last.date):games, goals, assists, ga:plus(goals,assists), minutes};
     });
 }
-export type Track = ReturnType<typeof track>;
+export type Track = ReturnType<typeof careerTrack>;
 
 export function buildMatchup(yamal:readonly Game[], opponents:Opponents, mode:Mode, team:Scope) {
   function prepare(player:Player, games:readonly Game[]) {
-    const points=track(games,player,mode,team);
+    const points=careerTrack(games,player,mode,team);
     // A team filter changes the number of appearances, not the period covered by the archive.
     const through=mode==='age'?Math.max(0,...games.map(m=>positionAt(player,m.date))):points.length;
     return {player,points,through};

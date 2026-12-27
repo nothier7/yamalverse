@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { storySlugs } from './comparisonStorySlugs.ts';
 import { extraLanguages, extraPath, fromExtra } from './extraRoutes.ts';
 import type { RecordPage } from './competitionRecords';
 
@@ -36,6 +37,7 @@ const routes = new Map([
   ['/top-right-lamine', '/es/top-right-lamine'],
   ['/playmaking', '/es/creacion-de-juego'],
   ['/passing', '/es/pases'],
+  ['/speed', '/es/velocidad'],
   ['/dribbles', '/es/regates'],
   ['/coverage', '/es/cobertura'],
   ['/defense', '/es/defensa'],
@@ -57,6 +59,7 @@ const viewKeys = new Map([
   ['/dribbles', ['team', 'competition', 'season', 'year', 'page']],
   ['/coverage', ['team', 'period', 'competition']],
   ['/passing', ['team', 'period', 'competition', 'source']],
+  ['/speed', ['source', 'competition', 'metric', 'period']],
   ['/defense', ['team', 'period', 'competition', 'stat', 'mode']],
   ['/shooting/xg-xa', ['team', 'period', 'competition', 'stat']],
   ['/shooting', ['team', 'period', 'competition', 'stat']],
@@ -70,7 +73,8 @@ const viewKeys = new Map([
 
 for (const [en, es] of Object.entries(recordSlugs)) {
   routes.set('/' + en, '/es/' + es);
-  viewKeys.set('/' + en, en === 'world-cup' ? ['split', 'group', 'fixture', 'metric'] : ['split', 'group']);
+  viewKeys.set('/' + en, ['world-cup', 'champions-league', 'euros'].includes(en)
+    ? ['split', 'group', 'fixture', 'metric'] : ['split', 'group']);
 }
 
 function translatePath(path: string, target: Locale) {
@@ -78,6 +82,7 @@ function translatePath(path: string, target: Locale) {
     const [source, destination] = target === 'es' ? [en, es] : [es, en];
     if (!path.startsWith(source)) continue;
     const rest = path.slice(source.length);
+    if (en === '/yamal-vs-messi-vs-ronaldo' && storySlugs.some(slug => '/' + slug === rest)) return destination + rest;
     if (!rest || (rest.startsWith('?') && viewKeys.has(en)) ||
       (en === '/calendar' && /^\/[1-9]\d{0,9}$/.test(rest)) ||
       (en === '/matches' && /^\/[1-9]\d*$/.test(rest)) ||

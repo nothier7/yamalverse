@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { RECORDS } from './lib/competitionRecords';
+import { storySlugs } from './lib/comparisonStorySlugs';
 import { STORIES } from './lib/insights';
 import { archivePaths } from './lib/matchArchiveContext';
 import { OPPONENT_PROFILES } from './lib/opponents';
@@ -24,6 +25,7 @@ const paths = [
   '/big-games',
   '/playmaking',
   '/passing',
+  '/speed',
   '/defense',
   '/shooting',
   '/shooting/xg-xa',
@@ -32,6 +34,7 @@ const paths = [
   '/yamal-vs-messi',
   '/yamal-vs-ronaldo',
   '/yamal-vs-messi-vs-ronaldo',
+  ...storySlugs.map(slug => '/yamal-vs-messi-vs-ronaldo/' + slug),
   '/competitions',
   ...RECORDS.map(page => '/' + page.slug),
   '/insights',

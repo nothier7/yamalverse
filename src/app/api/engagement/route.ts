@@ -1,4 +1,4 @@
-import { readEngagement } from '../../lib/engagement';
+import { readEngagement, tournamentReports } from '../../lib/engagement';
 import { SITE_ORIGIN } from '../../lib/siteOrigin';
 import { createSupabaseServiceClient } from '../../lib/supabaseServer';
 
@@ -23,8 +23,13 @@ export async function POST(request: Request) {
   const used = counts.get(address) ?? 0;
   if (used >= 60 || counts.size >= 5000) return new Response(null, { status: 429 });
   counts.set(address, used + 1);
-  const { error } = await createSupabaseServiceClient().rpc('record_engagement', {
-    p_action: event.action, p_surface: event.surface,
-  });
+  const db = createSupabaseServiceClient();
+  const record = (surface: typeof event.surface) =>
+    db.rpc('record_engagement', { p_action: event.action, p_surface: surface });
+  let { error } = await record(event.surface);
+  // An older surface constraint rejects the insert before incrementing any counts.
+  if (error?.code === '23514' && (event.surface === 'milestones' || tournamentReports.some(s => s === event.surface))) {
+    ({ error } = await record(event.surface === 'milestones' ? 'yamal-vs-messi-vs-ronaldo' : 'other'));
+  }
   return new Response(null, { status: error ? 503 : 204 });
 }

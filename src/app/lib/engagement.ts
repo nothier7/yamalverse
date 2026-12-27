@@ -4,10 +4,11 @@ import { canonicalPath } from './siteLanguages.ts';
 export const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
   'arrival', 'match_open', 'support_click', 'prompt_view', 'prompt_dismiss', 'prompt_click',
   'caption_copy', 'reddit_open', 'x_open', 'featured_open', 'reminder_open'] as const;
-const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 'dribbles', 'coverage'] as const;
+export const tournamentReports = ['speed', 'euros', 'champions-league', 'world-cup'] as const;
+const reports = ['playmaking', 'shooting', 'passing', 'defense', 'fouls-drawn', 'dribbles', 'coverage', ...tournamentReports] as const;
 export const engagementSurfaces = [
   'big-games', 'opponents', 'matches', 'yamal-vs-messi', 'yamal-vs-ronaldo',
-  'yamal-vs-messi-vs-ronaldo', 'top-right-lamine', ...reports, 'support', 'other',
+  'yamal-vs-messi-vs-ronaldo', 'milestones', 'top-right-lamine', ...reports, 'support', 'other',
   'chart-builder', 'young-stars', 'calendar', 'stat-cards', 'progression', 'club', 'international', 'home', 'young-stars-club', 'honours',
 ] as const;
 
@@ -20,6 +21,7 @@ export function readEngagement(params: URLSearchParams) {
 export function engagementSurface(pathname: string) {
   const path = canonicalPath(pathname);
   if (path === '/young-stars/club') return 'young-stars-club';
+  if (path.startsWith('/yamal-vs-messi-vs-ronaldo/')) return 'milestones';
   const section = path.split('/')[1];
   if (!section) return 'home';
   return engagementSurfaces.find(name => name === section) ?? 'other';

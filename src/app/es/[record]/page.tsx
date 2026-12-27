@@ -5,7 +5,7 @@ import { localeAlternates } from '../../lib/locale';
 
 export const revalidate = 300;
 export const dynamicParams = false;
-type Props = { params: Promise<{ record: string }> };
+type Props = { params: Promise<{ record: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const routes = RECORDS.map(page => ({
   slug: page.slug,
@@ -20,8 +20,8 @@ function recordSlug(record: string) {
   return routes.find(route => route.record === record)?.slug ?? notFound();
 }
 
-export async function generateMetadata({ params }: Props) {
-  return recordMetadata(recordSlug((await params).record), 'es');
+export async function generateMetadata({ params, searchParams }: Props) {
+  return recordMetadata(recordSlug((await params).record), 'es', searchParams);
 }
 
 export default async function Page({ params }: Props) {

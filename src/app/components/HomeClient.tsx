@@ -47,6 +47,7 @@ export default function HomeClient({
           <Link href="/seasons" prefetch={false}>By season</Link>
           <Link href="/playmaking" prefetch={false}>Playmaking</Link>
           <Link href="/passing" prefetch={false}>Passing</Link>
+          <Link href="/speed" prefetch={false}>Speed &amp; distance</Link>
           <Link href="/defense" prefetch={false}>Defense</Link>
           <Link href="/calendar" prefetch={false}>Match calendar</Link>
           <Link href="/stat-cards" prefetch={false}>Stat cards</Link>
