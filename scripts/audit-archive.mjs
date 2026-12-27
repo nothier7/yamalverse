@@ -15,6 +15,7 @@ import progression from './backfills/reviewed-corrections-004.json' with { type:
 import defense from './backfills/reviewed-corrections-005.json' with { type: 'json' };
 import recoveries from './backfills/recoveries-fotmob.json' with { type: 'json' };
 import blocks from './backfills/blocks-fbref.json' with { type: 'json' };
+import uefa from './backfills/uefa-match-stats.json' with { type: 'json' };
 import { expectedUpdates } from './expected-evidence.mjs';
 import { recoveryFields } from './recovery-fields.mjs';
 import { supplementalReports } from './backfills/supplements.mjs';
@@ -60,6 +61,14 @@ for (const [team, competition, games, assists] of [
   }
 }
 const byId = new Map(rows.map(r => [r.id, r]));
+// UEFA and match-log passes use different definitions. Only the fixture must match.
+for (const report of uefa) {
+  const row = byId.get(report.id);
+  if (!row || ['date', 'team', 'opponent', 'competition'].some(key => row[key] !== report[key])
+    || row.result_score?.replace('–', '-') !== report.score) {
+    issues.push({ id: report.id, reason: 'Fixture differs from UEFA report', source: report.url });
+  }
+}
 const supplements = supplementalReports.map(row => {
   validateSupplement(row);
   return { ...row, after: { ...row.check, ...row.stats } };
@@ -155,6 +164,8 @@ console.log(JSON.stringify({ latest: latest.date, ...coverage, issues,
     unresolvedXg: unresolved('xg'), unresolvedXa: unresolved('xa'),
   },
   defenseCoverage: { through: '2026-12-02', appearances: reviewed.length, ballRecoveries, totalBlocks },
+  uefaReports: { matches: uefa.length, running: uefa.filter(r => r.running).length,
+    touches: uefa.filter(r => r.touches).length, passLengths: uefa.filter(r => r.by_length).length },
   progression: { archive: archivePairs.length, pitchapi: providerPairs.length, covered: coveredIds.size,
     missing: rows.filter(row => !coveredIds.has(row.id)).map(row => row.id) },
   review: [...review.values()],
