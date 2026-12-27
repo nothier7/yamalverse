@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import type { SiteLanguage } from '../lib/siteLanguages';
-import { getArchiveView } from '../lib/matchArchive';
+import { getArchiveView } from '../lib/matchArchiveResults';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 
 export type MatchIndexProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };

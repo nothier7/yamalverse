@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { RECORDS } from './lib/competitionRecords';
 import { storySlugs } from './lib/comparisonStorySlugs';
+import { keeperProfiles, keeperProfilePath } from './lib/goalkeeperProfiles';
 import { STORIES } from './lib/insights';
 import { archivePaths } from './lib/matchArchiveContext';
 import { OPPONENT_PROFILES } from './lib/opponents';
@@ -36,6 +37,7 @@ const paths = [
   '/attacking-threat',
   '/shooting/shot-map',
   '/shooting/goalkeepers',
+  ...keeperProfiles.map(profile => keeperProfilePath(profile.slug)),
   '/chemistry/goal-combinations',
   '/shooting/evolution',
   '/passing/line-breaking',

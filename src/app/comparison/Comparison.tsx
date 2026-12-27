@@ -6,7 +6,7 @@ import { track } from '../lib/engagement';
 import { comparisonFinding, comparisonPost } from '../lib/comparisonFinding';
 import { useFindingShare } from './FindingShare';
 import dynamic from 'next/dynamic';
-import { Check, ChevronLeft, ChevronRight, Share2, Link2, Pause, Play, ChartNoAxesCombined } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Share2, Link2, Pause, Play, ChartBarDecreasing, ChartNoAxesCombined } from 'lucide-react';
 import { ageLabel, birthday, buildMatchup, compareAt, per90, selectionQuery,
   type Game, type Metric, type Opponents, type Player, type Score, type Selection, type Track } from '../lib/careerRace';
 import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
@@ -18,8 +18,10 @@ import { playerStyle } from '../lib/raceGraphic';
 import { chartColors as c } from '../lib/chartColors';
 import { playbackAt } from '../lib/raceBreakdown';
 import CareerBreakdown, { raceCopy } from './CareerBreakdown';
+import { videoLabels } from './videoLabels';
 
 const Share = dynamic(()=>import('./Share'));
+const RaceVideo = dynamic(()=>import('./RaceVideo'),{ssr:false});
 const button='inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-semibold transition-colors';
 const switcher='flex rounded-lg bg-[#090e26] p-1';
 const option='flex-1 sm:whitespace-nowrap rounded-md px-2 py-2 sm:px-3 text-sm font-medium text-slate-300 transition-colors hover:text-white aria-pressed:bg-[#33416c] aria-pressed:text-white';
@@ -90,6 +92,7 @@ export default function Comparison(props:ComparisonProps) {
   const playing=runFrom!==null;
   const heading=useRef<HTMLHeadingElement>(null);
   const [show,setShow]=useState(false);
+  const [video,setVideo]=useState(false);
   const [clipboard,setClipboard]=useState<{url:string; status:'copied'|'manual'}>();
   const {mode,team,stat}=choice;
   const race=useMemo(()=>buildMatchup(yamal,props,mode,team),[yamal,props,mode,team]);
@@ -229,9 +232,15 @@ export default function Comparison(props:ComparisonProps) {
               <h2 ref={heading} tabIndex={-1} className="scroll-mt-28 text-xl font-bold tracking-tight tabular-nums sm:text-2xl" aria-live={playing?'off':'polite'}>{title}</h2>
               <p className="text-sm font-semibold text-slate-300">{names[locale][stat]}</p>
             </div>
-            <button type="button" aria-live="polite" className={button+' hover:bg-white/10'} onClick={copyLink}>
-              {copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}{copy==='copied'?t.copied:t.copy}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" aria-haspopup="dialog" className={button+' bg-[#bcdcff] text-[#0c152d] hover:bg-white'}
+                onClick={()=>{setRunFrom(null); setVideo(true); track('preview');}}>
+                <ChartBarDecreasing aria-hidden size={17}/>{videoLabels[locale].title}
+              </button>
+              <button type="button" aria-live="polite" className={button+' hover:bg-white/10'} onClick={copyLink}>
+                {copy==='copied'?<Check size={16}/>:<Link2 size={16}/>}{copy==='copied'?t.copied:t.copy}
+              </button>
+            </div>
             {copy==='manual' && <input readOnly autoFocus aria-label={t.copy} value={post.url}
               onFocus={e=>e.currentTarget.select()} className="min-h-11 w-full rounded-lg border border-white/20 px-3 text-sm"/>}
           </div>
@@ -353,5 +362,6 @@ export default function Comparison(props:ComparisonProps) {
       </table>
     </section>
     {show && <Share key={post.url} {...view} post={post} close={()=>setShow(false)}/>}
+    {video && <RaceVideo key={post.url} {...view} close={()=>setVideo(false)}/>}
   </>;
 }

@@ -1,4 +1,5 @@
 import { storySlugs } from './comparisonStorySlugs.ts';
+import { keeperSuffix } from './goalkeeperProfiles.ts';
 
 export const extraLanguages = ['fr', 'pt', 'ca'] as const;
 export type ExtraLanguage = typeof extraLanguages[number];
@@ -48,6 +49,7 @@ function translate(path: string, lang: ExtraLanguage, reverse: boolean) {
     const to = reverse ? en : localized[lang];
     if (!path.startsWith(from)) continue;
     const suffix = path.slice(from.length);
+    if (en === '/shooting/goalkeepers' && keeperSuffix(suffix)) return to + suffix;
     if (en === '/yamal-vs-messi-vs-ronaldo' && storySlugs.some(slug => '/' + slug === suffix)) return to + suffix;
     if (!suffix || (en === '/calendar' && /^\/[1-9]\d{0,9}$/.test(suffix)) ||
       (en === '/matches' && /^(?:\/[1-9]\d*|\?page=[1-9]\d*)$/.test(suffix))) return to + suffix;

@@ -1,6 +1,7 @@
 import { COMPETITIONS } from './competitionRecords.ts';
 import { competitionName, teamName } from './footballNames.ts';
 import { OPPONENT_PROFILES } from './opponents.ts';
+import { keeperProfilePath, keeperProfiles } from './goalkeeperProfiles.ts';
 import { analysis, reportLinks } from './reportLinks.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
@@ -54,7 +55,7 @@ const groups = [
     reports: [
       { path: '/yamal-vs-messi', en: 'Yamal vs Messi', es: 'Yamal vs. Messi', tags: 'lionel' },
       { path: '/yamal-vs-ronaldo', en: 'Yamal vs Ronaldo', es: 'Yamal vs. Ronaldo', tags: 'cr7 cristiano' },
-      { path: '/yamal-vs-messi-vs-ronaldo', en: 'Yamal, Messi & CR7', es: 'Yamal, Messi y CR7', tags: 'lionel cristiano ronaldo' },
+      { path: '/yamal-vs-messi-vs-ronaldo', en: 'Yamal, Messi & CR7', es: 'Yamal, Messi y CR7', tags: 'lionel cristiano ronaldo bar race video carrera de barras' },
       { path: '/young-stars', en: 'Young stars' },
       { path: '/top-right-lamine', en: 'Top Right Lamine', es: 'Lamine arriba a la derecha', tags: 'radar' },
       { path: '/progression', en: 'Progression' },
@@ -128,6 +129,9 @@ function directResults(locale: SiteLanguage, terms: string[], roster?: Directory
     const name = teamName(p.name, locale);
     const tags = p.slug === 'real-madrid' ? ['el clásico', 'el clàssic', 'el classico'] : [];
     add('/opponents/' + p.slug, 'Yamal vs ' + name, [name, ...p.names, ...tags]);
+  }
+  for (const keeper of keeperProfiles) {
+    add(keeperProfilePath(keeper.slug), 'Yamal vs ' + keeper.name, [keeper.name, keeper.slug]);
   }
   for (const opponent of roster?.opponents ?? []) {
     const name = teamName(opponent, locale);

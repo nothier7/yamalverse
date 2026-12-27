@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { outcomeEs, performanceLineEs, scoringLineEs } from './archiveEs.ts';
-import { archiveHref, getArchiveOptions, getArchivePage, getArchiveView, matchScope, readArchiveFilters } from './matchArchive.ts';
+import { archiveHref, getArchiveOptions, matchScope, readArchiveFilters } from './matchArchive.ts';
+import { getArchivePage, getArchiveView } from './matchArchiveResults.ts';
 import { archivePaths, performanceLine, relatedRecords } from './matchArchiveContext.ts';
 import { getMatchOutcome, readMatchScore } from './matchSummary.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 import { siteAlternates } from './siteLanguages.ts';
 import { gameDate, gameHref, gameOutcome } from '../localizedGames/matchText.ts';
+import { languageHref } from './locale.ts';
 
 function match(id: number, overrides: Partial<MatchLogRow> = {}): MatchLogRow {
   return {
@@ -22,6 +24,63 @@ function archive(rows: MatchLogRow[], query: string) {
   const options = getArchiveOptions(rows, matchScope(params.get('team')));
   return getArchivePage(rows, readArchiveFilters(params, options));
 }
+
+test('combines inclusive performance minimums and recorded outcomes, excluding unreported values', () => {
+  const base = { rating: '8.5', minutes: 60, goals: 1, assists: 2, take_ons_successful: 3, take_ons_attempted: 5 };
+  const rows = [match(1, { ...base, result_score: '2–2' }),
+    ...[{ rating: null }, { rating: '8.4' }, { minutes: 59 }, { goals: 0 }, { assists: 1 },
+      { take_ons_successful: 2 }, { take_ons_successful: null }, { result_outcome: 'L' }].map(
+      (change, index) => match(index + 2, { ...base, ...change }))];
+  const result = archive(rows, 'result=W&rating=8.5&minutes=60&goals=1&assists=2&dribbles=3');
+  assert.deepEqual(result.groups.flatMap(g => g.matches.map(m => m.id)), [1]);
+  assert.equal(archive(rows, 'result=L').total, 1);
+});
+
+test('ranks use the Big Games edition for each fixture; unknown ranks are not a match', () => {
+  const rows = [
+    match(1, { opponent: 'Real Madrid' }),
+    match(2, { opponent: 'Chelsea' }),
+    match(3, { opponent: 'Real Madrid', season: '2028/29' }),
+    match(4, { type: 'International', date: '2024-07-18', opponent: 'Croatia' }),
+    match(5, { type: 'International', date: '2024-07-19', opponent: 'Croatia' }),
+  ];
+  const ids = (n: number) => archive(rows, 'top=' + n).groups.flatMap(g => g.matches.map(m => m.id));
+  assert.deepEqual(ids(10), [1, 4]);
+  assert.deepEqual(ids(15), [2, 1, 5, 4]);
+});
+
+test('full sample totals are independent of pagination and preserve unknowns and real zeroes', () => {
+  const rows = Array.from({ length: 22 }, (_, i) => match(i + 1, {
+    goals: i === 0 ? 2 : 0, rating: i === 0 ? '9.4' : i === 1 ? 7 : null,
+    assists: null, minutes: i === 1 ? null : 90, take_ons_successful: 0,
+  }));
+  for (const page of [1, 2]) {
+    const result = archive(rows, 'result=W&page=' + page);
+    assert.deepEqual(result.totals, {
+      goals: { value: 2, reported: 22 }, assists: { value: null, reported: 0 }, minutes: { value: 1890, reported: 21 },
+      rating: { value: 8.2, reported: 2 }, dribbles: { value: 0, reported: 22 },
+    });
+  }
+});
+
+test('advanced archive links keep every filter across pages and languages; bad values drop out', () => {
+  const rows = Array.from({ length: 21 }, (_, i) => match(i + 1, {
+    opponent: 'Real Madrid', goals: 1, assists: 1, rating: 9, take_ons_successful: 5, take_ons_attempted: 7,
+  }));
+  const params = { result: 'W', top: '10', rating: '8.5', minutes: '60', goals: '1', assists: '1', dribbles: '5', page: '2' };
+  const view = getArchiveView(rows, params);
+  assert.ok(view);
+  assert.equal(view.canonical, '/matches');
+  for (const lang of ['en', 'es', 'fr', 'pt', 'ca'] as const) {
+    const base = siteAlternates('/matches', lang).canonical;
+    assert.equal(archiveHref(view.filters, lang), base + '?' + new URLSearchParams(params));
+    assert.equal(languageHref(base, new URLSearchParams(params)), archiveHref(view.filters, lang));
+  }
+  const invalid = getArchiveView(rows, { top: '11', result: 'foo', minutes: '-1', goals: '2.7',
+    assists: ['1', '1'], rating: '10.5', dribbles: '1e2' });
+  assert.ok(invalid);
+  assert.equal(archiveHref(invalid.filters), '/matches');
+});
 
 test('filters by scope, competition, year and opponent alias together', () => {
   const rows = [

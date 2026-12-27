@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { worldCupCopy, worldCupRuns, gameLabels } from './worldCup.ts';
+import { cupComparison, cupImageSelection, cupPreviewUrls, cupSelection, cupValue, measures } from './worldCupMetrics.ts';
 import { worldCupMoments } from '../competitions/worldCupMoments.ts';
 import type { RecordMatch } from './competitionRecords.ts';
 
@@ -55,4 +56,51 @@ test('search copy names a lone scoring opponent only when the record is complete
   assert.match(worldCupCopy([fixture({})], 'es').description, /contra Arabia Saudí/);
   assert.doesNotMatch(worldCupCopy([fixture({ goals: null })], 'en').title, /0 goals|null/);
   assert.doesNotMatch(worldCupCopy([fixture({}), fixture({ id: 100, goals: null })], 'en').description, /against/);
+});
+
+test('World Cup social previews retain only a validated selection, including for older editions', () => {
+  const matches = worldCupMoments.map(item => fixture({ ...item, result_score: item.score }));
+  const runs = worldCupRuns([...matches, fixture({ id: 409, date: '2030-06-01' })]);
+  const filters = { fixture: '312', compare: '308', metric: 'breaks' };
+  assert.deepEqual(cupPreviewUrls(runs, 'es', '/es/mundial', { ...filters, utm_source: 'chat', year: '2030', format: 'square' }), {
+    shared: '/es/mundial?fixture=312&compare=308&metric=breaks',
+    image: '/world-cup/chart?locale=es&fixture=312&compare=308&metric=breaks',
+  });
+  assert.deepEqual(cupPreviewUrls(runs, 'en', '/world-cup', { fixture: '313', metric: 'pressures' }), {
+    shared: '/world-cup?fixture=313&metric=pressures',
+    image: '/world-cup/chart?locale=en&fixture=313&metric=pressures',
+  });
+  for (const query of [{}, { fixture: '312' }, { ...filters, fixture: '999' }, { ...filters, compare: '409' },
+    { ...filters, compare: ['308', '313'] }, { ...filters, metric: 'unsafe' }, { ...filters, compare: '312' }]) {
+    assert.deepEqual(cupPreviewUrls(runs, 'en', '/world-cup', query), {
+      shared: '/world-cup', image: '/world-cup/chart?locale=en',
+    });
+  }
+});
+
+test('interactive World Cup values share the same fixture, opponent and metric as both poster formats', () => {
+  const matches = worldCupMoments.map(item => fixture({ ...item, result_score: item.score }));
+  const [run] = worldCupRuns(matches.toReversed());
+  for (const { key } of measures) {
+    const q = cupSelection(run, key, 6, 7);
+    const stats = cupComparison(run, q);
+    assert.equal(stats.metric.key, key);
+    assert.deepEqual([stats.selected, stats.compare, stats.count], [6, 7, 8]);
+    assert.deepEqual(cupImageSelection(run, q), stats);
+    if (key !== 'rating') assert.ok(stats.rows.every(row => row?.[key].url.includes('.pdf#page=')));
+  }
+  const report = (metric: string) => cupComparison(run, new URLSearchParams({ metric }));
+  assert.equal(report('passes').summary, 225);
+  assert.equal(report('progressions').summary, 86);
+  assert.equal(report('speed').summary, 32.9);
+  assert.equal(report('offers').summary, 317);
+  assert.equal(cupValue(report('distance').summary, 'distance', 'es'), '64,22');
+  assert.deepEqual(report('pressures').values, [1,1,2,1,10,1,8,3]);
+  for (const q of ['fixture=313&metric=unknown','fixture=313&compare=313&metric=speed',
+    'fixture=313&metric=speed&compare=99','fixture=55&metric=rating']) {
+    assert.equal(cupImageSelection(run, new URLSearchParams(q)), null);
+  }
+  const [bad] = worldCupRuns([{ ...matches[0], opponent: 'Argentina' }, ...matches.slice(1)]);
+  assert.equal(cupComparison(bad).available.length, 1);
+  assert.equal(cupImageSelection(bad, new URLSearchParams('fixture=313&metric=speed')), null);
 });

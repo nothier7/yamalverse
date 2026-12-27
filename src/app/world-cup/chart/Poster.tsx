@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Locale } from '../../lib/locale';
+import { cupValue, type CupComparison } from '../../lib/worldCupMetrics';
 import { gameLabels, type WorldCupRun } from '../../lib/worldCup';
 import { getTeamInitials } from '../../components/teamCrests';
 
@@ -88,4 +89,51 @@ export function tournamentPoster(run: WorldCupRun, locale: Locale, square: boole
       </div>
     </div>
   );
+}
+
+export function comparisonPoster(run: WorldCupRun, view: CupComparison, locale: Locale, square: boolean, crests: (string | null)[]) {
+  const es = locale === 'es';
+  const { selected, compare, metric, values, peak } = view;
+  const country = es ? 'España' : 'Spain';
+  const column: CSSProperties = { display: 'flex', flexDirection: 'column' };
+  const highlights = compare < 0 ? [selected] : [selected, compare];
+  return <div style={{ ...column, width: '100%', height: '100%', backgroundColor: '#0c1330', color: '#fff',
+    fontFamily: 'Geist', fontWeight: 500, padding: square ? '48px 60px' : '26px 44px' }}>
+    <div style={{ ...row, fontSize: square ? 30 : 22 }}>
+      <div style={{ ...heavy, color: muted }}>Lamine Yamal · {country}</div>
+      <div style={{ ...heavy, color: gold }}>{es ? 'Mundial' : 'World Cup'} {run.year}</div>
+    </div>
+    <div style={{ ...heavy, fontSize: square ? 60 : 45, marginTop: square ? 28 : 11 }}>{metric[locale]}</div>
+    <div style={{ ...row, justifyContent: 'flex-start', marginTop: square ? 30 : 14, marginBottom: square ? 36 : 12 }}>
+      {highlights.map(i => {
+        const { opponent } = gameLabels(run.games[i], locale);
+        return <div key={i} style={{ ...row, width: '50%', justifyContent: 'flex-start', color: i === selected ? gold : ice }}>
+          {badge(crests[i + 1], opponent, square ? 62 : 42)}
+          <span style={{ ...heavy, marginLeft: 16, fontSize: square ? 35 : 29 }}>{opponent}</span>
+          <span style={{ ...heavy, marginLeft: 20, fontSize: square ? 62 : 41 }}>{cupValue(values[i], metric.key, locale)}</span>
+        </div>;
+      })}
+    </div>
+    <div style={{ ...column, flex: 1, borderTop: line }}>
+      {run.games.map((game, i) => {
+        const { opponent, score } = gameLabels(game, locale);
+        const color = i === selected ? gold : i === compare ? ice : muted;
+        const value = values[i];
+        const length = value && peak ? value / peak : 0;
+        return <div key={game.match.id} style={{ ...row, flex: 1, borderBottom: line, color, fontSize: square ? 28 : 21 }}>
+          {badge(crests[i + 1], opponent, square ? 42 : 28)}
+          <div style={{ ...heavy, width: 205 }}>{opponent}</div>
+          <div style={{ ...heavy, width: 77 }}>{score}</div>
+          <div style={{ display: 'flex', backgroundColor: '#192847', width: 559, height: square ? 25 : 14 }}>
+            {length > 0 && <div style={{ width: 559 * length, height: '100%', backgroundColor: highlights.includes(i) ? color : '#6388b9' }} />}
+          </div>
+          <div style={{ ...heavy, fontSize: square ? 35 : 26, width: 103, justifyContent: 'flex-end' }}>{cupValue(value, metric.key, locale)}</div>
+        </div>;
+      })}
+    </div>
+    <div style={{ ...row, color: muted, fontSize: square ? 26 : 19, marginTop: square ? 26 : 14 }}>
+      <div style={{ display: 'flex' }}>{metric.key === 'rating' ? 'Sofascore' : 'FIFA'} · {es ? 'Marcador de España primero' : 'Spain’s score first'}</div>
+      <div style={heavy}>yamalverse.com</div>
+    </div>
+  </div>;
 }

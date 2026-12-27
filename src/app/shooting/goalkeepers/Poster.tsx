@@ -1,12 +1,15 @@
 import type { CSSProperties } from 'react';
 import type { KeeperReport } from '../../lib/goalkeepers';
+import { keeperMeetings } from '../../lib/goalkeeperRivalry';
+import { keeperProfiles } from '../../lib/goalkeeperProfiles';
+import { profileLabels } from './profileCopy';
 import type { SiteLanguage } from '../../lib/siteLanguages';
 import { colors, frames, position } from '../../shot-map/geometry';
 import { names as maps } from '../../shot-map/labels';
 import { context, labels } from '../labels';
 import { names } from './labels';
 
-export function plot(report: KeeperReport, size?: number) {
+export function plot(report: Pick<KeeperReport, 'visible'>, size?: number) {
   const dense = report.visible.length > 50;
   const events = report.visible.toSorted((a, b) => Number(a.result === 'goal') - Number(b.result === 'goal'));
   return <svg aria-hidden="true" width={size ?? '100%'} height={size ? Math.round(size * 280 / 720) : undefined} viewBox="0 0 720 280">
@@ -35,7 +38,12 @@ const row: CSSProperties = { display: 'flex', justifyContent: 'space-between', a
 const bold: CSSProperties = { fontWeight: 800, lineHeight: 1.06, letterSpacing: '-0.035em' };
 export function poster(report: KeeperReport, locale: SiteLanguage, square: boolean) {
   const t = names[locale];
-  const title = report.selected ? 'vs ' + report.selected.name : t.title;
+  const profile = keeperProfiles.find(p => p.id === report.selected?.id);
+  const title = report.selected ? 'vs ' + (profile?.name ?? report.selected.name) : t.title;
+  const footer = profile
+    ? (report.visible.some(d => d.provider === '365Scores') ? 'FotMob + 365Scores' : 'FotMob') +
+      ' · ' + profileLabels[locale].meetings + ': ' + keeperMeetings(report).length
+    : report.sources + ' · ' + maps[locale].coverage + ': ' + report.mapped + '/' + report.games.length;
   const size = square ? 1104 : 680;
   const column: CSSProperties = { ...row, flexDirection: 'column', alignItems: 'flex-start' };
   return <div style={{ ...column, width: '100%', height: '100%', color: 'white', padding: square ? 48 : 36,
@@ -56,7 +64,7 @@ export function poster(report: KeeperReport, locale: SiteLanguage, square: boole
     </div>
     <div style={{ ...row, width: '100%', borderTop: '1px solid #435273', paddingTop: 14 }}>
       <div style={{ ...column, color: '#c4d2e9' }}>
-        <span>{report.sources} · {maps[locale].coverage}: {report.mapped}/{report.games.length}</span>
+        <span>{footer}</span>
         {report.unplaced > 0 && <span>{t.omitted}: {report.unplaced}</span>}
       </div>
       <span style={bold}>yamalverse.com</span>

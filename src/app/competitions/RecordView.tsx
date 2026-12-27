@@ -10,6 +10,7 @@ import RecordExplorer from './RecordExplorer';
 import UefaJourney from './UefaJourney';
 import WorldCupJourney from './WorldCupJourney';
 import { worldCupCopy, worldCupRuns } from '../lib/worldCup';
+import { cupPreviewUrls } from '../lib/worldCupMetrics';
 import { uefaRuns } from '../lib/uefaRuns';
 import { chartUrl, timelineMetrics } from '../lib/uefaTimeline';
 
@@ -76,9 +77,10 @@ export async function recordMetadata(slug: string, locale: Locale, search: Promi
   if (page.slug === 'world-cup') {
     const { title, description } = worldCupCopy(matches, locale);
     const alternates = localeAlternates(url, locale);
-    const images = [{ url: '/world-cup/chart?locale=' + locale, width: 1200, height: 630, alt: description }];
+    const { shared, image } = cupPreviewUrls(worldCupRuns(matches), locale, alternates.canonical, await search);
+    const images = [{ url: image, width: 1200, height: 630, alt: description }];
     return { title, description, alternates,
-      openGraph: { title, description, url: alternates.canonical, images, locale: locale === 'es' ? 'es_ES' : 'en_US' },
+      openGraph: { title, description, url: shared, images, locale: locale === 'es' ? 'es_ES' : 'en_US' },
       twitter: { card: 'summary_large_image', title, description, images } };
   }
   if (locale === 'es') {
@@ -95,7 +97,7 @@ export async function recordMetadata(slug: string, locale: Locale, search: Promi
 }
 
 export default async function RecordView({ slug, locale }: { slug: string; locale: Locale }) {
-  if (slug === 'champions-league' || slug === 'euros') await connection();
+  if (slug === 'champions-league' || slug === 'euros' || slug === 'world-cup') await connection();
   const { page, matches } = await getRecord(slug);
   const es = locale === 'es';
   const isFinals = page.slug === 'finals';

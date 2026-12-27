@@ -24,6 +24,10 @@ const links = (locale: typeof siteLanguages[number], query = '') =>
   statsDirectory(locale, query).flatMap(group => group.items.map(item => item.href));
 
 for (const lang of siteLanguages) {
+  test('goalkeeper rivalry shortcuts stay in ' + lang, () => {
+    assert.equal(links(lang, 'Yamal vs Courtois')[0], localizedPath('/shooting/goalkeepers/thibaut-courtois', lang));
+    assert.equal(links(lang, 'Unai Simon')[0], localizedPath('/shooting/goalkeepers/unai-simon', lang));
+  });
   test('stats explorer links are unique and stay in ' + lang, () => {
     const hrefs = links(lang);
     assert.equal(hrefs.length, new Set(hrefs).size);

@@ -84,7 +84,7 @@ function Explorer({ page, matches, locale, query }: Props & { query: Pick<URLSea
   function select(next: Split, group?: string) {
     const params = recordQuery(page, next, group);
     if (page.slug === 'world-cup' || page.slug === 'champions-league' || page.slug === 'euros') {
-      for (const key of ['fixture', 'metric']) {
+      for (const key of page.slug === 'world-cup' ? ['fixture', 'metric', 'compare'] : ['fixture', 'metric']) {
         if (key === 'fixture' && group && (next === 'Season' || next === 'Year') && page.slug !== 'world-cup') continue;
         const value = query.get(key);
         if (value) params.set(key, value);

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { keeperProfiles, keeperProfilePath } from '../src/app/lib/goalkeeperProfiles.ts';
 
 const canonicalOrigin = 'https://www.yamalverse.com';
 const base = new URL(process.argv[2] ?? 'http://localhost:3000');
@@ -213,6 +214,12 @@ function checkPage(path, html) {
       assert.equal(image.searchParams.get('opponent'), translations.en.split('/').pop());
       image.searchParams.delete('opponent');
     }
+    if (chart === '/shooting/goalkeepers/chart' && translations.en.startsWith('/shooting/goalkeepers/')) {
+      const profile = keeperProfiles.find(p => keeperProfilePath(p.slug) === translations.en);
+      assert.ok(profile, path);
+      assert.equal(image.searchParams.get('keeper'), String(profile.id), path);
+      image.searchParams.delete('keeper');
+    }
     if (chart === '/competitions/chart') {
       assert.equal(image.searchParams.get('competition'), translations.en.slice(1));
       image.searchParams.delete('competition');
@@ -278,6 +285,11 @@ function register(translations) {
 }
 for (const [en, es] of localized) register({ en, es });
 for (const translations of [homes, archives, defense, bigGames, ...reports]) register(translations);
+const keepers = reports.find(r => r.en === '/shooting/goalkeepers');
+for (const {slug} of keeperProfiles) {
+  register(Object.fromEntries(Object.entries(keepers).map(([lang, root]) => [lang, root + '/' + slug])));
+  chartRoutes.set(keeperProfilePath(slug), '/shooting/goalkeepers/chart');
+}
 const calendars = reports.find(report => report.en === '/calendar');
 for (const path of paths.filter(path => /^\/calendar\/\d+$/.test(path))) {
   const id = path.split('/').at(-1);
@@ -546,7 +558,7 @@ await get('/cards/match/123/en-unknown.png', 404);
 async function checkPreview(path, height = 630) {
   const png = await fetch(new URL(path, base), { redirect: 'error', signal: AbortSignal.timeout(20000) });
   assert.equal(png.status, 200, path);
-  assert.equal(png.headers.get('content-type'), 'image/png');
+  assert.equal(png.headers.get('content-type'), 'image/png', path);
   const bytes = Buffer.from(await png.arrayBuffer());
   assert.equal(bytes.readUInt32BE(0), 0x89504e47);
   assert.equal(bytes.readUInt32BE(16), 1200);
@@ -567,6 +579,7 @@ await get('/big-games/seasons/preview?locale=en&sample=equal', 400);
 for (const locale of ['en', 'es']) {
   await checkPreview('/world-cup/chart?locale=' + locale);
   await checkPreview('/world-cup/chart?locale=' + locale + '&year=2026&format=square', 1200);
+  await checkPreview('/world-cup/chart?locale=' + locale + '&year=2026&fixture=313&compare=314&metric=pressures&format=square', 1200);
 }
 await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
 await get('/shooting/shot-map/chart?locale=en&part=arbitrary', 400);
@@ -585,8 +598,21 @@ async function filteredPage(path) {
   return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 }
 
+let filteredArchiveIds;
+for (const path of Object.values(archives)) {
+  const body = await filteredPage(path + '?result=W&top=20&rating=8&dribbles=3&utm_source=statcard');
+  const ids = attributes(body, 'a').map(a => a.href)
+    .filter(href => href?.startsWith(path + '/')).map(href => href.slice(path.length + 1));
+  assert.ok(ids.length > 0, path + ' filtered match links');
+  assert.match(body, /(?:UEFA|FIFA) #(?:[1-9]|1\d|20)\b/, path + ' rank evidence');
+  filteredArchiveIds ??= ids;
+  assert.deepEqual(ids, filteredArchiveIds, path + ' advanced results');
+}
+
 for (const [path, filters] of [
   ['/chart-builder', 'metric=dribbles&compare=attempts&team=club&period=last10&style=bar&view=form'],
+  ['/world-cup', 'fixture=313&compare=314&metric=pressures'],
+  ['/es/mundial', 'fixture=312&compare=308&metric=breaks'],
   ['/young-stars', 'player=vinicius&caps=10'],
   ['/young-stars', 'player=legends&caps=20'],
   ['/young-stars', 'player=pele&caps=15'],

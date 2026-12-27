@@ -1,12 +1,15 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
+import { Check, ChevronDown, Link2, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
-import { archiveHref, archiveParams, matchScope, readArchiveFilters, type ArchiveView } from '../lib/matchArchive';
+import { archiveHref, archiveParams, matchScope, minimums, outcomes, rankOptions, readArchiveFilters } from '../lib/matchArchive';
+import type { ArchiveView } from '../lib/matchArchiveResults';
 import { teamName, competitionName } from '../lib/footballNames';
-import { track } from '../lib/engagement';
-import type { SiteLanguage } from '../lib/siteLanguages';
+import { shareUrl, track } from '../lib/engagement';
+import { gameOutcome } from '../localizedGames/matchText';
+import { archiveText } from './archiveText';
+import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 
 const copy = {
   en: { search: 'Search opponents', clear: 'Clear opponent search', team: 'Team', all: 'All teams', competition: 'Competition',
@@ -23,6 +26,63 @@ const copy = {
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const CONTROL = `min-h-11 min-w-0 rounded-lg border border-white/10 bg-slate-950/60 px-3 text-sm text-slate-100 scheme-dark ${FOCUS}`;
 
+function PerformanceFilters({ values, locale, update }: {
+  values: ArchiveView['filters']['advanced']; locale: SiteLanguage; update: (changes: Record<string, string>) => void;
+}) {
+  const text = archiveText[locale];
+  const number = new Intl.NumberFormat(languageTag[locale]);
+  const fields = ['result', 'top', 'rating', 'minutes', 'goals', 'assists', 'dribbles'] as const;
+  function options(key: typeof fields[number]) {
+    if (key === 'result') return outcomes.map(code =>
+      <option key={code} value={code}>{gameOutcome(code, locale)?.label}</option>);
+    if (key === 'top') return rankOptions.map(rank => <option key={rank} value={rank}>Top {rank}</option>);
+    const value = values[key];
+    const levels = minimums[key];
+    const choices = value && !levels.includes(value) ? [...levels, value].sort((a, b) => a - b) : levels;
+    return choices.map(min => <option key={min} value={min}>{number.format(min)}+</option>);
+  }
+  return (
+    <div className="border-t border-white/10 pt-3">
+      <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        {fields.map(key => (
+          <label key={key} className="grid min-w-0 gap-1.5 text-xs font-medium text-slate-300">
+            {text[key]}
+            <select className={CONTROL + (values[key] ? ' border-indigo-300/60 text-white' : '')}
+              value={values[key] ?? ''} onChange={event => update({ [key]: event.target.value })}>
+              <option value="">{text.any}</option>
+              {options(key)}
+            </select>
+          </label>
+        ))}
+      </div>
+      {values.top && <p className="mt-2 text-xs leading-5 text-slate-300">{text.ranks}</p>}
+    </div>
+  );
+}
+
+function CopyResults({ url, disabled, locale }: { url: string; disabled: boolean; locale: SiteLanguage }) {
+  const text = archiveText[locale];
+  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      track('copy_link');
+      setState('copied');
+    } catch {
+      setState('manual');
+    }
+  }
+  return <>
+    <button type="button" disabled={disabled} onClick={copy}
+      className={`ms-auto inline-flex min-h-11 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium text-indigo-200 hover:text-white disabled:opacity-50 ${FOCUS}`}>
+      {state === 'copied' ? <Check aria-hidden size={16} /> : <Link2 aria-hidden size={16} />}
+      <span aria-live="polite">{state === 'copied' ? text.copied : text.copy}</span>
+    </button>
+    {state === 'manual' && <input aria-label={text.copy} className={CONTROL + ' w-full'} readOnly
+      value={url} onFocus={e => e.currentTarget.select()} />}
+  </>;
+}
+
 type Props = { initialFilters: ArchiveView['filters']; optionsByScope: ArchiveView['options']; locale: SiteLanguage };
 
 export default function ArchiveControls({ initialFilters, optionsByScope, locale }: Props) {
@@ -37,7 +97,10 @@ export default function ArchiveControls({ initialFilters, optionsByScope, locale
   const options = optionsByScope[scope];
   const search = draft ?? filters.search;
   const periodKey = period.kind === 'all' ? '' : `${period.kind}:${period.value}`;
-  const filtered = scope !== 'all' || Boolean(search || periodKey || competition);
+  const active = Object.values(filters.advanced).filter(v => v !== null).length;
+  const [expanded, setExpanded] = useState(active > 0);
+  const filtered = scope !== 'all' || Boolean(search || periodKey || competition || active);
+  const url = shareUrl(localizedPath('/matches', locale) ?? '/matches', archiveParams(initialFilters));
 
   useEffect(() => {
     function cancelSearch() {
@@ -51,11 +114,11 @@ export default function ArchiveControls({ initialFilters, optionsByScope, locale
     };
   }, []);
 
-  function updateFilters(changes: Record<string, string>) {
+  function updateFilters(changes: Record<string, string> | 'reset') {
     track('filter');
     clearTimeout(timer.current);
-    const params = archiveParams({ ...filters, search, page: 1 });
-    for (const [name, value] of Object.entries(changes)) {
+    const params = changes === 'reset' ? new URLSearchParams() : archiveParams({ ...filters, search, page: 1 });
+    for (const [name, value] of Object.entries(changes === 'reset' ? {} : changes)) {
       if (value) params.set(name, value);
       else params.delete(name);
     }
@@ -121,13 +184,25 @@ export default function ArchiveControls({ initialFilters, optionsByScope, locale
             </optgroup>
           ) : null}
         </select>
-        {filtered ? (
-          <button type="button" className={`justify-self-start rounded-md px-2 py-2 text-sm text-indigo-200 hover:underline ${FOCUS}`}
-            onClick={() => updateFilters({ team: '', q: '', competition: '', season: '', year: '' })}>
-            {t.reset}
-          </button>
-        ) : null}
       </div>
+      <div className="flex flex-wrap items-center gap-x-3">
+        <button type="button" aria-expanded={expanded} aria-controls="archive-advanced" onClick={() => setExpanded(!expanded)}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-white hover:text-indigo-200 ${FOCUS}`}>
+          <SlidersHorizontal aria-hidden size={16} />
+          {archiveText[locale].filters}{active ? ' (' + active + ')' : ''}
+          <ChevronDown aria-hidden size={16} className={`motion-safe:transition-transform ${expanded ? 'rotate-180' : ''}`} />
+        </button>
+        <CopyResults key={url} url={url} disabled={pending || draft !== null} locale={locale} />
+      </div>
+      <div id="archive-advanced" hidden={!expanded}>
+        <PerformanceFilters values={filters.advanced} update={updateFilters} locale={locale} />
+      </div>
+      {filtered ? (
+        <button type="button" className={`min-h-10 justify-self-start rounded-md px-1 text-sm text-indigo-200 hover:underline ${FOCUS}`}
+          onClick={() => updateFilters('reset')}>
+          {t.reset}
+        </button>
+      ) : null}
     </div>
   );
 }

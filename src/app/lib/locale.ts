@@ -1,5 +1,6 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
 import { storySlugs } from './comparisonStorySlugs.ts';
+import { keeperSuffix } from './goalkeeperProfiles.ts';
 import { extraLanguages, extraPath, fromExtra } from './extraRoutes.ts';
 import type { RecordPage } from './competitionRecords';
 
@@ -69,7 +70,7 @@ const routes = new Map([
 const viewKeys = new Map([
   ['/calendar', ['year', 'team', 'stat']],
   ['/stat-cards', ['match', 'format', 'style', 'stats']],
-  ['/matches', ['team', 'competition', 'season', 'year', 'q', 'page']],
+  ['/matches', ['team', 'competition', 'season', 'year', 'q', 'result', 'top', 'rating', 'minutes', 'goals', 'assists', 'dribbles', 'page']],
   ['/on-off', ['team', 'period', 'competition', 'role', 'entry']],
   ['/big-games/clutch', ['team', 'period', 'competition', 'state', 'type', 'late']],
   ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page', 'season', 'against', 'sample']],
@@ -103,8 +104,10 @@ const viewKeys = new Map([
 
 for (const [en, es] of Object.entries(recordSlugs)) {
   routes.set('/' + en, '/es/' + es);
-  viewKeys.set('/' + en, ['world-cup', 'champions-league', 'euros'].includes(en)
-    ? ['split', 'group', 'fixture', 'metric'] : ['split', 'group']);
+  const keys = ['world-cup', 'champions-league', 'euros'].includes(en)
+    ? ['split', 'group', 'fixture', 'metric'] : ['split', 'group'];
+  if (en === 'world-cup') keys.push('compare');
+  viewKeys.set('/' + en, keys);
 }
 
 function translatePath(path: string, target: Locale) {
@@ -112,6 +115,7 @@ function translatePath(path: string, target: Locale) {
     const [source, destination] = target === 'es' ? [en, es] : [es, en];
     if (!path.startsWith(source)) continue;
     const rest = path.slice(source.length);
+    if (en === '/shooting/goalkeepers' && keeperSuffix(rest)) return destination + rest;
     if (en === '/yamal-vs-messi-vs-ronaldo' && storySlugs.some(slug => '/' + slug === rest)) return destination + rest;
     if (!rest || (rest.startsWith('?') && viewKeys.has(en)) ||
       (en === '/calendar' && /^\/[1-9]\d{0,9}$/.test(rest)) ||

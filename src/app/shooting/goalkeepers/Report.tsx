@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import ReportSelection from '../../components/ReportSelection';
 import { shareUrl } from '../../lib/engagement';
+import { keeperProfiles, keeperProfilePath } from '../../lib/goalkeeperProfiles';
 import { teamName } from '../../lib/footballNames';
 import { keeperHref, keeperImage, keeperParams, keeperPath, type KeeperReport } from '../../lib/goalkeepers';
 import { languageTag, localizedPath, type SiteLanguage } from '../../lib/siteLanguages';
@@ -23,6 +24,7 @@ function Battles({ report, locale }: { report: KeeperReport; locale: SiteLanguag
   const href = (keeper: number | null) => keeperHref(locale, { ...filters, keeper });
   const share = shareUrl(localizedPath(keeperPath, locale) ?? keeperPath, keeperParams(filters));
   const recent = visible.toReversed();
+  const featured = keeperProfiles.filter(p => ranking.some(k => k.id === p.id));
   return <>
     <ReportSelection report={report} locale={locale} href={f => keeperHref(locale, { ...f, keeper: null })} />
     <section id="duels" className="mt-4 scroll-mt-20 rounded-2xl border border-white/10 bg-[#0b1330]">
@@ -59,6 +61,15 @@ function Battles({ report, locale }: { report: KeeperReport; locale: SiteLanguag
       </div>
     </section>
     <p className="mt-3 text-sm leading-relaxed text-slate-300">{t.note}</p>
+    {!!featured.length && <nav className="mt-6">
+      <h2 className="font-semibold">{t.profiles}</h2>
+      <div className="mt-1 flex flex-wrap gap-x-5">
+        {featured.map(p => <Link className={link + ' inline-flex min-h-10 items-center'} prefetch={false}
+          key={p.id} href={localizedPath(keeperProfilePath(p.slug), locale) ?? keeperProfilePath(p.slug)}>
+          {p.name} →
+        </Link>)}
+      </div>
+    </nav>}
     {!!visible.length && <div className="mt-7 grid items-start gap-7 lg:grid-cols-2">
       <section className={selected ? 'lg:order-last' : ''}>
         <h2 className="mb-4 text-xl font-semibold">{t.all}</h2>

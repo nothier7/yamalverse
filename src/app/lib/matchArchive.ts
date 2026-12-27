@@ -1,16 +1,35 @@
 import { competitionKey } from './competitionKey.ts';
-import { extraLanguages } from './extraRoutes.ts';
-import { teamName } from './footballNames.ts';
-import { languageTag, localizedPath, type SiteLanguage } from './siteLanguages.ts';
-import { normalizeOpponentName, opponentSearchNames } from './opponents.ts';
-import { getProgressionOptions, selectProgressionMatches, type ProgressionPeriod } from './progression.ts';
+import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
+import { getProgressionOptions, type ProgressionPeriod } from './progression.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
 export type MatchScope = 'all' | NonNullable<MatchLogRow['type']>;
 type SearchParams = Pick<URLSearchParams, 'get'>;
-const PAGE_SIZE = 20;
-const unknownDate = { en: 'Date unavailable', es: 'Sin fecha', fr: 'Date inconnue', pt: 'Sem data', ca: 'Sense data' };
-const searchLanguages: SiteLanguage[] = ['es', ...extraLanguages];
+export const rankOptions = [10, 15, 20] as const;
+export const outcomes = ['W', 'D', 'L'] as const;
+export const minimums = {
+  rating: [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10],
+  minutes: [15, 30, 45, 60, 75, 90, 120],
+  goals: [1, 2, 3, 4], assists: [1, 2, 3, 4], dribbles: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15],
+};
+
+function minimum(value: string | null, max: number) {
+  const n = positiveInteger(value);
+  return n && n <= max ? n : null;
+}
+
+function advancedFilters(params: SearchParams) {
+  const rating = params.get('rating');
+  return {
+    result: outcomes.find(value => value === params.get('result')) ?? null,
+    top: rankOptions.find(value => String(value) === params.get('top')) ?? null,
+    rating: rating && /^(?:[3-9](?:\.\d)?|10(?:\.0)?)$/.test(rating) ? Number(rating) : null,
+    minutes: minimum(params.get('minutes'), 120),
+    goals: minimum(params.get('goals'), 20),
+    assists: minimum(params.get('assists'), 20),
+    dribbles: minimum(params.get('dribbles'), 60),
+  };
+}
 
 export function positiveInteger(value: string | null) {
   if (!value || !/^\d+$/.test(value)) return null;
@@ -47,82 +66,32 @@ export function readArchiveFilters(params: SearchParams, options: ReturnType<typ
     search: params.get('q')?.slice(0, 80) ?? '',
     period,
     competition: competition && options.competitions.includes(competition) ? competition : '',
+    advanced: advancedFilters(params),
     page: positiveInteger(params.get('page')) ?? 1,
   };
 }
 
 export type ArchiveFilters = ReturnType<typeof readArchiveFilters>;
 
-export function archiveParams({ scope, search, period, competition, page }: ArchiveFilters) {
+type ArchiveLink = Omit<ArchiveFilters, 'advanced'> & { advanced?: ArchiveFilters['advanced'] };
+
+export function archiveParams({ scope, search, period, competition, page, advanced }: ArchiveLink) {
   const params = new URLSearchParams();
   if (scope !== 'all') params.set('team', scope.toLowerCase());
   if (period.kind !== 'all') params.set(period.kind, String(period.value));
   if (competition) params.set('competition', competition);
   if (search) params.set('q', search);
+  if (advanced) {
+    for (const [key, value] of Object.entries(advanced)) {
+      if (value !== null) params.set(key, String(value));
+    }
+  }
   if (page > 1) params.set('page', String(page));
   return params;
 }
 
-export function archiveHref(filters: ArchiveFilters, locale: SiteLanguage = 'en') {
+export function archiveHref(filters: ArchiveLink, locale: SiteLanguage = 'en') {
   const params = archiveParams(filters);
   const base = localizedPath('/matches', locale) ?? '/matches';
   return params.size ? `${base}?${params}` : base;
 }
-
-export function getArchivePage(
-  rows: readonly MatchLogRow[],
-  { scope, search, period, competition, page }: ArchiveFilters,
-  locale: SiteLanguage = 'en',
-) {
-  const query = normalizeOpponentName(search);
-  const withScope = rows.filter(({ type, opponent }) => (scope === 'all' || type === scope)
-    && (!query || (opponent !== null && (opponentSearchNames(opponent, type).some(name => name.includes(query))
-      || searchLanguages.some(lang => normalizeOpponentName(teamName(opponent, lang)).includes(query))))));
-  const filtered = selectProgressionMatches(withScope, { period, competitions: competition ? [competition] : [] })
-    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(pageCount, page);
-  const offset = (currentPage - 1) * PAGE_SIZE;
-  const groups = new Map<string, { label: string; matches: MatchLogRow[] }>();
-  const month = new Intl.DateTimeFormat(languageTag[locale], { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  for (const match of filtered.slice(offset, offset + PAGE_SIZE)) {
-    const key = match.date.slice(0, 7);
-    const group = groups.get(key);
-    if (group) group.matches.push(match);
-    else {
-      const date = new Date(match.date);
-      const label = Number.isNaN(date.getTime()) ? unknownDate[locale] : month.format(date);
-      groups.set(key, { label, matches: [match] });
-    }
-  }
-  return { page: currentPage, pageCount, total: filtered.length, offset, groups: [...groups.values()] };
-}
-
-export function getArchiveView(
-  rows: readonly MatchLogRow[],
-  query: Record<string, string | string[] | undefined>,
-  locale: SiteLanguage = 'en',
-) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (typeof value === 'string') params.set(key, value);
-  }
-  if (query.page !== undefined && !positiveInteger(params.get('page'))) return null;
-
-  const matches = rows.filter(({ id }) => validMatchId(id));
-  const options = {
-    all: getArchiveOptions(matches, 'all'),
-    Club: getArchiveOptions(matches, 'Club'),
-    International: getArchiveOptions(matches, 'International'),
-  };
-  const filters = readArchiveFilters(params, options[matchScope(params.get('team'))]);
-  const archive = getArchivePage(matches, filters, locale);
-  // A clamped page is useful for in-memory views, but must not publish copies of the last page.
-  if (archive.page !== filters.page) return null;
-
-  const filtered = archiveHref({ ...filters, page: 1 }) !== '/matches';
-  const canonical = filtered ? '/matches' : archiveHref(filters);
-  return { options, filters, archive, canonical, hasMatches: matches.length > 0 };
-}
-
-export type ArchiveView = NonNullable<ReturnType<typeof getArchiveView>>;

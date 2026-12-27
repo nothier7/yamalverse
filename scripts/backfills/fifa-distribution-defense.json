@@ -1,0 +1,241 @@
+{
+  "provider": "FIFA",
+  "player": "Lamine Yamal",
+  "team": "Spain",
+  "shirt": 19,
+  "method": "One-based pages of the FIFA 2026 post-match summary. Read the Spain #19 row of In Possession - Distributions and Out of Possession in the rendered table including the light zeroes. Direct and indirect pressing are distinct. Counts use FIFA event definitions only, not replacements for the match log.",
+  "reports": [
+    {
+      "id": 307,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M14-ESP-V-CPV.pdf",
+      "distribution": {
+        "page": 43,
+        "attempted": 19,
+        "completed": 16,
+        "percent": 84,
+        "switches": 0,
+        "crosses": 7,
+        "crossesCompleted": 2,
+        "shots": 2,
+        "goals": 0
+      },
+      "defending": {
+        "page": 48,
+        "tackles": 0,
+        "tacklesWon": 0,
+        "blocks": 0,
+        "interceptions": 1,
+        "direct": 1,
+        "indirect": 0,
+        "looseReceptions": 3,
+        "pushingOn": 1,
+        "pushingIntoPressing": 1,
+        "regains": 1,
+        "interrupted": 0
+      }
+    },
+    {
+      "id": 308,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M38-ESP-V-KSA.pdf",
+      "distribution": {
+        "page": 43,
+        "attempted": 31,
+        "completed": 29,
+        "percent": 94,
+        "switches": 1,
+        "crosses": 6,
+        "crossesCompleted": 2,
+        "shots": 5,
+        "goals": 1
+      },
+      "defending": {
+        "page": 48,
+        "tackles": 1,
+        "tacklesWon": 0,
+        "blocks": 3,
+        "interceptions": 0,
+        "direct": 1,
+        "indirect": 6,
+        "looseReceptions": 5,
+        "pushingOn": 10,
+        "pushingIntoPressing": 3,
+        "regains": 2,
+        "interrupted": 0
+      }
+    },
+    {
+      "id": 309,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M66-URU-V-ESP.pdf",
+      "distribution": {
+        "page": 44,
+        "attempted": 25,
+        "completed": 20,
+        "percent": 80,
+        "switches": 0,
+        "crosses": 5,
+        "crossesCompleted": 0,
+        "shots": 1,
+        "goals": 0
+      },
+      "defending": {
+        "page": 48,
+        "tackles": 1,
+        "tacklesWon": 0,
+        "blocks": 1,
+        "interceptions": 0,
+        "direct": 2,
+        "indirect": 8,
+        "looseReceptions": 4,
+        "pushingOn": 9,
+        "pushingIntoPressing": 4,
+        "regains": 0,
+        "interrupted": 2
+      }
+    },
+    {
+      "id": 310,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M84-ESP-V-AUT.pdf",
+      "distribution": {
+        "page": 43,
+        "attempted": 30,
+        "completed": 28,
+        "percent": 93,
+        "switches": 0,
+        "crosses": 4,
+        "crossesCompleted": 1,
+        "shots": 6,
+        "goals": 0
+      },
+      "defending": {
+        "page": 48,
+        "tackles": 1,
+        "tacklesWon": 0,
+        "blocks": 1,
+        "interceptions": 0,
+        "direct": 1,
+        "indirect": 7,
+        "looseReceptions": 8,
+        "pushingOn": 11,
+        "pushingIntoPressing": 7,
+        "regains": 0,
+        "interrupted": 1
+      }
+    },
+    {
+      "id": 311,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M93-POR-V-ESP.pdf",
+      "distribution": {
+        "page": 44,
+        "attempted": 31,
+        "completed": 25,
+        "percent": 81,
+        "switches": 1,
+        "crosses": 4,
+        "crossesCompleted": 0,
+        "shots": 3,
+        "goals": 0
+      },
+      "defending": {
+        "page": 48,
+        "tackles": 8,
+        "tacklesWon": 3,
+        "blocks": 3,
+        "interceptions": 0,
+        "direct": 10,
+        "indirect": 23,
+        "looseReceptions": 4,
+        "pushingOn": 21,
+        "pushingIntoPressing": 12,
+        "regains": 3,
+        "interrupted": 3
+      }
+    },
+    {
+      "id": 312,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M98-ESP-V-BEL-ALT.pdf",
+      "distribution": {
+        "page": 42,
+        "attempted": 47,
+        "completed": 41,
+        "percent": 87,
+        "switches": 1,
+        "crosses": 7,
+        "crossesCompleted": 1,
+        "shots": 6,
+        "goals": 0
+      },
+      "defending": {
+        "page": 47,
+        "tackles": 2,
+        "tacklesWon": 1,
+        "blocks": 1,
+        "interceptions": 0,
+        "direct": 1,
+        "indirect": 14,
+        "looseReceptions": 4,
+        "pushingOn": 15,
+        "pushingIntoPressing": 9,
+        "regains": 2,
+        "interrupted": 0
+      }
+    },
+    {
+      "id": 313,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M101-FRA-V-ESP.pdf",
+      "distribution": {
+        "page": 44,
+        "attempted": 29,
+        "completed": 22,
+        "percent": 76,
+        "switches": 0,
+        "crosses": 2,
+        "crossesCompleted": 1,
+        "shots": 0,
+        "goals": 0
+      },
+      "defending": {
+        "page": 48,
+        "tackles": 8,
+        "tacklesWon": 1,
+        "blocks": 1,
+        "interceptions": 0,
+        "direct": 8,
+        "indirect": 34,
+        "looseReceptions": 4,
+        "pushingOn": 33,
+        "pushingIntoPressing": 21,
+        "regains": 1,
+        "interrupted": 0
+      }
+    },
+    {
+      "id": 314,
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M104-ESP-V-ARG.pdf",
+      "distribution": {
+        "page": 43,
+        "attempted": 53,
+        "completed": 44,
+        "percent": 83,
+        "switches": 0,
+        "crosses": 5,
+        "crossesCompleted": 1,
+        "shots": 4,
+        "goals": 0
+      },
+      "defending": {
+        "page": 48,
+        "tackles": 1,
+        "tacklesWon": 1,
+        "blocks": 2,
+        "interceptions": 2,
+        "direct": 3,
+        "indirect": 28,
+        "looseReceptions": 4,
+        "pushingOn": 24,
+        "pushingIntoPressing": 12,
+        "regains": 4,
+        "interrupted": 1
+      }
+    }
+  ]
+}
