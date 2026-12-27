@@ -204,6 +204,12 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - [Supplement 022](../scripts/backfills/supplemental-022.json): seven big-chance counts and the last missing fouls-drawn count. Match totals and other players account for the created chances against Cyprus (#148), Georgia (#149) and Colombia (#172). Nations League season totals reconcile to five and four respectively. Hold #134 (conflicting creation attribution), #133 (team/created distinction) and #161 (indirect corroboration only). Do not infer zero from missing shots or a blank cell.
 - Public readback across 208 games: 35 new fields in 27 games, no changes to populated values, empty dry rerun. Penalties won 191/208, big chances created 196/208, fouls drawn 208/208.
 
+### Key passes, crosses and big chances
+
+- [Supplement 023](../scripts/backfills/supplemental-023.json) closes the four remaining key-pass gaps. Exclude assists from [Opta key passes](https://www.statsperform.com/opta-event-definitions/). For Valladolid (#196), four chances include two assists; two other shots remain. For Newcastle (#294), the other creators account for all six chances.
+- Five Spain matches have matching completed/attempted cross counts from ESPN and FotMob. Do not use all-zero provider feeds without corroboration. Seven big-chance counts have additional player and event evidence, including #161. Leave #133, #134, #158, #300 and #301 open.
+- Public readback: 21 previously empty fields in 16 games, no populated values changed, empty dry rerun. Key passes 208/208, big chances created 203/208, both cross fields 186/208.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

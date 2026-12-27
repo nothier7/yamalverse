@@ -1,4 +1,5 @@
 import test from 'node:test';
+import reviewed23 from './backfills/supplemental-023.json' with { type: 'json' };
 import reviewed22 from './backfills/supplemental-022.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { validateSupplement } from './validate-supplement.mjs';
@@ -105,6 +106,26 @@ test('only reviewed PKwon zeroes pass; the known positives stay out of the write
       { date: '2020-06-30' }, { score: '0-99' }, { opponent: 'Other' }, { id: 166 }, { competition: 'Friendly' },
       { stats: { penalties_won: 1 } }, { stats: { penalties_won: 0, assists: 1 } },
       { sources: row.sources.map(s => ({ ...s, url: s.url + '?wrong' })) },
+    ]) assert.throws(() => validateSupplement({ ...row, ...change }));
+  }
+});
+
+test('match reviews pin Opta key passes, cross pairs and the cup chance checks', () => {
+  assert.deepEqual(reviewed23.filter(r => 'key_passes' in r.stats).map(r => [r.id, r.stats.key_passes, r.check.assists]),
+    [[148, 0, 0], [172, 0, 0], [196, 2, 2], [294, 0, 0]]);
+  assert.deepEqual(reviewed23.filter(r => 'crosses_attempted' in r.stats)
+    .map(r => [r.id, r.stats.crosses_completed, r.stats.crosses_attempted]),
+    [[259, 1, 2], [301, 0, 1], [326, 0, 1], [328, 0, 3], [329, 0, 8]]);
+  assert.deepEqual(reviewed23.filter(r => r.stats.big_chances_created === 0).map(r => r.id),
+    [159, 161, 217, 218, 219, 279, 288]);
+  for (const row of reviewed23) {
+    validateSupplement(row);
+    const key = Object.keys(row.stats)[0];
+    for (const change of [
+      { check: { ...row.check, assists: row.check.assists + 1 } },
+      { stats: { ...row.stats, [key]: row.stats[key] + 1 } },
+      { stats: { ...row.stats, goals: 1 } },
+      { sources: row.sources.slice(0, 1) }, { date: '2020-01-01' },
     ]) assert.throws(() => validateSupplement({ ...row, ...change }));
   }
 });

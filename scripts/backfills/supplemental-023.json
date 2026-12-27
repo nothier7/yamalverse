@@ -1,0 +1,447 @@
+[
+  {
+    "id": 148,
+    "date": "2023-11-16",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "stats": {
+      "key_passes": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044569?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.euroq/events/655439/competitions/655439/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4380714?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/commentary/_/gameId/695633"
+      },
+      {
+        "name": "Alargue",
+        "url": "https://alargue.com/partidos/d/81cdfc72-be92-4050-b7bd-044d791979ad"
+      }
+    ]
+  },
+  {
+    "id": 161,
+    "date": "2024-01-24",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Copa del Rey",
+    "score": "2-4",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4405511?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-5001588515132910839?&matchId=4369367831660637708"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2023-2024-copa-del-rey-athletic-club-fc-barcelona-5"
+      }
+    ]
+  },
+  {
+    "id": 172,
+    "date": "2024-03-22",
+    "team": "Spain",
+    "opponent": "Colombia",
+    "competition": "Friendlies (M)",
+    "score": "0-1",
+    "stats": {
+      "key_passes": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4414345?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.friendly/events/698122/competitions/698122/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  },
+  {
+    "id": 196,
+    "date": "2024-08-31",
+    "team": "Barcelona",
+    "opponent": "Valladolid",
+    "competition": "La Liga",
+    "score": "7-0",
+    "stats": {
+      "key_passes": 2
+    },
+    "check": {
+      "assists": 2,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4506777?player=1467236"
+      },
+      {
+        "name": "ESPN commentary",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=704692"
+      },
+      {
+        "name": "PlayerStats",
+        "url": "https://playerstats.football/fixture/fc-barcelona/real-valladolid/2024-08-31"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-ES/match/temporada-2024-2025-laliga-ea-sports-fc-barcelona-real-valladolid-cf-4"
+      },
+      {
+        "name": "Europa Press",
+        "url": "https://www.europapress.es/deportes/futbol-00162/noticia-barca-brilla-olmo-titular-hat-trick-raphinha-20240831190000.html"
+      }
+    ]
+  },
+  {
+    "id": 217,
+    "date": "2025-01-08",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4579037?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/supercopa-espana-24-25"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2024-2025-supercopa-de-espana-athletic-club-fc-barcelona-1"
+      }
+    ]
+  },
+  {
+    "id": 218,
+    "date": "2025-01-12",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "5-2",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4582241?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/supercopa-espana-24-25"
+      }
+    ]
+  },
+  {
+    "id": 219,
+    "date": "2025-01-15",
+    "team": "Barcelona",
+    "opponent": "Betis",
+    "competition": "Copa del Rey",
+    "score": "5-1",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 1,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4707274?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/api/comparator/matchStatPlayer-2291961504320914369?&matchId=5434612383857302594"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/commentary/_/gameId/729687"
+      }
+    ]
+  },
+  {
+    "id": 259,
+    "date": "2025-09-07",
+    "team": "Spain",
+    "opponent": "Turkey",
+    "competition": "WCQ",
+    "score": "6-0",
+    "stats": {
+      "crosses_completed": 1,
+      "crosses_attempted": 2
+    },
+    "check": {
+      "assists": 2,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4689342?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.worldq.uefa/events/725002/competitions/725002/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  },
+  {
+    "id": 279,
+    "date": "2026-01-07",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "5-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4889767?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/supercopa-espana-25-26"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://www.espn.com/soccer/commentary/_/gameId/748115"
+      }
+    ]
+  },
+  {
+    "id": 288,
+    "date": "2026-02-12",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Copa del Rey",
+    "score": "0-4",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5173360?player=1467236"
+      },
+      {
+        "name": "FútbolFantasy",
+        "url": "https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26"
+      }
+    ]
+  },
+  {
+    "id": 294,
+    "date": "2026-03-10",
+    "team": "Barcelona",
+    "opponent": "Newcastle",
+    "competition": "Champions Lg",
+    "score": "1-1",
+    "stats": {
+      "key_passes": 0
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5205733?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/events/401862577/competitions/401862577/competitors/83/roster/362150/statistics/0?lang=en&region=us"
+      },
+      {
+        "name": "ESPN commentary",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401862577"
+      },
+      {
+        "name": "PlayerStats",
+        "url": "https://playerstats.football/fixture/newcastle-united/fc-barcelona/2026-03-10"
+      }
+    ]
+  },
+  {
+    "id": 301,
+    "date": "2026-03-31",
+    "team": "Spain",
+    "opponent": "Egypt",
+    "competition": "Friendly",
+    "score": "0-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5137675?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.friendly/events/401851847/competitions/401851847/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  },
+  {
+    "id": 326,
+    "date": "2026-09-26",
+    "team": "Spain",
+    "opponent": "England",
+    "competition": "UEFA Nations League",
+    "score": "3-2",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181850?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.nations/events/401861066/competitions/401861066/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  },
+  {
+    "id": 328,
+    "date": "2026-10-03",
+    "team": "Spain",
+    "opponent": "Czechia",
+    "competition": "UEFA Nations League",
+    "score": "3-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 3
+    },
+    "check": {
+      "assists": 0,
+      "goals": 1
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181854?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.nations/events/401861118/competitions/401861118/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  },
+  {
+    "id": 329,
+    "date": "2026-10-06",
+    "team": "Spain",
+    "opponent": "Croatia",
+    "competition": "UEFA Nations League",
+    "score": "2-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 8
+    },
+    "check": {
+      "assists": 0,
+      "goals": 0
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/5181855?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.nations/events/401861137/competitions/401861137/competitors/164/roster/362150/statistics/0?lang=en&region=us"
+      }
+    ]
+  }
+]
