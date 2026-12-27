@@ -98,6 +98,8 @@ export default async function Explorer({ locale, searchParams }: Props & { local
     <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">Lamine Yamal · {names[locale].pitch}</h1>
     {report ? <Report report={report} locale={locale} /> : <p role="alert">{names[locale].missing}</p>}
     <nav className="mt-7 flex flex-wrap gap-5">
+      <Link className={link} href={localizedPath(analysis.keepers.path, locale) ?? analysis.keepers.path}>{analysis.keepers[locale]} →</Link>
+      <Link className={link} href={localizedPath(analysis.evolution.path, locale) ?? analysis.evolution.path}>{analysis.evolution[locale]} →</Link>
       <Link className={link} href={localizedPath('/finishing', locale) ?? '/finishing'}>{analysis.finishing[locale]} →</Link>
       <Link className={link} href={localizedPath('/attacking-threat', locale) ?? '/attacking-threat'}>{analysis.threat[locale]} →</Link>
       <Link className={link} href={(localizedPath('/pitch-maps', locale) ?? '/pitch-maps') + '?metric=attempts'}>{names[locale].zones} →</Link>

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const previewFontFiles = ['./node_modules/@fontsource/geist/files/geist-latin-{500,800}-normal.woff'];
 
+const reportFonts = [...previewFontFiles, './node_modules/@fontsource/geist/files/geist-latin-ext-800-normal.woff'];
+
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/young-stars/preview': previewFontFiles,
@@ -14,9 +16,13 @@ const nextConfig: NextConfig = {
     '/world-cup/chart': ['./public/crests/*.png', './public/spain.png', ...previewFontFiles],
     '/competitions/chart': ['./public/crests/*.png', './public/spain.png', ...previewFontFiles],
     '/pitch-maps/chart': previewFontFiles,
-    '/chemistry/chart': [...previewFontFiles, './node_modules/@fontsource/geist/files/geist-latin-ext-800-normal.woff'],
+    '/chemistry/chart': reportFonts,
     '/attacking-threat/chart': previewFontFiles,
     '/shooting/shot-map/chart': previewFontFiles,
+    '/shooting/goalkeepers/chart': reportFonts,
+    '/chemistry/goal-combinations/chart': reportFonts,
+    '/shooting/evolution/chart': reportFonts,
+    '/passing/line-breaking/chart': reportFonts,
     '/finishing/chart': previewFontFiles,
     '/movement/chart': ['./public/crests/*.png', ...previewFontFiles],
     '/speed/chart': ['./public/crests/*.png', ...previewFontFiles],

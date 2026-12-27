@@ -121,6 +121,10 @@ export default async function HomeEs() {
           <Link prefetch={false} href="/es/quimica">Química</Link>
           <Link prefetch={false} href="/es/amenaza-ofensiva">Amenaza ofensiva</Link>
           <Link prefetch={false} href="/es/remates/mapa">Mapa de remates</Link>
+          <Link prefetch={false} href="/es/remates/porteros">Duelos con porteros</Link>
+          <Link prefetch={false} href="/es/quimica/combinaciones-de-gol">Combinaciones de gol</Link>
+          <Link prefetch={false} href="/es/remates/evolucion">Evolución del remate</Link>
+          <Link prefetch={false} href="/es/pases/romper-lineas">Pases que rompen líneas</Link>
           <Link prefetch={false} href="/es/definicion">Definición</Link>
           <Link prefetch={false} href="/es/defensa">Defensa</Link>
           <Link prefetch={false} href="/es/regates">Regates</Link>

@@ -19,6 +19,10 @@ const chartRoutes = new Map([
   ['/chemistry', '/chemistry/chart'],
   ['/attacking-threat', '/attacking-threat/chart'],
   ['/shooting/shot-map', '/shooting/shot-map/chart'],
+  ['/shooting/goalkeepers', '/shooting/goalkeepers/chart'],
+  ['/chemistry/goal-combinations', '/chemistry/goal-combinations/chart'],
+  ['/shooting/evolution', '/shooting/evolution/chart'],
+  ['/passing/line-breaking', '/passing/line-breaking/chart'],
   ['/finishing', '/finishing/chart'],
   ['/speed', '/speed/chart'], ['/euros', '/competitions/chart'], ['/champions-league', '/competitions/chart'],
   ['/opponents/compare', '/opponents/compare/preview'], ['/world-cup', '/world-cup/chart'],
@@ -64,6 +68,10 @@ const reports = [
   { en: '/chemistry', es: '/es/quimica', fr: '/fr/affinites', 'pt-BR': '/pt/quimica', ca: '/ca/quimica' },
   { en: '/attacking-threat', es: '/es/amenaza-ofensiva', fr: '/fr/menace-offensive', 'pt-BR': '/pt/ameaca-ofensiva', ca: '/ca/amenaca-ofensiva' },
   { en: '/shooting/shot-map', es: '/es/remates/mapa', fr: '/fr/tirs/carte', 'pt-BR': '/pt/finalizacoes/mapa', ca: '/ca/xuts/mapa' },
+  { en: '/shooting/goalkeepers', es: '/es/remates/porteros', fr: '/fr/tirs/gardiens', 'pt-BR': '/pt/finalizacoes/goleiros', ca: '/ca/xuts/porters' },
+  { en: '/chemistry/goal-combinations', es: '/es/quimica/combinaciones-de-gol', fr: '/fr/affinites/passeurs', 'pt-BR': '/pt/quimica/duplas-de-gol', ca: '/ca/quimica/combinacions-de-gol' },
+  { en: '/shooting/evolution', es: '/es/remates/evolucion', fr: '/fr/tirs/evolution', 'pt-BR': '/pt/finalizacoes/evolucao', ca: '/ca/xuts/evolucio' },
+  { en: '/passing/line-breaking', es: '/es/pases/romper-lineas', fr: '/fr/passes/lignes-cassees', 'pt-BR': '/pt/passes/quebra-de-linhas', ca: '/ca/passades/trencar-linies' },
   { en: '/finishing', es: '/es/definicion', fr: '/fr/finition', 'pt-BR': '/pt/finalizacao', ca: '/ca/definicio' },
   { en: '/calendar', es: '/es/calendario', fr: '/fr/calendrier', 'pt-BR': '/pt/calendario', ca: '/ca/calendari' },
   { en: '/stat-cards', es: '/es/tarjetas', fr: '/fr/cartes', 'pt-BR': '/pt/cartoes', ca: '/ca/targetes' },
@@ -181,6 +189,14 @@ function checkPage(path, html) {
       expected.set('right', 'atletico-madrid');
     }
     image.searchParams.delete('locale');
+    if (chart === '/shooting/evolution/chart' && !expected.size) {
+      for (const key of ['from', 'to']) {
+        const period = image.searchParams.get(key);
+        assert.match(period, /^20\d\d-\d\d$/, path);
+        expected.set(key, period);
+      }
+      assert.notEqual(expected.get('from'), expected.get('to'), path);
+    }
     if (chart === '/competitions/chart') {
       assert.equal(image.searchParams.get('competition'), translations.en.slice(1));
       image.searchParams.delete('competition');
@@ -538,6 +554,11 @@ for (const locale of ['en', 'es']) {
 }
 await get('/shooting/xg-xa/chart?locale=en&stat=fake', 400);
 await get('/shooting/shot-map/chart?locale=en&part=arbitrary', 400);
+await get('/shooting/evolution/chart?locale=en&from=2024-25&to=2024-25', 400);
+await get('/shooting/goalkeepers/chart?locale=en&keeper=170323&keeper=170323', 400);
+await get('/chemistry/goal-combinations/chart?locale=en&partner=none&count=7', 400);
+await get('/chemistry/goal-combinations/chart?locale=en&team=club&partner=1202110', 404);
+await get('/passing/line-breaking/chart?locale=en&fixture=128', 404);
 checkPage('/matches?q=Spain', await get('/matches?q=Spain'));
 
 async function filteredPage(path) {
@@ -599,6 +620,10 @@ for (const [path, query] of [
   ['/chemistry', 'partner=250096309'],
   ['/attacking-threat', 'team=club&season=2026-27&metric=shots&window=10'],
   ['/shooting/shot-map', 'team=club&period=season%3A2024%2F25&fixture=249&view=goal&part=left&goals=1'],
+  ['/shooting/goalkeepers', 'keeper=1187702'],
+  ['/chemistry/goal-combinations', 'partner=614834'],
+  ['/shooting/evolution', 'team=club&from=2024-25&to=2025-26'],
+  ['/passing/line-breaking', 'fixture=322'],
   ['/pitch-maps', 'fixture=246&metric=delivery'],
   ['/pitch-maps', 'fixture=246&metric=reception'],
   ['/pitch-maps', 'fixture=246&metric=attempts'],

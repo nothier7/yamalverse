@@ -24,7 +24,7 @@ test('all defense languages round trip, preserve filters and exclude unrelated p
 test('all report links round trip across languages without leaking tracking parameters', () => {
   for (const lang of ['fr','pt','ca'] as const) {
     const { items } = reportLinks(lang);
-    assert.equal(new Set(items.map(item => item.href)).size, 22);
+    assert.equal(new Set(items.map(item => item.href)).size, 26);
     for (const item of items) {
       const path = canonicalPath(item.href);
       const queries = new Map([
@@ -39,6 +39,10 @@ test('all report links round trip across languages without leaking tracking para
         ['/stat-cards', 'match=135&format=story&style=paper&stats=goals.assists'],
         ['/shooting/xg-xa', 'team=international&period=year%3A2025&stat=xa'],
         ['/shooting/shot-map', 'team=club&period=season%3A2024%2F25&fixture=249&view=goal&part=left&goals=1'],
+        ['/shooting/goalkeepers', 'keeper=1187702'],
+        ['/chemistry/goal-combinations', 'partner=614834'],
+        ['/shooting/evolution', 'team=club&from=2024-25&to=2025-26'],
+        ['/passing/line-breaking', 'fixture=322'],
         ['/coverage', 'team=international&period=year%3A2025&competition=WCQ'],
         ['/dribbles', 'team=club&competition=La+Liga&season=2025%2F26&page=2'],
         ['/passing', 'team=club&source=archive'], ['/shooting', 'team=club&stat=accuracy'],

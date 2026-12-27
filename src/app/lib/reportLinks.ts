@@ -11,6 +11,10 @@ export const analysis = {
   threat: { path: '/attacking-threat', en: 'Attacking threat', es: 'Amenaza ofensiva', fr: 'Menace offensive', pt: 'Ameaça ofensiva', ca: 'Amenaça ofensiva' },
   finishing: { path: '/finishing', en: 'Finishing', es: 'Definición', fr: 'Finition', pt: 'Finalização', ca: 'Definició' },
   map: { path: '/shooting/shot-map', en: 'Shot map', es: 'Mapa de remates', fr: 'Carte des tirs', pt: 'Mapa de chutes', ca: 'Mapa de xuts' },
+  keepers: { path: '/shooting/goalkeepers', en: 'Goalkeeper battles', es: 'Duelos con porteros', fr: 'Duels face aux gardiens', pt: 'Duelos com goleiros', ca: 'Duels amb porters' },
+  pairs: { path: '/chemistry/goal-combinations', en: 'Goal combinations', es: 'Combinaciones de gol', fr: 'Passeurs décisifs', pt: 'Duplas de gol', ca: 'Combinacions de gol' },
+  evolution: { path: '/shooting/evolution', en: 'Shot evolution', es: 'Evolución del remate', fr: 'Évolution des tirs', pt: 'Evolução dos chutes', ca: 'Evolució dels xuts' },
+  lines: { path: '/passing/line-breaking', en: 'Line-breaking passes', es: 'Pases que rompen líneas', fr: 'Passes qui cassent les lignes', pt: 'Passes que quebram linhas', ca: 'Passades que trenquen línies' },
 } as const;
 
 const reports = [
@@ -25,6 +29,10 @@ const reports = [
   analysis.threat,
   analysis.finishing,
   analysis.map,
+  analysis.keepers,
+  analysis.pairs,
+  analysis.evolution,
+  analysis.lines,
   { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },
   { path: '/shooting', fr: 'Tirs', pt: 'Finalizações', ca: 'Xuts' },
   { path: '/shooting/xg-xa', fr: 'xG et xA', pt: 'xG e xA', ca: 'xG i xA' },

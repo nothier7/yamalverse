@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { analysis } from '../lib/reportLinks';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useRef } from 'react';
@@ -168,7 +169,8 @@ export default function Explorer({ archive, locale }: { archive: ChemistryArchiv
       </div>
     </div>
     <p className="mt-3 text-sm leading-6 text-slate-300">{t.note}{' '}
-      <a href="/partners/credits.txt" className={link}>{credits[locale]}</a>
+      <a href="/partners/credits.txt" className={link}>{credits[locale]}</a>{' · '}
+      <Link href={localizedPath(analysis.pairs.path, locale) ?? analysis.pairs.path} className={link}>{analysis.pairs[locale]} →</Link>
     </p>
     <div className={'mt-7 grid gap-7 ' + (!match ? 'lg:grid-cols-2 lg:gap-12' : '')}>
       <section>
