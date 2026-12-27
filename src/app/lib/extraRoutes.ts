@@ -20,6 +20,7 @@ export const extraRoutes = {
   '/movement': { fr: '/fr/deplacements', pt: '/pt/movimento', ca: '/ca/moviment' },
   '/availability': { fr: '/fr/disponibilite', pt: '/pt/disponibilidade', ca: '/ca/disponibilitat' },
   '/chemistry': { fr: '/fr/affinites', pt: '/pt/quimica', ca: '/ca/quimica' },
+  '/teammates': { fr: '/fr/coequipiers', pt: '/pt/companheiros', ca: '/ca/companys' },
   '/attacking-threat': { fr: '/fr/menace-offensive', pt: '/pt/ameaca-ofensiva', ca: '/ca/amenaca-ofensiva' },
   '/finishing': { fr: '/fr/finition', pt: '/pt/finalizacao', ca: '/ca/definicio' },
   '/playmaking': { fr: '/fr/creation', pt: '/pt/criacao', ca: '/ca/creacio' },

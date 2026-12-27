@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { liveRevision } from '../cloudflare/page-revisions.mjs';
-import { checkSource, needsBuild, snapshot, verifySnapshot } from './refresh-cloudflare.mjs';
+import { checkSource, needsBuild, planRefresh, snapshot, verifySnapshot } from './refresh-cloudflare.mjs';
+import { ciStagingOrigin, ciWranglerEnv, verifyStagingConfig } from './staging-metrics.mjs';
 import archive from './backfills/score-sequences.json' with { type: 'json' };
 import historic from './backfills/team-sheets-2023-26.json' with { type: 'json' };
 import autumn from './backfills/team-sheets-2026-autumn.json' with { type: 'json' };
@@ -93,27 +94,107 @@ test('reject stale or non-main checkouts', () => {
   assert.throws(() => checkSource('refs/heads/main', '', ''), /latest/);
 });
 
-test('only reconciled main or manual builds can audit; cache only a post-audit marker', async () => {
+test('audit-only runs never suppress a publish; only protected main reconciliations can stage', () => {
+  const digest = 'a'.repeat(64);
+  const env = {
+    GITHUB_ACTIONS: 'true', GITHUB_REF: 'refs/heads/main', GITHUB_REF_PROTECTED: 'true',
+    GITHUB_REPOSITORY: 'nothier7/yamalverse', GITHUB_EVENT_NAME: 'schedule', YV_STAGE: 'true',
+  };
+  const audit = marker(digest);
+  const staged = audit.replace('check', 'stage');
+  assert.equal(planRefresh(digest, {}), 'audit');
+  assert.equal(planRefresh(digest, { YV_PREVIOUS_MARKER: audit }), 'skip');
+  assert.equal(planRefresh(digest, { YV_PREVIOUS_MARKER: audit, YV_FORCE_REBUILD: 'true' }), 'audit');
+  assert.equal(planRefresh(digest, { YV_PREVIOUS_MARKER: staged }), 'audit');
+  assert.equal(planRefresh(digest, { ...env, YV_PREVIOUS_MARKER: audit }), 'stage');
+  assert.equal(planRefresh(digest, { ...env, YV_PREVIOUS_MARKER: staged }), 'skip');
+  assert.equal(planRefresh(digest, { ...env, YV_PREVIOUS_MARKER: staged, YV_FORCE_REBUILD: 'true' }), 'stage');
+  assert.equal(planRefresh('b'.repeat(64), { ...env, YV_PREVIOUS_MARKER: staged }), 'stage');
+  assert.equal(planRefresh(digest, { ...env, GITHUB_EVENT_NAME: 'workflow_dispatch' }), 'stage');
+  for (const override of [{ GITHUB_REPOSITORY: 'fork/yamalverse' }, { GITHUB_REF: 'refs/tags/main' },
+    { GITHUB_EVENT_NAME: 'pull_request_target' }, { GITHUB_REF_PROTECTED: 'false' }, { GITHUB_ACTIONS: '' }]) {
+    assert.throws(() => planRefresh(digest, { ...env, ...override }), /protected main/);
+  }
+});
+
+test('staging config forbids alternate routes, builds, bindings and CI credentials on disk', async () => {
+  const config = JSON.parse(await readFile(new URL('../wrangler.staging.jsonc', import.meta.url), 'utf8'));
+  verifyStagingConfig(config, ['.env']);
+  verifyStagingConfig(config, [], true);
+  for (const filename of ['.env', '.env.production', '.dev.vars', '.dev.vars.staging']) {
+    assert.throws(() => verifyStagingConfig(config, [filename], true), /Unsafe staging/);
+  }
+  for (const override of [{ account_id: 'unexpected' }, { name: 'other' }, { route: 'example.com/*' },
+    { env: {} }, { build: { command: 'npm run build' } }, { preview_urls: true }, { triggers: {} },
+    { services: [{ ...config.services[0], environment: 'production' }] },
+    { vars: { ...config.vars, EXTRA: 'test' } }, { assets: { ...config.assets, run_worker_first: false } },
+    { assets: { ...config.assets, directory: '.' } }]) {
+    assert.throws(() => verifyStagingConfig({ ...config, ...override }, [], true), /Unsafe staging/);
+  }
+});
+
+test('only the configured staging account and exact existing workers.dev host can receive a release', async () => {
+  const env = { CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_API_TOKEN: 'test-api-token' };
+  const clean = ciWranglerEnv({ ...env, PATH: 'bin', HOME: 'home', GH_TOKEN: 'no', NODE_OPTIONS: 'no',
+    CLOUDFLARE_API_BASE_URL: 'https://example.org', WRANGLER_LOG: 'debug', CLOUDFLARE_API_KEY: 'no' });
+  assert.deepEqual(clean, { ...env, PATH: 'bin', HOME: 'home' });
+  const url = 'https://yamalverse-staging.thiernolad.workers.dev';
+  const target = { name: 'yamalverse-staging', references: { domains: [] },
+    subdomain: { url, enabled: true, previews_enabled: false } };
+  let request;
+  const origin = await ciStagingOrigin(env, async (path, options) => {
+    request = { path, options };
+    return Response.json({ success: true, result: target });
+  });
+  assert.equal(origin, url);
+  assert.equal(request.path, 'https://api.cloudflare.com/client/v4/accounts/' + env.CLOUDFLARE_ACCOUNT_ID +
+    '/workers/workers/yamalverse-staging');
+  assert.equal(request.options.redirect, 'error');
+  assert.deepEqual(request.options.headers, { authorization: 'Bearer test-api-token' });
+  for (const override of [{ CLOUDFLARE_ACCOUNT_ID: '../other' }, { CLOUDFLARE_API_TOKEN: '' }]) {
+    await assert.rejects(ciStagingOrigin({ ...env, ...override }, () => assert.fail()), /invalid staging/);
+  }
+  for (const override of [{ name: 'other' }, { references: {} }, { references: { domains: ['example.com'] } },
+    { routes: ['example.com/*'] }, { references: { domains: [], routes: ['example.com/*'] } },
+    { subdomain: { ...target.subdomain, url: url + '.example.com' } },
+    { subdomain: { ...target.subdomain, enabled: false } },
+    { subdomain: { ...target.subdomain, previews_enabled: true } }]) {
+    await assert.rejects(ciStagingOrigin(env, async () =>
+      Response.json({ success: true, result: { ...target, ...override } })), /isolated staging/);
+  }
+  await assert.rejects(ciStagingOrigin(env, () => { throw new Error(env.CLOUDFLARE_API_TOKEN); }),
+    /^Error: Cannot confirm the isolated staging Worker$/);
+});
+
+test('only the protected publish command receives the token; the cache records successful checks only', async () => {
   const read = name => readFile(new URL('../.github/workflows/refresh-' + name + '.yml', import.meta.url), 'utf8');
-  const caller = (await read('post-match')).split('  cloudflare:')[1].split('  comparisons:')[0];
+  const workflow = await read('post-match');
+  const [caller, stage] = workflow.split('  cloudflare:')[1].split('  comparisons:')[0].split('  stage:');
   assert.match(caller, /needs: reconcile/);
   assert.match(caller, /!inputs.video_match && vars.CF_AUTO_REBUILD == 'true'/);
   assert.match(caller, /needs.reconcile.outputs.revision/);
+  assert.match(caller, /force: \$\{\{ inputs.force == true \}\}/);
   const job = await read('cloudflare');
   assert.match(job, /workflow_dispatch:/);
   assert.match(job, /workflow_call:/);
   assert.match(job, /if: github.ref == 'refs\/heads\/main'/);
   assert.match(job, /ref: \$\{\{ inputs.revision \|\| github.sha \}\}/);
   assert.match(job, /lookup-only: true/);
-  assert.doesNotMatch(job + caller, /contents: write|secrets: inherit|upload-artifact|deploy|SERVICE_ROLE|CRON_SECRET/);
-  for (const [, action] of job.matchAll(/uses: (\S+)/g)) assert.match(action, /^actions\/[a-z/-]+@[a-f\d]{40}$/);
-  const sequence = ['.mjs check', 'npm ci', 'npm run cf:build', 'npm run cf:stage:check', '.mjs verify', 'actions/cache/save'];
-  let position = -1;
-  for (const command of sequence) {
-    const next = job.indexOf(command, position + 1);
-    assert.ok(next > position, command);
-    position = next;
+  const action = await readFile(new URL('../.github/actions/refresh-cloudflare/action.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(job + caller + stage + action, /contents: write|secrets: inherit|upload-artifact|SERVICE_ROLE|CRON_SECRET/);
+  assert.doesNotMatch(job + caller + action, /CLOUDFLARE_API_TOKEN|rehearse\.mjs ci/);
+  for (const [, use] of (job + workflow + action).matchAll(/uses: (\S+)/g)) {
+    if (['./.github/actions/refresh-cloudflare', './.github/workflows/refresh-cloudflare.yml'].includes(use)) continue;
+    assert.match(use, /^actions\/[a-z/-]+@[a-f\d]{40}$/);
   }
-  assert.equal(job.match(/if: steps.plan.outputs.rebuild == 'true'/g).length, 5);
-  assert.deepEqual([...job.matchAll(/path: (\S+)/g)].map(m => m[1]), ['.yv-cloudflare-check', '.yv-cloudflare-check']);
+  assert.match(action, /npm ci --ignore-scripts[^]*npm run cf:build[^]*npm run cf:stage:check[^]*\.mjs verify/);
+  assert.match(job, /inputs.revision != '' && vars.CF_AUTO_REBUILD == 'true' && vars.CF_AUTO_STAGE == 'true'/);
+  assert.match(job, /\.mjs check[^]*actions\/refresh-cloudflare[^]*actions\/cache\/save[^]*yv-cf-check-v1-/);
+  assert.match(stage, /needs: \[reconcile, cloudflare\]/);
+  assert.match(stage, /github.ref_protected[^]*vars.CF_AUTO_STAGE == 'true' && needs.cloudflare.outputs.stage_digest != ''/);
+  assert.match(stage, /environment: cloudflare-staging/);
+  assert.match(stage, /actions\/refresh-cloudflare[^]*secrets.CLOUDFLARE_API_TOKEN \}\}\s+run: node --experimental-strip-types scripts\/rehearse\.mjs ci[^]*actions\/cache\/save[^]*yv-cf-stage-v1-/);
+  assert.equal(workflow.match(/secrets.CLOUDFLARE_API_TOKEN/g).length, 1);
+  assert.doesNotMatch(stage, /always\(\)|continue-on-error/);
+  assert.deepEqual([...(job + stage).matchAll(/path: (\S+)/g)].map(m => m[1]), Array(3).fill('.yv-cloudflare-check'));
 });

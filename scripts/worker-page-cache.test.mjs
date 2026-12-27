@@ -4,6 +4,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { fingerprint, rowFingerprint } from '../cloudflare/page-revisions.mjs';
 import { handle } from '../cloudflare/public-cache.mjs';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
+import { verifySchedule } from '../cloudflare/home.mjs';
 
 const row = { id: 158, goals: 1, tackles: 2 };
 const detail = '/matches/158';
@@ -91,6 +92,42 @@ test('Studio fast path serves only the fresh, anonymous free editor', async () =
   assert.equal(await (await s.get('/studio')).text(), 'Next');
   assert.equal(s.assets.length, 1);
   assert.equal(s.queries.length, 2);
+});
+
+test('shared links select fixed files only for public browser documents', async () => {
+  const s = await setup();
+  s.manifest.shells = { '/studio': 'studio', [report]: 'big-games', '/es/grandes-partidos': 'big-games' };
+  Object.assign(s.manifest.paths, { '/studio': 'archive', '/es/grandes-partidos': 'archive' });
+  const headers = { 'sec-fetch-dest': 'document', accept: 'text/html' };
+  const project = '/studio?locale=fr&mode=games&stat=goals&team=club&at=100&rival=ronaldo';
+  const search = '/big-games?q=England&view=ranked&top=20';
+  for (const url of [project, search, '/es/grandes-partidos?q=Par%C3%ADs&team=club',
+    '/big-games?season=2025%2F26&against=2024%2F25&sample=equal&round=quarter-finals-onward&page=2']) {
+    const res = await s.get(url, { headers });
+    assert.equal(res.headers.get('x-yv-shell'), s.manifest.shells[url.split('?')[0]]);
+    assert.equal(res.headers.get('cache-control'), 'private, no-store');
+    assert.equal(await res.text(), '<main>/_yv-pages' + url.split('?')[0] + '/shared.html.gz</main>');
+    for (const extra of [{ cookie: 'member=1' }, { 'user-agent': 'Twitterbot' }, { rsc: '1' },
+      { authorization: 'Bearer example' }, { 'sec-fetch-dest': 'empty' }, { accept: 'application/json' }]) {
+      assert.equal(await (await s.get(url, { headers: { ...headers, ...extra } })).text(), 'Next');
+    }
+    assert.equal(await (await s.get(url)).text(), 'Next');
+  }
+  for (const url of [project + '&code=x', project + '&at=2', '/studio?at=0', '/studio?token=x',
+    '/studio?mode=other', search + '&q=other', search + '&_rsc', '/big-games?top=11',
+    '/big-games?q=' + 'a'.repeat(81), '/big-games?__yv_shell=1', '/passing?q=England']) {
+    assert.equal(await (await s.get(url, { headers })).text(), 'Next');
+  }
+  for (const flag of ['STUDIO_BILLING_ENABLED', 'STUDIO_PACK_DOWNLOADS_ENABLED']) {
+    s.env[flag] = 'true';
+    assert.equal(await (await s.get(project, { headers })).text(), 'Next');
+    delete s.env[flag];
+  }
+  assert.equal((await s.get(report + '?view=ranked', { headers })).headers.get('x-yv-shell'), 'big-games');
+  assert.equal((await s.get(report + '?view=ranked&top=15', { headers })).headers.get('x-yv-shell'), null);
+  s.now += 300;
+  s.rows[0] = { ...row, goals: 2 };
+  for (const url of [project, search]) assert.equal(await (await s.get(url, { headers })).text(), 'Next');
 });
 
 test('localized match pages share only a five-minute digest per release', async () => {
@@ -368,6 +405,29 @@ async function home({ news = null, now = kickoff - 8 * 3600 } = {}) {
   };
   return s;
 }
+
+test('only byte-identical live schedules can reuse the parsed fixture outside the lineup window', async () => {
+  const s = await home();
+  const calls = [];
+  const read = url => { calls.push(url); return s.originResponse(new URL(url)); };
+  const clock = () => s.now * 1000;
+  const { snapshot } = await verifySchedule(null, read, clock);
+  assert.deepEqual(snapshot.fixture, fixture);
+  assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
+  assert.equal(calls.length, 4);
+  s.now = kickoff - 4 * 3600 + 1;
+  assert.notEqual((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
+  assert.match(calls.at(-1), /summary[?]event=771$/);
+  s.now = kickoff;
+  assert.equal((await verifySchedule(snapshot, read, clock)).day.fixture, undefined);
+  s.now = kickoff - 7 * 3600;
+  s.manifest.schedule = snapshot;
+  s.events[0].competitions[0].date = '2027-02-05T20:00Z';
+  assert.equal(await (await s.get('/')).text(), 'Next');
+  assert.equal(s.queries.length, 4);
+  s.spain = null;
+  assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, null);
+});
 
 test('active English insight expires on the dot, independently of the shared localized schedule', async () => {
   const s = await home({ news: insight });

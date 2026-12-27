@@ -38,9 +38,24 @@ export async function snapshot(settings, request = fetch, appearances = updates.
   return { archive, digest };
 }
 
-export function needsBuild(digest, marker, force = false) {
-  const previous = /^yv-cf-check-v1-([a-f0-9]{64})-\d+-\d+$/.exec(marker)?.[1];
-  return force || digest !== previous;
+export function needsBuild(digest, marker, force = false, stage = false) {
+  const previous = /^yv-cf-(check|stage)-v1-([a-f0-9]{64})-\d+-\d+$/.exec(marker);
+  return force || !previous || previous[1] !== (stage ? 'stage' : 'check') || previous[2] !== digest;
+}
+
+export function assertStageContext(env) {
+  if (env.GITHUB_ACTIONS !== 'true' || env.GITHUB_REPOSITORY !== 'nothier7/yamalverse' ||
+      env.GITHUB_REF !== 'refs/heads/main' || env.GITHUB_REF_PROTECTED !== 'true' ||
+      !['schedule', 'workflow_dispatch'].includes(env.GITHUB_EVENT_NAME)) {
+    throw new Error('Staging requires a protected main reconciliation');
+  }
+}
+
+export function planRefresh(digest, env) {
+  const stage = env.YV_STAGE === 'true';
+  if (stage) assertStageContext(env);
+  if (!needsBuild(digest, env.YV_PREVIOUS_MARKER, env.YV_FORCE_REBUILD === 'true', stage)) return 'skip';
+  return stage ? 'stage' : 'audit';
 }
 
 export function verifySnapshot(current, expected, manifest) {
@@ -54,25 +69,34 @@ export function checkSource(ref, revision, latest) {
   }
 }
 
-function checkMain() {
+export function checkMain() {
   const run = (cmd, args) => execFileSync(cmd, args, {
     stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8', timeout: 15_000,
+    env: { PATH: process.env.PATH, HOME: process.env.HOME,
+      ...(cmd === 'gh' && { GH_TOKEN: process.env.GH_TOKEN, GH_REPO: process.env.GITHUB_REPOSITORY }) },
   }).trim();
   checkSource(process.env.GITHUB_REF, run('git', ['rev-parse', 'HEAD']),
     run('gh', ['api', 'repos/{owner}/{repo}/git/ref/heads/main', '--jq', '.object.sha']));
+}
+
+export async function verifyCandidate(settings, expected, checkMarker = false) {
+  verifySnapshot(await snapshot(settings), expected, JSON.parse(readFileSync('.open-next/pages.json', 'utf8')));
+  if (checkMarker && readFileSync('.yv-cloudflare-check', 'utf8') !== expected) {
+    throw new Error('Missing verified digest');
+  }
+  checkMain();
 }
 
 async function main(mode, env) {
   if (mode === 'check') {
     checkMain();
     const { digest } = await snapshot(env);
-    const rebuild = needsBuild(digest, env.YV_PREVIOUS_MARKER, env.YV_FORCE_REBUILD === 'true');
-    appendFileSync(env.GITHUB_OUTPUT, 'rebuild=' + rebuild + '\ndigest=' + digest + '\n');
-    console.info(rebuild ? 'Rebuilding verified archive.' : 'No match changes; skipping build.');
+    const plan = planRefresh(digest, env);
+    appendFileSync(env.GITHUB_OUTPUT,
+      'rebuild=' + (plan === 'audit') + '\ndigest=' + digest + '\nstage_digest=' + (plan === 'stage' ? digest : '') + '\n');
+    console.info('Verified archive:', plan);
   } else if (mode === 'verify') {
-    verifySnapshot(await snapshot(env), env.YV_EXPECTED_DIGEST,
-      JSON.parse(readFileSync('.open-next/pages.json', 'utf8')));
-    checkMain();
+    await verifyCandidate(env, env.YV_EXPECTED_DIGEST);
     writeFileSync('.yv-cloudflare-check', env.YV_EXPECTED_DIGEST, { flag: 'wx' });
     console.info('Current staging candidate verified; no deployment performed.');
   } else throw new Error('Unsupported mode');

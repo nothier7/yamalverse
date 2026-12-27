@@ -4,7 +4,7 @@ import { ChartNoAxesCombined, PanelsTopLeft } from 'lucide-react';
 import { raceData } from '../comparison/raceData';
 import { readMatches, type MatchIndexProps } from '../matches/readView';
 import { studioShell } from './shell';
-import Editor from './Editor';
+import Editor, { SharedEditor } from './Editor';
 
 const title = 'Lamine Yamal Creator Studio · Football videos and graphics';
 const description = 'Make free Lamine Yamal, Messi and Ronaldo comparison videos and graphics. Pick a stat, compare by age or appearances and download a vertical post.';
@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 export default async function Page({ searchParams }: MatchIndexProps) {
   const [matches, query] = await Promise.all([readMatches(), searchParams]);
   const data = raceData(matches, 'both');
-  const shell = studioShell(query);
+  const shared = process.env.YV_PRERENDER_SHELL === 'true' && query.__yv_shell === '1';
+  const shell = studioShell(shared ? {} : query);
   const link = 'inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-300 hover:text-white';
   return <main data-yv-studio={data ? shell.snapshot : undefined}
     className="mx-auto max-w-[1160px] px-3 pb-14 pt-5 text-white sm:px-6 sm:pt-7">
@@ -30,7 +31,9 @@ export default async function Page({ searchParams }: MatchIndexProps) {
       </nav>
     </header>
     {data?.opponents.rival === 'both'
-      ? <Editor automatic={shell.automatic} enabled={shell.enabled} initial={shell.initial}
+      ? shared && shell.snapshot === 'public'
+        ? <SharedEditor data={{ yamal: data.yamal, archive: data.opponents.archive }} />
+        : <Editor automatic={shell.automatic} enabled={shell.enabled} initial={shell.initial}
           data={{ yamal: data.yamal, archive: data.opponents.archive }} />
       : <p role="alert">The match log is unavailable. Please refresh to try again.</p>}
   </main>;

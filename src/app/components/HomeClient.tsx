@@ -55,6 +55,7 @@ export default function HomeClient({
           <Link prefetch={false} href="/movement">Off the ball</Link>
           <Link prefetch={false} href="/availability">Availability</Link>
           <Link prefetch={false} href="/chemistry">Chemistry</Link>
+          <Link prefetch={false} href="/teammates">Teammates</Link>
           <Link prefetch={false} href="/attacking-threat">Attacking threat</Link>
           <Link prefetch={false} href="/shooting/shot-map">Shot map</Link>
           <Link prefetch={false} href="/shooting/goalkeepers">Goalkeeper battles</Link>

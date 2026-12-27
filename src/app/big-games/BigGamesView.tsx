@@ -24,6 +24,7 @@ import { bigGameParams, bigGamesPath, bigGameRecordUrl, type BigGameEntry, type 
 import { positiveInteger } from '../lib/matchArchive';
 import { readMatchScore } from '../lib/matchSummary';
 import BigGameFilters from './BigGameFilters';
+import { SharedLink, useSharedSearch } from '../components/SharedLink';
 
 const PAGE_SIZE = 20;
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
@@ -86,10 +87,18 @@ function MatchRow({ entry, cutoff, locale }: { entry: BigGameEntry; cutoff: Rank
   );
 }
 
-export default function BigGamesView({ entries, locale }: {
-  entries: BigGameEntry[]; locale: SiteLanguage;
-}) {
-  const search = useSearchParams().toString();
+type Props = { entries: BigGameEntry[]; locale: SiteLanguage };
+
+export default function BigGamesView({ shared, ...props }: Props & { shared?: boolean }) {
+  const params = useSearchParams();
+  const search = useSharedSearch();
+  if (shared && search === null) {
+    return <SharedLink kind="big-games" locale={props.locale} path={bigGamesPath(props.locale)}/>;
+  }
+  return <Results {...props} search={shared && search !== null ? search : params.toString()}/>;
+}
+
+function Results({ entries, locale, search }: Props & { search: string }) {
   const params = useMemo(() => bigGameSearch(search), [search]);
   const report = useMemo(() => bigGameExplorer(entries, params, locale), [entries, params, locale]);
   const text = logText[locale];

@@ -59,6 +59,11 @@ function rayId(headers) {
 // limit error does not hide the other routes in this measurement.
 const search = '/big-games?view=ranked&top=20&q=England';
 const project = '/studio?rival=ronaldo&mode=games&stat=goals&at=100';
+// Different query order separates browser visits from crawler reads in logs.
+const browser = new Map([
+  ['/big-games?q=England&view=ranked&top=20', 'big-games'],
+  ['/studio?at=100&mode=games&stat=goals&rival=ronaldo', 'studio'],
+]);
 const workspace = '/api/studio/workspace';
 
 export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false }) {
@@ -73,7 +78,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
   }
   const probes = cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
     '/movement/chart?locale=en', '/cards/match/158/en-preview.png',
-    search, project, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
+    ...browser.keys(), '/teammates', search, project, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
   for (const path of probes) {
     for (const round of ['first', 'repeat']) {
       const start = performance.now();
@@ -82,6 +87,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         const rsc = path.endsWith('?_rsc');
         const res = await request(origin + path, {
           headers: { Authorization: 'Bearer ' + key, 'X-YV-Benchmark': run + (cold ? '-home-' : '-probe-') + results.length,
+            ...(browser.has(path) ? { 'sec-fetch-dest': 'document', accept: 'text/html' } : {}),
             ...(rsc ? { rsc: '1', accept: 'text/x-component' } : {}) },
           redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(20000),
         });
@@ -116,6 +122,10 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
           result.ok = res.status === 200 && type.startsWith('text/html') && html.includes('<main') &&
             !html.includes('role="alert"') && !html.includes('NEXT_HTTP_ERROR_FALLBACK');
           if (path === '/') result.ok &&= /data-yv-home="[a-f0-9]{64}"/.test(html);
+          if (browser.has(path)) result.ok &&= res.headers.get('x-yv-shell') === browser.get(path) &&
+            html.includes('data-yv-shell="' + browser.get(path) + '"') && !html.includes('id="race-preview"');
+          if (path === '/teammates') result.ok &&= html.includes('Cubarsí') && html.includes('Pedri') &&
+            html.includes('rel="canonical" href="' + production + path + '"');
           if (path === '/studio') result.ok &&= html.includes('data-yv-studio="public"') && html.includes('id="race-preview"');
           if (path === project) result.ok &&= !html.includes('data-yv-studio=') && html.includes('id="race-preview"') &&
             /<canvas [^>]*aria-label="[^"]*Ronaldo/i.test(html);

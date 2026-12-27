@@ -13,6 +13,33 @@ export function anonymousPage(request) {
 }
 
 const lifetime = 300_000;
+const season = /^\d{4}\/\d{2}$/;
+const team = /^(?:all|club|international)$/;
+const fields = {
+  studio: {
+    team, rival: /^(?:messi|ronaldo|both)$/, mode: /^(?:age|games)$/, stat: /^(?:ga|goals|assists)$/,
+    at: /^[1-9]\d{0,5}$/, locale: /^(?:en|es|ca|fr|pt)$/,
+  },
+  'big-games': {
+    team, season, against: season, sample: /^(?:all|equal)$/, page: /^[1-9]\d{0,3}$/,
+    period: /^(?:season:\d{4}\/\d{2}|year:\d{4})$/, top: /^(?:10|15|20)$/,
+    q: /^[^\p{C}]{1,80}$/u, view: /^(?:all|ranked|knockout)$/,
+    round: /^(?:finals|(?:quarter|semi)-finals(?:-onward)?)$/,
+  },
+};
+
+function browserShell(client, url, kind) {
+  if (!kind || client.method !== 'GET' || url.search.length > 1024 ||
+      client.headers.get('sec-fetch-dest') !== 'document' ||
+      !client.headers.get('accept')?.includes('text/html') ||
+      /bot|crawler|spider|facebookexternalhit|preview/i.test(client.headers.get('user-agent') ?? '')) return false;
+  const params = url.searchParams;
+  for (const [key, value] of params) {
+    if (!Object.hasOwn(fields[kind], key) || !fields[kind][key].test(value) ||
+        value.trim() !== value || params.getAll(key).length !== 1) return false;
+  }
+  return params.size > 0;
+}
 // The build verifies every match against the same ordered archive. Keep one
 // verdict per loaded manifest, never a Request, Promise or database response.
 const archiveChecks = new WeakMap();
@@ -69,7 +96,9 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const flight = navigation(client, url);
   const path = url.pathname;
   const variant = !flight && url.search ? manifest.variants?.[path + url.search] : null;
-  if (flight ? !Object.hasOwn(manifest.flight ?? {}, path) : url.search && !variant) return null;
+  const kind = manifest.shells?.[path];
+  const shared = !flight && url.search && !variant && browserShell(client, url, kind);
+  if (flight ? !Object.hasOwn(manifest.flight ?? {}, path) : url.search && !variant && !shared) return null;
   const scope = manifest.paths[path];
   if (!scope) return null;
   try {
@@ -78,14 +107,18 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     const [fresh, home] = await Promise.all([archive,
       manifest.homes?.[path] ? currentHome(path, options) : true]);
     if (!fresh || !home) return null;
-    const stem = variant || (path === '/' ? '/index' : path);
+    const stem = shared ? path + '/shared' : variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
     const headers = new Headers(manifest.headers);
     headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
-    headers.set('cache-control', flight ? 'private, no-store' : 'public, max-age=0, must-revalidate');
+    headers.set('cache-control', flight || shared ? 'private, no-store' : 'public, max-age=0, must-revalidate');
     headers.set('vary', 'Accept-Encoding, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, Cookie, Authorization');
+    if (shared) {
+      headers.set('x-yv-shell', kind);
+      headers.append('vary', 'Accept, Sec-Fetch-Dest, User-Agent');
+    }
     if (flight) {
       headers.set('x-yv-navigation', 'prebuilt');
       for (const [key, value] of Object.entries(manifest.flight[path])) headers.set(key, value);

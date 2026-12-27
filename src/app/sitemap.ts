@@ -35,6 +35,7 @@ const paths = [
   '/movement',
   '/availability',
   '/chemistry',
+  '/teammates',
   '/attacking-threat',
   '/shooting/shot-map',
   '/shooting/goalkeepers',

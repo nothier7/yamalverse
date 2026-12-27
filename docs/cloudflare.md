@@ -1,7 +1,8 @@
 # Cloudflare rehearsal
 
 The normal Node/Vercel build remains supported. There are no configured production
-routes, DNS changes, paid bindings, Cloudflare schedules or automatic deployments.
+routes, DNS changes, paid bindings or Cloudflare schedules. Automatic deployment
+is opt-in and limited to the locked staging Worker described in Phase 7.
 Do not move traffic based on a successful local build alone.
 
 ## Build and test locally
@@ -64,11 +65,12 @@ After gate checks, the first two document requests are the homepage. This
 measures the cost of verifying the archive before other reports can warm it.
 The report compares six canonical pages (one initial request and five more per
 host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
-social image links and prebuilt selection. The 22 **staging-only** probes include
+social image links and prebuilt selection. The 28 **staging-only** probes include
 the home pair, Studio, filtered Big Games, a chart redirect, a live match image,
 the two versioned social images and a match navigation request for React Server
-Components (RSC). They also require a real England filter, a Ronaldo project
-and two empty 404s from the staging gate for the workspace endpoint. No member
+Components (RSC). They require a Teammates report, separate browser-shell and
+server-rendered checks for an England filter and a Ronaldo project, and two
+empty 404s from the staging gate for the workspace endpoint. No member
 credentials are sent. A mismatch or failed probe exits nonzero. If the archive
 changed after build, refresh the build before interpreting a fast-path failure.
 
@@ -77,7 +79,7 @@ p95 is only the slowest of five repeats. Live runs query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
-credentials stay out of the report. The 36 staging page requests and 22 probes
+credentials stay out of the report. The 36 staging page requests and 28 probes
 must each have one matching invocation; missing data, failed responses or CPU
 overruns set a nonzero exit status. To review results or missing permissions, open
 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
@@ -202,7 +204,7 @@ moving traffic. Keep private rendering off the public fast path.
 
 ## Phase 6: Studio and post-match rebuilds
 
-Only the anonymous default `/studio` document is packaged, using public match
+Phase 6 packaged only the anonymous default `/studio` document, using public match
 data and the editor's explicit public marker. Its build runs without Stripe or
 service credentials. Changes to the archive, any query, cookies, authentication
 and enabling either Studio billing or automatic downloads bypass this document.
@@ -220,8 +222,8 @@ the latest successful audit marker. A change or missing marker rebuilds the
 candidate and runs the staging dry run. Incomplete or conflicting data, a new
 main revision or a changed archive during generation prevent a successful mark.
 For template, schedule or news changes use **Rebuild Cloudflare staging candidate**
-on main with **force**. Only the digest marker persists; CI does not publish
-the Worker. Use `npm run cf:stage:refresh` from a current checkout to publish and
+on main with **force**. Only the digest marker persists; this audit workflow
+alone does not publish the Worker. Use `npm run cf:stage:refresh` from a current checkout to publish and
 measure a fresh gated build. Disabling the variable stops automated rebuilds.
 
 ### Live rehearsal — 27 December 2026, 22:19:19–22:19:37 UTC
@@ -263,6 +265,92 @@ and both dynamic deep links exceeded budget. The homepage ran before archive
 warmup, not before Worker startup or gate requests. These checks cover neither
 live signed-in accounts nor another region. Test those separately before
 moving traffic. Do not send the rehearsal key to third-party probes.
+
+## Phase 7: deep links, schedules and optional staging releases
+
+- The build verifies both ESPN schedules and saves only their digests, one
+  parsed fixture and its check time. The Worker still checks the live bytes
+  when the five-minute verdict expires. Outside the four-hour lineup window,
+  byte-identical responses skip parsing. Any change, missing digest, clock
+  reversal or approaching kickoff uses the original fixture/lineup parser.
+  The archive and English news checks remain independent.
+- An anonymous browser document request with a supported Big Games filter or
+  Studio project can use a prebuilt shell (`X-YV-Shell`, private, no-store).
+  The client applies the actual URL before showing results. The six shells
+  contain only the public data needed for those controls. Unsupported or
+  duplicate keys, credentials, Flight and automated previews use Next. Billing
+  or pack downloads disable the public Studio fast path entirely. Default
+  documents and the eight popular filter combinations still ship full HTML.
+  With scripting disabled the shell offers a link to the unfiltered page.
+- Smoke-test browser hydration separately: open
+  `/big-games?q=England&view=ranked&top=20`, reset and go Back, then check
+  `/studio?at=100&mode=games&stat=goals&rival=ronaldo`. Confirm the slider
+  says 100 and the preview contains Ronaldo. On `/teammates`, select Spain
+  and Pedri, reload, and check the same teammate remains selected.
+
+### Enable only after the release reaches main
+
+1. Keep `CF_AUTO_REBUILD=true` for audit-only behavior. To publish as well,
+   protect main and restrict a GitHub environment named `cloudflare-staging`
+   to main. Allow the post-match reconciliation job to commit its evidence;
+   verify that job still succeeds before setting the staging flag. At the
+   Phase 7 rehearsal main was unprotected; no staging automation was enabled.
+   Verify the existing staging Worker is isolated and has no routes.
+   The job checks the account, workers.dev hostname and custom domains; it
+   does not have zone-wide permissions to inspect every route.
+2. In that environment set variable `CLOUDFLARE_ACCOUNT_ID` and secret
+   `CLOUDFLARE_API_TOKEN` (Workers Scripts write for the staging account, not a
+   global key or local OAuth token). This permission can affect other Workers
+   on the same account. Do not use it if that scope is inappropriate. No DNS,
+   billing or telemetry credentials are needed for the HTTP-only CI gate.
+3. Set repository variable `CF_AUTO_STAGE=true`. Manually run **Reconcile
+   post-match reports** on main with **force** enabled and **video_match**
+   empty to exercise the initial build. This runs the normal reconciliation
+   too. Subsequent successful reconciliations skip unchanged verified data.
+   Only a successful deployment and comparison can advance the staging
+   marker. A manual **Rebuild Cloudflare staging candidate** remains audit-only.
+4. Disable `CF_AUTO_STAGE` to return to audit-only mode; disable
+   `CF_AUTO_REBUILD` to stop both. No schedule is added. CI verifies HTTP
+   behavior, not CPU headroom. Use the manual rehearsal and read the
+   dashboard before any production decision.
+
+### Live rehearsal — 27 December 2026, 22:35:24–22:35:39 UTC
+
+Run `b0e21645-80c1-4bcd-8955-96160e8a925a`, isolated staging version
+`46715c64-f8ba-4943-acb0-a9f034c5e865` vs production
+`4f55affe225623a59d22e04ead5adc732951d909`. Startup: 395 ms. All 36
+pairs and 28 extra probes passed HTTP checks at EWR. The manual CLI exited
+nonzero because Workers Logs returned 403. The dashboard showed all 71
+invocations for this version (7 gate, 64 timed) with outcome `ok`. Matched
+by version, timestamp, ordered request path and status, not by Ray ID.
+Zero means under 1 ms; these are CPU readings, not download times.
+
+| Page | First byte Vercel / CF (initial ms) | First byte Vercel / CF (repeat median ms) | CF CPU (all 6, ms) |
+| --- | ---: | ---: | --- |
+| /matches/158 | 206.2 / 175.4 | 61.4 / 61.1 | 0, 0, 0, 0, 0, 0 |
+| /big-games | 341.6 / 163.7 | 452.5 / 63.3 | 0, 0, 0, 0, 0, 0 |
+| /matches | 114.6 / 153.1 | 101.6 / 46.6 | 0, 0, 0, 0, 0, 0 |
+| /movement | 271.6 / 177.6 | 130.8 / 45.7 | 0, 0, 0, 0, 0, 0 |
+| /passing | 263.4 / 176.1 | 263.7 / 44.9 | 0, 0, 0, 0, 0, 0 |
+| /es/partidos/158 | 79.9 / 148.9 | 54.6 / 41.6 | 0, 0, 0, 1, 0, 0 |
+
+| Staging probe | CF CPU first / repeat (ms) |
+| --- | ---: |
+| Home before other documents | 10 / 2 |
+| Browser: Top 20 England | 1 / 0 |
+| Browser: Ronaldo at 100 games | 1 / 1 |
+| Teammates, default Studio, ranked Top 15 (each) | 0 / 0 |
+| Full HTML: Top 20 England | 255 / 64 |
+| Full HTML: Ronaldo at 100 games | 61 / 51 |
+| Legacy chart redirect | 1 / 2 |
+| Unversioned match PNG | 0 / 4 |
+| Versioned chart | 0 / 1 |
+| Archived PNG, match RSC, workspace 404 (each) | 0 / 0 |
+
+**No cutover.** Four full-HTML requests exceeded 10 ms and the first home
+request was at the limit. Keep testing previews and non-browser requests
+separately from browser shells. Check other regions, expired revisions, new
+fixtures and signed-in flows before considering a move.
 
 ## Cache behavior
 
@@ -308,8 +396,8 @@ moving traffic. Do not send the rehearsal key to third-party probes.
   kickoff time and the browser starts the countdown from the current time.
 - Big Games offers eight prebuilt query combinations per language. Selecting
   filters, comparing seasons and moving between results uses browser history.
-  Direct visits outside the allowlist still get server-rendered results and
-  filter-specific social metadata.
+  Crawlers outside the allowlist still get server-rendered results and
+  filter-specific social metadata. See Phase 7 for browser shared links.
 - For home and match pages, anonymous full navigations with `RSC: 1` and
   only the `_rsc` parameter can get Next's own Flight data after the same
   revision checks. These are private, no-store responses marked

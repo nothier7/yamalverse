@@ -43,6 +43,7 @@ const groups = [
       { path: '/playmaking', en: 'Playmaking', es: 'Creación de juego', tags: 'assists chances asistencias assistências assistències passes décisives' },
       { ...analysis.pairs, tags: 'combinations combinaciones combinacions passeurs assists partners asistencias assistências assistències passes décisives goles gols buts' },
       analysis.chemistry,
+      { ...analysis.teammates, tags: 'lineups starts starting xi alineaciones titulares titularisations escalações alineacions' },
       { path: '/passing', en: 'Passing', es: 'Pases', tags: 'passes progressive progresivos' },
       analysis.lines,
       { path: '/dribbles', en: 'Dribbles', es: 'Regates', tags: 'take ons' },

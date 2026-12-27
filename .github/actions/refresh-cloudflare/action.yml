@@ -1,0 +1,32 @@
+name: Build and audit a Cloudflare candidate
+description: Verify one revision of the public archive without deployment credentials
+inputs:
+  url:
+    description: Public Supabase URL
+    required: true
+  key:
+    description: Public Supabase anonymous key
+    required: true
+  digest:
+    description: Archive and reconciled evidence fingerprint
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: npm ci --ignore-scripts
+    - shell: bash
+      env:
+        NEXT_PUBLIC_SUPABASE_URL: ${{ inputs.url }}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ inputs.key }}
+      run: npm run cf:build
+    - shell: bash
+      run: npm run cf:stage:check
+    - name: Reject stale builds and write only the audited digest
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NEXT_PUBLIC_SUPABASE_URL: ${{ inputs.url }}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ inputs.key }}
+        YV_EXPECTED_DIGEST: ${{ inputs.digest }}
+      run: node --experimental-strip-types scripts/refresh-cloudflare.mjs verify

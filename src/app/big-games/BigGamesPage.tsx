@@ -18,7 +18,8 @@ export default async function BigGamesPage({ searchParams, locale }: BigGamesPag
     locale === 'es' ? ['/opponents', 'Rivales'] : ['/top-right-lamine', topRightCopy[locale].heading],
   ];
   // Render deep links with the request's search params before hydrating the local explorer.
-  const [entries] = await Promise.all([getBigGameEntries(), searchParams]);
+  const [entries, query] = await Promise.all([getBigGameEntries(), searchParams]);
+  const shared = process.env.YV_PRERENDER_SHELL === 'true' && query.__yv_shell === '1';
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 sm:px-6 sm:pt-8">
@@ -29,7 +30,7 @@ export default async function BigGamesPage({ searchParams, locale }: BigGamesPag
         <p role="alert" className="rounded-xl border border-white/10 bg-slate-950/55 p-5 text-sm text-slate-300">
           {text.error}
         </p>
-      ) : <BigGamesView entries={entries} locale={locale} />}
+      ) : <BigGamesView entries={entries} locale={locale} shared={shared} />}
       <nav className="mt-5 flex flex-wrap gap-x-5 text-sm font-medium text-indigo-200" aria-label={text.related}>
         {links.map(([path, label]) => {
           const href = localizedPath(path, locale);

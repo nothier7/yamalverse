@@ -295,10 +295,10 @@ export default function Comparison(props:ComparisonProps) {
                 onClick={()=>{setRunFrom(null); recordOpen(); setShow(true);}}>
                 <Share2 size={16} aria-hidden/>{finding?.action ?? t.share}
               </button>
-              <Link href={'/studio?'+studioQuery} hrefLang="en" prefetch={false}
+              <a href={'/studio?'+studioQuery} hrefLang="en"
                 className="inline-flex min-h-8 items-center rounded-sm text-sm text-[#bcdcff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
                 {t.studio}
-              </Link>
+              </a>
             </div>
           </div>
         </div>

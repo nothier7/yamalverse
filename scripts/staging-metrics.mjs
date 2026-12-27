@@ -1,7 +1,55 @@
 import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
+import { isDeepStrictEqual } from 'node:util';
 
 const worker = 'yamalverse-staging';
+const ciOrigin = 'https://yamalverse-staging.thiernolad.workers.dev';
+
+// An allowlist excludes route/account overrides, custom build commands,
+// alternate environments, storage bindings and scheduled triggers.
+export function verifyStagingConfig(config, filenames, ci = false) {
+  const allowed = ['$schema', 'name', 'main', 'compatibility_date', 'compatibility_flags', 'workers_dev',
+    'preview_urls', 'upload_source_maps', 'vars', 'observability', 'assets', 'services'];
+  if (Object.keys(config).some(key => !allowed.includes(key)) ||
+      config.name !== worker || config.main !== 'cloudflare/staging.mjs' || config.workers_dev !== true ||
+      config.preview_urls !== false || config.upload_source_maps !== false ||
+      !isDeepStrictEqual(config.vars, { YV_ENVIRONMENT: 'staging' }) ||
+      !isDeepStrictEqual(config.services, [{ binding: 'WORKER_SELF_REFERENCE', service: worker }]) ||
+      !isDeepStrictEqual(config.assets, { directory: '.open-next/assets', binding: 'ASSETS',
+        run_worker_first: true, html_handling: 'none', not_found_handling: 'none' }) ||
+      filenames.some(name => /^\.dev\.vars(?:\.|$)/i.test(name) || ci && /^\.env(?:\.|$)/i.test(name))) {
+    throw new Error('Unsafe staging configuration or local Wrangler credentials. Use a clean build.');
+  }
+}
+
+export function ciWranglerEnv({ PATH, HOME, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN }) {
+  return { PATH, HOME, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN };
+}
+
+// In CI use a scoped API token, never a Wrangler session. Inspect the existing
+// target before upload, rather than trusting a name or URL supplied by a job.
+export async function ciStagingOrigin(env, request = fetch) {
+  const { CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: token } = env;
+  if (!/^[a-f0-9]{32}$/.test(id) || !token || !/^[a-zA-Z0-9_.-]+$/.test(token)) {
+    throw new Error('Missing or invalid staging account or token');
+  }
+  const url = 'https://api.cloudflare.com/client/v4/accounts/' + id + '/workers/workers/' + worker;
+  let result;
+  try {
+    const response = await request(url, {
+      redirect: 'error', signal: AbortSignal.timeout(15000), headers: { authorization: 'Bearer ' + token },
+    });
+    const data = await response.json();
+    if (response.ok && data.success === true) result = data.result;
+  } catch { /* Never log provider errors or responses. */ }
+  if (result?.name !== worker || result.subdomain?.enabled !== true ||
+      result.subdomain.previews_enabled !== false || result.subdomain.url !== ciOrigin ||
+      !Array.isArray(result.references?.domains) || result.references.domains.length ||
+      result.routes?.length || result.references.routes?.length) {
+    throw new Error('Cannot confirm the isolated staging Worker');
+  }
+  return ciOrigin;
+}
 
 // Use the same Wrangler identity for deployment and read-only telemetry.
 // Never print subprocess output, raw invocation headers, or Cloudflare errors.

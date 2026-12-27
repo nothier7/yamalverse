@@ -5,10 +5,11 @@ import { fingerprint, publicRows, rowFingerprint } from '../cloudflare/page-revi
 import { localizedPath, siteLanguages, languageTag } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { withStandalone } from './precompute-charts.mjs';
+import { verifySchedule } from '../cloudflare/home.mjs';
 
 // The home pages below have an additional check for fixtures and news.
 const reports = [
-  '/matches', '/big-games', '/big-games/clutch', '/shooting', '/shooting/xg-xa',
+  '/matches', '/teammates', '/big-games', '/big-games/clutch', '/shooting', '/shooting/xg-xa',
   '/shooting/shot-map', '/shooting/goalkeepers', '/shooting/evolution', '/passing',
   '/passing/line-breaking', '/defense', '/playmaking', '/on-off', '/fouls-drawn',
   '/attacking-threat', '/pitch-maps', '/finishing', '/speed', '/chemistry/goal-combinations',
@@ -46,7 +47,7 @@ export async function preparePages(settings, root = process.cwd()) {
   const security = routing.headers.find(rule => rule.source === '/:path*');
   if (!security?.headers.length || !rows.length) throw new Error('Missing security headers or public snapshot');
   const manifest = {
-    paths: {}, flight: {}, variants: {}, homes: {},
+    paths: {}, flight: {}, variants: {}, homes: {}, shells: {},
     latest: rows.map(row => row.date).sort().at(-1),
     cards: JSON.parse(await readFile(join(root, '.next/cache/card-archive.json'), 'utf8')),
     revisions: { archive: await archiveVersion(settings, input) },
@@ -56,7 +57,14 @@ export async function preparePages(settings, root = process.cwd()) {
   async function save(path, locale, html, scope, filter) {
     validatePage(path, html, locale);
     let stem = path === '/' ? '/index' : path;
-    if (filter) {
+    if (filter === '__yv_shell=1') {
+      const kind = path === '/studio' ? 'studio' : 'big-games';
+      if (!html.includes('data-yv-shell="' + kind + '"') || html.includes('id="race-preview"')) {
+        throw new Error('Invalid shared link shell: ' + path);
+      }
+      stem += '/shared';
+      manifest.shells[path] = kind;
+    } else if (filter) {
       stem += '/variant-' + filters.indexOf(filter);
       for (const query of [filter, filter.split('&').reverse().join('&')]) {
         manifest.variants[path + '?' + query] = stem;
@@ -102,7 +110,8 @@ export async function preparePages(settings, root = process.cwd()) {
   // Snapshot the actual server-rendered HTML, including hydration data and
   // localized metadata. No remote redirects or arbitrary build URLs.
   await withStandalone(settings, root, async port => {
-    for (const target of [...bundled, ...reports, '/studio', ...filters.map(q => '/big-games?' + q)]) {
+    for (const target of [...bundled, ...reports, '/studio', ...filters.map(q => '/big-games?' + q),
+      '/studio?__yv_shell=1', '/big-games?__yv_shell=1']) {
       const [page, filter] = target.split('?');
       const languages = page === '/studio' ? ['en'] : siteLanguages;
       await Promise.all(languages.map(async locale => {
@@ -119,6 +128,10 @@ export async function preparePages(settings, root = process.cwd()) {
         await save(path, locale, await response.text(), bundled.includes(page) ? 'build' : 'archive', filter);
       }));
     }
+  });
+  manifest.schedule = await verifySchedule().then(result => result.snapshot, () => {
+    console.warn('No build-time fixture digest; the Worker will verify live schedules.');
+    return null;
   });
   await archiveVersion(settings, input);
   await writeFile(join(root, '.open-next/pages.json'), JSON.stringify(manifest));

@@ -4,41 +4,41 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
 import { deployedOrigin, rehearseHosts } from './compare-hosts.mjs';
-import { readMetrics, stagingAccount } from './staging-metrics.mjs';
+import { ciStagingOrigin, ciWranglerEnv, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
 
 const [mode, ...extra] = process.argv.slice(2);
-const remote = mode === 'deploy';
-if (!['local', 'check', 'deploy'].includes(mode) || extra.length) {
-  throw new Error('Expected check, local, or deploy with no other arguments');
+const ci = mode === 'ci';
+const remote = mode === 'deploy' || ci;
+if (!['local', 'check', 'deploy', 'ci'].includes(mode) || extra.length) {
+  throw new Error('Expected check, local, deploy or ci with no other arguments');
 }
 const config = 'wrangler.staging.jsonc';
 const staging = JSON.parse(readFileSync(config, 'utf8'));
-if (staging.name !== 'yamalverse-staging' || staging.main !== 'cloudflare/staging.mjs' ||
-    staging.workers_dev !== true || staging.assets.run_worker_first !== true || staging.vars.YV_ENVIRONMENT !== 'staging' ||
-    staging.services.length !== 1 || staging.services[0].service !== staging.name ||
-    staging.routes || staging.route || staging.env || staging.triggers || staging.preview_urls ||
-    readdirSync('.').some(name => /^\.dev\.vars(?:\.|$)/.test(name))) {
-  throw new Error('Unsafe staging configuration or local Wrangler credentials. Use a clean build.');
-}
+verifyStagingConfig(staging, readdirSync('.'), ci);
+const refresh = remote ? await import('./refresh-cloudflare.mjs') : null;
+if (ci) refresh.assertStageContext(process.env);
 const settings = verifyWorkerEnv();
 if (settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN) {
   throw new Error('Rebuild without the production web analytics token before staging.');
 }
 
 const wrangler = 'node_modules/.bin/wrangler';
-const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true',
+const env = { ...(ci ? ciWranglerEnv(process.env) : process.env),
+  WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true',
   CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false', CI: 'true' };
 const flags = ['--config', config];
 const output = '.wrangler/staging-dry-run';
 
 function run(args, capture = false) {
   const result = spawnSync(wrangler, args, {
-    env, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit', encoding: 'utf8',
+    env, stdio: capture ? ['ignore', 'pipe', 'ignore'] : 'inherit', encoding: 'utf8',
   });
   if (result.status !== 0) throw new Error('Staging command failed');
   return result.stdout;
 }
-run(['deploy', ...flags, '--dry-run', '--outdir', output]);
+// CI already performed the dry-run without any deployment credentials.
+// Scan those same files again, this time also checking for the actual token.
+if (!ci) run(['deploy', ...flags, '--dry-run', '--outdir', output]);
 auditWorker(output);
 if (mode === 'check') process.exit(0);
 
@@ -87,15 +87,18 @@ async function checkGate() {
 let server, account;
 try {
   if (remote) {
-    account = stagingAccount(env);
-    const expected = await account.origin();
+    if (!ci) account = stagingAccount(env);
+    const expected = ci ? await ciStagingOrigin(env) : await account.origin();
     // A manual deploy may reuse a previous build. Recheck the public rows
     // after the audit, before publishing, without importing generated JS.
-    const { snapshot } = await import('./refresh-cloudflare.mjs');
-    const current = await snapshot(settings);
-    const manifest = JSON.parse(readFileSync('.open-next/pages.json', 'utf8'));
-    if (current.archive !== manifest.revisions.archive) {
-      throw new Error('Public archive changed. Rebuild with npm run cf:stage:refresh.');
+    if (ci) {
+      await refresh.verifyCandidate(settings, process.env.YV_EXPECTED_DIGEST, true);
+    } else {
+      const current = await refresh.snapshot(settings);
+      const manifest = JSON.parse(readFileSync('.open-next/pages.json', 'utf8'));
+      if (current.archive !== manifest.revisions.archive) {
+        throw new Error('Public archive changed. Rebuild with npm run cf:stage:refresh.');
+      }
     }
     const deployed = run(['deploy', ...flags, ...vars, '--strict', '--no-autoconfig'], true);
     const startup = deployed.match(/Worker Startup Time:\s*([\d.]+)\s*ms/);
@@ -116,12 +119,20 @@ try {
   if (report.dynamic.some(result => !result.ok) || report.results.some(row => row.failed.length)) process.exitCode = 1;
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));
-  if (remote) {
+  if (ci) {
+    // The archive or main may have moved during propagation and HTTP checks.
+    await refresh.verifyCandidate(settings, process.env.YV_EXPECTED_DIGEST, true);
+    console.log('HTTP checks only. CPU usage not verified; no production approval.');
+  } else if (remote) {
     console.log('Waiting for staging invocation logs (up to 65s for ingestion)...');
     const metrics = await readMetrics(account, report, start);
     console.log(JSON.stringify({ metrics }));
     if (metrics.failures || metrics.missing || metrics.atBudget) process.exitCode = 1;
   }
+} catch (error) {
+  if (!ci) throw error;
+  console.error('Staging publish or verification failed. Check account, target isolation, archive and main; retry after correction.');
+  process.exitCode = 1;
 } finally {
   server?.kill('SIGTERM');
 }

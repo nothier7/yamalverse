@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Palette, SlidersHorizontal } from 'lucide-react';
-import { studioView, type Project, type StudioData } from '../lib/creatorStudio';
+import { readProject, studioView, type Project, type StudioData } from '../lib/creatorStudio';
+import { SharedLink, useSharedSearch } from '../components/SharedLink';
 import { track } from '../lib/engagement';
 import Preview from './Preview';
 import Controls from './Controls';
@@ -19,6 +20,14 @@ const Waitlist=dynamic(()=>import('./Waitlist'));
 const tab='flex min-h-12 flex-1 items-center justify-center gap-2 border-b-2 border-transparent text-sm font-semibold text-slate-400 transition-colors hover:text-white aria-pressed:border-[#a6d6ff] aria-pressed:text-white';
 
 type Props={data:StudioData;initial:Project;enabled:boolean;automatic:boolean};
+
+export function SharedEditor({ data }: { data: StudioData }) {
+  const search = useSharedSearch();
+  const initial = useMemo(() => search === null ? null :
+    readProject(Object.fromEntries(new URLSearchParams(search))), [search]);
+  return initial ? <Editor data={data} initial={initial} enabled={false} automatic={false}/>
+    : <SharedLink kind="studio" locale="en" path="/studio"/>;
+}
 
 export default function Editor(props:Props) {
   const opened=useRef(false);

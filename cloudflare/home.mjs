@@ -1,12 +1,40 @@
 import { getMatchday } from '../src/app/lib/queries/getMatchday.ts';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
+import { teams } from '../src/app/lib/matchday.ts';
+import { fingerprint } from './page-revisions.mjs';
 
-async function readJson(request, url, headers) {
+async function checked(request, url, headers) {
   const res = await request(url, { headers, redirect: 'manual', signal: AbortSignal.timeout(3000) });
   if (res.status !== 200 || !res.headers.get('content-type')?.includes('application/json')) {
     throw new Error('Home revision unavailable');
   }
-  return res.json();
+  return res;
+}
+
+const espn = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/';
+
+// ESPN doesn't issue validators. Keep the public fixture and two digests, not
+// entire schedules. If anything changes, reuse the exact bytes we just read.
+export async function verifySchedule(snapshot, request = fetch, clock = Date.now) {
+  const feeds = await Promise.all(Object.values(teams).map(async id => {
+    const route = 'teams/' + id + '/schedule?fixture=true';
+    const bytes = await (await checked(request, espn + route)).arrayBuffer();
+    return { route, bytes, digest: await fingerprint(bytes) };
+  }));
+  const now = clock();
+  if (snapshot && now >= snapshot.checked && now < Date.parse(snapshot.fixture.kickoff) - 4 * 3600000 &&
+      feeds.every(({ route, digest }) => snapshot.digests[route] === digest)) {
+    return { day: { fixture: snapshot.fixture, now, selection: 'unknown', partial: false }, snapshot };
+  }
+  const day = await getMatchday(async route => {
+    const feed = feeds.find(f => f.route === route);
+    if (feed) return JSON.parse(new TextDecoder().decode(feed.bytes));
+    return (await checked(request, espn + route)).json();
+  }, clock);
+  return { day, snapshot: day.partial || !day.fixture ? null : {
+    checked: day.now, fixture: day.fixture,
+    digests: Object.fromEntries(feeds.map(({ route, digest }) => [route, digest])),
+  } };
 }
 
 async function latestInsight(settings, request) {
@@ -15,7 +43,7 @@ async function latestInsight(settings, request) {
     select: 'headline,summary,bullets,sources,generated_at,expires_at',
     surface: 'eq.home', status: 'eq.success', order: 'generated_at.desc', limit: '1',
   });
-  const rows = await readJson(request, url, { apikey: settings.NEXT_PUBLIC_SUPABASE_ANON_KEY });
+  const rows = await (await checked(request, url, { apikey: settings.NEXT_PUBLIC_SUPABASE_ANON_KEY })).json();
   if (!Array.isArray(rows) || rows.length > 1) throw new Error('Invalid home insight response');
   return rows[0];
 }
@@ -30,8 +58,8 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
   const until = Number(hit?.headers.get('x-yv-until'));
   if (until > now() && until <= now() + 300000) return await hit.text() === expected;
   const start = now();
-  const [day, insight] = await Promise.all([
-    getMatchday(route => readJson(request, 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/' + route), now),
+  const [{ day }, insight] = await Promise.all([
+    verifySchedule(manifest.schedule, request, now),
     english ? latestInsight(settings, request) : null,
   ]);
   const actual = await homeRevision(day, manifest.latest, insight);

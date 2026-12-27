@@ -6,6 +6,10 @@ on:
         description: 'Optional: regenerate videos only, for a verified match ID'
         required: false
         type: string
+      force:
+        description: 'Refresh unchanged Cloudflare data too (requires opt-in; ignored for videos only)'
+        type: boolean
+        default: false
   schedule:
     - cron: '47 2,8,14,18,20,22 * * *'
 
@@ -25,13 +29,14 @@ jobs:
       videos: ${{ steps.queue.outputs.videos }}
       revision: ${{ steps.queue.outputs.revision }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Verify new match evidence
         if: ${{ !inputs.video_match }}
         id: scan
@@ -79,9 +84,49 @@ jobs:
     uses: ./.github/workflows/refresh-cloudflare.yml
     with:
       revision: ${{ needs.reconcile.outputs.revision }}
+      force: ${{ inputs.force == true }}
     secrets:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
+  # Never pass the staging credential into a reusable workflow, an action,
+  # the reconciliation job or npm. Only the final Node command receives it.
+  stage:
+    needs: [reconcile, cloudflare]
+    if: >-
+      github.repository == 'nothier7/yamalverse' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && !inputs.video_match && vars.CF_AUTO_REBUILD == 'true' &&
+      vars.CF_AUTO_STAGE == 'true' && needs.cloudflare.outputs.stage_digest != ''
+    environment: cloudflare-staging
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.reconcile.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: ./.github/actions/refresh-cloudflare
+        with:
+          url: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          key: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          digest: ${{ needs.cloudflare.outputs.stage_digest }}
+      - name: Publish and test only the gated staging Worker
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YV_EXPECTED_DIGEST: ${{ needs.cloudflare.outputs.stage_digest }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node --experimental-strip-types scripts/rehearse.mjs ci
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .yv-cloudflare-check
+          key: yv-cf-stage-v1-${{ needs.cloudflare.outputs.stage_digest }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   comparisons:
     needs: reconcile
@@ -97,11 +142,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.reconcile.outputs.revision }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -116,7 +161,7 @@ jobs:
         env:
           MATCH_ID: ${{ matrix.fixture.id }}
         run: npm run videos:match -- "$MATCH_ID"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
         with:
           name: ${{ matrix.fixture.name }}

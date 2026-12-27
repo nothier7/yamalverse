@@ -81,6 +81,7 @@ const reports = [
   { en: '/movement', es: '/es/movimiento', fr: '/fr/deplacements', 'pt-BR': '/pt/movimento', ca: '/ca/moviment' },
   { en: '/availability', es: '/es/disponibilidad', fr: '/fr/disponibilite', 'pt-BR': '/pt/disponibilidade', ca: '/ca/disponibilitat' },
   { en: '/chemistry', es: '/es/quimica', fr: '/fr/affinites', 'pt-BR': '/pt/quimica', ca: '/ca/quimica' },
+  { en: '/teammates', es: '/es/companeros', fr: '/fr/coequipiers', 'pt-BR': '/pt/companheiros', ca: '/ca/companys' },
   { en: '/attacking-threat', es: '/es/amenaza-ofensiva', fr: '/fr/menace-offensive', 'pt-BR': '/pt/ameaca-ofensiva', ca: '/ca/amenaca-ofensiva' },
   { en: '/shooting/shot-map', es: '/es/remates/mapa', fr: '/fr/tirs/carte', 'pt-BR': '/pt/finalizacoes/mapa', ca: '/ca/xuts/mapa' },
   { en: '/shooting/goalkeepers', es: '/es/remates/porteros', fr: '/fr/tirs/gardiens', 'pt-BR': '/pt/finalizacoes/goleiros', ca: '/ca/xuts/porters' },

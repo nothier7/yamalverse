@@ -102,6 +102,7 @@ export async function withStandalone(settings, root, render) {
       HOSTNAME: host, PORT: String(port), NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1',
       // Standalone Next otherwise reloads .env files copied from the build.
       __NEXT_PROCESSED_ENV: 'true',
+      YV_PRERENDER_SHELL: 'true',
       NEXT_PUBLIC_SUPABASE_URL: settings.NEXT_PUBLIC_SUPABASE_URL,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: settings.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     },

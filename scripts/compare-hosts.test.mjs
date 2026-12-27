@@ -13,8 +13,11 @@ const card = '/card-archive/158/0123456789abcdef/en-preview.png';
 const search = '/big-games?view=ranked&top=20&q=England';
 const project = '/studio?rival=ronaldo&mode=games&stat=goals&at=100';
 const workspace = '/api/studio/workspace';
+const browserSearch = '/big-games?q=England&view=ranked&top=20';
+const browserProject = '/studio?at=100&mode=games&stat=goals&rival=ronaldo';
 const probes = ['/studio', '/big-games?view=ranked&top=15', '/movement/chart?locale=en',
-  '/cards/match/158/en-preview.png', search, project, workspace, chart, card, '/matches/158?_rsc'];
+  '/cards/match/158/en-preview.png', browserSearch, browserProject, '/teammates',
+  search, project, workspace, chart, card, '/matches/158?_rsc'];
 
 function probeFixture(path) {
   const headers = new Headers({ 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' });
@@ -39,7 +42,13 @@ function probeFixture(path) {
   }
   headers.set('content-type', 'text/html');
   if (path !== project && path !== search) headers.set('x-yv-page', 'prebuilt');
+  if (path === browserProject || path === browserSearch) {
+    const kind = path === browserProject ? 'studio' : 'big-games';
+    headers.set('x-yv-shell', kind);
+    return new Response('<main data-yv-shell="' + kind + '"></main>', { headers });
+  }
   const html = {
+    '/teammates': '<main>Cubarsí · Pedri</main><link rel="canonical" href="' + prod + '/teammates">',
     '/': '<main data-yv-home="' + 'a'.repeat(64) + '">Home</main>',
     '/studio': '<main data-yv-studio="public"><section id="race-preview"></section></main>',
     [project]: '<main><section id="race-preview"><canvas aria-label="Yamal vs Ronaldo"></canvas></section></main>',
@@ -121,6 +130,7 @@ test('home runs first, then paired documents, then staging-only probes under one
       continue;
     }
     assert.equal(call.origin, stage);
+    assert.equal(call.headers['sec-fetch-dest'], [browserProject, browserSearch].includes(call.path) ? 'document' : undefined);
     assert.equal(call.headers.Authorization, 'Bearer ' + key);
     const benchmark = call.headers['X-YV-Benchmark'];
     const offset = i - 2;
@@ -223,6 +233,9 @@ test('probes detect wrong page selection, lost projects, irrelevant metadata and
     ['/studio', r => r.headers.delete('x-yv-page')],
     ['/studio', r => { r.body = r.body.replace('data-yv-studio="public"', ''); }],
     ['/studio', r => { r.body = r.body.replace('race-preview', 'empty'); }],
+    [browserSearch, r => r.headers.delete('x-yv-shell')],
+    [browserProject, r => { r.body = r.body.replace('studio', 'big-games'); }],
+    ['/teammates', r => { r.body = r.body.replace('Pedri', ''); }],
     [project, r => { r.body = r.body.replace('Ronaldo', 'Messi'); }],
     [project, r => { r.body = r.body.replace('<main>', '<main data-yv-studio="public">'); }],
     [project, r => r.headers.set('x-yv-page', 'prebuilt')],
