@@ -1,0 +1,99 @@
+{
+  "provider": "FIFA",
+  "competition": "FIFA World Cup",
+  "year": 2026,
+  "team": "Spain",
+  "player": "Lamine Yamal",
+  "shirt": 19,
+  "method": [
+    "FIFA Training Centre post-match summaries, one-based Out of Possession pages for Spain. Read the four columns between Pressing Indirect and Loose Ball Receptions. Preserve printed zeroes, including pale cells.",
+    "player is Spain #19. spain sums each column across all spainRows listed on that page, including #19 and minutes off the pitch. These are full-match sums, not on-pitch rates.",
+    "Possession contests won is a separate printed count, not the sum of aerial and physical duels won. Do not infer attempts or losses, combine clearances with blocks, or replace match-log duels or Opta assists."
+  ],
+  "definitions": {
+    "contests": "https://www.fifatrainingcentre.com/en/resources-tools/football-language/in-contest/in-contest.php",
+    "clearances": "https://www.fifatrainingcentre.com/en/resources-tools/football-language/out-of-possession/defensive-event/clearance/clearance-type/index.php"
+  },
+  "reports": [
+    {
+      "id": 307,
+      "date": "2026-06-15",
+      "opponent": "Cape Verde",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M14-ESP-V-CPV.pdf",
+      "page": 48,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 0, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 19, "physicalDuelsWon": 1, "possessionContestsWon": 21, "clearances": 11 },
+      "spainRows": 15
+    },
+    {
+      "id": 308,
+      "date": "2026-06-21",
+      "opponent": "Saudi Arabia",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M38-ESP-V-KSA.pdf",
+      "page": 48,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 0, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 13, "physicalDuelsWon": 2, "possessionContestsWon": 17, "clearances": 17 },
+      "spainRows": 16
+    },
+    {
+      "id": 309,
+      "date": "2026-06-26",
+      "opponent": "Uruguay",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M66-URU-V-ESP.pdf",
+      "page": 48,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 0, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 18, "physicalDuelsWon": 0, "possessionContestsWon": 23, "clearances": 21 },
+      "spainRows": 16
+    },
+    {
+      "id": 310,
+      "date": "2026-07-02",
+      "opponent": "Austria",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M84-ESP-V-AUT.pdf",
+      "page": 48,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 0, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 15, "physicalDuelsWon": 1, "possessionContestsWon": 19, "clearances": 17 },
+      "spainRows": 16
+    },
+    {
+      "id": 311,
+      "date": "2026-07-06",
+      "opponent": "Portugal",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M93-POR-V-ESP.pdf",
+      "page": 48,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 1, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 6, "physicalDuelsWon": 1, "possessionContestsWon": 12, "clearances": 23 },
+      "spainRows": 15
+    },
+    {
+      "id": 312,
+      "date": "2026-07-10",
+      "opponent": "Belgium",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M98-ESP-V-BEL-ALT.pdf",
+      "page": 47,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 0, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 9, "physicalDuelsWon": 2, "possessionContestsWon": 12, "clearances": 19 },
+      "spainRows": 15
+    },
+    {
+      "id": 313,
+      "date": "2026-07-14",
+      "opponent": "France",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M101-FRA-V-ESP.pdf",
+      "page": 48,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 0, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 15, "physicalDuelsWon": 1, "possessionContestsWon": 18, "clearances": 23 },
+      "spainRows": 16
+    },
+    {
+      "id": 314,
+      "date": "2026-07-19",
+      "opponent": "Argentina",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M104-ESP-V-ARG.pdf",
+      "page": 48,
+      "player": { "aerialDuelsWon": 0, "physicalDuelsWon": 0, "possessionContestsWon": 1, "clearances": 0 },
+      "spain": { "aerialDuelsWon": 17, "physicalDuelsWon": 1, "possessionContestsWon": 21, "clearances": 23 },
+      "spainRows": 17
+    }
+  ]
+}
