@@ -1,0 +1,7 @@
+# Post-match comparison videos · 27 December 2026
+
+After each verified Barcelona or Spain appearance, prepare a downloadable pack: all three players, Yamal vs Messi and Yamal vs Ronaldo. Use all senior matches through that fixture, equal games and goals + Opta assists. Include the exact comparison links and captions. Do not auto-post. If an equal-appearance archive runs out, explicitly switch that matchup to equal age if supported; never quietly clamp the result.
+
+Reuse the GitHub reconciliation workflow after evidence has been accepted. A serverless request is too short for multiple renders and a laptop-only queue would depend on a computer staying awake. Use the existing bar race and canvas in a separate read-only job. Encode vertical MP4s locally on the runner, verify the streams, and upload one artifact per fixture. Keep clips out of git, provider credentials out of rendering, and the public downloads limited to public information.
+
+Plan work by verified appearance ID and chronological cutoff, with a durable completion record. Handle multiple new matches, retries after partial failure, no-change checks and manual regeneration. A failed export must not invalidate match stats or cause an unverified video. Test sample scores, backlog selection, retry and empty runs; validate an actual three-video pack, links and captions. Continue source-verified archive extensions separately.
