@@ -88,12 +88,12 @@ function scanDirectory(path, area, scan) {
   return { files, scripts };
 }
 
-function audit(includeArtifacts) {
+function audit(includeArtifacts, directory = '.wrangler/dry-run') {
   try {
     const scan = secretScanner();
     checkModule(scan);
     if (!includeArtifacts) return;
-    const worker = scanDirectory('.wrangler/dry-run', 'Worker bundle', scan);
+    const worker = scanDirectory(directory, 'Worker bundle', scan);
     const assets = scanDirectory('.open-next/assets', 'static assets', scan);
     if (!worker.scripts || !assets.files) throw new AuditError('Missing Worker code or static assets.');
     console.info('Worker audit passed:', worker.files, 'bundle files and', assets.files, 'assets checked.');
@@ -108,8 +108,8 @@ export function verifyWorkerEnv() {
   audit(false);
 }
 
-export function auditWorker() {
-  audit(true);
+export function auditWorker(directory) {
+  audit(true, directory);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -4,6 +4,8 @@ import { archiveHealth, type ArchiveRow } from './archiveHealth.ts';
 import { matchAward, otherWinners } from './awardEvidence.ts';
 import uefa from '../../../scripts/backfills/uefa-match-stats.json' with { type: 'json' };
 import sheets from '../../../scripts/backfills/team-sheets-2023-26.json' with { type: 'json' };
+import recoveries from '../../../scripts/backfills/recoveries-fotmob.json' with { type: 'json' };
+import unresolved from '../../../scripts/backfills/whoscored-awards-unresolved.json' with { type: 'json' };
 
 const row: ArchiveRow = {
   id: 1, team: 'Spain', type: 'International', competition: 'FIFA World Cup', opponent: 'Uruguay',
@@ -40,6 +42,25 @@ test('two explicit WhoScored winners resolve only the exact Georgia qualifiers',
       { competition: 'UEFA Euro' }, { result_score: '1-7' }]) {
       assert.equal(matchAward({ ...match, ...mismatch }), null);
     }
+  }
+});
+
+test('verified fixture identities alone cannot resolve a WhoScored award', () => {
+  assert.equal(unresolved.length, 20);
+  assert.equal(new Set(unresolved.map(r => r.id)).size, unresolved.length);
+  for (const { id, date, team, opponent, competition, score, espn, fotmob, uefa: report } of unresolved) {
+    for (const [archive, url] of [[sheets, espn], [recoveries, fotmob]] as const) {
+      const fixture = archive.find(r => r.id === id);
+      assert.ok(fixture, `Missing source for #${id}`);
+      assert.deepEqual([fixture.date, fixture.team, fixture.opponent, fixture.competition, fixture.score, fixture.url],
+        [date, team, opponent, competition, score, url]);
+    }
+    if (competition === 'UEFA Euro Qualifying') {
+      const official = uefa.find(r => r.id === id);
+      assert.ok(official);
+      assert.equal(report, `https://www.uefa.com/newsfiles/EURO/2024/${official.url.split('/').at(-1)}_FR.pdf`);
+    }
+    assert.equal(matchAward({ id, date, team, opponent, competition, result_score: score, motm: null }), null);
   }
 });
 

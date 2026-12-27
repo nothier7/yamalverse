@@ -11,26 +11,49 @@ export function anonymousPage(request) {
     !request.headers.get('accept')?.includes('text/x-component');
 }
 
-async function current({ scope, revision, settings, cache, cacheKey, ctx, request }) {
+const lifetime = 300_000;
+// The build verifies every match against the same ordered archive. Keep one
+// verdict per loaded manifest, never a Request, Promise or database response.
+const archiveChecks = new WeakMap();
+
+async function current({ scope, manifest, settings, cache, cacheKey, ctx, request, now }) {
   if (scope === 'build') return true;
-  // One small digest per match (shared across locales), one for all aggregate
-  // reports. No raw Supabase responses or site credentials in the edge cache.
   const key = cacheKey('/revision/' + scope);
+  const release = key.url.slice(0, key.url.lastIndexOf('/'));
+  const started = now();
+  const previous = archiveChecks.get(manifest);
+  const archive = previous?.release === release ? previous : null;
+  if (archive?.matches && started >= archive.checked && started < archive.checked + lifetime) return true;
+
+  // Cache reads never restart the clock. A changed archive requires fresh
+  // confirmation of individual rows, even if an older row digest is cached.
   const cached = await cache.match(key);
-  if (cached) return await cached.text() === revision;
-  const actual = await liveRevision(settings, scope === 'archive' ? null : Number(scope), request);
-  ctx.waitUntil(cache.put(key, new Response(actual, { headers: {
-    'Cache-Control': 'public, max-age=300',
-  } })).catch(() => console.warn('Page revision cache write failed')));
-  return actual === revision;
+  const timestamp = cached?.headers.get('x-yv-checked');
+  const checked = timestamp ? Number(timestamp) : NaN;
+  const fresh = checked <= started && started < checked + lifetime &&
+    (!archive || checked > archive.checked || (scope === 'archive' && checked === archive.checked));
+  const actual = fresh ? await cached.text() :
+    await liveRevision(settings, scope === 'archive' ? null : Number(scope), request);
+  const verified = fresh ? checked : started;
+  // An older fetch completing late must not undo a newer archive verdict.
+  const latest = archiveChecks.get(manifest);
+  if (now() >= verified + lifetime ||
+      (latest?.release === release && latest !== previous && latest.checked >= verified)) return false;
+  if (!fresh) {
+    ctx.waitUntil(cache.put(key, new Response(actual, { headers: {
+      'Cache-Control': 'public, max-age=300', 'X-YV-Checked': String(verified),
+    } })).catch(() => console.warn('Page revision cache write failed')));
+  }
+  const matches = actual === manifest.revisions[scope];
+  if (scope === 'archive') archiveChecks.set(manifest, { release, checked: verified, matches });
+  return matches;
 }
 
-export async function builtPage({ url, manifest, settings, env, cache, cacheKey, ctx, client, request }) {
+export async function builtPage({ url, manifest, settings, env, cache, cacheKey, ctx, client, request, now = Date.now }) {
   const scope = manifest.paths[url.pathname];
   if (!scope) return null;
   try {
-    const revision = manifest.revisions[scope];
-    if (!await current({ scope, revision, settings, cache, cacheKey, ctx, request })) return null;
+    if (!await current({ scope, manifest, settings, cache, cacheKey, ctx, request, now })) return null;
     const file = new URL('/_yv-pages' + url.pathname + '.html.gz', url);
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;

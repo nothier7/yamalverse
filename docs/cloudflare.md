@@ -28,6 +28,129 @@ local development and test files. The wrapper replaces it with a public allowlis
 and removes only byte-identical generated dotenv copies from the two intermediates.
 Private settings remain runtime bindings. Avoid sharing raw build logs or caches.
 
+## Phase 4: isolated staging
+
+Start with `npm run cf:build` as above, without the optional Web Analytics token.
+Use the wrapper commands below, not a raw deploy from the production config.
+
+1. `npm run cf:stage:check` dry-runs the separate staging entry point and audits
+   the Worker and assets. Both runners below repeat this before starting.
+2. `npm run cf:stage:local` runs the gated Worker at 127.0.0.1:8788 and compares
+   it to the public Vercel site. Leave the port free. This tests functionality,
+   not relative hosting speed.
+3. For a live run, use `npx wrangler login` and `npx wrangler whoami`. Wait
+   for the terminal to confirm login; a browser prompt alone is not sufficient.
+   A callback blocked on localhost can use `npx wrangler login --device` instead.
+   The runner expects a single account in the active Wrangler OAuth profile. Confirm
+   the intended free account has a workers.dev subdomain and that
+   `yamalverse-staging` is unused or belongs to this rehearsal. Stop if the
+   account or ownership is unclear. No custom domain or plan upgrade is needed.
+4. `npm run cf:stage:deploy` publishes **only the staging Worker**, then tests
+   the exact workers.dev URL returned by Wrangler, checked against the signed-in
+   account's subdomain. No URL or key is required.
+   It leaves a locked Worker in place. A fresh run replaces its access digest;
+   the random key lives in the runner and expires after 30 minutes at most.
+
+Static files also require access. Only a disallow-all robots.txt is public.
+Authenticated checks allow GET/HEAD only, exclude API and private paths, remove
+credentials and cookies, and force noindex and no-store. Do not attach production
+secrets, traffic routes, schedules, analytics or billing to this Worker.
+
+The report compares six canonical pages (one initial request and five more per
+host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
+social image links and prebuilt selection. Sixteen additional **staging-only**
+requests exercise the homepage, Studio, filtered Big Games, chart redirect and
+live match image, the two actual versioned social images and a match navigation
+request for React Server Components (RSC). A mismatch or failed probe exits nonzero. If the archive
+changed after build, refresh the build before interpreting a fast-path failure.
+
+Client times are milliseconds; the first request is not necessarily cold and
+p95 is only the slowest of five repeats. Live runs query the
+[Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
+with the same Wrangler login, allowing up to 65 seconds for log ingestion.
+Only the staging script and test window are queried. Raw headers, bodies and
+credentials stay out of the report. The 36 staging page requests and 16 probes
+must each have one matching invocation; missing data, failed responses or CPU
+overruns set a nonzero exit status. To review results or missing permissions, open
+[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
+for `yamalverse-staging` and match invocation times and CF-Ray IDs to the report.
+Compare `$workers.cpuTimeMs`, `$workers.wallTimeMs` and `$workers.outcome`
+for initial and repeated requests. Check for `exceededCpu` and compare each
+route with the [Free CPU limit](https://developers.cloudflare.com/workers/platform/limits/)
+(currently 10 ms per request). Timings round down: treat a displayed 10 as
+at budget, not a verified pass. Missing CPU data is not a pass. Rerun after
+cache expiry before deciding whether any traffic can move.
+
+### Live rehearsal — 27 December 2026, Workers Free
+
+First run: `105b4f83-e465-4e27-9414-6aadb79c87e1`, version
+`7fa1d914-5dc0-4110-b95e-b0b1812e4f9f`, 21:34:05–21:34:18 UTC.
+All six documents matched production. Each row is one initial observation
+followed by five serial repeats per host. Timings are milliseconds, one client,
+Cloudflare EWR only. The first observation is not a guaranteed cold start.
+
+| Page | First byte Vercel / CF (initial) | First byte Vercel / CF (repeat median) | CF CPU (all 6) |
+| --- | ---: | ---: | --- |
+| /matches/158 | 213.5 / 567.4 | 56.5 / 68.7 | 8, 1, 1, 1, 1, 1 |
+| /big-games | 361.5 / 468.1 | 300.8 / 76.1 | 3, 1, 1, 0, 0, 0 |
+| /matches | 194.6 / 163.4 | 103.0 / 56.6 | 0, 0, 1, 0, 0, 0 |
+| /movement | 142.2 / 201.3 | 72.2 / 50.9 | 0, 0, 0, 0, 0, 0 |
+| /passing | 436.6 / 294.4 | 281.6 / 49.7 | 0, 0, 1, 1, 0, 0 |
+| /es/partidos/158 | 46.6 / 188.4 | 51.4 / 50.5 | 0, 0, 0, 0, 0, 0 |
+
+The first run included ten staging-only probes. CPU (first / repeat):
+homepage 408 / 0, Studio 88 / 41, filtered Big Games 121 / 65,
+legacy chart redirect 41 / 143, and unversioned match PNG 967 / 786.
+All returned expected HTTP results, but 9/10 exceeded the Free CPU budget.
+The Wrangler session received HTTP 403 on telemetry. These are dashboard
+invocation readings matched by route, timestamps and exact serial order
+(53 events less four gate checks and three anonymous verification requests),
+not automated Ray-ID joins. Zero means less than 1 ms.
+
+Two intervening runs stopped on HTTP 401 following key rotation. The dashboard
+showed requests still reaching the preceding script version 7.5 and 31.6 s
+after deployment. These runs are excluded, not averaged into the timings. The
+runner now allows 45 s for propagation and requires three authorized HEADs on
+separate connections before timing pages. That is a precaution, not a
+consistency guarantee. A failed response invalidates that route's timing
+summary. Check the script version per request if any denial recurs.
+
+Final run: `ef76edf4-3c3e-412a-8014-a8f44441be70`, version
+`ae441910-866e-43b2-bc4d-e2ffd6f1960e`, 21:42:48–21:43:03 UTC.
+Worker startup was 713 ms. All 52 timed requests in the dashboard matched
+this version, order, time window, paths and expected statuses (59 events
+less seven access checks). The CLI still lacked permission to query telemetry.
+The first run's five-minute window had elapsed, but the interrupted tests may
+have warmed caches, so do not treat this as an independent cold-start sample.
+
+| Page | First byte Vercel / CF (initial) | First byte Vercel / CF (repeat median) | CF CPU (all 6) |
+| --- | ---: | ---: | --- |
+| /matches/158 | 172.3 / 153.8 | 58.1 / 63.2 | 1, 1, 1, 1, 1, 0 |
+| /big-games | 466.4 / 54.3 | 456.2 / 59.3 | 1, 0, 0, 0, 0, 0 |
+| /matches | 138.8 / 52.8 | 113.9 / 53.6 | 0, 0, 0, 0, 0, 0 |
+| /movement | 97.8 / 54.6 | 75.8 / 57.5 | 0, 0, 0, 0, 0, 0 |
+| /passing | 365.3 / 58.6 | 225.8 / 46.1 | 0, 0, 0, 0, 0, 0 |
+| /es/partidos/158 | 83.5 / 51.0 | 61.9 / 47.1 | 0, 0, 0, 0, 0, 0 |
+
+| Staging probe | CF CPU first / repeat (ms) |
+| --- | ---: |
+| Home | 354 / 1 |
+| Studio | 64 / 31 |
+| Filtered Big Games | 96 / 44 |
+| Legacy chart redirect | 22 / 133 |
+| Unversioned match PNG | 819 / 673 |
+| Versioned chart from social metadata | 1 / 1 |
+| Archived match PNG from social metadata | 0 / 0 |
+| Match RSC navigation | 68 / 46 |
+
+**Do not cut over.** Both runs matched production on public documents,
+but the final run exceeded 10 ms on 11/16 additional probes. The successful
+HTTP statuses do not establish sustained capacity. Prioritize serving the
+versioned assets directly, then remove request-time rendering from the home
+and common navigation paths. Keep dynamic fallbacks on the existing host
+until tested under repeat traffic. No production routing, billing, or
+authenticated Studio flows were changed or tested in this rehearsal.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -56,6 +179,10 @@ Private settings remain runtime bindings. Avoid sharing raw build logs or caches
   is cached for five minutes per location. The two reports with only checked-in
   inputs need no database read. Monitor Supabase egress: a cold aggregate check
   reads the archive even when only one report is requested.
+- A matching archive also verifies its individual matches across languages in
+  that Worker instance, only until the original five-minute deadline. A new
+  build, a mismatch, or expiry requires fresh validation. A match requested
+  before any archive check still uses the single-row query.
 - A changed or unverifiable revision, a new game, or a missing asset falls back
   to Next. The next build restores the fast path for changed documents. A new
   match changes all archive-based reports, but not earlier match details.

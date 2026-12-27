@@ -1,0 +1,26 @@
+[
+  {
+    "status": "review-only",
+    "player": "messi",
+    "appearance": 144,
+    "date": "2008-09-13",
+    "type": "Club",
+    "opponent": "Racing Santander",
+    "field": "minutes",
+    "archived": 32,
+    "candidate": 31,
+    "reason": "Substitution-minute convention. Three logs explicitly give 31 minutes; the current archive agrees with a separate 32-minute log. Do not infer played minutes from the clock or overwrite the archive automatically.",
+    "sources": [
+      { "minutes": 31, "url": "https://www.statmuse.com/fc/ask/lionel-messi-stats-vs-racing" },
+      { "minutes": 31, "url": "https://www.elgrafico.com.ar/articulo/lionel-messi/67349/un-messi-atipico-cuantas-veces-leo-fue-suplente-en-su-carrera" },
+      { "minutes": 31, "url": "https://www.messivsronaldo.app/match-histories/messi-match-history/2008-09-13-racing-santander/" },
+      { "minutes": 32, "url": "https://www.soccerzz.com/player/lionel-messi/results?epoca_id=138&equipa_id=40&eve=gol&tpstats=club" }
+    ],
+    "calendarYear": {
+      "url": "https://www.messivsronaldo.app/calendar-year-stats/2008/",
+      "minutes": 3589,
+      "clubMinutes": 2922,
+      "internationalMinutes": 667
+    }
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "provider": "ESPN",
+  "playerId": 362150,
+  "through": "2026-12-02",
+  "eventType": "yellow-card",
+  "scope": "Candidate events for all 22 yellow cards in the 208-appearance snapshot only. Not a survey of the remaining matches. Do not add to match totals.",
+  "method": "For each completed ESPN summary, require the team, local match date, team-first score and ordered non-shootout scoring play IDs to match score-sequences.json. Match player 362150 in keyEvents and the same team's roster yellowCard play at the same display clock. Split added minutes from the base clock; period 3 is extra time. goalsBefore counts earlier non-shootout goals for both teams in keyEvents order. Reason is null unless ESPN names it.",
+  "review": [
+    "#199: ESPN lists the card before substitution 43755684; both clocks show 90+1.",
+    "#261: ESPN reports 90+2. The UEFA report has an ambiguous end-of-match clock; no UEFA minute assigned.",
+    "#320: ESPN event and roster show 58; UEFA shows 57. Retain the provider-specific clocks separately."
+  ],
+  "uefaChecks": [
+    {
+      "id": 253,
+      "minute": 33,
+      "url": "https://www.uefa.com/newsfiles/UNL/2025/2043065_FR.pdf"
+    },
+    {
+      "id": 266,
+      "minute": 81,
+      "url": "https://www.uefa.com/newsfiles/UCL/2026/2045969_FR.pdf"
+    },
+    {
+      "id": 274,
+      "minute": 56,
+      "url": "https://www.uefa.com/newsfiles/UCL/2026/2045995_FR.pdf"
+    },
+    {
+      "id": 284,
+      "minute": 38,
+      "url": "https://www.uefa.com/newsfiles/UCL/2026/2046033_FR.pdf"
+    },
+    {
+      "id": 320,
+      "minute": 57,
+      "url": "https://www.uefa.com/newsfiles/UNL/2027/2047904_FR.pdf"
+    }
+  ],
+  "reports": [
+    {"id":131,"date":"2023-08-27","team":"Barcelona","opponent":"Villarreal","competition":"La Liga","score":"4-3","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=674039","event":41214018,"period":1,"minute":44,"added":0,"goalsBefore":4,"reason":"foul"},
+    {"id":154,"date":"2023-12-13","team":"Barcelona","opponent":"Antwerp","competition":"Champions Lg","score":"2-3","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=687627","event":42070997,"period":1,"minute":42,"added":0,"goalsBefore":2,"reason":"foul"},
+    {"id":157,"date":"2024-01-04","team":"Barcelona","opponent":"Las Palmas","competition":"La Liga","score":"2-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=674200","event":42163694,"period":2,"minute":81,"added":0,"goalsBefore":2,"reason":"foul"},
+    {"id":161,"date":"2024-01-24","team":"Barcelona","opponent":"Athletic Club","competition":"Copa del Rey","score":"2-4","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/summary?event=697130","event":42271370,"period":3,"minute":95,"added":0,"goalsBefore":4,"reason":"foul"},
+    {"id":170,"date":"2024-03-12","team":"Barcelona","opponent":"Napoli","competition":"Champions Lg","score":"3-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=691520","event":42660693,"period":1,"minute":44,"added":0,"goalsBefore":3,"reason":"foul"},
+    {"id":183,"date":"2024-05-19","team":"Barcelona","opponent":"Rayo Vallecano","competition":"La Liga","score":"3-0","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=674378","event":43188291,"period":1,"minute":10,"added":0,"goalsBefore":1,"reason":"foul"},
+    {"id":191,"date":"2024-07-09","team":"Spain","opponent":"France","competition":"UEFA Euro","score":"2-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euro/summary?event=703943","event":43387843,"period":2,"minute":90,"added":1,"goalsBefore":3,"reason":"foul"},
+    {"id":197,"date":"2024-09-05","team":"Spain","opponent":"Serbia","competition":"UEFA Nations League","score":"0-0","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=698885","event":43696103,"period":1,"minute":41,"added":0,"goalsBefore":0,"reason":"foul"},
+    {"id":199,"date":"2024-09-15","team":"Barcelona","opponent":"Girona","competition":"La Liga","score":"4-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=704703","event":43755632,"period":2,"minute":90,"added":1,"goalsBefore":5,"reason":null},
+    {"id":224,"date":"2025-02-02","team":"Barcelona","opponent":"Deportivo Alaves","competition":"La Liga","score":"1-0","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=704871","event":44620571,"period":2,"minute":89,"added":0,"goalsBefore":1,"reason":"foul"},
+    {"id":233,"date":"2025-03-16","team":"Barcelona","opponent":"Atletico Madrid","competition":"La Liga","score":"4-2","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=704930","event":44894921,"period":2,"minute":90,"added":3,"goalsBefore":5,"reason":"excessive-celebration"},
+    {"id":253,"date":"2025-06-05","team":"Spain","opponent":"France","competition":"UEFA Nations League","score":"5-4","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=723736","event":45352639,"period":1,"minute":33,"added":0,"goalsBefore":2,"reason":"foul"},
+    {"id":261,"date":"2025-10-01","team":"Barcelona","opponent":"Paris S-G","competition":"Champions Lg","score":"1-2","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=757687","event":46041106,"period":2,"minute":90,"added":2,"goalsBefore":3,"reason":"foul"},
+    {"id":266,"date":"2025-11-05","team":"Barcelona","opponent":"Club Brugge","competition":"Champions Lg","score":"3-3","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=757723","event":46334734,"period":2,"minute":81,"added":0,"goalsBefore":6,"reason":null},
+    {"id":274,"date":"2025-12-09","team":"Barcelona","opponent":"Frankfurt","competition":"Champions Lg","score":"2-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=757746","event":46569965,"period":2,"minute":56,"added":0,"goalsBefore":3,"reason":"foul"},
+    {"id":284,"date":"2026-01-28","team":"Barcelona","opponent":"FC Copenhagen","competition":"Champions Lg","score":"4-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=757783","event":46859209,"period":1,"minute":38,"added":0,"goalsBefore":1,"reason":null},
+    {"id":298,"date":"2026-03-22","team":"Barcelona","opponent":"Rayo Vallecano","competition":"La Liga","score":"1-0","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=748432","event":47290922,"period":1,"minute":26,"added":0,"goalsBefore":1,"reason":"foul"},
+    {"id":324,"date":"2026-09-16","team":"Barcelona","opponent":"R. Racing Club","competition":"La Liga","score":"7-2","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882871","event":52516086,"period":1,"minute":45,"added":5,"goalsBefore":5,"reason":"foul"},
+    {"id":332,"date":"2026-10-17","team":"Barcelona","opponent":"Betis","competition":"La Liga","score":"5-2","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882846","event":53812518,"period":2,"minute":55,"added":0,"goalsBefore":5,"reason":null},
+    {"id":320,"date":"2026-11-15","team":"Spain","opponent":"England","competition":"UEFA Nations League","score":"2-3","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=401861175","event":55307713,"period":2,"minute":58,"added":0,"goalsBefore":3,"reason":null},
+    {"id":321,"date":"2026-11-29","team":"Barcelona","opponent":"Deportivo Coruna","competition":"La Liga","score":"5-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882794","event":55885697,"period":2,"minute":90,"added":4,"goalsBefore":6,"reason":"foul"},
+    {"id":322,"date":"2026-12-02","team":"Barcelona","opponent":"Atletico Madrid","competition":"La Liga","score":"2-1","url":"https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882700","event":55986615,"period":1,"minute":32,"added":0,"goalsBefore":1,"reason":"foul"}
+  ]
+}

@@ -13,6 +13,7 @@ const origin = 'https://www.yamalverse.com';
 async function setup() {
   const state = { now: 0, rows: [row], queries: [], assets: [], live: [], cache: new Map() };
   const pages = {
+    now: () => state.now * 1000,
     manifest: {
       paths: { [detail]: '158', [translated]: '158', [report]: 'archive', '/passing': 'archive', '/movement': 'build' },
       revisions: { 158: await rowFingerprint(row), archive: await fingerprint(await Response.json([row]).arrayBuffer()) },
@@ -27,11 +28,13 @@ async function setup() {
   const cache = {
     match(key) {
       const hit = state.cache.get(key.url);
-      if (hit && state.now < hit.expires) return new Response(hit.value);
+      if (hit && state.now < hit.expires) {
+        return new Response(hit.value, { headers: { 'x-yv-checked': hit.checked } });
+      }
     },
     async put(key, res) {
       const ttl = Number(res.headers.get('cache-control').match(/\bmax-age=(\d+)/)?.[1]);
-      state.cache.set(key.url, { expires: state.now + ttl, value: await res.text() });
+      state.cache.set(key.url, { expires: state.now + ttl, value: await res.text(), checked: res.headers.get('x-yv-checked') });
     },
   };
   const env = { ASSETS: { fetch(req) {
@@ -63,7 +66,7 @@ test('localized match pages share only a five-minute digest per release', async 
   assert.match(response.headers.get('cache-control'), /must-revalidate/);
   assert.equal(await response.text(), '<main>/_yv-pages/matches/158.html.gz</main>');
   assert.equal(s.queries[0].url.searchParams.get('id'), 'eq.158');
-  assert.deepEqual([...s.cache.values()], [{ expires: 300, value: await rowFingerprint(row) }]);
+  assert.deepEqual([...s.cache.values()], [{ expires: 300, checked: '0', value: await rowFingerprint(row) }]);
   s.now = 299;
   const es = await s.get(translated);
   assert.equal(await es.text(), '<main>/_yv-pages/es/partidos/158.html.gz</main>');
@@ -100,6 +103,67 @@ test('new games invalidate all aggregate reports without invalidating unrelated 
   assert.equal((await s.get('/movement')).headers.get('x-yv-page'), 'prebuilt');
   assert.equal(s.queries.length, 2);
   assert.equal(s.assets.length, 2);
+});
+
+test('a verified archive covers matches and reports only until its original deadline', async () => {
+  const s = await setup();
+  await s.get(report);
+  s.now = 299;
+  for (const path of [detail, translated, '/passing']) {
+    assert.equal((await s.get(path)).headers.get('x-yv-page'), 'prebuilt');
+  }
+  assert.equal(s.queries.length, 1);
+  assert.equal(s.cache.size, 1);
+  s.rows = [{ ...row, tackles: 3 }];
+  s.now = 300;
+  assert.equal(await (await s.get(translated)).text(), 'Next');
+  assert.equal(s.queries.length, 2);
+});
+
+test('a release boundary or an old edge hit cannot extend an archive check', async () => {
+  const s = await setup();
+  await s.get(report);
+  s.now = 299;
+  await s.get(report, {}, 'new');
+  assert.equal(s.queries.length, 2);
+  await s.get(report);
+  assert.equal(s.queries.length, 2);
+  s.rows = [];
+  s.now = 300;
+  assert.equal(await (await s.get(detail)).text(), 'Next');
+  assert.equal(s.queries.length, 3);
+});
+
+test('a changed archive bypasses stale individual digests even if their edge TTL is active', async () => {
+  const s = await setup();
+  await s.get(detail);
+  s.now = 1;
+  s.rows = [{ ...row, goals: 2 }];
+  assert.equal(await (await s.get(report)).text(), 'Next');
+  s.now = 2;
+  assert.equal(await (await s.get(translated)).text(), 'Next');
+  assert.equal(s.queries.length, 3);
+  assert.equal(s.assets.length, 1);
+});
+
+test('late responses cannot reverse a newer archive mismatch', async () => {
+  const s = await setup();
+  const start = Promise.withResolvers();
+  const finish = Promise.withResolvers();
+  s.originResponse = () => {
+    start.resolve();
+    return finish.promise;
+  };
+  const late = s.get(report);
+  await start.promise;
+  s.now = 2;
+  s.originResponse = undefined;
+  s.rows = [];
+  assert.equal(await (await s.get(report)).text(), 'Next');
+  finish.resolve(Response.json([row]));
+  assert.equal(await (await late).text(), 'Next');
+  assert.equal(await (await s.get(translated)).text(), 'Next');
+  assert.equal(s.assets.length, 0);
 });
 
 test('deleted or mismatched matches and untrusted verification responses only reach Next', async () => {
