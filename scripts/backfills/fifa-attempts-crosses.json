@@ -1,0 +1,151 @@
+{
+  "competition": "FIFA World Cup 2026",
+  "team": "Spain",
+  "shirt": 19,
+  "method": [
+    "FIFA Training Centre match reports, one-based PDF pages. attemptPages covers every Spain Attempts at Goal table page, even if no #19 entries. Each attempt retains FIFA's Time column (not the conventional scoring minute), foot, outcome and delivery type.",
+    "Outcome and delivery labels normalized to lowercase with underscores. Only on_target_goal is a goal; goal_prevented is distinct. Off Target - Saved is preserved as printed against Austria.",
+    "Crosses (Open Play): player is the #19 row. Spain includes #19 and covers the entire match, including minutes off the pitch. Only the team has a completed count here. Type counts are attempts, not completions; printed zeros retained.",
+    "Distribution crosses have a broader scope. Do not infer the type or completion of other crosses by subtraction. No assist attribution or match log edits."
+  ],
+  "reports": [
+    {
+      "id": 307,
+      "date": "2026-06-15",
+      "opponent": "Cape Verde",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M14-ESP-V-CPV.pdf",
+      "attemptPages": [15, 16],
+      "attempts": [
+        { "page": 16, "fifaMinute": 91, "foot": "left", "outcome": "incomplete_defensive_event", "delivery": "pass" },
+        { "page": 16, "fifaMinute": 94, "foot": "left", "outcome": "deflected_off_target_defensive_event", "delivery": "interception" }
+      ],
+      "openPlayCrosses": {
+        "page": 19,
+        "player": { "inswing": 4, "outswing": 0, "driven": 0, "lofted": 0, "cutback": 1, "pushCross": 0, "attempted": 5 },
+        "spain": { "inswing": 6, "outswing": 5, "driven": 2, "lofted": 9, "cutback": 3, "pushCross": 5, "attempted": 30, "completed": 4 }
+      }
+    },
+    {
+      "id": 308,
+      "date": "2026-06-21",
+      "opponent": "Saudi Arabia",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M38-ESP-V-KSA.pdf",
+      "attemptPages": [15, 16],
+      "attempts": [
+        { "page": 15, "fifaMinute": 3, "foot": "left", "outcome": "off_target", "delivery": "ball_progression" },
+        { "page": 15, "fifaMinute": 9, "foot": "right", "outcome": "on_target_goal", "delivery": "cross" },
+        { "page": 15, "fifaMinute": 29, "foot": "left", "outcome": "off_target", "delivery": "pass" },
+        { "page": 15, "fifaMinute": 35, "foot": "left", "outcome": "on_target_saved", "delivery": "pass" },
+        { "page": 15, "fifaMinute": 36, "foot": "left", "outcome": "off_target", "delivery": "pass" }
+      ],
+      "openPlayCrosses": {
+        "page": 19,
+        "player": { "inswing": 2, "outswing": 2, "driven": 0, "lofted": 2, "cutback": 0, "pushCross": 0, "attempted": 6 },
+        "spain": { "inswing": 5, "outswing": 5, "driven": 2, "lofted": 6, "cutback": 0, "pushCross": 7, "attempted": 25, "completed": 5 }
+      }
+    },
+    {
+      "id": 309,
+      "date": "2026-06-26",
+      "opponent": "Uruguay",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M66-URU-V-ESP.pdf",
+      "attemptPages": [17],
+      "attempts": [
+        { "page": 17, "fifaMinute": 16, "foot": "left", "outcome": "incomplete_blocked", "delivery": "pass" }
+      ],
+      "openPlayCrosses": {
+        "page": 19,
+        "player": { "inswing": 1, "outswing": 0, "driven": 0, "lofted": 0, "cutback": 1, "pushCross": 1, "attempted": 3 },
+        "spain": { "inswing": 2, "outswing": 4, "driven": 0, "lofted": 0, "cutback": 1, "pushCross": 2, "attempted": 9, "completed": 1 }
+      }
+    },
+    {
+      "id": 310,
+      "date": "2026-07-02",
+      "opponent": "Austria",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M84-ESP-V-AUT.pdf",
+      "attemptPages": [15, 16],
+      "attempts": [
+        { "page": 15, "fifaMinute": 1, "foot": "left", "outcome": "on_target_saved", "delivery": "pass" },
+        { "page": 15, "fifaMinute": 31, "foot": "left", "outcome": "off_target_saved", "delivery": "ball_progression" },
+        { "page": 15, "fifaMinute": 37, "foot": "right", "outcome": "on_target_saved", "delivery": "ball_progression" },
+        { "page": 15, "fifaMinute": 46, "foot": "left", "outcome": "on_target_saved", "delivery": "loose_ball" },
+        { "page": 15, "fifaMinute": 58, "foot": "left", "outcome": "incomplete_blocked", "delivery": "pass" },
+        { "page": 16, "fifaMinute": 84, "foot": "left", "outcome": "on_target_goal_prevented", "delivery": "loose_ball" }
+      ],
+      "openPlayCrosses": {
+        "page": 19,
+        "player": { "inswing": 0, "outswing": 0, "driven": 0, "lofted": 0, "cutback": 0, "pushCross": 1, "attempted": 1 },
+        "spain": { "inswing": 1, "outswing": 4, "driven": 0, "lofted": 3, "cutback": 0, "pushCross": 9, "attempted": 17, "completed": 5 }
+      }
+    },
+    {
+      "id": 311,
+      "date": "2026-07-06",
+      "opponent": "Portugal",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M93-POR-V-ESP.pdf",
+      "attemptPages": [17],
+      "attempts": [
+        { "page": 17, "fifaMinute": 15, "foot": "left", "outcome": "on_target_saved", "delivery": "pass" },
+        { "page": 17, "fifaMinute": 61, "foot": "left", "outcome": "deflected_off_target_defensive_event", "delivery": "loose_ball" },
+        { "page": 17, "fifaMinute": 72, "foot": "left", "outcome": "on_target_saved", "delivery": "freekick" }
+      ],
+      "openPlayCrosses": {
+        "page": 19,
+        "player": { "inswing": 1, "outswing": 0, "driven": 0, "lofted": 0, "cutback": 0, "pushCross": 1, "attempted": 2 },
+        "spain": { "inswing": 4, "outswing": 0, "driven": 0, "lofted": 1, "cutback": 2, "pushCross": 4, "attempted": 11, "completed": 1 }
+      }
+    },
+    {
+      "id": 312,
+      "date": "2026-07-10",
+      "opponent": "Belgium",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M98-ESP-V-BEL-ALT.pdf",
+      "attemptPages": [15],
+      "attempts": [
+        { "page": 15, "fifaMinute": 20, "foot": "left", "outcome": "off_target", "delivery": "loose_ball" },
+        { "page": 15, "fifaMinute": 34, "foot": "left", "outcome": "on_target_saved", "delivery": "freekick" },
+        { "page": 15, "fifaMinute": 39, "foot": "left", "outcome": "off_target", "delivery": "ball_progression" },
+        { "page": 15, "fifaMinute": 51, "foot": "left", "outcome": "deflected_off_target_defensive_event", "delivery": "other" },
+        { "page": 15, "fifaMinute": 60, "foot": "left", "outcome": "on_target_saved", "delivery": "pass" },
+        { "page": 15, "fifaMinute": 73, "foot": "left", "outcome": "deflected_off_target_defensive_event", "delivery": "pass" }
+      ],
+      "openPlayCrosses": {
+        "page": 18,
+        "player": { "inswing": 0, "outswing": 3, "driven": 0, "lofted": 3, "cutback": 0, "pushCross": 1, "attempted": 7 },
+        "spain": { "inswing": 1, "outswing": 6, "driven": 1, "lofted": 4, "cutback": 0, "pushCross": 6, "attempted": 18, "completed": 3 }
+      }
+    },
+    {
+      "id": 313,
+      "date": "2026-07-14",
+      "opponent": "France",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M101-FRA-V-ESP.pdf",
+      "attemptPages": [17],
+      "attempts": [],
+      "openPlayCrosses": {
+        "page": 19,
+        "player": { "inswing": 0, "outswing": 0, "driven": 0, "lofted": 1, "cutback": 0, "pushCross": 1, "attempted": 2 },
+        "spain": { "inswing": 1, "outswing": 1, "driven": 0, "lofted": 3, "cutback": 0, "pushCross": 2, "attempted": 7, "completed": 2 }
+      }
+    },
+    {
+      "id": 314,
+      "date": "2026-07-19",
+      "opponent": "Argentina",
+      "source": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M104-ESP-V-ARG.pdf",
+      "attemptPages": [15, 16],
+      "attempts": [
+        { "page": 15, "fifaMinute": 4, "foot": "left", "outcome": "deflected_on_target_saved", "delivery": "pass" },
+        { "page": 15, "fifaMinute": 60, "foot": "left", "outcome": "incomplete_blocked", "delivery": "freekick" },
+        { "page": 15, "fifaMinute": 97, "foot": "left", "outcome": "on_target_saved", "delivery": "freekick" },
+        { "page": 15, "fifaMinute": 100, "foot": "left", "outcome": "off_target", "delivery": "pass" }
+      ],
+      "openPlayCrosses": {
+        "page": 19,
+        "player": { "inswing": 1, "outswing": 0, "driven": 0, "lofted": 0, "cutback": 1, "pushCross": 1, "attempted": 3 },
+        "spain": { "inswing": 2, "outswing": 4, "driven": 1, "lofted": 3, "cutback": 3, "pushCross": 5, "attempted": 18, "completed": 3 }
+      }
+    }
+  ]
+}
