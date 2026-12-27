@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import test from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
 import { precomputeCharts } from './precompute-charts.mjs';
@@ -13,6 +15,14 @@ const settings = {
 };
 const wide = createCanvas(1200, 630).toBuffer('image/png');
 const square = createCanvas(1200, 1200).toBuffer('image/png');
+const pages = ['chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement',
+  'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking', 'speed', 'big-games/clutch', 'on-off',
+  'attacking-threat', 'shooting/evolution'];
+const wideOnly = ['passing', 'shooting', 'shooting/xg-xa', 'fouls-drawn', 'defense', 'playmaking'];
+function chartPath(page, lang) {
+  const periods = page === 'shooting/evolution' ? 'from=2024-25&to=2025-26&' : '';
+  return '/' + page + '/chart?' + periods + 'locale=' + lang;
+}
 
 async function fixture(t, fault = '') {
   const root = await mkdtemp(join(tmpdir(), 'yv-chart-test-'));
@@ -21,6 +31,16 @@ async function fixture(t, fault = '') {
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'wide.png'), wide);
   await writeFile(join(dir, 'square.png'), square);
+  for (const page of [...pages, ...wideOnly]) {
+    for (const lang of siteLanguages) {
+      const version = fault === 'stale' ? 'deadbeefdeadbeef' : '0123456789abcdef';
+      const host = fault === 'metadata' ? 'unknown.invalid' : 'www.yamalverse.com';
+      const image = 'https://' + host + chartPath(page, lang) + '&v=' + version;
+      const file = join(root, '.open-next/assets/_yv-pages', localizedPath('/' + page, lang) + '.html.gz');
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, gzipSync('<meta property="og:image" content="' + image.replaceAll('&', '&amp;') + '">'));
+    }
+  }
   await writeFile(join(dir, 'server.js'), `
     const { createServer } = require('node:http');
     const { readFileSync, writeFileSync } = require('node:fs');
@@ -52,17 +72,17 @@ async function fixture(t, fault = '') {
   return { root, stopped: join(dir, 'stopped'), manifest: join(root, '.open-next/charts.json') };
 }
 
-test('archives 80 distinct local PNGs with exact versioned keys in the Worker manifest', async t => {
+test('archives 160 distinct local PNGs with exact versioned keys in the Worker manifest', async t => {
   const { root, stopped, manifest } = await fixture(t);
   await precomputeCharts(settings, root);
   assert.equal(await readFile(stopped, 'utf8'), 'yes');
   const entries = JSON.parse(await readFile(manifest, 'utf8'));
-  assert.equal(Object.keys(entries).length, 80);
-  assert.equal(new Set(Object.values(entries)).size, 80);
-  for (const page of ['chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement',
-    'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking']) {
-    for (const lang of ['en', 'es', 'fr', 'pt', 'ca']) for (const format of ['', '&format=square']) {
-      const path = entries['/' + page + '/chart?locale=' + lang + format + '&v=0123456789abcdef'];
+  assert.equal(Object.keys(entries).length, 160);
+  assert.equal(new Set(Object.values(entries)).size, 160);
+  for (const page of [...pages, ...wideOnly]) {
+    const formats = wideOnly.includes(page) ? [''] : ['', '&format=square'];
+    for (const lang of siteLanguages) for (const format of formats) {
+      const path = entries[chartPath(page, lang) + format + '&v=0123456789abcdef'];
       assert.match(path, /^\/chart-archive\/[a-f0-9]{64}\.png$/);
       assert.deepEqual(await readFile(join(root, '.open-next/assets', path)), format ? square : wide);
     }
@@ -70,6 +90,7 @@ test('archives 80 distinct local PNGs with exact versioned keys in the Worker ma
 });
 
 for (const [fault, error] of [
+  ['metadata', /Invalid default chart URL/], ['stale', /Invalid chart redirect/],
   ['external', /Invalid chart redirect/], ['query', /Invalid chart redirect/], ['version', /Invalid chart redirect/],
   ['second', /Invalid chart response/], ['magic', /Invalid PNG/], ['size', /Invalid PNG/],
 ]) {

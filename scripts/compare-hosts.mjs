@@ -84,6 +84,11 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages })
         const body = Buffer.from(await res.arrayBuffer());
         result.total = Math.round(performance.now() - start);
         const type = res.headers.get('content-type') ?? '';
+        const marker = rsc ? 'x-yv-navigation' :
+          path.endsWith('.png') || path.startsWith('/movement/') ? 'x-yv-graphic' : 'x-yv-page';
+        result.prebuilt = res.headers.get(marker) === 'prebuilt';
+        if (path === '/studio') check(!res.headers.has(marker), 'Studio must stay dynamic');
+        else if (path !== card) check(result.prebuilt, 'Expected prebuilt response');
         check(res.headers.get('x-robots-tag')?.includes('noindex') &&
           res.headers.get('cache-control')?.includes('no-store'), 'Missing staging guards');
         if (rsc) {
@@ -91,16 +96,14 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages })
             body.length > 0 && !/<!doctype html>/i.test(body.toString()) && !res.headers.has('x-yv-page');
         } else if (path.endsWith('.png') || path === chart) {
           result.ok = res.status === 200 && type === 'image/png' && body.readUInt32BE(0) === 0x89504e47 &&
-            body.readUInt32BE(16) === 1200 && body.readUInt32BE(20) === 630 &&
-            (path !== chart || res.headers.get('x-yv-graphic') === 'prebuilt');
+            body.readUInt32BE(16) === 1200 && body.readUInt32BE(20) === 630;
         } else if (path.startsWith('/movement/')) {
           const redirect = new URL(res.headers.get('location'), origin);
           result.ok = res.status === 307 && redirect.origin === origin && !redirect.hash &&
             redirect.pathname === '/movement/chart' && /^\?locale=en&v=[a-f0-9]{16}$/.test(redirect.search) &&
             (!chart || redirect.href === origin + chart);
         } else {
-          result.ok = res.status === 200 && type.startsWith('text/html') && body.includes('<main') &&
-            !res.headers.has('x-yv-page');
+          result.ok = res.status === 200 && type.startsWith('text/html') && body.includes('<main');
         }
       } catch {
         result.ok = false;

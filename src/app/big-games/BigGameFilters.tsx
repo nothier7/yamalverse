@@ -1,8 +1,6 @@
 'use client';
 
-import { track } from '../lib/engagement';
-
-import Form from 'next/form';
+import { applyFilters } from './filterNavigation';
 import { useState } from 'react';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import { teamName } from '../lib/footballNames';
@@ -145,7 +143,7 @@ export default function BigGameFilters({ filters, options, rankedCounts, locale,
   }
 
   return (
-    <Form action={bigGamesPath(locale)} prefetch={false} onSubmit={() => track('filter')} aria-label={text.filters} className="mb-5 grid gap-2">
+    <form action={bigGamesPath(locale)} method="get" onSubmit={event => applyFilters(event, locale, 'filter')} aria-label={text.filters} className="mb-5 grid gap-2">
       {seasonParams && team !== 'international' && !period.startsWith('year:') &&
         Object.entries(seasonParams).map(([name, value]) => <input type="hidden" key={name} name={name} value={value} />)}
       <div className="grid gap-2 md:grid-cols-2">
@@ -211,6 +209,6 @@ export default function BigGameFilters({ filters, options, rankedCounts, locale,
           {text.apply}<span className="max-sm:sr-only">{text.suffix}</span>
         </button>
       </div>
-    </Form>
+    </form>
   );
 }

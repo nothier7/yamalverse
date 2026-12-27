@@ -1,12 +1,11 @@
 'use client';
 
-import Form from 'next/form';
 import dynamic from 'next/dynamic';
 import { Share2 } from 'lucide-react';
 import { useState } from 'react';
 import type { BigGameSeasons } from '../lib/bigGameSeasons';
 import { bigGamesPath } from '../lib/bigGames';
-import { track } from '../lib/engagement';
+import { applyFilters } from './filterNavigation';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import { seasonText, type SeasonPresentation } from './seasonText';
 
@@ -15,9 +14,9 @@ type Picker = Pick<BigGameSeasons, 'seasons' | 'filters' | 'sample'> & { first: 
 
 export function SeasonPicker({ locale, seasons, first, second, filters, sample }: Picker) {
   const t = seasonText[locale];
-  return <Form action={bigGamesPath(locale)} prefetch={false} scroll={false} aria-label={t.title}
+  return <form action={bigGamesPath(locale)} method="get" aria-label={t.title}
     className="grid grid-cols-2 gap-2 md:grid-cols-[1fr_1fr_2fr]"
-    onChange={event => event.currentTarget.requestSubmit()} onSubmit={() => track('compare')}>
+    onChange={event => event.currentTarget.requestSubmit()} onSubmit={event => applyFilters(event, locale, 'compare')}>
     {filters.map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
     {[['season', first, second, t.first], ['against', second, first, t.second]].map(([name, value, other, label]) =>
       <select key={name} name={name} defaultValue={value} aria-label={label}
@@ -31,7 +30,7 @@ export function SeasonPicker({ locale, seasons, first, second, filters, sample }
       </label>)}
     </div>
     <noscript><button type="submit">{t.title}</button></noscript>
-  </Form>;
+  </form>;
 }
 
 export function ShareSeasons({ panel, locale, url }: { panel: SeasonPresentation; locale: SiteLanguage; url: string }) {

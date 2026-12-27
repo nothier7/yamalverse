@@ -36,7 +36,7 @@ export default function HomeClient({
   return (
     <main className="relative z-10 flex flex-col gap-10 px-4 pt-6 pb-14 text-white sm:gap-14 sm:px-6 sm:pt-10 lg:px-12">
       <div className="mx-auto grid w-full max-w-6xl gap-6">
-        <MatchdayHeader data={matchday} matches={matches ?? []} lang="en" />
+        <MatchdayHeader data={matchday} matches={matches ?? []} lang="en" insight={initialHomeInsight} />
         <FeaturedComparison matches={matches ?? []} lang="en" />
         <SeasonSnapshot periods={snapshots} />
         <HomeFeatures matches={matches ?? []} lang="en">

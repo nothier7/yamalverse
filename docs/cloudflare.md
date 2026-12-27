@@ -19,7 +19,8 @@ give this job production service credentials, Stripe keys or provider keys.
    Preview binds to 127.0.0.1:8787. Leave local Wrangler `.dev.vars*` files absent
    for the test. The smoke test expects Studio and authenticated jobs to be disabled.
    It compares the default and live versions of match 158 in every language and
-   four reports, checks non-HTML navigation and rejects direct cache access.
+   four reports, verifies all five homepages, chart redirects and preview bytes,
+   compares match navigation with Next's original payload and rejects direct cache access.
 4. `npm run build` restores the regular Next build. Do not run the two builds
    concurrently: both use `.next`. If switching targets, always rebuild.
 
@@ -151,6 +152,47 @@ and common navigation paths. Keep dynamic fallbacks on the existing host
 until tested under repeat traffic. No production routing, billing, or
 authenticated Studio flows were changed or tested in this rehearsal.
 
+## Phase 5: public fast paths
+
+27 December 2026, 22:03:18–22:03:35 UTC. Run
+`a212b6a2-ecd4-4bb4-86f4-7104ee704aea`, staging version
+`e9cd4e79-680b-4573-a64b-d002eefb12be` against Vercel production
+`bddeb08ea1e2c7533ca0356cf0eb266850c23161`. Worker startup: 324 ms.
+All 36 document pairs matched on visible main text, title, canonical and
+social images. All 16 staging probes returned the expected status and content.
+
+| Page | First byte Vercel / CF (initial ms) | First byte Vercel / CF (repeat median ms) | CF CPU (all 6, ms) |
+| --- | ---: | ---: | --- |
+| /matches/158 | 301.1 / 455.9 | 49.7 / 61.6 | 4, 1, 1, 0, 1, 1 |
+| /big-games | 332.6 / 394.8 | 434.4 / 46.5 | 2, 0, 0, 0, 0, 0 |
+| /matches | 321.5 / 175.1 | 119.6 / 47.4 | 3, 0, 0, 0, 0, 0 |
+| /movement | 102.8 / 185.2 | 99.8 / 49.6 | 1, 0, 0, 0, 0, 0 |
+| /passing | 277.1 / 165.6 | 217.7 / 47.7 | 0, 0, 0, 0, 0, 0 |
+| /es/partidos/158 | 138.1 / 186.4 | 52.8 / 50.8 | 0, 0, 0, 0, 0, 0 |
+
+| Staging probe | CF CPU first / repeat (ms) |
+| --- | ---: |
+| Home | 7 / 1 |
+| Studio (signed out) | 290 / 49 |
+| Ranked Big Games, top 15 | 1 / 1 |
+| Legacy chart redirect | 1 / 1 |
+| Unversioned match PNG | 0 / 1 |
+| Versioned chart | 0 / 0 |
+| Archived match PNG | 0 / 0 |
+| Match RSC navigation | 0 / 0 |
+
+The API returned 403 so the automated command exited nonzero. The dashboard
+showed 59 invocations for this version, seven gate checks and 52 timed requests,
+all with outcome `ok`. Matched manually by timestamp, path, order and status,
+not by Ray ID. Zero denotes less than 1 ms. One client and location (EWR),
+not a load test. Home ran after other pages had warmed the archive check.
+Cloudflare was slower on four of six initial document requests.
+
+**No cutover:** all 50 non-Studio samples were under 10 ms, but both Studio
+samples exceeded it. Rehearse a completely cold homepage, archive changes,
+uncommon filter combinations, signed-in flows and multiple locations before
+moving traffic. Keep private rendering off the public fast path.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -161,17 +203,19 @@ authenticated Studio flows were changed or tested in this rehearsal.
 - Canonical chart URLs include a report fingerprint. Only exact URLs get long
   cache headers. Public legacy URLs lead to the current version. Bump the
   revision in `chartCache.ts` after visual-only changes.
-- The Worker maps the most requested default charts to built assets, including
-  five languages and both shapes. A changed report, filter or new match still
-  works through OpenNext. Studio designs are private and never prebuilt.
+- The Worker maps 19 default charts to built assets in five languages (13 in
+  both shapes and six landscape-only). Exact versioned URLs select the image.
+  Legacy chart shortcuts and unversioned match previews require a matching
+  archive or row before redirecting or serving the PNG. A changed report,
+  filter or new match still works through OpenNext. Studio designs stay private.
 - The same build snapshot seeds five localized Next routes per match. On Vercel,
   they use 300-second ISR with on-demand generation for new IDs. Failed database
   reads throw during regeneration so that a good document isn't replaced with
   an error page. The raw build input stays in `.next/cache`, outside static assets.
 - On Workers, `scripts/prepare-pages.mjs` packages those documents and an explicit
   list of default reports as gzip. Its inputs are checked against the public
-  archive before and after rendering. Only the public document is packaged;
-  each page keeps its own canonical URL, social image and hydration payload.
+  archive before and after rendering. Each document keeps its own canonical
+  URL, social image and hydration payload.
   `/_yv-pages/*` must remain Worker-first so these internal assets are not indexed.
 - Before serving `X-YV-Page: prebuilt`, a revision check compares the public row
   (one match across all locales) or the complete ordered public archive (all
@@ -187,6 +231,19 @@ authenticated Studio flows were changed or tested in this rehearsal.
   to Next. The next build restores the fast path for changed documents. A new
   match changes all archive-based reports, but not earlier match details.
   Do not rely on a Worker-only cache flush to generate new build artifacts.
+- Home also checks the next scheduled fixture, partial coverage, availability
+  and any current English insight. Checks are good for at most five minutes,
+  shortened at lineup time, kickoff or insight expiry. The server prints the
+  kickoff time and the browser starts the countdown from the current time.
+- Big Games offers eight prebuilt query combinations per language. Selecting
+  filters, comparing seasons and moving between results uses browser history.
+  Direct visits outside the allowlist still get server-rendered results and
+  filter-specific social metadata.
+- For home and match pages, anonymous full navigations with `RSC: 1` and
+  only the `_rsc` parameter can get Next's own Flight data after the same
+  revision checks. These are private, no-store responses marked
+  `X-YV-Navigation: prebuilt`, never HTML. Segment and prefetch requests,
+  other parameters, cookies and authenticated requests go to Next.
 - Only explicitly listed public documents are reusable across requests. No
   cookies, authorization, query strings, RSC, API, error or Set-Cookie responses
   enter the shared HTML cache. Publishing an insight

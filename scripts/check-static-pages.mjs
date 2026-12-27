@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { canonicalPath, languageTag, localizedPath, siteAlternates, siteLanguage,
   siteLanguages } from '../src/app/lib/siteLanguages.ts';
@@ -57,13 +58,14 @@ function pageFacts(path, html) {
   return { title, image, description, url: field('og:url'), text };
 }
 
-export async function checkStaticPages(paths = samples, request = fetch) {
+export async function checkStaticPages(paths = samples, request = fetch, read = readFile) {
   async function get(path, { headers = {}, prebuilt = false, status = 200 } = {}) {
     const url = new URL(path, loopback);
     assert.equal(url.origin, loopback, 'Local Worker only');
     const res = await request(url, { headers, redirect: 'error', signal: AbortSignal.timeout(20000) });
     assert.equal(res.status, status, path + ' HTTP ' + res.status);
     assert.equal(res.headers.get('x-yv-page') === 'prebuilt', prebuilt, path + ' prebuilt selection');
+    if (!headers.rsc) assert.ok(!res.headers.has('x-yv-navigation'), path + ' returned Flight headers');
     if (prebuilt) {
       assert.ok(!res.headers.has('set-cookie'), path + ' sets cookies');
       assert.doesNotMatch(res.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, path);
@@ -79,9 +81,15 @@ export async function checkStaticPages(paths = samples, request = fetch) {
     const bypass = await get(detail, { headers });
     await bypass.body?.cancel();
   }
-  const rsc = await get(detail + '?_rsc', { headers: { rsc: '1', accept: 'text/x-component' } });
+  const rsc = await get(detail + '?_rsc=probe', { headers: { rsc: '1', accept: 'text/x-component' } });
   assert.match(rsc.headers.get('content-type') ?? '', /^text\/x-component\b/, 'RSC content type');
-  assert.doesNotMatch(await rsc.text(), /<!doctype html>/i, 'RSC served a document');
+  assert.equal(rsc.headers.get('x-yv-navigation'), 'prebuilt', 'RSC navigation selection');
+  assert.ok(!rsc.headers.has('x-yv-page'), 'RSC served with page headers');
+  assert.ok(!rsc.headers.has('set-cookie'), 'RSC sets cookies');
+  assert.equal(rsc.headers.get('cache-control'), 'private, no-store', 'RSC cache policy');
+  const bytes = Buffer.from(await rsc.arrayBuffer());
+  assert.ok(bytes.length && !/<!doctype html>/i.test(bytes.toString()), 'RSC served a document or empty body');
+  assert.ok(bytes.equals(await read('.next/server/app' + detail + '.rsc')), detail + ' RSC differs from Next');
   const filtered = await get('/big-games?top=10');
   await filtered.body?.cancel();
   const missing = await get('/matches/0', { headers: { 'user-agent': 'Twitterbot' }, status: 404 });

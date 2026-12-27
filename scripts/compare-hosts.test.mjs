@@ -68,9 +68,10 @@ test('dynamic probes stay on staging even for redirects and continue after error
     if (calls === 1) throw new Error(key);
     if (url.includes('/movement/')) {
       const location = calls === 7 ? '/movement/chart?locale=en&v=0123456789abcdef' : prod + '/movement/chart?locale=en&v=';
-      return new Response(null, { status: 307, headers: { ...headers, location } });
+      return new Response(null, { status: 307, headers: { ...headers, location, 'x-yv-graphic': 'prebuilt' } });
     }
     if (url.endsWith('.png')) return new Response(key, { status: 503, headers });
+    if (url !== stage + '/studio') headers['x-yv-page'] = 'prebuilt';
     return new Response('<main>stats</main>', { headers });
   };
   await assert.rejects(probeDynamic(prod, { request, key, run: 'test' }), /Invalid/);
@@ -88,7 +89,7 @@ test('probe exact social images and React navigation, without following metadata
   const request = async (url, options) => {
     const headers = { 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' };
     if (url.endsWith('?_rsc') && options.headers.rsc === '1' && options.headers.accept === 'text/x-component') {
-      return new Response('0:[]', { headers: { ...headers, 'content-type': 'text/x-component' } });
+      return new Response('0:[]', { headers: { ...headers, 'content-type': 'text/x-component', 'x-yv-navigation': 'prebuilt' } });
     }
     if (url === stage + chart || url === stage + card) {
       const png = Buffer.alloc(24);

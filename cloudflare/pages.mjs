@@ -1,7 +1,8 @@
 import { liveRevision } from './page-revisions.mjs';
+import { currentHome } from './home.mjs';
 
-// Only anonymous document navigations can take this path. Never use a public
-// document as a substitute for Next's RSC protocol, previews or a filtered view.
+// Only anonymous document navigations can take this path. Flight has a
+// separate allowlist, with its own files, MIME type and cache policy.
 const privateHeaders = ['authorization', 'cookie', 'range', 'rsc', 'next-router-prefetch',
   'next-router-state-tree', 'next-router-segment-prefetch', 'next-url', 'next-action', 'x-middleware-prefetch'];
 
@@ -16,7 +17,7 @@ const lifetime = 300_000;
 // verdict per loaded manifest, never a Request, Promise or database response.
 const archiveChecks = new WeakMap();
 
-async function current({ scope, manifest, settings, cache, cacheKey, ctx, request, now }) {
+export async function current({ scope, manifest, settings, cache, cacheKey, ctx, request, now = Date.now }) {
   if (scope === 'build') return true;
   const key = cacheKey('/revision/' + scope);
   const release = key.url.slice(0, key.url.lastIndexOf('/'));
@@ -37,8 +38,13 @@ async function current({ scope, manifest, settings, cache, cacheKey, ctx, reques
   const verified = fresh ? checked : started;
   // An older fetch completing late must not undo a newer archive verdict.
   const latest = archiveChecks.get(manifest);
-  if (now() >= verified + lifetime ||
-      (latest?.release === release && latest !== previous && latest.checked >= verified)) return false;
+  const finished = now();
+  if (finished >= verified + lifetime) return false;
+  if (latest?.release === release && latest !== previous && latest.checked >= verified) {
+    // Another cold request finished first. Its verified archive also covers
+    // this request's row. Never overwrite that verdict with our older fetch.
+    return latest.matches && finished >= latest.checked && finished < latest.checked + lifetime;
+  }
   if (!fresh) {
     ctx.waitUntil(cache.put(key, new Response(actual, { headers: {
       'Cache-Control': 'public, max-age=300', 'X-YV-Checked': String(verified),
@@ -49,19 +55,41 @@ async function current({ scope, manifest, settings, cache, cacheKey, ctx, reques
   return matches;
 }
 
+// Next emits a full Flight payload for these prerendered routes. Segment
+// prefetches and requests with real search parameters need different bytes.
+export function navigation(client, url) {
+  const h = client.headers;
+  return client.method === 'GET' && h.get('rsc') === '1' &&
+    /^\?_rsc(?:=[\w-]{0,64})?$/.test(url.search) &&
+    !['cookie', 'authorization', 'range', 'next-action', 'next-router-segment-prefetch',
+      'x-middleware-prefetch', 'next-router-prefetch'].some(name => h.has(name));
+}
+
 export async function builtPage({ url, manifest, settings, env, cache, cacheKey, ctx, client, request, now = Date.now }) {
-  const scope = manifest.paths[url.pathname];
+  const flight = navigation(client, url);
+  const path = url.pathname;
+  const variant = !flight && url.search ? manifest.variants?.[path + url.search] : null;
+  if (flight ? !Object.hasOwn(manifest.flight ?? {}, path) : url.search && !variant) return null;
+  const scope = manifest.paths[path];
   if (!scope) return null;
   try {
-    if (!await current({ scope, manifest, settings, cache, cacheKey, ctx, request, now })) return null;
-    const file = new URL('/_yv-pages' + url.pathname + '.html.gz', url);
+    const options = { manifest, settings, cache, cacheKey, ctx, request, now };
+    const archive = current({ scope, ...options });
+    const [fresh, home] = await Promise.all([archive,
+      manifest.homes?.[path] ? currentHome(path, options) : true]);
+    if (!fresh || !home) return null;
+    const stem = variant || (path === '/' ? '/index' : path);
+    const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
     const headers = new Headers(manifest.headers);
-    headers.set('content-type', 'text/html; charset=utf-8');
-    headers.set('cache-control', 'public, max-age=0, must-revalidate');
+    headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
+    headers.set('cache-control', flight ? 'private, no-store' : 'public, max-age=0, must-revalidate');
     headers.set('vary', 'Accept-Encoding, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, Cookie, Authorization');
-    headers.set('x-yv-page', 'prebuilt');
+    if (flight) {
+      headers.set('x-yv-navigation', 'prebuilt');
+      for (const [key, value] of Object.entries(manifest.flight[path])) headers.set(key, value);
+    } else headers.set('x-yv-page', 'prebuilt');
     const encoding = client.headers.get('accept-encoding') ?? '';
     if (encoding.split(',').some(value => /^gzip(?:\s*;\s*q=(?:1(?:\.0+)?|0\.\d*[1-9]\d*))?$/i.test(value.trim()))) {
       headers.set('content-encoding', 'gzip');

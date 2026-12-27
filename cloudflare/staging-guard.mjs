@@ -44,7 +44,8 @@ export async function rehearsal(request, env, ctx, app) {
   output.delete('set-cookie');
   for (const [key, value] of Object.entries(privateHeaders)) output.set(key, value);
   // The prebuilt fast path passes already compressed bytes straight through.
-  const compressed = output.get('x-yv-page') === 'prebuilt' && output.get('content-encoding') === 'gzip';
+  const compressed = (output.get('x-yv-page') === 'prebuilt' || output.get('x-yv-navigation') === 'prebuilt') &&
+    output.get('content-encoding') === 'gzip';
   return new Response(response.body, {
     status: response.status, headers: output, encodeBody: compressed ? 'manual' : 'automatic',
   });

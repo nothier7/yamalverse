@@ -5,6 +5,8 @@ import { verifiedGap } from '../lib/availability';
 import { copy as history, sheetDate } from '../availability/labels';
 import { localizedPath } from '../lib/siteLanguages';
 import { availability, update } from '../lib/matchday';
+import { homeRevision } from '../lib/homeRevision';
+import type { HomeAIInsight } from '../lib/ai-insights/types';
 import { fixtureHref } from '../lib/kickoff';
 import { cardText } from '../localizedGames/matchText';
 import { competitionName, teamName } from '../lib/footballNames';
@@ -114,11 +116,13 @@ function NextMatch({ data, lang, matches }: MatchdayProps) {
   );
 }
 
-export default function MatchdayHeader({ data, matches, lang }: MatchdayProps) {
+export default async function MatchdayHeader({ data, matches, lang, insight }: MatchdayProps & { insight?: HomeAIInsight | null }) {
   const latest = matches.at(-1);
   const gap = latest && verifiedGap(latest.date, data.now);
+  const revision = process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare' && latest
+    ? await homeRevision(data, latest.date, insight) : undefined;
   return (
-    <header>
+    <header data-yv-home={revision}>
       <div className="mb-5 flex items-center gap-3 sm:gap-4">
         <Image src="/yamal-logo.png" alt="" width={84} height={84} loading="eager" className="size-16 shrink-0 sm:size-20" />
         <div>

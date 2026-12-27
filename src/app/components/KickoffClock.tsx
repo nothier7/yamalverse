@@ -71,7 +71,9 @@ export default function KickoffClock({ fixture, lang, title, initial }: {
   return <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-t border-white/10 text-xs">
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 py-2">
       <span role="timer" className="font-semibold tabular-nums text-blue-200">
-        {left.days > 0 && left.days + unit + ' '}{left.hours}h {left.minutes}m
+        {clock === null && process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare'
+          ? null
+          : <>{left.days > 0 && left.days + unit + ' '}{left.hours}h {left.minutes}m</>}
       </span>
       {time && <span className="text-slate-300">{local} · {time}</span>}
     </span>

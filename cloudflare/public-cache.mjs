@@ -1,4 +1,6 @@
-import { anonymousPage, builtPage } from './pages.mjs';
+import { anonymousPage, builtPage, navigation } from './pages.mjs';
+import { homeChecks } from './home.mjs';
+import { builtGraphic } from './graphics.mjs';
 
 // Never put API responses, filtered views, client navigations or Studio in
 // this cache. Only canonical public documents already marked shared by Next.
@@ -17,32 +19,22 @@ export async function handle(request, env, ctx, app, charts, buildId, cache, pag
     url.searchParams.get('phase') === 'publish' && url.searchParams.get('target') === 'home-insight') {
     const response = await run();
     // Cache API is per data centre. Other regions expire within five minutes.
-    if (response.ok) await Promise.all(homes.map(path => cache.delete(cacheKey(path))));
+    if (response.ok) await Promise.all([...homes, ...homeChecks].map(path => cache.delete(cacheKey(path))));
     return response;
   }
   if (!['GET', 'HEAD'].includes(request.method)) return run();
   const path = url.pathname + url.search;
-  const asset = charts[path];
-  if (asset) {
-    // Only exact versioned requests can use the static poster. A correction
-    // produces a new version, so it falls through to the live renderer.
-    const file = await env.ASSETS.fetch(new Request(new URL(asset, url), { method: request.method }));
-    if (file.status === 200 && file.headers.get('content-type') === 'image/png') {
-      const headers = new Headers(file.headers);
-      headers.set('Cache-Control', 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400');
-      headers.set('X-YV-Graphic', 'prebuilt');
-      headers.set('X-Content-Type-Options', 'nosniff');
-      if (url.searchParams.get('format') === 'square') headers.set('X-Robots-Tag', 'noindex');
-      return new Response(file.body, { headers });
-    }
-    return run();
+  if (Object.hasOwn(charts, path) || url.pathname.endsWith('/chart') || url.pathname.startsWith('/cards/match/')) {
+    return (await builtGraphic({ ...pages, url, env, client: request, charts, cache, cacheKey, ctx })) ?? run();
   }
 
-  if (!anonymousPage(request) || url.search) return run();
-  if (pages && Object.hasOwn(pages.manifest.paths, path)) {
+  const flight = navigation(request, url);
+  if (!anonymousPage(request) && !flight) return run();
+  if (pages && Object.hasOwn(pages.manifest.paths, url.pathname)) {
     const response = await builtPage({ ...pages, url, env, cache, cacheKey, ctx, client: request });
-    return response ?? run();
+    if (response) return response;
   }
+  if (flight || url.search) return run();
   if (request.method !== 'GET' || !documents.has(path)) return run();
   // Separate cache generations on every deploy, including during rollback.
   const key = cacheKey(path);

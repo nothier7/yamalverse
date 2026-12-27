@@ -4,6 +4,9 @@ import { seasonPresentation } from '../big-games/seasonText.ts';
 import { siteLanguages } from './siteLanguages.ts';
 import { bigGameSeasons, bigGameSeasonQuery, readSeasonPreview } from './bigGameSeasons.ts';
 import { bigGameReport } from './bigGameReport.ts';
+import { bigGameExplorer, bigGameFormHref, bigGameSearch, bigGameSnapshot } from './bigGameExplorer.ts';
+import { bigGameSocial } from './bigGameSocial.ts';
+import { bigGamesPath } from './bigGames.ts';
 import type { BigGameEntry, BigGameMatch } from './bigGames.ts';
 
 function game(id: number, season: string, rank: number | null, changes: Partial<BigGameMatch> = {}): BigGameEntry {
@@ -31,6 +34,56 @@ function comparison(query = '') {
   const params = new URLSearchParams(query);
   return bigGameSeasons(games, bigGameReport(games, params, 'en'), params, 'en');
 }
+
+test('local filter and season forms produce stable localized links and reset pagination', () => {
+  const data = new FormData();
+  for (const [key, value] of Object.entries({ view: 'all', top: '10', team: '', round: '', period: '', q: ' ', page: '2' })) {
+    data.set(key, value);
+  }
+  assert.equal(bigGameFormHref(data, 'en'), '/big-games');
+  data.set('view', 'ranked');
+  assert.equal(bigGameFormHref(data, 'en'), '/big-games?view=ranked');
+  data.set('top', '15');
+  assert.equal(bigGameFormHref(data, 'en'), '/big-games?top=15&view=ranked');
+  data.set('q', '  Real Madrid ');
+  data.set('season', '2025/26');
+  data.set('against', '2024/25');
+  data.set('sample', 'all');
+  for (const locale of siteLanguages) {
+    const href = bigGameFormHref(data, locale);
+    assert.equal(href, bigGamesPath(locale) + '?q=Real+Madrid&top=15&view=ranked&season=2025%2F26&against=2024%2F25&sample=all');
+    const model = bigGameExplorer(games, bigGameSearch(href.split('?')[1]), locale);
+    assert.equal(model.comparison?.href, href);
+    assert.equal(model.comparison?.expanded, true);
+    assert.equal(model.totals.appearances, 3);
+  }
+});
+
+test('history searches match direct metadata, preserving the comparison pool without unrelated database fields', () => {
+  const raw = games.map(entry => ({ ...entry, match: { ...entry.match, unrelated: 'omit', take_ons_successful: 3 } }));
+  const entries = bigGameSnapshot(raw);
+  assert.equal(entries.length, raw.length);
+  assert.ok(entries.every(({ match }) => !('unrelated' in match)));
+  const searches = ['', 'top=15&view=ranked&page=2', 'view=knockout&round=finals', 'team=international',
+    'view=ranked&view=knockout&top=20&page=2&page=1&utm_source=statcard', 'top=15&view=ranked&page=2', ''];
+  for (const search of searches) {
+    const original = new URLSearchParams(search);
+    const query = Object.fromEntries(Array.from(original, ([key, value]) =>
+      [key, original.getAll(key).length > 1 ? original.getAll(key) : value]));
+    const server = new URLSearchParams(bigGameSeasonQuery(query));
+    const params = bigGameSearch(search);
+    assert.equal(params.get('page'), typeof query.page === 'string' ? query.page : null);
+    for (const locale of siteLanguages) {
+      const direct = bigGameReport(raw, server, locale);
+      const local = bigGameExplorer(entries, params, locale);
+      assert.deepEqual(local.totals, direct.totals);
+      assert.deepEqual(local.other, direct.other);
+      assert.deepEqual(local.selected, direct.selected);
+      assert.deepEqual(local.comparison, bigGameSeasons(raw, direct, server, locale));
+      assert.deepEqual(bigGameSocial(local, locale), bigGameSocial(direct, locale));
+    }
+  }
+});
 
 test('aligns the earliest qualifying club appearances, counts a ranked final once and excludes missing ratings', () => {
   const equal = comparison();

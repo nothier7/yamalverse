@@ -6,8 +6,7 @@ import { localizedPath, siteLanguages, languageTag } from '../src/app/lib/siteLa
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { withStandalone } from './precompute-charts.mjs';
 
-// Only reports whose inputs are the public match archive and checked-in
-// evidence. The homepage, news and time-sensitive data need independent clocks.
+// The home pages below have an additional check for fixtures and news.
 const reports = [
   '/matches', '/big-games', '/big-games/clutch', '/shooting', '/shooting/xg-xa',
   '/shooting/shot-map', '/shooting/goalkeepers', '/shooting/evolution', '/passing',
@@ -16,11 +15,13 @@ const reports = [
   '/yamal-vs-messi', '/yamal-vs-ronaldo', '/yamal-vs-messi-vs-ronaldo',
 ];
 const bundled = ['/movement', '/chemistry'];
+const filters = ['view=ranked', 'view=ranked&top=10', 'view=ranked&top=15', 'view=ranked&top=20',
+  'top=15', 'top=20', 'view=knockout', 'round=finals&view=knockout'];
 
 export function validatePage(path, html, locale) {
-  if (!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path) ||
+  if ((path !== '/' && !/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path)) ||
       !html.includes('<html lang="' + languageTag[locale] + '"') ||
-      !html.includes('rel="canonical" href="' + SITE_ORIGIN + path + '"') ||
+      !html.includes('rel="canonical" href="' + SITE_ORIGIN + (path === '/' ? '' : path) + '"') ||
       !html.includes('property="og:image"') || !/<main\b/.test(html) || !/<h1\b/.test(html) ||
       !html.includes('</html>') || /<meta name="robots"[^>]*noindex|role="alert"|NEXT_HTTP_ERROR_FALLBACK/.test(html)) {
     throw new Error('Invalid static document: ' + path);
@@ -42,38 +43,68 @@ export async function preparePages(settings, root = process.cwd()) {
   const security = routing.headers.find(rule => rule.source === '/:path*');
   if (!security?.headers.length || !rows.length) throw new Error('Missing security headers or public snapshot');
   const manifest = {
-    paths: {},
+    paths: {}, flight: {}, variants: {}, homes: {},
+    latest: rows.map(row => row.date).sort().at(-1),
+    cards: JSON.parse(await readFile(join(root, '.next/cache/card-archive.json'), 'utf8')),
     revisions: { archive: await archiveVersion(settings, input) },
     headers: Object.fromEntries(security.headers.map(({ key, value }) => [key, value])),
   };
 
-  async function save(path, locale, html, scope) {
+  async function save(path, locale, html, scope, filter) {
     validatePage(path, html, locale);
-    if (Object.hasOwn(manifest.paths, path)) throw new Error('Duplicate page: ' + path);
-    const file = join(root, '.open-next/assets/_yv-pages', path + '.html.gz');
+    let stem = path === '/' ? '/index' : path;
+    if (filter) {
+      stem += '/variant-' + filters.indexOf(filter);
+      for (const query of [filter, filter.split('&').reverse().join('&')]) {
+        manifest.variants[path + '?' + query] = stem;
+      }
+    } else {
+      if (Object.hasOwn(manifest.paths, path)) throw new Error('Duplicate page: ' + path);
+      manifest.paths[path] = scope;
+    }
+    const file = join(root, '.open-next/assets/_yv-pages', stem + '.html.gz');
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, gzipSync(html));
-    manifest.paths[path] = scope;
   }
+
+  async function prerendered(path, locale, scope) {
+    const stem = path === '/' ? '/index' : path;
+    const base = join(root, '.next/server/app', stem);
+    const [html, payload, meta] = await Promise.all([
+      readFile(base + '.html', 'utf8'), readFile(base + '.rsc'), readFile(base + '.meta', 'utf8'),
+    ]);
+    const { headers } = JSON.parse(meta);
+    if (headers?.['x-nextjs-prerender'] !== '1' || !payload.length || !payload.includes('0:{"') ||
+        /<!doctype html>/i.test(payload.toString())) throw new Error('Invalid Flight payload: ' + path);
+    if (scope === 'archive') {
+      const revision = html.match(/data-yv-home="([a-f0-9]{64})"/)?.[1];
+      if (!revision) throw new Error('Incomplete home snapshot: ' + path);
+      manifest.homes[path] = revision;
+    }
+    await save(path, locale, html, scope);
+    manifest.flight[path] = { 'x-nextjs-prerender': '1', 'x-nextjs-stale-time': '300' };
+    await writeFile(join(root, '.open-next/assets/_yv-pages', stem + '.rsc.gz'), gzipSync(payload));
+  }
+  await Promise.all(siteLanguages.map(locale => prerendered(localizedPath('/', locale), locale, 'archive')));
 
   for (const row of rows) {
     if (!Number.isSafeInteger(row.id) || row.id <= 0) throw new Error('Bad match ID');
     manifest.revisions[row.id] = await rowFingerprint(row);
     await Promise.all(siteLanguages.map(async locale => {
       const path = localizedPath('/matches/' + row.id, locale);
-      const html = await readFile(join(root, '.next/server/app', path + '.html'), 'utf8');
-      await save(path, locale, html, String(row.id));
+      await prerendered(path, locale, String(row.id));
     }));
   }
 
   // Snapshot the actual server-rendered HTML, including hydration data and
   // localized metadata. No remote redirects or arbitrary build URLs.
   await withStandalone(settings, root, async port => {
-    for (const page of [...bundled, ...reports]) {
+    for (const target of [...bundled, ...reports, ...filters.map(q => '/big-games?' + q)]) {
+      const [page, filter] = target.split('?');
       await Promise.all(siteLanguages.map(async locale => {
         const path = localizedPath(page, locale);
         if (!path) throw new Error('Missing translation: ' + page + ' ' + locale);
-        const response = await fetch('http://127.0.0.1:' + port + path, {
+        const response = await fetch('http://127.0.0.1:' + port + path + (filter ? '?' + filter : ''), {
           redirect: 'error', signal: AbortSignal.timeout(30000),
           headers: { accept: 'text/html', 'user-agent': 'Twitterbot/1.0' },
         });
@@ -81,7 +112,7 @@ export async function preparePages(settings, root = process.cwd()) {
             !response.headers.get('content-type')?.startsWith('text/html')) {
           throw new Error('Unable to prepare ' + path + ': HTTP ' + response.status);
         }
-        await save(path, locale, await response.text(), bundled.includes(page) ? 'build' : 'archive');
+        await save(path, locale, await response.text(), bundled.includes(page) ? 'build' : 'archive', filter);
       }));
     }
   });

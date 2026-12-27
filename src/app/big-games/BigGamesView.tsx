@@ -1,7 +1,11 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import TeamCrest from '../components/TeamCrest';
-import type { BigGameReport } from '../lib/bigGameReport';
-import type { BigGameSeasons } from '../lib/bigGameSeasons';
+import { bigGameExplorer, bigGameSearch } from '../lib/bigGameExplorer';
+import { FilterLink } from './filterNavigation';
 import SeasonComparison from './SeasonComparison';
 import PerformanceComparison from './PerformanceComparison';
 import ShareBigGames from './ShareBigGames';
@@ -82,9 +86,12 @@ function MatchRow({ entry, cutoff, locale }: { entry: BigGameEntry; cutoff: Rank
   );
 }
 
-export default function BigGamesView({ report, requestedPage, locale }: {
-  report: BigGameReport & { comparison: BigGameSeasons | null }; requestedPage: string | null; locale: SiteLanguage;
+export default function BigGamesView({ entries, locale }: {
+  entries: BigGameEntry[]; locale: SiteLanguage;
 }) {
+  const search = useSearchParams().toString();
+  const params = useMemo(() => bigGameSearch(search), [search]);
+  const report = useMemo(() => bigGameExplorer(entries, params, locale), [entries, params, locale]);
   const text = logText[locale];
   const stats = statsText[locale];
   const method = methodText[locale];
@@ -97,7 +104,7 @@ export default function BigGamesView({ report, requestedPage, locale }: {
   } : null;
   if (seasonParams) for (const [key, value] of Object.entries(seasonParams)) preserved.set(key, value);
   const pages = Math.max(1, Math.ceil(qualifying.length / PAGE_SIZE));
-  const page = Math.min(pages, positiveInteger(requestedPage) ?? 1);
+  const page = Math.min(pages, positiveInteger(params.get('page')) ?? 1);
   const shown = qualifying.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const through = qualifying[0]?.match.date;
   const team = active.kind === 'season' || scope === 'Club' ? teamName('Barcelona', locale)
@@ -141,7 +148,7 @@ export default function BigGamesView({ report, requestedPage, locale }: {
               }[locale]}</span>
             </>
           )}
-          {preserved.size > 0 && <Link href={bigGamesPath(locale)} className={`font-medium text-indigo-200 hover:underline ${FOCUS}`}>{text.reset}</Link>}
+          {preserved.size > 0 && <FilterLink href={bigGamesPath(locale)} className={`font-medium text-indigo-200 hover:underline ${FOCUS}`}>{text.reset}</FilterLink>}
         </div>
       </section>
 
@@ -163,12 +170,12 @@ export default function BigGamesView({ report, requestedPage, locale }: {
           <nav aria-label={text.pages} className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-3 sm:px-4">
             <span className="text-xs tabular-nums text-slate-400">{text.page} {page} {text.of} {pages}</span>
             <span className="flex gap-2">
-              {page > 1 ? <Link prefetch={false} className={PAGE_LINK} href={pageHref(preserved, page - 1, locale)}>
+              {page > 1 ? <FilterLink className={PAGE_LINK} href={pageHref(preserved, page - 1, locale)}>
                 <ChevronLeft aria-hidden="true" className="size-4" /> {text.previous}
-              </Link> : null}
-              {page < pages ? <Link prefetch={false} className={PAGE_LINK} href={pageHref(preserved, page + 1, locale)}>
+              </FilterLink> : null}
+              {page < pages ? <FilterLink className={PAGE_LINK} href={pageHref(preserved, page + 1, locale)}>
                 {text.next} <ChevronRight aria-hidden="true" className="size-4" />
-              </Link> : null}
+              </FilterLink> : null}
             </span>
           </nav>
         ) : null}

@@ -1,16 +1,20 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
+import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 
 const host = '127.0.0.1';
+const wideOnly = new Set(['shooting', 'shooting/xg-xa', 'passing', 'defense', 'playmaking', 'fouls-drawn']);
 const pages = [
   'chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement',
   'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking',
+  'on-off', 'attacking-threat', 'speed', 'big-games/clutch', 'shooting/evolution', ...wideOnly,
 ];
-const locales = ['en', 'es', 'fr', 'pt', 'ca'];
 const pngHeader = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
 
 async function freePort() {
@@ -23,15 +27,32 @@ async function freePort() {
   return port;
 }
 
-async function readChart(port, path) {
+// Use the exact report version published by the corresponding document.
+// Never follow an origin or arbitrary filters from generated markup.
+async function defaultChart(output, page, locale) {
+  const route = localizedPath('/' + page, locale);
+  const bytes = await readFile(join(output, 'assets/_yv-pages', route + '.html.gz'));
+  const html = gunzipSync(bytes).toString();
+  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1].replaceAll('&amp;', '&');
+  const prefix = '/' + page + '/chart?';
+  const seasons = page === 'shooting/evolution'
+    ? image?.match(/\?(from=20\d\d-\d\d&to=20\d\d-\d\d&)/)?.[1] : '';
+  const base = prefix + seasons + 'locale=' + locale;
+  const version = image?.slice(-16);
+  if (seasons === undefined || !/^[0-9a-f]{16}$/.test(version) || image !== SITE_ORIGIN + base + '&v=' + version) {
+    throw new Error('Invalid default chart URL: ' + route);
+  }
+  return { base, version };
+}
+
+async function readChart(port, path, version) {
   const origin = 'http://' + host + ':' + port;
   const get = url => fetch(origin + url, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
   const redirect = await get(path);
   const location = redirect.headers.get('location') ?? '';
   await redirect.body?.cancel();
-  const version = location.slice(-16);
   const canonical = path + '&v=' + version;
-  if (redirect.status !== 307 || !/^[0-9a-f]{16}$/.test(version) ||
+  if (redirect.status !== 307 ||
       (location !== canonical && location !== origin + canonical)) {
     throw new Error('Invalid chart redirect (' + redirect.status + '): ' + path);
   }
@@ -103,9 +124,10 @@ export async function precomputeCharts(settings = process.env, root = process.cw
   return withStandalone(settings, root, async port => {
     await mkdir(join(output, 'assets/chart-archive'), { recursive: true });
     for (const page of pages) {
-      for (const locale of locales) {
-        const base = '/' + page + '/chart?locale=' + locale;
-        const charts = await Promise.all([readChart(port, base), readChart(port, base + '&format=square')]);
+      for (const locale of siteLanguages) {
+        const { base, version } = await defaultChart(output, page, locale);
+        const paths = wideOnly.has(page) ? [base] : [base, base + '&format=square'];
+        const charts = await Promise.all(paths.map(path => readChart(port, path, version)));
         for (const { canonical, data } of charts) {
           const key = createHash('sha256').update(canonical).digest('hex');
           const asset = '/chart-archive/' + key + '.png';

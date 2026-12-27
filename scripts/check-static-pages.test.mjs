@@ -19,7 +19,7 @@ const html = '<html lang="en"><head><title>Match | Yamalverse</title>' +
   '<span>2</span><span>0</span><section><span>Player rating: </span><span>7.5</span>' +
   '<dl><dt>Minutes</dt><dd>40</dd></dl></section></header></main></body></html>';
 
-function run({ snapshot = html, live = html, poison, rscDocument = false } = {}) {
+function run({ snapshot = html, live = html, poison, rscDocument = false, payload = '0:{}' } = {}) {
   return checkStaticPages([detail], async (url, { headers, redirect }) => {
     assert.equal(url.origin, 'http://127.0.0.1:8787');
     assert.equal(redirect, 'error');
@@ -31,8 +31,14 @@ function run({ snapshot = html, live = html, poison, rscDocument = false } = {})
     const responseHeaders = new Headers({ 'cache-control': 'private, no-store' });
     if (built) responseHeaders.set('X-YV-Page', 'prebuilt');
     const rsc = type === 'rsc' && !rscDocument;
+    if (rsc && poison !== 'dynamic') responseHeaders.set('X-YV-Navigation', 'prebuilt');
+    if (rsc && poison === 'public') responseHeaders.set('Cache-Control', 'public');
+    if (rsc && poison === 'mixed') responseHeaders.set('X-YV-Page', 'fallback');
     responseHeaders.set('content-type', rsc ? 'text/x-component; charset=utf-8' : 'text/html');
-    return new Response(rsc ? '0:{}' : built ? snapshot : live, { status, headers: responseHeaders });
+    return new Response(rsc ? payload : built ? snapshot : live, { status, headers: responseHeaders });
+  }, async path => {
+    assert.equal(path, '.next/server/app/matches/158.rsc');
+    return Buffer.from('0:{}');
   });
 }
 
@@ -64,4 +70,12 @@ test('bypass checks reject cached private, unknown, query and RSC requests', asy
 
 test('the smoke check cannot follow a supplied off-machine URL', async () => {
   await assert.rejects(checkStaticPages(['//example.com'], () => assert.fail('fetch attempted')), /Local Worker only/);
+});
+
+test('Flight must come from the prebuilt private navigation and match Next byte for byte', async () => {
+  await assert.rejects(run({ poison: 'dynamic' }), /RSC navigation selection/);
+  await assert.rejects(run({ poison: 'public' }), /RSC cache policy/);
+  await assert.rejects(run({ poison: 'mixed' }), /page headers/);
+  await assert.rejects(run({ payload: '0:{}\n' }), /RSC differs from Next/);
+  await assert.rejects(run({ payload: '<!DOCTYPE html><html>' }), /served a document/);
 });

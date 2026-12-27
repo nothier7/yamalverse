@@ -1,21 +1,22 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { classifyBigGames } from '../lib/bigGames';
-import { bigGameReport } from '../lib/bigGameReport';
+import { bigGameExplorer, bigGameSnapshot } from '../lib/bigGameExplorer';
 import { bigGameSocial, type BigGameQuery } from '../lib/bigGameSocial';
-import { bigGameSeasons, bigGameSeasonQuery } from '../lib/bigGameSeasons';
+import { bigGameSeasonQuery } from '../lib/bigGameSeasons';
 import { seasonPresentation } from './seasonText';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { getPerformanceLog } from '../lib/queries/getMatchLog';
 import { rankingSnapshots } from './rankingSnapshots';
 
-export const getBigGameReport = cache(async (query: string, locale: SiteLanguage) => {
+export const getBigGameEntries = cache(async () => {
   const matches = await getPerformanceLog();
-  if (!matches) return null;
-  const entries = classifyBigGames(matches, rankingSnapshots);
-  const params = new URLSearchParams(query);
-  const report = bigGameReport(entries, params, locale);
-  return { ...report, comparison: bigGameSeasons(entries, report, params, locale) };
+  return matches ? bigGameSnapshot(classifyBigGames(matches, rankingSnapshots)) : null;
+});
+
+export const getBigGameReport = cache(async (query: string, locale: SiteLanguage) => {
+  const entries = await getBigGameEntries();
+  return entries && bigGameExplorer(entries, new URLSearchParams(query), locale);
 });
 
 export async function bigGameMetadata(query: BigGameQuery, locale: SiteLanguage, title: string, description: string): Promise<Metadata> {
