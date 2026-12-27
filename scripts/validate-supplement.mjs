@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { penaltyReports } from './backfills/penalties-won.mjs';
 import recoveryReports from './backfills/recoveries-fotmob.json' with { type: 'json' };
+import reconciledReviews from './backfills/supplemental-026.json' with { type: 'json' };
 import friendlyReviews from './backfills/supplemental-025.json' with { type: 'json' };
 import crossReviews from './backfills/supplemental-024.json' with { type: 'json' };
 import matchReviews from './backfills/supplemental-023.json' with { type: 'json' };
 import internationalReviews from './backfills/supplemental-022.json' with { type: 'json' };
 import creationReviews from './backfills/supplemental-021.json' with { type: 'json' };
 
-const matchEvidence = [...creationReviews, ...internationalReviews, ...matchReviews, ...crossReviews, ...friendlyReviews];
+const matchEvidence = [...creationReviews, ...internationalReviews, ...matchReviews, ...crossReviews, ...friendlyReviews, ...reconciledReviews];
 
 const fo = 'https://footholics.com';
 const tube = 'https://thefootballtube.com';
@@ -83,9 +84,22 @@ export function validateSupplement(report) {
   const reviewed = matchEvidence.find(row => row.id === id && fields.some(key => key in row.stats));
   if (reviewed) {
     const fixture = recoveryReports.find(row => row.id === id);
-    assert.ok(fixture && fixture.url === sources[0]?.url && fixture.team === team && fixture.date === date &&
+    assert.ok(fixture && fixture.team === team && fixture.date === date &&
       fixture.opponent === report.opponent && fixture.score === report.score && fixture.competition === competition, invalid);
     assert.deepEqual(report, reviewed, invalid);
+    if ('duels_attempted' in reviewed.stats) {
+      // Keep the same provider definition as the archived wins, not FotMob's alternate count.
+      const won = stats.duels_won ?? check.duels_won;
+      assert.ok(Number.isSafeInteger(won) && won >= 0 && won <= stats.duels_attempted, invalid);
+      const when = new Date(date).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }).replace(',', '');
+      assert.ok((isLeague || isEurope) && hosts.size >= 2, invalid);
+      for (const [index, metric] of ['(duels won + duels lost)', 'duels won', 'duels lost'].entries()) {
+        const query = new URLSearchParams({ l: isEurope ? 'ucl' : 'laliga', q: 'Lamine Yamal ' + metric + ' on ' + when });
+        assert.equal(sources[index]?.url, muse + '/fc/ask?' + query, invalid);
+      }
+    } else {
+      assert.equal(sources[0]?.url, fixture.url, invalid);
+    }
     return;
   }
   if (id === 318 && only('big_chances_created')) {

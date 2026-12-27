@@ -1,4 +1,5 @@
 import test from 'node:test';
+import reviewed26 from './backfills/supplemental-026.json' with { type: 'json' };
 import reviewed25 from './backfills/supplemental-025.json' with { type: 'json' };
 import reviewed24 from './backfills/supplemental-024.json' with { type: 'json' };
 import reviewed23 from './backfills/supplemental-023.json' with { type: 'json' };
@@ -109,6 +110,24 @@ test('only reviewed PKwon zeroes pass; the known positives stay out of the write
       { stats: { penalties_won: 1 } }, { stats: { penalties_won: 0, assists: 1 } },
       { sources: row.sources.map(s => ({ ...s, url: s.url + '?wrong' })) },
     ]) assert.throws(() => validateSupplement({ ...row, ...change }));
+  }
+});
+
+test('reconciled games preserve earlier wins, protect fixture evidence and leave Osasuna creation open', () => {
+  assert.deepEqual(reviewed26.map(({ id, stats }) => [id, stats]), [
+    [133, { big_chances_created: 0 }], [134, { big_chances_created: 0 }],
+    [149, { crosses_completed: 0, crosses_attempted: 2 }], [158, { crosses_completed: 0, crosses_attempted: 2 }],
+    [159, { crosses_completed: 0, crosses_attempted: 1 }], [279, { crosses_completed: 0, crosses_attempted: 1 }],
+    [295, { duels_won: 0, duels_attempted: 0 }], [303, { duels_attempted: 24 }], [317, { duels_attempted: 18 }],
+  ]);
+  assert.deepEqual(reviewed26.filter(r => 'duels_won' in r.check).map(r => [r.id, r.check.duels_won]), [[303, 16], [317, 11]]);
+  for (const row of reviewed26) {
+    validateSupplement(row);
+    const field = Object.keys(row.stats)[0];
+    assert.throws(() => validateSupplement({ ...row, stats: { ...row.stats, [field]: row.stats[field] + 1 } }));
+    assert.throws(() => validateSupplement({ ...row, date: '2020-01-01' }));
+    assert.throws(() => validateSupplement({ ...row, check: {} }));
+    assert.throws(() => validateSupplement({ ...row, sources: row.sources.slice(0, -1) }));
   }
 });
 

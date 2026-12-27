@@ -224,6 +224,13 @@ Keep #178 on hold: the secondary account also differs on touches and pass counts
 - [025](../scripts/backfills/supplemental-025.json): no Yamal shot assists or key passes; Spain's two big chances created in #300 belong to Fornals and Torres; four in #301 to Grimaldo, Barrenetxea, Huijsen and Muñoz. Hold #133 (ambiguous shot), #134 (conflicting creation) and #158 (partial report).
 - Public pre/post comparison: 55 null fields filled across 32 games; rerun empty. Penalties won 208/208, crosses 204/208, big chances created 205/208. No new eligible PitchAPI progression pairs; 168/208 remain covered across providers.
 
+### Final cross and duel pairs — 27 December 2026
+
+- [026](../scripts/backfills/supplemental-026.json) resolves the cross holds above. In #149 a defender diverted one delivery for an own goal; neither target reached the other. In #158 a clearance and an unreached delivery account for both attempts. Team totals minus the remaining players agree for #149, #158 and #159. AS lists three attempted and three failed crosses in each Supercopa; the player logs split them 2+1 (#158, #159) and 1+2 (#279, #280). In #279 the intercepted 76th-minute delivery was distinct from the earlier chip.
+- Spain created six big chances in each qualifier. In #133 Olmo (2), Ruiz, Gayà, Rodri and Merino account for all six, not seven total big chances. In #134 Carvajal (2), Rodri, Torres, Le Normand and Williams account for six in both match reports. [Yamal’s individual card](https://www.footballtoday.net/api/comparator/matchStatPlayer-6490527216094812472?&matchId=6174125092766547139) would imply seven; none of his three key passes resulted in goals or either Joselu miss (both after Yamal left). #158 stays unknown: the blocked Lewandowski shot lacks a reliable chance classification.
+- Dated StatMuse wins plus losses agree with the existing Newcastle #294 (5/8) and Feyenoord #319 (12/22) controls. Sevilla #295 has explicit zero wins and losses. Preserve Atlético #303 (16 wins + 8 losses) and Rayo #317 (11 + 7): FotMob counts an extra win in each and cannot supply the denominator for our existing wins.
+- Public readback confirmed 14 null fields filled across nine matches; repeat plan empty. Crosses and duels 208/208, big chances created 207/208. No changes to results, minutes, goals, assists or ratings.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

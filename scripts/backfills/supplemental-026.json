@@ -1,0 +1,341 @@
+[
+  {
+    "id": 133,
+    "date": "2023-09-08",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "7-1",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "goals": 1,
+      "assists": 0,
+      "minutes": 47,
+      "key_passes": 2
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044566?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/9212020101408149580-georgia-vs-spain"
+      },
+      {
+        "name": "AS",
+        "url": "https://en.as.com/resultados/futbol/clasificacion_eurocopa/2024/directo/grupos_a_5_427714/amp/"
+      }
+    ]
+  },
+  {
+    "id": 134,
+    "date": "2023-09-12",
+    "team": "Spain",
+    "opponent": "Cyprus",
+    "competition": "UEFA Euro Qualifying",
+    "score": "6-0",
+    "stats": {
+      "big_chances_created": 0
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "minutes": 60,
+      "key_passes": 3
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044567?player=1467236"
+      },
+      {
+        "name": "Football Today",
+        "url": "https://www.footballtoday.net/livescore/6174125092766547139-spain-vs-cyprus"
+      },
+      {
+        "name": "Sporting Life",
+        "url": "https://www.sportinglife.com/football/live/157165/spain-vs-cyprus/commentary"
+      }
+    ]
+  },
+  {
+    "id": 149,
+    "date": "2023-11-19",
+    "team": "Spain",
+    "opponent": "Georgia",
+    "competition": "UEFA Euro Qualifying",
+    "score": "3-1",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "minutes": 26
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4044570?player=1467236"
+      },
+      {
+        "name": "ElDesmarque",
+        "url": "https://www.eldesmarque.com/futbol/20231119/espana-georgia-sigue-en-directo-el-partido-de-clasificacion-de-la-euro-2024_18_017169573.html"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/summary?event=655460"
+      }
+    ]
+  },
+  {
+    "id": 158,
+    "date": "2024-01-11",
+    "team": "Barcelona",
+    "opponent": "Osasuna",
+    "competition": "Supercopa de Espana",
+    "score": "2-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 2
+    },
+    "check": {
+      "goals": 1,
+      "assists": 0,
+      "minutes": 49
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4183718?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=689480"
+      },
+      {
+        "name": "Libertad Digital",
+        "url": "https://www.libertaddigital.com/deportes/directo/2024-01-11-narracion-barcelona-osasuna-supercopa-7086256/"
+      },
+      {
+        "name": "Cadena SER",
+        "url": "https://cadenaser.com/nacional/2024/01/11/barcelona-osasuna-en-directo-partido-de-supercopa-de-espana-hoy-en-vivo-cadena-ser/"
+      },
+      {
+        "name": "FootyDataLab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=super-cup&season=all"
+      },
+      {
+        "name": "AS · crosses",
+        "url": "https://en.as.com/resultados/futbol/supercopa/2023_2024/ranking/jugadores/centros/"
+      },
+      {
+        "name": "AS · failed crosses",
+        "url": "https://en.as.com/resultados/futbol/supercopa/2023_2024/ranking/jugadores/centros-fallados/"
+      }
+    ]
+  },
+  {
+    "id": 159,
+    "date": "2024-01-14",
+    "team": "Barcelona",
+    "opponent": "Real Madrid",
+    "competition": "Supercopa de Espana",
+    "score": "1-4",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "minutes": 30
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4380714?player=1467236"
+      },
+      {
+        "name": "ESPN",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/summary?event=695633"
+      },
+      {
+        "name": "FootyDataLab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=super-cup&season=all"
+      },
+      {
+        "name": "AS · crosses",
+        "url": "https://en.as.com/resultados/futbol/supercopa/2023_2024/ranking/jugadores/centros/"
+      },
+      {
+        "name": "AS · failed crosses",
+        "url": "https://en.as.com/resultados/futbol/supercopa/2023_2024/ranking/jugadores/centros-fallados/"
+      }
+    ]
+  },
+  {
+    "id": 279,
+    "date": "2026-01-07",
+    "team": "Barcelona",
+    "opponent": "Athletic Club",
+    "competition": "Supercopa de Espana",
+    "score": "5-0",
+    "stats": {
+      "crosses_completed": 0,
+      "crosses_attempted": 1
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "minutes": 18
+    },
+    "sources": [
+      {
+        "name": "FotMob",
+        "url": "https://www.fotmob.com/match/4889767?player=1467236"
+      },
+      {
+        "name": "Món Esport",
+        "url": "https://monesport.cat/es/fc-barcelona/la-jornada/directo-barca-athletic-club-en-semifinales-de-supercopa-465343/"
+      },
+      {
+        "name": "FootyDataLab",
+        "url": "https://footydatalab.com/players/6R7mc7pc?competition_id=super-cup&season=all"
+      },
+      {
+        "name": "AS · crosses",
+        "url": "https://en.as.com/resultados/futbol/supercopa/2025_2026/ranking/jugadores/centros/"
+      },
+      {
+        "name": "AS · failed crosses",
+        "url": "https://en.as.com/resultados/futbol/supercopa/2025_2026/ranking/jugadores/centros-fallados/"
+      }
+    ]
+  },
+  {
+    "id": 295,
+    "date": "2026-03-15",
+    "team": "Barcelona",
+    "opponent": "Sevilla",
+    "competition": "La Liga",
+    "score": "5-2",
+    "stats": {
+      "duels_won": 0,
+      "duels_attempted": 0
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "minutes": 23
+    },
+    "sources": [
+      {
+        "name": "StatMuse · total",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+%28duels+won+%2B+duels+lost%29+on+March+15+2026"
+      },
+      {
+        "name": "StatMuse · won",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+duels+won+on+March+15+2026"
+      },
+      {
+        "name": "StatMuse · lost",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+duels+lost+on+March+15+2026"
+      },
+      {
+        "name": "This Is Football",
+        "url": "https://this.is.football/en/match/1391091"
+      },
+      {
+        "name": "LaLiga",
+        "url": "https://www.laliga.com/en-GB/match/temporada-2025-2026-laliga-ea-sports-fc-barcelona-sevilla-fc-28"
+      }
+    ]
+  },
+  {
+    "id": 303,
+    "date": "2026-04-08",
+    "team": "Barcelona",
+    "opponent": "Atletico Madrid",
+    "competition": "Champions Lg",
+    "score": "0-2",
+    "stats": {
+      "duels_attempted": 24
+    },
+    "check": {
+      "goals": 0,
+      "assists": 0,
+      "minutes": 90,
+      "duels_won": 16
+    },
+    "sources": [
+      {
+        "name": "StatMuse · total",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+%28duels+won+%2B+duels+lost%29+on+April+8+2026"
+      },
+      {
+        "name": "StatMuse · won",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+duels+won+on+April+8+2026"
+      },
+      {
+        "name": "StatMuse · lost",
+        "url": "https://www.statmuse.com/fc/ask?l=ucl&q=Lamine+Yamal+duels+lost+on+April+8+2026"
+      },
+      {
+        "name": "Flashscore",
+        "url": "https://www.flashscore.fr/actualites/fc-barcelone-atletico-de-madrid-0-2-les-notes-de-la-redaction-de-flashscore-france/E32Vfazq/"
+      },
+      {
+        "name": "Cadena 3",
+        "url": "https://www.cadena3.com/noticia/futbol/la-dura-reaccion-de-lamine-yamal-tras-la-derrota-del-barcelona-ante-el-atletico_538852"
+      }
+    ]
+  },
+  {
+    "id": 317,
+    "date": "2026-08-31",
+    "team": "Barcelona",
+    "opponent": "Rayo Vallecano",
+    "competition": "La Liga",
+    "score": "5-2",
+    "stats": {
+      "duels_attempted": 18
+    },
+    "check": {
+      "goals": 2,
+      "assists": 0,
+      "minutes": 90,
+      "duels_won": 11
+    },
+    "sources": [
+      {
+        "name": "StatMuse · total",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+%28duels+won+%2B+duels+lost%29+on+August+31+2026"
+      },
+      {
+        "name": "StatMuse · won",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+duels+won+on+August+31+2026"
+      },
+      {
+        "name": "StatMuse · lost",
+        "url": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+duels+lost+on+August+31+2026"
+      },
+      {
+        "name": "Stat Edge",
+        "url": "https://statedge.pl/en/mecze/19638"
+      },
+      {
+        "name": "LiveScores",
+        "url": "https://www.livescores.live/match/barcelona-rayo-vallecano-1570354"
+      },
+      {
+        "name": "Sofascore",
+        "url": "https://www.sofascore.com/news/barcelona-5-2-rayo-vallecano-yamal-leads-a-five-star-show"
+      }
+    ]
+  }
+]
