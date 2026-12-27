@@ -1,10 +1,26 @@
 import type { NextConfig } from "next";
+import { existsSync, readFileSync } from 'node:fs';
+
+const archive = '.next/cache/card-archive.json';
+const archiveEnabled = process.env.VERCEL_ENV === 'production' || process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare';
 
 const previewFontFiles = ['./node_modules/@fontsource/geist/files/geist-latin-{500,800}-normal.woff'];
 
 const reportFonts = [...previewFontFiles, './node_modules/@fontsource/geist/files/geist-latin-ext-800-normal.woff'];
 
 const nextConfig: NextConfig = {
+  env: {
+    YV_CARD_ARCHIVE: archiveEnabled && existsSync(archive) ? readFileSync(archive, 'utf8') : '{}',
+  },
+  async rewrites() {
+    // Older links keep working after a match correction removes an old asset.
+    return { beforeFiles: [], afterFiles: [], fallback: [{
+      source: '/card-archive/:id(\\d+)/:version([0-9a-f]{16})/:file',
+      destination: '/cards/match/:id/:file',
+    }] };
+  },
+  // Serve local images directly on Workers; no billable image transformations.
+  images: { unoptimized: process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare' },
   outputFileTracingIncludes: {
     '/young-stars/preview': previewFontFiles,
     '/young-stars/club/preview': previewFontFiles,

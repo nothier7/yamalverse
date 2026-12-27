@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { getCoverageLog } from '../lib/queries/getMatchLog';
@@ -23,7 +24,7 @@ export async function metadataFor({ searchParams }: Props, lang: SiteLanguage): 
   const title = 'Lamine Yamal · ' + t.title + ': ' + t[report?.filters.metric ?? 'box'];
   const description = report ? caption(report, lang) : t.note;
   const images = report
-    ? [{ url: threatImage(lang, report.filters), alt: description, width: 1200, height: 630, type: 'image/png' }]
+    ? [{ url: versionedChart(threatImage(lang, report.filters), report), alt: description, width: 1200, height: 630, type: 'image/png' }]
     : ['/og-image.jpeg'];
   const alternates = siteAlternates('/attacking-threat', lang);
   return { title, description, alternates, openGraph: {

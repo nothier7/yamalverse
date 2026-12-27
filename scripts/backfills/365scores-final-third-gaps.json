@@ -6,10 +6,155 @@
   "memberId": 67787784,
   "method": [
     "reports covers only explicit observations for fixtures where fotmob-possession.json has no passes_into_final_third value. controls contains positive Yamal observations from the same competitions already covered by FotMob. Keep these providers separate; do not overwrite FotMob nulls or infer missing counts.",
-    "Verify the ended game, UTC date, competition, teams, team-first score and game.members identity. FC Barcelona and Athletic Bilbao use the archive names. In the correct competitor's lineups.members row read type 80 (Passes Into Final Third), including numeric zero but never a missing stat. This is not a progressive or line-breaking pass count.",
+    "Resolve historical game IDs from the team results or the fixture's Head to Head list. Verify the ended game, UTC date, competition, teams, team-first score and game.members identity. Use archive names for FC Barcelona, Athletic Bilbao, Real Betis, FC Porto, Royal Antwerp FC and PSG.",
+    "In the correct competitor's lineups.members row read type 80 (Passes Into Final Third), including numeric zero but never a missing stat. This is not a progressive or line-breaking pass count.",
     "Cross-check type 45 (Touches) and type 19 (Passes Completed, numerator and denominator) against the matched FotMob reports. positiveControl is a teammate with a positive type 80 in the same lineup, not a team total. No assist or match-log edits."
   ],
   "reports": [
+    {
+      "id": 128, "date": "2023-04-29", "team": "Barcelona", "opponent": "Betis",
+      "competition": "La Liga", "score": "4-0",
+      "gameId": 3578174, "competitionId": 11, "teamId": 132, "opponentId": 146,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3578174",
+      "passes_into_final_third": 0, "touches": 12, "passes_completed": 8, "passes_attempted": 8,
+      "positiveControl": { "memberId": 87182, "player": "Sergio Busquets", "value": 21 }
+    },
+    {
+      "id": 135, "date": "2023-09-16", "team": "Barcelona", "opponent": "Betis",
+      "competition": "La Liga", "score": "5-0",
+      "gameId": 3832707, "competitionId": 11, "teamId": 132, "opponentId": 146,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832707",
+      "passes_into_final_third": 0, "touches": 18, "passes_completed": 9, "passes_attempted": 12,
+      "positiveControl": { "memberId": 888484, "player": "Frenkie de Jong", "value": 18 }
+    },
+    {
+      "id": 136, "date": "2023-09-19", "team": "Barcelona", "opponent": "Antwerp",
+      "competition": "Champions Lg", "score": "5-0",
+      "gameId": 3939413, "competitionId": 572, "teamId": 132, "opponentId": 1191,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3939413",
+      "passes_into_final_third": 0, "touches": 25, "passes_completed": 13, "passes_attempted": 16,
+      "positiveControl": { "memberId": 384197, "player": "João Cancelo", "value": 23 }
+    },
+    {
+      "id": 137, "date": "2023-09-23", "team": "Barcelona", "opponent": "Celta Vigo",
+      "competition": "La Liga", "score": "3-2",
+      "gameId": 3832719, "competitionId": 11, "teamId": 132, "opponentId": 158,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832719",
+      "passes_into_final_third": 0, "touches": 17, "passes_completed": 11, "passes_attempted": 11,
+      "positiveControl": { "memberId": 1759529, "player": "Jules Koundé", "value": 23 }
+    },
+    {
+      "id": 141, "date": "2023-10-08", "team": "Barcelona", "opponent": "Granada",
+      "competition": "La Liga", "score": "2-2",
+      "gameId": 3832751, "competitionId": 11, "teamId": 132, "opponentId": 159,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832751",
+      "passes_into_final_third": 0, "touches": 58, "passes_completed": 28, "passes_attempted": 36,
+      "positiveControl": { "memberId": 96527, "player": "Ilkay Gündoğan", "value": 20 }
+    },
+    {
+      "id": 142, "date": "2023-10-22", "team": "Barcelona", "opponent": "Athletic Club",
+      "competition": "La Liga", "score": "1-0",
+      "gameId": 3832756, "competitionId": 11, "teamId": 132, "opponentId": 144,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832756",
+      "passes_into_final_third": 0, "touches": 18, "passes_completed": 6, "passes_attempted": 6,
+      "positiveControl": { "memberId": 96527, "player": "Ilkay Gündoğan", "value": 8 }
+    },
+    {
+      "id": 144, "date": "2023-10-28", "team": "Barcelona", "opponent": "Real Madrid",
+      "competition": "La Liga", "score": "1-2",
+      "gameId": 3832769, "competitionId": 11, "teamId": 132, "opponentId": 131,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832769",
+      "passes_into_final_third": 0, "touches": 14, "passes_completed": 9, "passes_attempted": 10,
+      "positiveControl": { "memberId": 96527, "player": "Ilkay Gündoğan", "value": 8 }
+    },
+    {
+      "id": 148, "date": "2023-11-16", "team": "Spain", "opponent": "Cyprus",
+      "competition": "UEFA Euro Qualifying", "score": "3-1",
+      "gameId": 3660454, "competitionId": 6071, "teamId": 5050, "opponentId": 5065,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3660454",
+      "passes_into_final_third": 0, "touches": 51, "passes_completed": 33, "passes_attempted": 36,
+      "positiveControl": { "memberId": 3711904, "player": "Pau Torres", "value": 22 }
+    },
+    {
+      "id": 149, "date": "2023-11-19", "team": "Spain", "opponent": "Georgia",
+      "competition": "UEFA Euro Qualifying", "score": "3-1",
+      "gameId": 3660477, "competitionId": 6071, "teamId": 5050, "opponentId": 5066,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3660477",
+      "passes_into_final_third": 0, "touches": 33, "passes_completed": 23, "passes_attempted": 25,
+      "positiveControl": { "memberId": 9101477, "player": "Robin Le Normand", "value": 23 }
+    },
+    {
+      "id": 151, "date": "2023-11-28", "team": "Barcelona", "opponent": "Porto",
+      "competition": "Champions Lg", "score": "2-1",
+      "gameId": 3939478, "competitionId": 572, "teamId": 132, "opponentId": 887,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3939478",
+      "passes_into_final_third": 0, "touches": 4, "passes_completed": 1, "passes_attempted": 2,
+      "positiveControl": { "memberId": 3344160, "player": "Ronald Araujo", "value": 11 }
+    },
+    {
+      "id": 152, "date": "2023-12-03", "team": "Barcelona", "opponent": "Atletico Madrid",
+      "competition": "La Liga", "score": "1-0",
+      "gameId": 3832808, "competitionId": 11, "teamId": 132, "opponentId": 134,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832808",
+      "passes_into_final_third": 0, "touches": 9, "passes_completed": 3, "passes_attempted": 4,
+      "positiveControl": { "memberId": 96527, "player": "Ilkay Gündoğan", "value": 16 }
+    },
+    {
+      "id": 153, "date": "2023-12-10", "team": "Barcelona", "opponent": "Girona",
+      "competition": "La Liga", "score": "2-4",
+      "gameId": 3832818, "competitionId": 11, "teamId": 132, "opponentId": 175,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832818",
+      "passes_into_final_third": 0, "touches": 18, "passes_completed": 11, "passes_attempted": 11,
+      "positiveControl": { "memberId": 888484, "player": "Frenkie de Jong", "value": 17 }
+    },
+    {
+      "id": 154, "date": "2023-12-13", "team": "Barcelona", "opponent": "Antwerp",
+      "competition": "Champions Lg", "score": "2-3",
+      "gameId": 3939502, "competitionId": 572, "teamId": 132, "opponentId": 1191,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3939502",
+      "passes_into_final_third": 0, "touches": 74, "passes_completed": 41, "passes_attempted": 47,
+      "positiveControl": { "memberId": 1759529, "player": "Jules Koundé", "value": 14 }
+    },
+    {
+      "id": 155, "date": "2023-12-16", "team": "Barcelona", "opponent": "Valencia",
+      "competition": "La Liga", "score": "1-1",
+      "gameId": 3832835, "competitionId": 11, "teamId": 132, "opponentId": 139,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832835",
+      "passes_into_final_third": 0, "touches": 8, "passes_completed": 5, "passes_attempted": 6,
+      "positiveControl": { "memberId": 384197, "player": "João Cancelo", "value": 12 }
+    },
+    {
+      "id": 157, "date": "2024-01-04", "team": "Barcelona", "opponent": "Las Palmas",
+      "competition": "La Liga", "score": "2-1",
+      "gameId": 3832851, "competitionId": 11, "teamId": 132, "opponentId": 167,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832851",
+      "passes_into_final_third": 0, "touches": 9, "passes_completed": 3, "passes_attempted": 4,
+      "positiveControl": { "memberId": 888484, "player": "Frenkie de Jong", "value": 12 }
+    },
+    {
+      "id": 160, "date": "2024-01-21", "team": "Barcelona", "opponent": "Betis",
+      "competition": "La Liga", "score": "4-2",
+      "gameId": 3833254, "competitionId": 11, "teamId": 132, "opponentId": 146,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3833254",
+      "passes_into_final_third": 0, "touches": 58, "passes_completed": 21, "passes_attempted": 27,
+      "positiveControl": { "memberId": 888484, "player": "Frenkie de Jong", "value": 14 }
+    },
+    {
+      "id": 171, "date": "2024-03-17", "team": "Barcelona", "opponent": "Atletico Madrid",
+      "competition": "La Liga", "score": "3-0",
+      "gameId": 3833328, "competitionId": 11, "teamId": 132, "opponentId": 134,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3833328",
+      "passes_into_final_third": 0, "touches": 13, "passes_completed": 9, "passes_attempted": 9,
+      "positiveControl": { "memberId": 224488, "player": "Sergi Roberto", "value": 7 }
+    },
+    {
+      "id": 177, "date": "2024-04-16", "team": "Barcelona", "opponent": "Paris S-G",
+      "competition": "Champions Lg", "score": "1-4",
+      "gameId": 4063401, "competitionId": 572, "teamId": 132, "opponentId": 480,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4063401",
+      "passes_into_final_third": 0, "touches": 14, "passes_completed": 6, "passes_attempted": 7,
+      "positiveControl": { "memberId": 70894814, "player": "Pau Cubarsí", "value": 7 }
+    },
     {
       "id": 185, "date": "2024-06-08", "team": "Spain", "opponent": "Northern Ireland",
       "competition": "Friendlies (M)", "score": "5-1",
@@ -17,6 +162,38 @@
       "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4115276",
       "passes_into_final_third": 0, "touches": 40, "passes_completed": 19, "passes_attempted": 22,
       "positiveControl": { "memberId": 1761371, "player": "Rodri Hernández", "value": 22 }
+    },
+    {
+      "id": 186, "date": "2024-06-15", "team": "Spain", "opponent": "Croatia",
+      "competition": "UEFA Euro", "score": "3-0",
+      "gameId": 4022910, "competitionId": 6316, "teamId": 5050, "opponentId": 5055,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4022910",
+      "passes_into_final_third": 0, "touches": 34, "passes_completed": 15, "passes_attempted": 18,
+      "positiveControl": { "memberId": 600030, "player": "Fabián Ruiz", "value": 7 }
+    },
+    {
+      "id": 189, "date": "2024-06-30", "team": "Spain", "opponent": "Georgia",
+      "competition": "UEFA Euro", "score": "4-1",
+      "gameId": 4157436, "competitionId": 6316, "teamId": 5050, "opponentId": 5066,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4157436",
+      "passes_into_final_third": 0, "touches": 91, "passes_completed": 50, "passes_attempted": 56,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 13 }
+    },
+    {
+      "id": 197, "date": "2024-09-05", "team": "Spain", "opponent": "Serbia",
+      "competition": "UEFA Nations League", "score": "0-0",
+      "gameId": 4051144, "competitionId": 7016, "teamId": 5050, "opponentId": 2374,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4051144",
+      "passes_into_final_third": 0, "touches": 73, "passes_completed": 33, "passes_attempted": 39,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 30 }
+    },
+    {
+      "id": 204, "date": "2024-10-01", "team": "Barcelona", "opponent": "Young Boys",
+      "competition": "Champions Lg", "score": "5-0",
+      "gameId": 4216319, "competitionId": 572, "teamId": 132, "opponentId": 1139,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4216319",
+      "passes_into_final_third": 0, "touches": 40, "passes_completed": 21, "passes_attempted": 23,
+      "positiveControl": { "memberId": 223330, "player": "Inigo Martinez", "value": 21 }
     },
     {
       "id": 279, "date": "2026-01-07", "team": "Barcelona", "opponent": "Athletic Club",
@@ -53,12 +230,52 @@
   ],
   "controls": [
     {
+      "id": 133, "date": "2023-09-08", "team": "Spain", "opponent": "Georgia",
+      "competition": "UEFA Euro Qualifying", "score": "7-1",
+      "gameId": 3660367, "competitionId": 6071, "teamId": 5050, "opponentId": 5066,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3660367",
+      "passes_into_final_third": 1, "touches": 44, "passes_completed": 19, "passes_attempted": 24,
+      "positiveControl": { "memberId": 1761371, "player": "Rodri Hernández", "value": 14 }
+    },
+    {
+      "id": 134, "date": "2023-09-12", "team": "Spain", "opponent": "Cyprus",
+      "competition": "UEFA Euro Qualifying", "score": "6-0",
+      "gameId": 3660392, "competitionId": 6071, "teamId": 5050, "opponentId": 5065,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3660392",
+      "passes_into_final_third": 1, "touches": 61, "passes_completed": 39, "passes_attempted": 43,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 24 }
+    },
+    {
+      "id": 140, "date": "2023-10-04", "team": "Barcelona", "opponent": "Porto",
+      "competition": "Champions Lg", "score": "1-0",
+      "gameId": 3939438, "competitionId": 572, "teamId": 132, "opponentId": 887,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3939438",
+      "passes_into_final_third": 2, "touches": 39, "passes_completed": 20, "passes_attempted": 26,
+      "positiveControl": { "memberId": 3344160, "player": "Ronald Araujo", "value": 8 }
+    },
+    {
       "id": 158, "date": "2024-01-11", "team": "Barcelona", "opponent": "Osasuna",
       "competition": "Supercopa de Espana", "score": "2-0",
       "gameId": 3912103, "competitionId": 15, "teamId": 132, "opponentId": 143,
       "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3912103",
       "passes_into_final_third": 2, "touches": 51, "passes_completed": 30, "passes_attempted": 34,
       "positiveControl": { "memberId": 1759529, "player": "Jules Koundé", "value": 19 }
+    },
+    {
+      "id": 165, "date": "2024-02-11", "team": "Barcelona", "opponent": "Granada",
+      "competition": "La Liga", "score": "3-3",
+      "gameId": 3833279, "competitionId": 11, "teamId": 132, "opponentId": 159,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3833279",
+      "passes_into_final_third": 3, "touches": 69, "passes_completed": 33, "passes_attempted": 47,
+      "positiveControl": { "memberId": 888484, "player": "Frenkie de Jong", "value": 17 }
+    },
+    {
+      "id": 166, "date": "2024-02-17", "team": "Barcelona", "opponent": "Celta Vigo",
+      "competition": "La Liga", "score": "2-1",
+      "gameId": 3833293, "competitionId": 11, "teamId": 132, "opponentId": 158,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3833293",
+      "passes_into_final_third": 1, "touches": 68, "passes_completed": 29, "passes_attempted": 38,
+      "positiveControl": { "memberId": 1759529, "player": "Jules Koundé", "value": 20 }
     },
     {
       "id": 172, "date": "2024-03-22", "team": "Spain", "opponent": "Colombia",
@@ -75,6 +292,54 @@
       "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3990507",
       "passes_into_final_third": 3, "touches": 65, "passes_completed": 26, "passes_attempted": 29,
       "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 13 }
+    },
+    {
+      "id": 174, "date": "2024-03-30", "team": "Barcelona", "opponent": "Las Palmas",
+      "competition": "La Liga", "score": "1-0",
+      "gameId": 3833339, "competitionId": 11, "teamId": 132, "opponentId": 167,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3833339",
+      "passes_into_final_third": 2, "touches": 56, "passes_completed": 27, "passes_attempted": 34,
+      "positiveControl": { "memberId": 223330, "player": "Inigo Martinez", "value": 24 }
+    },
+    {
+      "id": 175, "date": "2024-04-10", "team": "Barcelona", "opponent": "Paris S-G",
+      "competition": "Champions Lg", "score": "3-2",
+      "gameId": 4063400, "competitionId": 572, "teamId": 132, "opponentId": 480,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4063400",
+      "passes_into_final_third": 2, "touches": 36, "passes_completed": 12, "passes_attempted": 16,
+      "positiveControl": { "memberId": 286053, "player": "Marc-André ter Stegen", "value": 7 }
+    },
+    {
+      "id": 191, "date": "2024-07-09", "team": "Spain", "opponent": "France",
+      "competition": "UEFA Euro", "score": "2-1",
+      "gameId": 4168738, "competitionId": 6316, "teamId": 5050, "opponentId": 5061,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4168738",
+      "passes_into_final_third": 3, "touches": 44, "passes_completed": 23, "passes_attempted": 29,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 15 }
+    },
+    {
+      "id": 194, "date": "2024-08-24", "team": "Barcelona", "opponent": "Athletic Club",
+      "competition": "La Liga", "score": "2-1",
+      "gameId": 4147497, "competitionId": 11, "teamId": 132, "opponentId": 144,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4147497",
+      "passes_into_final_third": 2, "touches": 60, "passes_completed": 27, "passes_attempted": 36,
+      "positiveControl": { "memberId": 1759529, "player": "Jules Koundé", "value": 8 }
+    },
+    {
+      "id": 198, "date": "2024-09-08", "team": "Spain", "opponent": "Switzerland",
+      "competition": "UEFA Nations League", "score": "4-1",
+      "gameId": 4051168, "competitionId": 7016, "teamId": 5050, "opponentId": 5032,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4051168",
+      "passes_into_final_third": 2, "touches": 29, "passes_completed": 9, "passes_attempted": 12,
+      "positiveControl": { "memberId": 330097, "player": "Aymeric Laporte", "value": 9 }
+    },
+    {
+      "id": 206, "date": "2024-10-12", "team": "Spain", "opponent": "Denmark",
+      "competition": "UEFA Nations League", "score": "1-0",
+      "gameId": 4051207, "competitionId": 7016, "teamId": 5050, "opponentId": 5027,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4051207",
+      "passes_into_final_third": 3, "touches": 69, "passes_completed": 38, "passes_attempted": 45,
+      "positiveControl": { "memberId": 8280928, "player": "Daniel Vivian", "value": 17 }
     },
     {
       "id": 217, "date": "2025-01-08", "team": "Barcelona", "opponent": "Athletic Club",

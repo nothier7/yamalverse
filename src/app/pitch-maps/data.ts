@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import { pitchGames } from '../lib/pitchMapsData';
@@ -25,8 +26,8 @@ export async function pitchMetadata({ searchParams }: PitchProps, locale: SiteLa
   const title = t.page + ' · ' + t[report?.filters.metric ?? 'recoveries'];
   const description = report ? caption(report, locale) : t.note;
   const alternates = siteAlternates('/pitch-maps', locale);
-  const images = report
-    ? [{ url: pitchImage(locale, report.filters), alt: description, width: 1200, height: 630, type: 'image/png' }]
+  const images = report && games
+    ? [{ url: versionedChart(pitchImage(locale, report.filters), games), alt: description, width: 1200, height: 630, type: 'image/png' }]
     : ['/og-image.jpeg'];
   return { title, description, alternates, openGraph: {
     title, description, images, type: 'website', siteName: 'Yamalverse', locale: ogLocale[locale],

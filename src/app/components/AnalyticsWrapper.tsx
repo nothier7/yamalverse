@@ -2,6 +2,7 @@
 
 import { canonicalPath } from '../lib/siteLanguages';
 import dynamic from 'next/dynamic';
+import Script from 'next/script';
 import { useEffect, useRef } from 'react';
 import { arrivalAction, isReportFilter, track } from '../lib/engagement';
 
@@ -37,5 +38,10 @@ export default function AnalyticsWrapper() {
     document.addEventListener('click', follow, true);
     return () => document.removeEventListener('click', follow, true);
   }, []);
+  if (process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare') {
+    const token = process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN;
+    return token ? <Script src="https://static.cloudflareinsights.com/beacon.min.js"
+      strategy="afterInteractive" data-cf-beacon={JSON.stringify({ token })} /> : null;
+  }
   return <><Analytics /><SpeedInsights /></>;
 }

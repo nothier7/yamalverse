@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { getPassingLog } from '../lib/queries/getMatchLog';
@@ -20,7 +21,7 @@ export async function passingMetadata({ searchParams }: PassingProps, locale: Si
   const alternates = siteAlternates('/passing', locale);
   const summary = report ? caption(report, locale) : description;
   const images = report
-    ? [{ url: passingImage(locale, report.filters), alt: summary, type: 'image/png', width: 1200, height: 630 }]
+    ? [{ url: versionedChart(passingImage(locale, report.filters), report), alt: summary, type: 'image/png', width: 1200, height: 630 }]
     : ['/og-image.jpeg'];
   return {
     title, description, alternates,

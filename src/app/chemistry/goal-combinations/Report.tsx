@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import Image from 'next/image';
 import { copy } from '../labels';
 import Link from 'next/link';
@@ -66,7 +67,7 @@ function Leaders({ report, locale }: Panel) {
         <p className="text-xs text-slate-300">{t.covered}: {report.incoming === report.outgoing
           ? covered + '/' + report.games.length
           : c.sent + ' ' + report.outgoing + '/' + report.games.length + ' · ' + c.received + ' ' + report.incoming + '/' + report.games.length}</p></div>
-      {!!covered && <PlayActions key={url} locale={locale} url={url} image={comboImage(locale, filters, true)}
+      {!!covered && <PlayActions key={url} locale={locale} url={url} image={versionedChart(comboImage(locale, filters, true), report)}
         filename={'lamine-yamal-' + filters.direction + '-' + (filters.partner || 'all') + '.png'} />}
     </div>
     <nav aria-label={t.title} className="mt-3 flex flex-wrap gap-1">

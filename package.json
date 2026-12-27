@@ -8,7 +8,12 @@
     "report:donations": "node --env-file-if-exists=.env --experimental-strip-types scripts/donation-report.mjs",
     "videos:match": "node --experimental-strip-types scripts/render-comparisons.mjs",
     "dev": "next dev",
+    "prebuild": "tsx scripts/prepare-cards.mts",
     "build": "next build",
+    "cf:build": "node scripts/cloudflare.mjs build",
+    "cf:check": "node scripts/cloudflare.mjs check",
+    "cf:preview": "node scripts/cloudflare.mjs preview",
+    "cf:smoke": "node scripts/check-cloudflare.mjs",
     "start": "next start",
     "lint": "eslint .",
     "test": "node --test --experimental-strip-types src/app/lib/*.test.ts src/app/lib/ai-insights/*.test.ts src/app/honours/*.test.ts scripts/*.test.mjs",
@@ -39,12 +44,15 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@napi-rs/canvas": "1.2.1",
+    "@opennextjs/cloudflare": "1.21.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "tsx": "4.23.16",
     "tw-animate-css": "^1.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.177.0"
   }
 }

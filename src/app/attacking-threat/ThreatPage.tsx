@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import { metrics, teams, windows, threatHref, threatImage, threatParams, threatPath, type ThreatReport } from '../lib/attackingThreat';
 import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
@@ -116,7 +117,7 @@ export default async function ThreatPage({ searchParams, lang }: Props & { lang:
     <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div><p className="mb-1 text-sm font-medium text-sky-200">Lamine Yamal</p>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">{t.title}</h1></div>
-      {url && report && <PlayActions key={url} locale={lang} url={url} image={threatImage(lang, report.filters, true)}
+      {url && report && <PlayActions key={url} locale={lang} url={url} image={versionedChart(threatImage(lang, report.filters, true), report)}
         filename={'lamine-yamal-threat-' + report.filters.metric + '.png'} />}
     </header>
     {report ? <>

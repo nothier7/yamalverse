@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import Link from 'next/link';
 import type { HeadToHead } from '../../lib/headToHead';
 import { dateEs, type Locale } from '../../lib/locale';
@@ -23,7 +24,7 @@ export default function RivalryTimeline({ report, slug, locale }: {
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 id="meeting-chart" className="text-lg font-semibold">{t.title}</h2>
       <a className="inline-flex min-h-10 items-center text-sm font-medium text-sky-200 hover:underline"
-        href={opponentPreview(slug, locale, true)} download={'lamine-yamal-vs-' + slug + '.png'}>{t.png} ↓</a>
+        href={versionedChart(opponentPreview(slug, locale, true), meetings)} rel="nofollow" download={'lamine-yamal-vs-' + slug + '.png'}>{t.png} ↓</a>
     </div>
     <div className="mb-2 flex gap-4 text-xs sm:text-sm">
       <span className="text-[#ffce7a]">● {t.goal}</span>

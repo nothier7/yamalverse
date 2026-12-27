@@ -1,0 +1,14 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: origin-when-cross-origin
+
+/card-archive/*
+  Cache-Control: public, max-age=2592000, immutable
+
+/chart-archive/*
+  Cache-Control: public, max-age=2592000, immutable
+  X-Robots-Tag: noindex
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -36,6 +36,10 @@ yarn-error.log*
 
 # vercel
 .vercel
+/.open-next/
+/.wrangler/
+.dev.vars*
+/public/card-archive/
 
 # typescript
 *.tsbuildinfo

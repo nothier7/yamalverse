@@ -79,7 +79,8 @@ export default function RootLayout({
         <SkipToContent />
         <Navbar roster={directoryRoster} />
         <div id="page-content" tabIndex={-1} className="scroll-mt-16 outline-none">{children}</div>
-        {process.env.VERCEL_ENV === 'production' && <AnalyticsWrapper />}
+        {(process.env.VERCEL_ENV === 'production' || process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare')
+          && <AnalyticsWrapper />}
         <Footer />
         <DonationPrompt />
       </body>

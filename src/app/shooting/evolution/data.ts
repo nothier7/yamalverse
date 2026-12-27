@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { getMatchLog } from '../../lib/queries/getMatchLog';
@@ -23,7 +24,7 @@ export async function metadataFor({ searchParams }: Props, locale: SiteLanguage)
     ...[report.from, report.to].map(p => p.key + ': ' + distance(p, locale))].join(' · ') : t.note;
   const alternates = siteAlternates(evolutionPath, locale);
   const images = report?.from.covered && report.to.covered
-    ? [{ url: evolutionImage(locale, report), alt: description, width: 1200, height: 630, type: 'image/png' }]
+    ? [{ url: versionedChart(evolutionImage(locale, report), report), alt: description, width: 1200, height: 630, type: 'image/png' }]
     : ['/og-image.jpeg'];
   return { title, description, alternates, openGraph: {
     title, description, images, type: 'website', siteName: 'Yamalverse', locale: ogLocale[locale],

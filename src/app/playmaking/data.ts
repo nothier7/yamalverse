@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { rankingSnapshots } from '../big-games/rankingSnapshots';
 import { getPerformanceLog } from '../lib/queries/getMatchLog';
@@ -20,7 +21,7 @@ export async function playMetadata({ searchParams }: PlayProps, locale: SiteLang
   const { title, description } = labels[locale];
   const alternates = siteAlternates('/playmaking', locale);
   const summary = report ? chartAlt(report, locale) : description;
-  const images = report ? [{ url: chartHref(locale, report.filters), width: 1200, height: 630, alt: summary, type: 'image/png' }]
+  const images = report ? [{ url: versionedChart(chartHref(locale, report.filters), report), width: 1200, height: 630, alt: summary, type: 'image/png' }]
     : ['/og-image.jpeg'];
   return {
     title, description, alternates,

@@ -20,8 +20,8 @@ test('208 possession reports join the exact fixture, including normalized friend
   const report = threatReport(games, {});
   assert.ok(report);
   assert.deepEqual(report.active.overall, { played: 208, covered: 208, total: 1389 });
-  assert.deepEqual(report.rows.find(row => row.key === 'third')?.overall, { played: 208, covered: 186, total: 645 });
-  assert.deepEqual(report.thirdSources.overall, { fotmob: 181, scores365: 5 });
+  assert.deepEqual(report.rows.find(row => row.key === 'third')?.overall, { played: 208, covered: 208, total: 645 });
+  assert.deepEqual(report.thirdSources.overall, { fotmob: 181, scores365: 27 });
   assert.equal(report.active.now.total, 60);
   assert.equal(report.active.before.total, 43);
   assert.equal(report.active.change, 17);
@@ -36,7 +36,8 @@ test('208 possession reports join the exact fixture, including normalized friend
 });
 
 test('only verified missing final-third reports use 365Scores, with independent links for each metric', () => {
-  assert.deepEqual(games.filter(g => g.thirdSupplement).map(g => g.id), [185, 279, 307, 308, 310]);
+  assert.deepEqual(games.filter(g => g.thirdSupplement).map(g => g.id),
+    possession.filter(g => g.passes_into_final_third === null).map(g => g.id));
   for (const row of supplements.reports) {
     const game = games.find(g => g.id === row.id);
     const fixture = fixtures.find(f => f.id === row.id);
@@ -50,7 +51,6 @@ test('only verified missing final-third reports use 365Scores, with independent 
     assert.equal(mismatch.values.third, null);
     assert.equal(matchSource(mismatch, 'third'), null);
   }
-  assert.equal(matchSource(games[0], 'third'), null);
   assert.deepEqual(matchSource(games[1], 'third'), { name: 'FotMob', url: games[1].source });
 });
 
@@ -65,8 +65,15 @@ test('Spain 2026 attributes the selected window separately from the full year', 
   for (const lang of siteLanguages) assert.ok(caption(report, lang).includes('FotMob (9) · 365Scores (1)'));
 });
 
-test('a partial group never becomes comparable by skipping a missing report', () => {
-  const report = threatReport(games.slice(0, 10), { metric: 'third' });
+test('verified zeroes complete a comparison, but a missing report still blocks it', () => {
+  const firstTen = games.slice(0, 10);
+  const complete = threatReport(firstTen, { metric: 'third' });
+  assert.ok(complete);
+  assert.deepEqual(complete.active.before, { played: 5, covered: 5, total: 4 });
+  assert.deepEqual(complete.active.now, { played: 5, covered: 5, total: 2 });
+  assert.equal(complete.active.change, -2);
+  const report = threatReport([{ ...firstTen[0], thirdSupplement: null,
+    values: { ...firstTen[0].values, third: null } }, ...firstTen.slice(1)], { metric: 'third' });
   assert.ok(report);
   assert.equal(report.sample[0].id, 128);
   assert.equal(report.sample[0].values.third, null);

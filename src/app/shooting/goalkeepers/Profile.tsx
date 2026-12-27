@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -40,7 +41,7 @@ export async function profileMetadata({ params }: ProfileProps, locale: SiteLang
     ', ' + report.summary.saves + ' ' + names[locale].saves.toLowerCase();
   const description = profileSummary(rivalry, locale);
   const alternates = siteAlternates(keeperProfilePath(slug), locale);
-  const images = [{ url: keeperImage(locale, report.filters), alt: description, width: 1200, height: 630, type: 'image/png' }];
+  const images = [{ url: versionedChart(keeperImage(locale, report.filters), report), alt: description, width: 1200, height: 630, type: 'image/png' }];
   return { title, description, alternates,
     openGraph: { title, description, images, url: alternates.canonical, type: 'website', siteName: 'Yamalverse',
       locale: ogLocale[locale], alternateLocale: ogAlternates(locale) },
@@ -100,7 +101,7 @@ export default async function Profile({ params, locale }: ProfileProps & { local
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">{maps[locale].goal}</h2>
         <PlayActions locale={locale} url={shareUrl(href(slug), new URLSearchParams())}
-          image={keeperImage(locale, report.filters, true)} filename={'lamine-yamal-vs-' + slug + '.png'} />
+          image={versionedChart(keeperImage(locale, report.filters, true), report)} filename={'lamine-yamal-vs-' + slug + '.png'} />
       </div>
       <div className="grid items-center gap-3 sm:grid-cols-[2fr_1fr] sm:gap-6">
         {plot(report)}

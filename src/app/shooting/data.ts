@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { copy } from './copy';
@@ -21,7 +22,7 @@ export async function shootingMetadata({ searchParams }: ShootingProps, locale: 
   const alternates = siteAlternates('/shooting', locale);
   const summary = report ? caption(report, locale) : description;
   const images = report
-    ? [{ url: chartHref(locale, report.filters), alt: summary, type: 'image/png', width: 1200, height: 630 }]
+    ? [{ url: versionedChart(chartHref(locale, report.filters), report), alt: summary, type: 'image/png', width: 1200, height: 630 }]
     : ['/og-image.jpeg'];
   return {
     title, description, alternates,

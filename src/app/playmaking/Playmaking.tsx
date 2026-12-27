@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import { expectedHref } from '../lib/expectedReport';
 import Link from 'next/link';
 import { analysis } from '../lib/reportLinks';
@@ -74,7 +75,7 @@ function Overview({ report, locale }: { report: PlayReport; locale: SiteLanguage
             <p className="mt-1 text-xs">{names.partial}</p>
           )}
         </div>
-        <PlayActions key={url} url={url} image={chartHref(locale, filters)} locale={locale} />
+        <PlayActions key={url} url={url} image={versionedChart(chartHref(locale, filters), report)} locale={locale} />
       </div>
     </>
   );

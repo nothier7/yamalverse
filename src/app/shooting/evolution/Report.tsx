@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import Link from 'next/link';
 import { localizedPath, languageTag, type SiteLanguage } from '../../lib/siteLanguages';
 import { evolutionHref, evolutionImage, evolutionParams, evolutionPath, selection, type Evolution, type Period } from '../../lib/shotEvolution';
@@ -47,7 +48,7 @@ function Compare({ report, locale }: { report: Evolution; locale: SiteLanguage }
             className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium hover:bg-white/10 aria-current:bg-sky-200 aria-current:text-[#0b1330]">{l[team]}</Link>)}
       </nav>
       {!!from.covered && !!to.covered && <PlayActions key={url} url={url} locale={locale}
-        image={evolutionImage(locale, report, true)} filename={'lamine-yamal-' + from.key + '-' + to.key + '.png'} />}
+        image={versionedChart(evolutionImage(locale, report, true), report)} filename={'lamine-yamal-' + from.key + '-' + to.key + '.png'} />}
     </div>
     <section className="mt-3 rounded-2xl border border-white/10 bg-[#0b1330] p-3 sm:p-6">
       <h2 className="mb-4 text-sm font-medium text-slate-200 sm:text-base">{scope(report, locale)}</h2>

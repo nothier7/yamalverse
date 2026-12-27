@@ -18,7 +18,7 @@ const field = 'min-h-11 w-full min-w-0 cursor-pointer truncate rounded-lg border
 const row = 'grid grid-cols-[minmax(0,1fr)_41%] items-center gap-2 text-right text-sm md:grid-cols-[minmax(0,1.7fr)_repeat(5,minmax(0,1fr))]';
 const link = 'font-medium text-indigo-200 hover:underline';
 
-export default function Explorer({ games, locale }: { games: PitchGame[]; locale: SiteLanguage }) {
+export default function Explorer({ games, locale, version }: { games: PitchGame[]; locale: SiteLanguage; version: string }) {
   const query = useSearchParams();
   const report = pitchReport(games, query);
   const panel = useRef<HTMLElement>(null);
@@ -91,7 +91,7 @@ export default function Explorer({ games, locale }: { games: PitchGame[]; locale
             </button>)}
           </div>
           <h2 className="font-semibold tracking-tight sm:text-lg" aria-live="polite">{context(report, locale)}</h2>
-          <PlayActions key={url} locale={locale} image={pitchImage(locale, filters, true)} url={url}
+          <PlayActions key={url} locale={locale} image={pitchImage(locale, filters, true) + '&v=' + version} url={url}
             filename={['lamine-yamal', 'pitch', fixture ?? competition ?? 'uefa', period, metric].filter(Boolean).join('-') + '.png'} />
         </div>
         <div className="px-3 py-4 sm:px-6 sm:py-5">

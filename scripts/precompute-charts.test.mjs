@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { createCanvas } from '@napi-rs/canvas';
+import { precomputeCharts } from './precompute-charts.mjs';
+
+const settings = {
+  NEXT_PUBLIC_SUPABASE_URL: 'https://fixture.invalid',
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon',
+  STRIPE_SECRET_KEY: 'private', SUPABASE_SERVICE_ROLE_KEY: 'private', CRON_SECRET: 'private',
+};
+const wide = createCanvas(1200, 630).toBuffer('image/png');
+const square = createCanvas(1200, 1200).toBuffer('image/png');
+
+async function fixture(t, fault = '') {
+  const root = await mkdtemp(join(tmpdir(), 'yv-chart-test-'));
+  t.after(() => rm(root, { recursive: true }));
+  const dir = join(root, '.next/standalone');
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, 'wide.png'), wide);
+  await writeFile(join(dir, 'square.png'), square);
+  await writeFile(join(dir, 'server.js'), `
+    const { createServer } = require('node:http');
+    const { readFileSync, writeFileSync } = require('node:fs');
+    const fault = ${JSON.stringify(fault)};
+    const env = process.env;
+    if (env.HOSTNAME !== '127.0.0.1' || env.__NEXT_PROCESSED_ENV !== 'true' ||
+        env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'anon' || env.SUPABASE_SERVICE_ROLE_KEY ||
+        env.CRON_SECRET || env.STRIPE_SECRET_KEY) process.exit(2);
+    process.on('SIGTERM', () => {
+      writeFileSync('stopped', 'yes');
+      process.exit(0);
+    });
+    createServer((req, res) => {
+      if (req.method !== 'GET') return res.writeHead(405).end();
+      if (!req.url.includes('&v=')) {
+        let location = req.url + '&v=0123456789abcdef';
+        if (fault === 'external') location = 'https://example.invalid' + location;
+        if (fault === 'query') location += '&x=1';
+        if (fault === 'version') location = req.url + '&v=xyz';
+        return res.writeHead(307, { location }).end();
+      }
+      if (fault === 'second') return res.writeHead(307, { location: 'https://example.invalid' }).end();
+      const square = req.url.includes('format=square');
+      const data = readFileSync(square && fault !== 'size' ? 'square.png' : 'wide.png');
+      if (fault === 'magic') data[0] = 0;
+      res.writeHead(200, { 'Content-Type': 'image/png' }).end(data);
+    }).listen(Number(env.PORT), env.HOSTNAME, () => console.info('Ready in 1ms'));
+  `);
+  return { root, stopped: join(dir, 'stopped'), manifest: join(root, '.open-next/charts.json') };
+}
+
+test('archives 80 distinct local PNGs with exact versioned keys in the Worker manifest', async t => {
+  const { root, stopped, manifest } = await fixture(t);
+  await precomputeCharts(settings, root);
+  assert.equal(await readFile(stopped, 'utf8'), 'yes');
+  const entries = JSON.parse(await readFile(manifest, 'utf8'));
+  assert.equal(Object.keys(entries).length, 80);
+  assert.equal(new Set(Object.values(entries)).size, 80);
+  for (const page of ['chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement',
+    'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking']) {
+    for (const lang of ['en', 'es', 'fr', 'pt', 'ca']) for (const format of ['', '&format=square']) {
+      const path = entries['/' + page + '/chart?locale=' + lang + format + '&v=0123456789abcdef'];
+      assert.match(path, /^\/chart-archive\/[a-f0-9]{64}\.png$/);
+      assert.deepEqual(await readFile(join(root, '.open-next/assets', path)), format ? square : wide);
+    }
+  }
+});
+
+for (const [fault, error] of [
+  ['external', /Invalid chart redirect/], ['query', /Invalid chart redirect/], ['version', /Invalid chart redirect/],
+  ['second', /Invalid chart response/], ['magic', /Invalid PNG/], ['size', /Invalid PNG/],
+]) {
+  test('rejects ' + fault + ' and stops the server without publishing a manifest', async t => {
+    const { root, stopped, manifest } = await fixture(t, fault);
+    await assert.rejects(precomputeCharts(settings, root), error);
+    assert.equal(await readFile(stopped, 'utf8'), 'yes');
+    await assert.rejects(readFile(manifest), { code: 'ENOENT' });
+  });
+}

@@ -199,6 +199,7 @@ async function callOpenAI(
 ): Promise<ValidatedWebInsight> {
   const response = await fetchImpl('https://api.openai.com/v1/responses', {
     method: 'POST',
+    redirect: 'error',
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
@@ -208,8 +209,7 @@ async function callOpenAI(
   });
 
   if (!response.ok) {
-    const errorText = (await response.text()).slice(0, 2_000);
-    throw new Error(`OpenAI generation failed: ${response.status} ${errorText}`);
+    throw new Error(`OpenAI generation failed: ${response.status}`);
   }
 
   let payload: unknown;
@@ -271,6 +271,18 @@ export type HomeInsightGenerationResult = {
   sourceCount: number;
   attemptCount: number;
 };
+
+export async function generateScheduledInsight() {
+  try {
+    return await generateAndStoreHomeInsight();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown AI insight cron failure.';
+    await storeHomeInsightError(message).catch(() => {
+      console.error('Failed to store AI insight error');
+    });
+    throw error;
+  }
+}
 
 export async function generateAndStoreHomeInsight(): Promise<HomeInsightGenerationResult> {
   const supabase = createSupabaseServiceClient();

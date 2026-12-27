@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { getMatchLog } from '../lib/queries/getMatchLog';
@@ -24,7 +25,7 @@ export async function speedMetadata({ searchParams }: SpeedProps, locale: SiteLa
   const description = report ? caption(report, locale) : t.compare;
   const alternates = siteAlternates('/speed', locale);
   const images = report
-    ? [{ url: speedImage(locale, report.filters), alt: description, width: 1200, height: 630, type: 'image/png' }]
+    ? [{ url: versionedChart(speedImage(locale, report.filters), report), alt: description, width: 1200, height: 630, type: 'image/png' }]
     : ['/og-image.jpeg'];
   return {
     title, description, alternates,

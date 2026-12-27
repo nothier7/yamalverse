@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import Link from 'next/link';
 import { impactHref, impactImage, impactParams, kinds, type ClutchReport, type ImpactFilters } from '../../lib/clutch';
 import { localizedPath, languageTag, type SiteLanguage } from '../../lib/siteLanguages';
@@ -107,7 +108,7 @@ function Results({ locale, report }: PropsWithData) {
             {t.late} · {report.lateCount}
           </Link>
         </div>
-        {covered > 0 && <PlayActions key={url} locale={locale} url={url} image={impactImage(locale, filters, true)}
+        {covered > 0 && <PlayActions key={url} locale={locale} url={url} image={versionedChart(impactImage(locale, filters, true), report)}
           filename={'lamine-yamal-' + filters.state + '-' + filters.type + (filters.late ? '-75' : '') + '.png'} />}
       </div>
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-1">

@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import Link from 'next/link';
 import ReportSelection from '../../components/ReportSelection';
 import TeamCrest from '../../components/TeamCrest';
@@ -103,7 +104,7 @@ function Results({ report, locale }: Panel) {
           ]} />
         </div>
         {report.summary.covered > 0 && <PlayActions key={url} locale={locale} url={url}
-          image={lineImage(locale, filters, true)} filename={'lamine-yamal-line-breaking' + (selected ? '-' + selected.game.id : '') + '.png'} />}
+          image={versionedChart(lineImage(locale, filters, true), report)} filename={'lamine-yamal-line-breaking' + (selected ? '-' + selected.game.id : '') + '.png'} />}
       </div>
       <h2 className="mt-5 text-sm font-semibold sm:text-base">{scope(report, locale)}</h2>
       <dl className="mt-4 grid grid-cols-2 gap-4 border-b border-white/10 pb-4 sm:grid-cols-[1.6fr_1fr_1fr_1.2fr]">

@@ -7,9 +7,35 @@ on:
 
 permissions:
   contents: read
+concurrency:
+  group: refresh-ai-insight
+  cancel-in-progress: false
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev --ignore-scripts --no-audit
+      - name: Publish the latest insight from the runner
+        env:
+          RUN_REFRESH_JOBS_IN_ACTIONS: ${{ vars.RUN_REFRESH_JOBS_IN_ACTIONS }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+        run: node --experimental-strip-types scripts/refresh-scheduled.mjs home-insight
+
+  legacy-vercel:
+    if: github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS == ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

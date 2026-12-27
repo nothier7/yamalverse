@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchCard, matchSocialImage } from './matchCard.ts';
+import { matchCard } from './matchCard.ts';
+import { matchSocialImage, previewVersion } from './matchPreview.ts';
 import { cardPath, FORMATS, matchShareUrl, parseCardPath } from './matchCardFormat.ts';
 import { siteLanguages } from './siteLanguages.ts';
 
@@ -85,4 +86,13 @@ test('card endpoint accepts only canonical positive integer IDs and supported fi
   for (const name of ['de-story.png', 'pt-BR-story.png', 'es-square.svg', 'en-anything.png', 'square.png', 'en-preview.png/']) {
     assert.equal(parseCardPath('1', name), null);
   }
+});
+
+test('a correction or a new game always bypasses the pre-rendered match card', () => {
+  const version = previewVersion(fixture);
+  const archive = { '42': version };
+  const preview = (row: typeof fixture) => matchSocialImage(row, 'pt', archive).url;
+  assert.equal(preview(fixture), 'https://www.yamalverse.com/card-archive/42/' + version + '/pt-preview.png');
+  assert.match(preview({ ...fixture, rating: '9.8' }), /\/cards\/match\/42\/pt-preview.png$/);
+  assert.match(preview({ ...fixture, id: 43 }), /\/cards\/match\/43\/pt-preview.png$/);
 });

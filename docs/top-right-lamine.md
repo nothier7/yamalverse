@@ -4,17 +4,17 @@ The server reads a private Supabase Storage bucket, `top-right-lamine`. No front
 
 ## Refresh and recovery
 
-GitHub Actions → **Refresh Top Right Lamine** runs at 01:23, 13:23, 19:23 and 22:23 UTC. Use **Run workflow** for a manual refresh. It needs repository secrets `CRON_SECRET` and `PITCHAPI_KEY`. The production server needs the same `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Never expose the provider key in a public variable, a URL or the client bundle.
+GitHub Actions → **Refresh Top Right Lamine** runs at 01:23, 13:23, 19:23 and 22:23 UTC. Use **Run workflow** on `main` for a manual production refresh. Follow the [shared runner cutover](ai-insight-ops.md#switch-both-scheduled-jobs-to-github-actions-runners) for both jobs before switching to Cloudflare. Runner mode requires the Actions secrets `CRON_SECRET`, `PITCHAPI_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. The production app still needs Supabase access and the same `CRON_SECRET`; the Worker does not need `PITCHAPI_KEY`.
 
-The workflow checks all five fixture lists for 2026/27 and fetches new finishes, changed scores or fixtures, and corrections on the first and third days after a match date. Each pass attempts up to 110 fixtures, with an 18-second request timeout and an 80-second provider budget inside the 120-second route. The remaining time is for storage and cache invalidation.
+The workflow checks all five fixture lists for 2026/27 and fetches new finishes, changed scores or fixtures, and corrections on the first and third days after a match date. Each pass attempts up to 110 fixtures, with an 18-second request timeout and an 80-second provider budget.
 
 If a report fails or the budget expires, the pass saves validated fixtures once in the private archive. Failed and unattempted fixtures remain due on the next pass. The public comparison stays unchanged until every pending fixture is resolved and both scopes pass validation. If publication fails after saving the archive, the next pass compares both complete snapshots with storage and repairs stale stats even when the match count hasn't changed.
 
-The route reports `ok:false` with `remaining` (HTTP 202 for partial progress, 503 when stalled). The workflow makes up to three passes when fixtures remain, then fails if the backlog persists. Check the workflow counts and server logs for a delayed report, quota issue or storage failure. Rerun after the issue clears, or allow the next scheduled job to resume. Only HTTP 200 with `ok:true` and `remaining:0` means complete.
+The workflow makes up to three passes when fixtures remain, then fails if the backlog persists. Check the workflow counts for a delayed report, quota issue or storage failure. Rerun after the issue clears, or allow the next scheduled job to resume. Runner mode requires `remaining: 0` before attempting passing sync and expiring the `top-right` tag. If only the final cache request fails, [retry revalidation](ai-insight-ops.md#retry-revalidation-only) with `target=top-right`.
 
 ## Passing refresh
 
-After a successful refresh the same job checks for up to four recent unlinked Yamal appearances. It spends at most 12 seconds on this step, skips provider calls when nothing is pending, and retries on future runs. A warning in the workflow and server logs indicates a deferred sync. Check for missing provider reports or unreviewed opponents. A healthy comparison snapshot can coexist with a pending passing sync.
+After a successful refresh the same job checks for up to four recent unlinked Yamal appearances. It spends at most 12 seconds on this step, skips provider calls when nothing is pending, and retries on future runs. A warning in the workflow indicates a deferred sync. Check for missing provider reports or unreviewed opponents. A healthy comparison snapshot can coexist with a pending passing sync.
 
 Use `node --experimental-strip-types scripts/sync-passing.mjs` for a full dry run, review the proposed fixtures, and add `--write` only to fill empty provider triplets. It uses the same local environment as the other commands below. Each write is conditional on unchanged fixture identity and blank provider fields, followed by a public readback. It never overwrites the historical columns.
 

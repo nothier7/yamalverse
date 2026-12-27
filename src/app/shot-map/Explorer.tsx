@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import { localizedPath, languageTag, type SiteLanguage } from '../lib/siteLanguages';
 import { shotHref, shotImage, shotParams, shotPath, type ShotReport } from '../lib/shotMap';
@@ -75,7 +76,7 @@ function Report({ report, locale }: Panel) {
             </span>{t.goalsOnly}
           </Link>
         </nav>
-        {covered > 0 && <PlayActions key={url} locale={locale} url={url} image={shotImage(locale, filters, true)}
+        {covered > 0 && <PlayActions key={url} locale={locale} url={url} image={versionedChart(shotImage(locale, filters, true), report)}
           filename={'lamine-yamal-' + filters.provider + '-' + filters.view + '-' + filters.part + (filters.fixture ? '-' + filters.fixture : '') + '.png'} />}
       </div>
       <div className="p-3 sm:p-5">

@@ -21,7 +21,7 @@ export function planRefresh(existing: Match[], games: Fixture[], now: number) {
   });
 }
 
-// Leave the rest of the 120s invocation for compression, storage and revalidation.
+// Bound each pass separately so validated progress survives a slow provider.
 export async function refreshSeason(key?: string, deadline = AbortSignal.timeout(80_000)) {
   const api = pitchClient(key, deadline);
   const now = new Date();
@@ -49,11 +49,11 @@ export async function refreshSeason(key?: string, deadline = AbortSignal.timeout
         const parsed = await loadMatch(match,resource=>api(path+resource),now.toISOString());
         index.set(match.id,parsed);
         updated++;
-      } catch (error) {
+      } catch {
         // Leave the old record (or absence) intact so planRefresh retries this fixture.
         if (++failed === 1) {
           console.error('Top Right fixture deferred', match.id,
-            deadline.aborted ? 'deadline' : error instanceof Error ? error.message : 'unknown');
+            deadline.aborted ? 'deadline' : 'provider or validation failure');
         }
       }
     }

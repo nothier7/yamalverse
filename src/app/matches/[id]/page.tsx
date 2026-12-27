@@ -10,7 +10,7 @@ import { performanceLine, relatedRecords } from '../../lib/matchArchiveContext';
 import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
 import { getMatchDetail, type MatchDetail } from '../../lib/queries/getMatchDetail';
-import { matchSocialImage } from '../../lib/matchCard';
+import { matchSocialImage } from '../../lib/matchPreview';
 import { localeAlternates } from '../../lib/locale';
 import ShareMatch from '../ShareMatch';
 

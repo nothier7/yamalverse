@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ExtraLanguage } from '../lib/extraRoutes';
-import type { matchSocialImage } from '../lib/matchCard';
+import type { matchSocialImage } from '../lib/matchPreview';
 import { ogAlternates, ogLocale, siteAlternates } from '../lib/siteLanguages';
 
 export function localizedMetadata(path: string, lang: ExtraLanguage, title: string, description: string,

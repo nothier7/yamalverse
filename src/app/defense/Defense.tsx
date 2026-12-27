@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import { sources } from '../localizedGames/sourceLabels';
 import PlayActions from '../playmaking/PlayActions';
@@ -161,7 +162,7 @@ export default async function Defense({ searchParams, locale }: DefenseProps & {
             {t.title}
           </h1>
         </div>
-        {report && url && <PlayActions key={url} locale={locale} url={url} image={defenseImage(locale, report.filters)} filename="lamine-yamal-defense.png" />}
+        {report && url && <PlayActions key={url} locale={locale} url={url} image={versionedChart(defenseImage(locale, report.filters), report)} filename="lamine-yamal-defense.png" />}
       </div>
       {report ? <>
         <ReportSelection report={report} locale={locale} href={filters => defenseHref(locale, { ...report.filters, ...filters })} />

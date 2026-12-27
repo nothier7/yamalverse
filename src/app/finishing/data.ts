@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { getShootingLog } from '../lib/queries/getMatchLog';
@@ -23,7 +24,7 @@ export async function finishingMetadata({ searchParams }: Props, locale: SiteLan
     ? [subject(report, locale), describe(report.summary, locale), t.sample + ': ' + report.games.length + '/' + report.count, 'FotMob'].join(' · ')
     : t.note;
   const alternates = siteAlternates('/finishing', locale);
-  const images = report?.summary ? [{ url: finishImage(locale, report.filters),
+  const images = report?.summary ? [{ url: versionedChart(finishImage(locale, report.filters), report),
     alt: title + ' · ' + description, type: 'image/png', width: 1200, height: 630 }] : ['/og-image.jpeg'];
   return {
     title, description, alternates,

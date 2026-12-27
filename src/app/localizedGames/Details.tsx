@@ -6,7 +6,7 @@ import { TeamsAndScore } from '../components/RecentFormSection';
 import type { ExtraLanguage } from '../lib/extraRoutes';
 import { competitionName, teamName } from '../lib/footballNames';
 import { positiveInteger, validMatchId } from '../lib/matchArchive';
-import { matchSocialImage } from '../lib/matchCard';
+import { matchSocialImage } from '../lib/matchPreview';
 import { matchHref, readMatchScore } from '../lib/matchSummary';
 import { getMatchDetail, type MatchDetail } from '../lib/queries/getMatchDetail';
 import { localizedPath } from '../lib/siteLanguages';

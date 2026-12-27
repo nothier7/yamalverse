@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
@@ -31,7 +32,7 @@ function Summary({ report, locale }: Panel) {
           FIFA · {competitionName('FIFA World Cup', locale).replace(/^FIFA /, '')}
         </Link>
       </nav>
-      <PlayActions key={url} locale={locale} image={speedImage(locale, filters, true)} url={url} filename={'lamine-yamal-' + source + '-' + metric + '.png'} />
+      <PlayActions key={url} locale={locale} image={versionedChart(speedImage(locale, filters, true), report)} url={url} filename={'lamine-yamal-' + source + '-' + metric + '.png'} />
     </div>
     {source === 'uefa' && <nav className="mt-3 -ml-2 flex flex-wrap gap-1" aria-label={t.competition}>
       {[null, ...available].map(key => <Link key={key ?? 'all'} scroll={false} prefetch={false}

@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import Link from 'next/link';
 import ReportSelection from '../../components/ReportSelection';
 import { shareUrl } from '../../lib/engagement';
@@ -36,7 +37,7 @@ function Battles({ report, locale }: { report: KeeperReport; locale: SiteLanguag
               .map(k => ({ name: k.name, href: href(k.id) })),
           ]} />
         </div>
-        {visible.length > 0 && <PlayActions key={share} locale={locale} url={share} image={keeperImage(locale, filters, true)}
+        {visible.length > 0 && <PlayActions key={share} locale={locale} url={share} image={versionedChart(keeperImage(locale, filters, true), report)}
           filename={'lamine-yamal-vs-' + (filters.keeper ?? 'goalkeepers') + '.png'} />}
       </div>
       <div className="p-3 sm:p-5">

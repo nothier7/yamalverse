@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import { analysis } from '../lib/reportLinks';
 import TeamCrest from '../components/TeamCrest';
@@ -100,7 +101,7 @@ function Report({ report, locale }: Panel) {
     <section className="rounded-2xl border border-white/10 bg-[#0c152d] p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm text-slate-200">{t.sample} <strong className="ml-1 text-white">{games.length}/{count}</strong></h2>
-        {summary && <PlayActions key={url} url={url} image={finishImage(locale,filters,true)} locale={locale} filename="lamine-yamal-finishing.png" />}
+        {summary && <PlayActions key={url} url={url} image={versionedChart(finishImage(locale,filters,true), report)} locale={locale} filename="lamine-yamal-finishing.png" />}
       </div>
       {summary ? <>
         <dl className="mt-4 grid grid-cols-3 gap-3 border-b border-white/10 pb-4">

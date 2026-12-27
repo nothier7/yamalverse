@@ -1,11 +1,9 @@
 import { gameLabels } from '../localizedGames/labels.ts';
 import { statLabels } from '../localizedGames/statLabels.ts';
 import { competitionName, teamName } from './footballNames.ts';
-import { cardPath, FORMATS } from './matchCardFormat.ts';
 import { presentTouches } from './matchConfidence.ts';
 import { readMatchRating, readMatchScore } from './matchSummary.ts';
 import { languageTag, type SiteLanguage } from './siteLanguages.ts';
-import { SITE_ORIGIN } from './siteOrigin.ts';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 type Source = Pick<MatchDetail, 'id' | 'date' | 'team' | 'opponent' | 'competition' | 'result_score'
@@ -57,10 +55,4 @@ export function matchCard(row: Source, locale: SiteLanguage) {
   const alt = ['Lamine Yamal', team + ' ' + result + ' ' + opponent, competition, date,
     ratingLabel + ': ' + grade, ...headline.map(s => s.label + ': ' + s.value)].join(' · ');
   return { team, opponent, competition, date, result, rating, grade, ratingLabel, headline, details, alt };
-}
-
-export function matchSocialImage(match: Source, locale: SiteLanguage) {
-  const { width, height } = FORMATS.preview;
-  return { url: SITE_ORIGIN + cardPath(match.id, locale, 'preview'), width, height,
-    type: 'image/png', alt: matchCard(match, locale).alt };
 }

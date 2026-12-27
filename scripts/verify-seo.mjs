@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { keeperProfiles, keeperProfilePath } from '../src/app/lib/goalkeeperProfiles.ts';
+import { chartFilters, matchPreviewPath } from './verify-seo-images.mjs';
 
 const canonicalOrigin = 'https://www.yamalverse.com';
 const base = new URL(process.argv[2] ?? 'http://localhost:3000');
@@ -18,6 +19,7 @@ const articles = ['/insights/finals', '/insights/champions-league-knockouts', '/
 const tools = ['/chart-builder', '/young-stars', '/young-stars/club'];
 const priorityPaths = ['/studio', ...tools, ...records, ...articles, '/competitions', '/insights', '/', '/opponents', '/opponents/compare', '/big-games', '/per90', '/records', '/methodology', '/honours', ...matchups.keys()];
 const socialImage = `${canonicalOrigin}/og-image.jpeg`;
+const matchPreviews = new Set();
 const chartRoutes = new Map([
   ['/pitch-maps', '/pitch-maps/chart'], ['/movement', '/movement/chart'],
   ['/chemistry', '/chemistry/chart'],
@@ -145,9 +147,9 @@ function checkPage(path, html) {
   assert.deepEqual(languages.sort(), expectedLanguages.sort(), path + ' alternate languages');
   const match = translations?.en.match(/^\/matches\/(\d+)$/);
   if (match) {
-    const expected = canonicalOrigin + '/cards/match/' + match[1] + '/' + lang.split('-')[0] + '-preview.png';
-    assert.equal(meta('og:image'), expected, path);
-    assert.equal(meta('twitter:image'), expected, path);
+    const preview = matchPreviewPath(meta('og:image'), canonicalOrigin, match[1], lang);
+    if (translations.en === details[0]) matchPreviews.add(preview);
+    assert.equal(meta('twitter:image'), meta('og:image'), path);
     assert.equal(meta('og:image:width'), '1200');
     assert.equal(meta('og:image:height'), '630');
     assert.match(meta('og:image:alt'), /Lamine Yamal/);
@@ -190,7 +192,7 @@ function checkPage(path, html) {
     const record = new URL(meta('og:url'));
     assert.equal(image.origin + image.pathname, canonicalOrigin + chart, path);
     assert.equal(record.origin + record.pathname, canonicalUrl.href, path);
-    assert.equal(image.searchParams.get('locale'), lang === 'pt-BR' ? 'pt' : lang, path);
+    const filters = chartFilters(image, lang);
     assert.equal(meta('twitter:image'), image.href, path);
     assert.equal(meta('og:image:width'), '1200', path);
     assert.equal(meta('og:image:height'), '630', path);
@@ -201,30 +203,29 @@ function checkPage(path, html) {
       expected.set('left', 'real-madrid');
       expected.set('right', 'atletico-madrid');
     }
-    image.searchParams.delete('locale');
     if (chart === '/shooting/evolution/chart' && !expected.size) {
       for (const key of ['from', 'to']) {
-        const period = image.searchParams.get(key);
+        const period = filters.get(key);
         assert.match(period, /^20\d\d-\d\d$/, path);
         expected.set(key, period);
       }
       assert.notEqual(expected.get('from'), expected.get('to'), path);
     }
     if (chart === '/opponents/preview') {
-      assert.equal(image.searchParams.get('opponent'), translations.en.split('/').pop());
-      image.searchParams.delete('opponent');
+      assert.equal(filters.get('opponent'), translations.en.split('/').pop());
+      filters.delete('opponent');
     }
     if (chart === '/shooting/goalkeepers/chart' && translations.en.startsWith('/shooting/goalkeepers/')) {
       const profile = keeperProfiles.find(p => keeperProfilePath(p.slug) === translations.en);
       assert.ok(profile, path);
-      assert.equal(image.searchParams.get('keeper'), String(profile.id), path);
-      image.searchParams.delete('keeper');
+      assert.equal(filters.get('keeper'), String(profile.id), path);
+      filters.delete('keeper');
     }
     if (chart === '/competitions/chart') {
-      assert.equal(image.searchParams.get('competition'), translations.en.slice(1));
-      image.searchParams.delete('competition');
+      assert.equal(filters.get('competition'), translations.en.slice(1));
+      filters.delete('competition');
     }
-    for (const actual of [image.searchParams, record.searchParams]) {
+    for (const actual of [filters, record.searchParams]) {
       assert.deepEqual([...actual].sort(), [...expected].sort(), path + ' shared filters');
     }
   } else if (comparison) {
@@ -566,8 +567,9 @@ async function checkPreview(path, height = 630) {
 }
 for (const lang of ['es', 'en', 'fr', 'pt', 'ca']) {
   const id = details[0].split('/').at(-1);
-  await checkPreview('/cards/match/' + id + '/' + lang + '-preview.png');
+  matchPreviews.add('/cards/match/' + id + '/' + lang + '-preview.png');
 }
+for (const path of matchPreviews) await checkPreview(path);
 await get('/young-stars/club/preview?player=all&games=999', 400);
 await get('/young-stars/preview?player=all&caps=99', 400);
 await get('/chart-builder/preview?metric=forged', 400);

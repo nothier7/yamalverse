@@ -4,13 +4,37 @@ on:
     - cron: '23 1,13,19,22 * * *'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: refresh-top-right
   cancel-in-progress: false
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev --ignore-scripts --no-audit
+      - name: Publish Top Right and passing data from the runner
+        env:
+          RUN_REFRESH_JOBS_IN_ACTIONS: ${{ vars.RUN_REFRESH_JOBS_IN_ACTIONS }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+        run: node --experimental-strip-types scripts/refresh-scheduled.mjs top-right
+
+  legacy-vercel:
+    if: github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS == ''
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

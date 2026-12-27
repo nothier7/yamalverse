@@ -8,7 +8,7 @@ import { outcomeEs, performanceLineEs } from '../../../lib/archiveEs';
 import { competitionEs, dateEs, localeAlternates, roundEs, teamEs } from '../../../lib/locale';
 import { relatedRecords } from '../../../lib/matchArchiveContext';
 import { positiveInteger, validMatchId } from '../../../lib/matchArchive';
-import { matchSocialImage } from '../../../lib/matchCard';
+import { matchSocialImage } from '../../../lib/matchPreview';
 import { matchHref, readMatchScore } from '../../../lib/matchSummary';
 import { getMatchDetail, type MatchDetail } from '../../../lib/queries/getMatchDetail';
 import ShareMatch from '../../../matches/ShareMatch';

@@ -1,7 +1,7 @@
 import { contributionLog } from './clutch.ts';
 import type { HeadToHead } from './headToHead';
 import type { Locale } from './locale';
-import { OPPONENT_PROFILES } from './opponents.ts';
+import { OPPONENT_PROFILES, type OpponentProfile } from './opponents.ts';
 
 export function opponentTimeline(matches: HeadToHead['matches']) {
   return matches.toReversed().map(match => {
@@ -20,7 +20,7 @@ export function opponentPreview(slug: string, locale: Locale, square = false) {
   return '/opponents/preview?' + q;
 }
 
-export function readOpponentPreview(q: URLSearchParams) {
+export function readOpponentPreview(q: URLSearchParams): { profile: OpponentProfile; locale: Locale } | null {
   const locale = q.get('locale');
   const profile = OPPONENT_PROFILES.find(p => p.slug === q.get('opponent'));
   if (!profile || (locale !== 'en' && locale !== 'es') ||

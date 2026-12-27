@@ -1,31 +1,27 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
-import { generateAndStoreHomeInsight, storeHomeInsightError } from '../../../lib/ai-insights/generateHomeInsight';
+import { authorizedRefresh, legacyRefreshEnabled } from '../../../lib/cronRefresh';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
 
-function isAuthorized(request: Request): boolean {
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) return false;
-  return request.headers.get('authorization') === `Bearer ${cronSecret}`;
-}
-
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!authorizedRefresh(request)) {
     return new Response('Unauthorized', { status: 401 });
   }
+  if (!legacyRefreshEnabled()) return new Response(null, { status: 410 });
 
   try {
-    const generation = await generateAndStoreHomeInsight();
+    const { generateScheduledInsight } = await import('../../../lib/ai-insights/generateHomeInsight');
+    const generation = await generateScheduledInsight();
     let revalidationError: string | null = null;
 
     try {
       revalidatePath('/');
-    } catch (error) {
-      revalidationError = error instanceof Error ? error.message : 'Homepage revalidation failed.';
-      console.error('Failed to revalidate homepage after insight generation:', error);
+    } catch {
+      revalidationError = 'Homepage revalidation failed.';
+      console.error('Failed to revalidate homepage after insight generation');
     }
 
     return NextResponse.json({
@@ -38,18 +34,7 @@ export async function GET(request: Request) {
       revalidated: revalidationError === null,
       revalidationError,
     });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown AI insight cron failure.';
-    await storeHomeInsightError(message).catch((storeError) => {
-      console.error('Failed to store AI insight error:', storeError);
-    });
-
-    return NextResponse.json(
-      {
-        ok: false,
-        error: message,
-      },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Insight generation failed.' }, { status: 500 });
   }
 }

@@ -1,0 +1,66 @@
+import { spawnSync } from 'node:child_process';
+import { realpathSync, unlinkSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parseEnv } from 'node:util';
+
+import { auditWorker, publicKeys, renderWorkerEnv, verifyWorkerEnv } from './audit-worker.mjs';
+import { precomputeCharts } from './precompute-charts.mjs';
+
+const env = {
+  ...process.env, NEXT_PUBLIC_HOSTING_PLATFORM: 'cloudflare',
+  CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false', WRANGLER_SEND_METRICS: 'false',
+};
+for (const file of ['.env.production.local', '.env.local', '.env.production', '.env']) {
+  if (!existsSync(file)) continue;
+  const settings = parseEnv(readFileSync(file, 'utf8'));
+  for (const key of publicKeys) if (settings[key]) env[key] ??= settings[key];
+}
+
+function run(bin, ...args) {
+  const result = spawnSync('node_modules/.bin/' + bin, args, { stdio: 'inherit', env });
+  if (result.status !== 0) throw result.error ?? new Error(bin + ' failed');
+}
+
+const [command, ...args] = process.argv.slice(2);
+if (command === 'build') {
+  // OpenNext normally serializes ALL .env* files for the Worker, including
+  // development credentials. Only public settings belong in the artifact.
+  const modulePath = '.open-next/cloudflare/next-env.mjs';
+  try {
+    run('opennextjs-cloudflare', 'build', ...args);
+  } finally {
+    if (existsSync(modulePath)) writeFileSync(modulePath, renderWorkerEnv(env));
+    // Next standalone and the adapter copy root dotenv files to build
+    // intermediates. Remove only these generated copies, never the originals.
+    for (const directory of ['.next/standalone', '.open-next/server-functions/default']) {
+      for (const name of ['.env', '.env.production']) {
+        const file = directory + '/' + name;
+        if (existsSync(file) && realpathSync(file) === resolve(file) && existsSync(name) &&
+          readFileSync(name).equals(readFileSync(file))) unlinkSync(file);
+      }
+    }
+  }
+  verifyWorkerEnv();
+  const files = ['public/spain.png', 'public/yamal-logo.png',
+    ...readdirSync('public/crests').filter(name => name.endsWith('.png')).map(name => 'public/crests/' + name),
+    ...['latin-500', 'latin-800', 'latin-ext-800'].map(subset =>
+      'node_modules/@fontsource/geist/files/geist-' + subset + '-normal.woff')];
+  writeFileSync('.open-next/graphic-files.json', JSON.stringify(Object.fromEntries(
+    files.map(file => [file, readFileSync(file, 'base64')]))));
+  const charts = await precomputeCharts(env);
+  console.log(Object.keys(charts).length, 'public charts rendered');
+  writeFileSync('.open-next/assets/_headers', readFileSync('cloudflare/headers.txt'));
+  writeFileSync('.open-next/release.json', JSON.stringify({ id: readFileSync('.next/BUILD_ID', 'utf8').trim() }));
+} else if (command === 'check') {
+  verifyWorkerEnv();
+  run('wrangler', 'deploy', '--dry-run', '--outdir', '.wrangler/dry-run');
+  auditWorker();
+} else if (command === 'preview') {
+  verifyWorkerEnv();
+  if (readdirSync('.').some(name => /^\.dev\.vars(?:\.|$)/.test(name))) {
+    throw new Error('Use a clean checkout without Wrangler .dev.vars files for local rehearsal.');
+  }
+  run('wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787', '--show-interactive-dev-session=false');
+} else {
+  throw new Error('Expected build, check or preview');
+}

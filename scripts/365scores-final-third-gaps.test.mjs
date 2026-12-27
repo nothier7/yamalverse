@@ -10,11 +10,19 @@ import breaks from './backfills/fotmob-line-breaks.json' with { type: 'json' };
 const fixtures = new Map(possession.map(r => [r.id, r]));
 const passes = new Map([...passing.reports, ...breaks.reports].map(r => [r.id, r]));
 const sources = new Map([...shots.reports, ...calibration.reports].map(r => [r.id, r.gameId]));
-// Additional game IDs from the Barcelona and Spain results pages.
-sources.set(279, 4468942);
-sources.set(307, 4627904);
-sources.set(310, 4749273);
-const competitions = { 'Friendlies (M)': 570, 'Supercopa de Espana': 15, 'FIFA World Cup': 5930 };
+// Additional game IDs from the teams' 365Scores results and head-to-head listings.
+for (const [id, gameId] of [
+  [128, 3578174], [133, 3660367], [134, 3660392], [135, 3832707], [136, 3939413], [137, 3832719],
+  [140, 3939438], [141, 3832751], [142, 3832756], [144, 3832769], [148, 3660454], [149, 3660477],
+  [151, 3939478], [152, 3832808], [153, 3832818], [154, 3939502], [155, 3832835], [157, 3832851],
+  [160, 3833254], [165, 3833279], [166, 3833293], [171, 3833328], [174, 3833339], [175, 4063400],
+  [177, 4063401], [186, 4022910], [189, 4157436], [191, 4168738], [194, 4147497], [197, 4051144],
+  [198, 4051168], [204, 4216319], [206, 4051207], [279, 4468942], [307, 4627904], [310, 4749273],
+]) sources.set(id, gameId);
+const competitions = {
+  'La Liga': 11, 'Champions Lg': 572, 'UEFA Euro Qualifying': 6071, 'UEFA Euro': 6316,
+  'UEFA Nations League': 7016, 'Friendlies (M)': 570, 'Supercopa de Espana': 15, 'FIFA World Cup': 5930,
+};
 
 function verify(row, gap) {
   const fixture = fixtures.get(row.id);
@@ -37,20 +45,21 @@ function verify(row, gap) {
     Number.isSafeInteger(control.value) && control.value > 0, 'No positive teammate control');
 }
 
-test('five explicit final-third zeroes remain separate from the 27 missing FotMob reports', () => {
+test('each missing FotMob final-third count has exactly one separate, verified zero', () => {
   assert.equal(evidence.athleteId, shots.athleteId);
   assert.equal(evidence.memberId, shots.memberId);
-  assert.equal(possession.filter(r => r.date <= evidence.through && r.passes_into_final_third === null).length, 27);
-  assert.deepEqual(evidence.reports.map(r => [r.id, r.passes_into_final_third, r.positiveControl.value]),
-    [[185, 0, 22], [279, 0, 14], [307, 0, 20], [308, 0, 14], [310, 0, 12]]);
+  const gaps = possession.filter(r => r.date <= evidence.through && r.passes_into_final_third === null);
+  assert.equal(gaps.length, 27);
+  assert.deepEqual(evidence.reports.map(r => r.id), gaps.map(r => r.id));
   for (const row of evidence.reports) {
     verify(row, true);
+    assert.equal(row.passes_into_final_third, 0);
     assert.ok(evidence.controls.some(c => c.competitionId === row.competitionId && c.teamId === row.teamId));
   }
 });
 
-test('positive counts reconcile across both providers in all three competitions', () => {
-  assert.deepEqual(evidence.controls.map(r => r.id), [158, 172, 173, 217, 218, 311, 312]);
+test('positive counts reconcile across both providers in all eight competitions', () => {
+  assert.deepEqual(new Set(evidence.controls.map(r => r.competition)), new Set(Object.keys(competitions)));
   for (const row of evidence.controls) {
     verify(row, false);
     assert.ok(row.passes_into_final_third > 0);

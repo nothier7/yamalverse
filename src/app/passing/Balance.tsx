@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
@@ -17,7 +18,7 @@ export default function Balance({ report, locale }: { report: PassingReport; loc
     <section className="my-5 rounded-xl border border-white/10 bg-slate-950/50 p-3 sm:p-5" aria-labelledby="balance">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold" id="balance">{title}</h2>
-        <PlayActions key={url} url={url} image={passingImage(locale, filters)} filename="lamine-yamal-passing.png" locale={locale} />
+        <PlayActions key={url} url={url} image={versionedChart(passingImage(locale, filters), report)} filename="lamine-yamal-passing.png" locale={locale} />
       </div>
       <nav className="mt-3 grid grid-cols-2 gap-1.5 sm:flex" aria-label={t.source}>
         {(['pitchapi', 'archive'] as const).map(source => (

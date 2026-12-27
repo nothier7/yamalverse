@@ -1,0 +1,114 @@
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import { join } from 'node:path';
+
+const host = '127.0.0.1';
+const pages = [
+  'chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement',
+  'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking',
+];
+const locales = ['en', 'es', 'fr', 'pt', 'ca'];
+const pngHeader = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+
+async function freePort() {
+  // standalone/server.js interprets PORT=0 as port 3000.
+  const probe = createServer();
+  probe.listen(0, host);
+  await once(probe, 'listening');
+  const { port } = probe.address();
+  await new Promise((resolve, reject) => probe.close(error => error ? reject(error) : resolve()));
+  return port;
+}
+
+async function readChart(port, path) {
+  const origin = 'http://' + host + ':' + port;
+  const get = url => fetch(origin + url, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+  const redirect = await get(path);
+  const location = redirect.headers.get('location') ?? '';
+  await redirect.body?.cancel();
+  const version = location.slice(-16);
+  const canonical = path + '&v=' + version;
+  if (redirect.status !== 307 || !/^[0-9a-f]{16}$/.test(version) ||
+      (location !== canonical && location !== origin + canonical)) {
+    throw new Error('Invalid chart redirect (' + redirect.status + '): ' + path);
+  }
+
+  // Reconstruct both requests locally. Never follow a supplied Location URL.
+  const response = await get(canonical);
+  if (response.status !== 200 || response.headers.get('content-type') !== 'image/png') {
+    await response.body?.cancel();
+    throw new Error('Invalid chart response (' + response.status + '): ' + path);
+  }
+  const data = Buffer.from(await response.arrayBuffer());
+  const height = path.endsWith('&format=square') ? 1200 : 630;
+  if (data.length < 33 || !data.subarray(0, 16).equals(pngHeader) ||
+      data.readUInt32BE(16) !== 1200 || data.readUInt32BE(20) !== height) {
+    throw new Error('Invalid PNG or dimensions: ' + path);
+  }
+  return { canonical, data };
+}
+
+function waitForReady(child) {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Timed out starting chart server')), 30000);
+    let output = '';
+    function finish(error) {
+      clearTimeout(timeout);
+      child.stdout.off('data', check);
+      child.stdout.resume();
+      if (error) reject(error);
+      else resolve();
+    }
+    function check(chunk) {
+      output = output.slice(-64) + chunk;
+      if (output.includes('Ready in ')) finish();
+    }
+    child.stdout.on('data', check);
+    child.once('error', finish);
+    child.once('exit', code => finish(new Error('Chart server exited: ' + code)));
+  });
+}
+
+export async function precomputeCharts(settings = process.env, root = process.cwd()) {
+  const port = await freePort();
+  const child = spawn(process.execPath, ['server.js'], {
+    cwd: join(root, '.next/standalone'),
+    stdio: ['ignore', 'pipe', 'inherit'],
+    env: {
+      HOSTNAME: host, PORT: String(port), NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1',
+      // Standalone Next otherwise reloads .env files copied from the build.
+      __NEXT_PROCESSED_ENV: 'true',
+      NEXT_PUBLIC_SUPABASE_URL: settings.NEXT_PUBLIC_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: settings.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    },
+  });
+  const closed = new Promise(resolve => child.once('close', resolve));
+  const output = join(root, '.open-next');
+  const manifest = {};
+  try {
+    await waitForReady(child);
+    await mkdir(join(output, 'assets/chart-archive'), { recursive: true });
+    for (const page of pages) {
+      for (const locale of locales) {
+        const base = '/' + page + '/chart?locale=' + locale;
+        const charts = await Promise.all([readChart(port, base), readChart(port, base + '&format=square')]);
+        for (const { canonical, data } of charts) {
+          const key = createHash('sha256').update(canonical).digest('hex');
+          const asset = '/chart-archive/' + key + '.png';
+          await writeFile(join(output, 'assets', asset), data);
+          manifest[canonical] = asset;
+        }
+      }
+    }
+    await writeFile(join(output, 'charts.json'), JSON.stringify(manifest) + '\n');
+    return manifest;
+  } finally {
+    child.kill('SIGTERM');
+    const kill = setTimeout(() => child.kill('SIGKILL'), 3000);
+    await closed;
+    clearTimeout(kill);
+  }
+}

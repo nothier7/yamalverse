@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import ReportSelection from '../components/ReportSelection';
 import TeamCrest from '../components/TeamCrest';
@@ -32,7 +33,7 @@ function Filters({ report, locale }: Panel) {
         ))}
       </nav>
       {report.visible.length > 0 && <PlayActions key={url} locale={locale} url={url}
-        image={onOffImage(locale, filters, true)} filename={'lamine-yamal-on-off-' + filters.role + '-' + filters.entry + '.png'} />}
+        image={versionedChart(onOffImage(locale, filters, true), report)} filename={'lamine-yamal-on-off-' + filters.role + '-' + filters.entry + '.png'} />}
     </div>
     {filters.role === 'sub' && <nav aria-label={t.atEntry} className="mt-3 flex flex-wrap items-center gap-1">
       <span className="mr-2 text-sm text-slate-300">{t.atEntry}</span>

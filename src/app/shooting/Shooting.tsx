@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import { analysis } from '../lib/reportLinks';
 import ReportSelection from '../components/ReportSelection';
@@ -80,7 +81,7 @@ export default async function Shooting({ locale, searchParams }: ShootingProps &
               <h2 id="shooting-trend" className="text-lg font-semibold tracking-tight">
                 {names[report.filters.stat]} · {names.trend}
               </h2>
-              <PlayActions key={url} url={url} image={chartHref(locale, report.filters)} filename="lamine-yamal-shooting.png" locale={locale} />
+              <PlayActions key={url} url={url} image={versionedChart(chartHref(locale, report.filters), report)} filename="lamine-yamal-shooting.png" locale={locale} />
             </div>
             <Trend key={url} locale={locale} points={report.trend} stat={report.filters.stat} />
             <p className="mt-3 text-xs leading-5 text-slate-300">{t.guide}</p>

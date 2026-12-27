@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
@@ -126,7 +127,7 @@ function PressureView({ report, locale }: Props) {
         <Scatter filters={filters} opponents={opponents} locale={locale} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 p-4 sm:px-5">
           <p className="max-w-lg text-xs leading-relaxed text-slate-300">{t.limited}</p>
-          <PlayActions key={url} locale={locale} url={url} filename="lamine-yamal-fouls-drawn.png" image={pressureChart(locale, filters)} />
+          <PlayActions key={url} locale={locale} url={url} filename="lamine-yamal-fouls-drawn.png" image={versionedChart(pressureChart(locale, filters), report)} />
         </div>
       </section>
       <Seasons locale={locale} report={report} />

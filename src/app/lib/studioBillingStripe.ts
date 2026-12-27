@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
+import { isProduction } from './hosting.ts';
 import type Stripe from 'stripe';
 
 export function billingConfig(env: Record<string, string | undefined>) {
   const { STUDIO_STRIPE_SECRET_KEY: key, STUDIO_STRIPE_PRICE_ID: priceId,
     STUDIO_STRIPE_WEBHOOK_SECRET: webhook, NEXT_PUBLIC_SUPABASE_URL: project } = env;
   const live = env.STUDIO_STRIPE_LIVE === 'true';
-  if (env.STUDIO_BILLING_ENABLED !== 'true' || live !== (env.VERCEL_ENV === 'production') ||
+  if (env.STUDIO_BILLING_ENABLED !== 'true' || live !== isProduction(env) ||
     !key || !(live ? /^sk_live_\w+$/ : /^(?:sk|rkcs)_test_\w+$/).test(key) ||
     !priceId || !/^price_\w+$/.test(priceId) || !webhook || !/^whsec_\w+$/.test(webhook) ||
     !project || !env.SUPABASE_SERVICE_ROLE_KEY || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;

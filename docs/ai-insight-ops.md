@@ -4,9 +4,9 @@
 
 - `NEXT_PUBLIC_SUPABASE_URL`: existing Supabase project URL.
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: existing public read key.
-- `SUPABASE_SERVICE_ROLE_KEY`: server-only key used by the cron route to store generated insights and private error records.
-- `CRON_SECRET`: bearer token required by `/api/cron/generate-home-insight`.
-- `OPENAI_API_KEY`: OpenAI API key for scheduled web search and generation.
+- `SUPABASE_SERVICE_ROLE_KEY`: server-only key used by the job to store generated insights and private error records.
+- `CRON_SECRET`: shared by the production app and GitHub Actions.
+- `OPENAI_API_KEY`: OpenAI API key for scheduled web search and generation. The Worker does not need this key.
 - `OPENAI_MODEL`: optional model override. Defaults to `gpt-5.6`.
 
 ## Supabase Setup
@@ -18,15 +18,16 @@ The production schema is represented by:
 
 The second migration was applied while Yamalverse used a separate news-discovery pipeline. Its additive `news_articles` columns remain harmless schema history, but daily insight generation no longer reads or writes that table.
 
-## Eight-Hour Cron
+## Switch both scheduled jobs to GitHub Actions runners
 
-`.github/workflows/refresh-ai-insight.yml` invokes `/api/cron/generate-home-insight` every eight hours at 00:00, 08:00, and 16:00 UTC. GitHub Actions sends the repository `CRON_SECRET` as a bearer token, and the route rejects requests without an exact match:
+The existing GitHub workflows remain the only schedulers. Insight generation runs at 00:00, 08:00 and 16:00 UTC. [Top Right](top-right-lamine.md) keeps its four daily runs. Do not add hosting-provider cron triggers.
 
-```text
-Authorization: Bearer <CRON_SECRET>
-```
+1. Deploy the cache endpoint on production **before** switching runners. With the repository variable `RUN_REFRESH_JOBS_IN_ACTIONS` unset, the workflows continue calling the legacy Vercel endpoints. Those endpoints reject execution on Cloudflare.
+2. Configure Actions repository secrets for both jobs: `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Add `OPENAI_API_KEY` for insights and `PITCHAPI_KEY` plus `NEXT_PUBLIC_SUPABASE_ANON_KEY` for Top Right. Match the production project and bearer secret. Set the optional Actions variable `OPENAI_MODEL` to preserve a model override. Never put provider or service keys in variables or public configuration.
+3. Set the repository variable `RUN_REFRESH_JOBS_IN_ACTIONS` to exactly `true` before routing traffic to Cloudflare. Other nonempty values fail closed. Both jobs run only on `main`, with separate concurrency locks and no automatic HTTP fallback. Confirm that the existing workflows are enabled. Verify their next runs, or use **Run workflow** once on `main` if production writes and API spend are approved.
+4. Check for `revalidated: true`, fresh homepage citations and the Top Right cutoff. If hosting rolls back to Vercel, runner mode can remain enabled while the cache endpoint is available. To revert to HTTP jobs, restore the legacy Vercel app and its generation credentials first, wait for active runs to finish, then delete the switch.
 
-The GitHub Actions scheduler is used because Vercel Hobby projects only support daily cron jobs. Do not also configure a Vercel cron for this route; one scheduler prevents duplicate generations. The workflow can also be started manually from the repository's Actions tab.
+In runner mode, `scripts/refresh-scheduled.mjs` first verifies the production bearer token and Supabase project at `POST /api/cron/revalidate`. Processing and storage run on the runner. Only after success does a second POST expire the specific cache. No provider key, service key or dataset goes to this endpoint.
 
 Do not create a second Supabase Cron schedule for this route. If the retired two-hour job still exists, remove it once:
 
@@ -36,22 +37,18 @@ from cron.job
 where jobname = 'generate-home-insight-every-two-hours';
 ```
 
-The route can be invoked manually for deployment verification with the same authorization header. It returns the stored insight ID, generation time, editorial angle, grounded source count, OpenAI attempt count, and homepage revalidation result.
+## Retry revalidation only
 
-The workflow makes one HTTP request per run and requires one JSON response with both `ok: true` and `revalidated: true`. If generation succeeds but revalidation fails, the new row is already stored. Inspect the route logs and homepage cache; do not rerun generation just to retry revalidation.
-
-From the project directory, load the existing local secret and invoke production without printing the secret:
+If a job reports that it saved the data but cache refresh failed, do **not** rerun generation. With production `CRON_SECRET` and `NEXT_PUBLIC_SUPABASE_URL` already loaded, retry only the cache POST. Use `target=top-right` for the comparison snapshot. For a non-mutating preflight, change `phase=publish` to `phase=check` (expect `revalidated: false`).
 
 ```bash
-set -a
-source .env
-set +a
-curl -sS \
-  -H "Authorization: Bearer $CRON_SECRET" \
-  https://www.yamalverse.com/api/cron/generate-home-insight
+curl -fsS -X POST \
+  -H "Authorization: Bearer ${CRON_SECRET:?}" \
+  -H "X-Refresh-Project: ${NEXT_PUBLIC_SUPABASE_URL%/}" \
+  'https://www.yamalverse.com/api/cron/revalidate?target=home-insight&phase=publish'
 ```
 
-Do not replace `$CRON_SECRET` when `.env` already defines it; the shell expands the value.
+Check for HTTP 200, the intended target, `ok: true` and `revalidated: true` after publishing.
 
 ## Generation Behavior
 
@@ -68,7 +65,7 @@ Do not replace `$CRON_SECRET` when `.env` already defines it; the shell expands 
 
 ## Failure Behavior
 
-A missing secret, OpenAI failure, two failed validation attempts, missing search call, uncited source, invalid structured response, contradictory match result, rejected editorial result, or database failure returns a non-success response. The route stores a private error row when possible and leaves the last successful public insight untouched.
+Missing settings or a failed preflight stop the runner before generation. OpenAI, validation and database errors fail the job. The job stores a private error row when possible and leaves the last successful public insight untouched.
 
 If an insight is missing, expired, invalidly dated or predates the latest match day, the homepage replaces it with a dated **Form guide**. This uses up to five consecutive appearances with complete goals and assists; fewer than two suppresses the panel. It is not presented as news or saved to the AI table.
 

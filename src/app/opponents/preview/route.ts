@@ -1,14 +1,15 @@
 import { buildHeadToHead } from '../../lib/headToHead';
-import { readOpponentPreview } from '../../lib/opponentTimeline';
+import { opponentPreview, opponentTimeline, readOpponentPreview } from '../../lib/opponentTimeline';
 import { reportChart } from '../../lib/reportChart';
 import { poster } from './Poster';
 
 export async function GET(request: Request) {
-  const q = new URL(request.url).searchParams;
-  const options = readOpponentPreview(q);
-  return reportChart(q, options ? q : null, (games, _filters, locale, square) => {
-    if (!options || (locale !== 'en' && locale !== 'es')) return null;
-    const report = buildHeadToHead(options.profile, games);
-    return report ? poster(options.profile, report, locale, square) : null;
+  return reportChart(request, readOpponentPreview, (games, { profile, locale }, _locale, square) => {
+    const report = buildHeadToHead(profile, games);
+    if (!report) return null;
+    return {
+      href: opponentPreview(profile.slug, locale, square), report: opponentTimeline(report.matches),
+      poster: () => poster(profile, report, locale, square),
+    };
   });
 }

@@ -29,7 +29,7 @@ export default function PlayActions({ locale, url, image, filename = 'lamine-yam
   }
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <a download={filename} href={image} onClick={() => track('download')} className={style}>
+      <a download={filename} rel="nofollow" href={image} onClick={() => track('download')} className={style}>
         <Download aria-hidden className="size-4" />{save}
       </a>
       <button className={style} type="button" onClick={copy}>

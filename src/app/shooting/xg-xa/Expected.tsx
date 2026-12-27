@@ -1,3 +1,4 @@
+import { versionedChart } from '../../lib/chartCache';
 import Link from 'next/link';
 import ReportSelection from '../../components/ReportSelection';
 import TeamCrest from '../../components/TeamCrest';
@@ -88,7 +89,7 @@ function Comparison({ report, locale }: Section) {
       ))}
     </nav>
     {totals && <div className="order-last mt-4 sm:order-none sm:mt-0 sm:justify-self-end">
-      <PlayActions key={url} url={url} image={expectedImage(locale, filters)} filename={'lamine-yamal-' + stat + '.png'} locale={locale} />
+      <PlayActions key={url} url={url} image={versionedChart(expectedImage(locale, filters), report)} filename={'lamine-yamal-' + stat + '.png'} locale={locale} />
     </div>}
     <div className="col-span-full min-w-0">
       <p className="mt-4 text-sm text-slate-300">{context(report, locale)} · {sampleSize(report, locale)}</p>

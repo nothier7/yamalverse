@@ -131,6 +131,17 @@ export function passingLine(fixture: ReturnType<typeof passingFixture>, data: un
 
 type Options = { write: boolean; limit?: number; signal?: AbortSignal };
 
+// Appearances can be imported after the provider refresh, even on a day with
+// no snapshot change. A missing report must not fail an already published job.
+export async function syncRecentPassing(key: string) {
+  try {
+    const { missing, applied } = await syncPassing(key, { write: true, limit: 4, signal: AbortSignal.timeout(12000) });
+    return { applied, remaining: missing - applied };
+  } catch {
+    return { deferred: true };
+  }
+}
+
 export async function syncPassing(key: string, { write, limit, signal }: Options) {
   signal?.throwIfAborted();
   if (limit !== undefined && (!count(limit) || !limit)) throw Error('Invalid sync limit');

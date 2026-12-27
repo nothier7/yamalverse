@@ -1,5 +1,6 @@
 import { legacyEngagement, readEngagement } from '../../lib/engagement';
 import { SITE_ORIGIN } from '../../lib/siteOrigin';
+import { clientAddress, isProduction } from '../../lib/hosting';
 import { createSupabaseServiceClient } from '../../lib/supabaseServer';
 
 // Per-instance backstop. Expire buckets together; addresses never reach storage.
@@ -8,7 +9,7 @@ const counts = new Map<string, number>();
 
 export async function POST(request: Request) {
   const url = new URL(request.url);
-  if (process.env.VERCEL_ENV !== 'production' || request.headers.get('origin') !== SITE_ORIGIN
+  if (!isProduction() || request.headers.get('origin') !== SITE_ORIGIN
       || request.headers.get('sec-fetch-site') !== 'same-origin') {
     return new Response(null, { status: 403 });
   }
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     counts.clear();
     minute = now;
   }
-  const address = request.headers.get('x-real-ip') ?? 'unknown';
+  const address = clientAddress(request.headers);
   const used = counts.get(address) ?? 0;
   if (used >= 60 || counts.size >= 5000) return new Response(null, { status: 429 });
   counts.set(address, used + 1);

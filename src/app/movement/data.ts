@@ -1,6 +1,7 @@
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { movementReport, movementHref, movementImage } from '../lib/movement';
+import { cupGames, movementReport, movementHref, movementImage } from '../lib/movement';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import labels, { context } from './labels';
 
@@ -17,7 +18,7 @@ export async function movementMetadata({ searchParams }: MovementProps, locale: 
   const t = labels[locale];
   const title = 'Lamine Yamal · ' + t.page + ' | ' + t.cup;
   const description = context(data, locale) + ' · ' + t.summary(data) + ' ' + t.detail(data);
-  const images = [{ url: movementImage(locale, data.game?.id), alt: title + ' · ' + description, width: 1200, height: 630, type: 'image/png' }];
+  const images = [{ url: versionedChart(movementImage(locale, data.game?.id), cupGames), alt: title + ' · ' + description, width: 1200, height: 630, type: 'image/png' }];
   return {
     title, description, alternates: siteAlternates('/movement', locale),
     openGraph: { title, description, images, type: 'website', siteName: 'Yamalverse', locale: ogLocale[locale],

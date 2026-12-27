@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { clientAddress, isProduction } from './hosting.ts';
 
 const limit = 1024;
 
@@ -64,7 +65,7 @@ export function createWaitlistHandler(getClient: () => SupabaseClient) {
     // Next normalizes 127.0.0.1 in request.url to localhost. Host preserves the browser's origin.
     const origin = url.protocol + '//' + (headers.get('host') ?? url.host);
     if (origin !== headers.get('origin') || (site && site !== 'same-origin') ||
-      (process.env.VERCEL_ENV === 'production' && origin !== SITE_ORIGIN)) return reply(403);
+      (isProduction() && origin !== SITE_ORIGIN)) return reply(403);
     if (url.search) return reply(400);
     if (headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return reply(415);
     if (Number(headers.get('content-length')) > limit) return reply(413);
@@ -74,7 +75,7 @@ export function createWaitlistHandler(getClient: () => SupabaseClient) {
       attempts.clear();
       minute = now;
     }
-    const address = headers.get('x-real-ip')?.slice(0, 64) || 'unknown';
+    const address = clientAddress(headers);
     const used = attempts.get(address) ?? 0;
     if (used >= 5 || (!used && attempts.size >= 1000)) return reply(429);
     attempts.set(address, used + 1);

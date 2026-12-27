@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
@@ -167,7 +168,7 @@ export default async function MovementPage({ locale, searchParams }: MovementPro
         <p className="mb-1 text-sm font-medium text-sky-200">Lamine Yamal · {t.cup}</p>
         <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-4xl">{t.page}</h1>
       </div>
-      <PlayActions key={url} locale={locale} url={url} image={movementImage(locale, id, true)}
+      <PlayActions key={url} locale={locale} url={url} image={versionedChart(movementImage(locale, id, true), cupGames)}
         filename={'lamine-yamal-movement-' + (id ?? '2026') + '.png'} />
     </header>
     <Offers data={data} locale={locale} />

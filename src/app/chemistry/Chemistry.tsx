@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { chartVersion, versionedChart } from '../lib/chartCache';
 import { chemistryArchive } from '../lib/chemistryData';
 import { partnerHref, partnerImage, partnerReport } from '../lib/chemistry';
 import { languageTag, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
@@ -20,7 +21,7 @@ export async function metadataFor({ searchParams }: Props, locale: SiteLanguage)
     t.total + ': ' + report.selected.total, t.sent + ': ' + report.selected.sent, t.received + ': ' + report.selected.received,
   ].join(' · ') : t.note;
   const images = report
-    ? [{ url: partnerImage(locale, report.filters), width: 1200, height: 630, alt: description, type: 'image/png' }]
+    ? [{ url: versionedChart(partnerImage(locale, report.filters), chemistryArchive), width: 1200, height: 630, alt: description, type: 'image/png' }]
     : ['/og-image.jpeg'];
   return { title, description, alternates, openGraph: {
     title, description, images, url: report ? partnerHref(locale, report.filters) : alternates.canonical,
@@ -32,6 +33,6 @@ export default async function Chemistry({ locale, searchParams }: Props & { loca
   await searchParams;
   return <main lang={languageTag[locale]} className="mx-auto w-full max-w-5xl px-4 pt-6 pb-16 text-white tabular-nums sm:px-6 sm:pt-8">
     <h1 className="mb-4 text-2xl font-semibold tracking-tight sm:text-4xl">{copy[locale].title}</h1>
-    <Explorer archive={chemistryArchive} locale={locale} />
+    <Explorer archive={chemistryArchive} locale={locale} version={chartVersion(chemistryArchive)} />
   </main>;
 }

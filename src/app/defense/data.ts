@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { getDefenseLog } from '../lib/queries/getMatchLog';
@@ -24,7 +25,7 @@ export async function defenseMetadata({ searchParams }: DefenseProps, locale: Si
   const summary = report ? [context(report, locale), t[report.filters.stat] + ': ' + format(report.summary[mode], locale, mode),
     mode === 'total' ? t.totals : t.per90, t.coverage + ': ' + report.summary.games + '/' + report.appearances].join(' · ') : description;
   const images = report
-    ? [{ url: defenseImage(locale, report.filters), alt: summary, type: 'image/png', width: 1200, height: 630 }]
+    ? [{ url: versionedChart(defenseImage(locale, report.filters), report), alt: summary, type: 'image/png', width: 1200, height: 630 }]
     : ['/og-image.jpeg'];
   return {
     title, description, alternates,

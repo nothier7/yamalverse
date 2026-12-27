@@ -43,7 +43,7 @@ function Numbers({ sent, received, total }: Pick<Partner, 'sent' | 'received' | 
   </>;
 }
 
-export default function Explorer({ archive, locale }: { archive: ChemistryArchive; locale: SiteLanguage }) {
+export default function Explorer({ archive, locale, version }: { archive: ChemistryArchive; locale: SiteLanguage; version: string }) {
   const report = partnerReport(archive, useSearchParams());
   const chart = useRef<HTMLDivElement>(null);
   const t = copy[locale];
@@ -120,7 +120,7 @@ export default function Explorer({ archive, locale }: { archive: ChemistryArchiv
     <div ref={chart} tabIndex={-1} className="mt-4 scroll-mt-20 rounded-2xl border border-white/10 bg-[#0b1330] focus:outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-3 py-3 sm:px-6">
         <h2 className="font-semibold tracking-tight">{scope(report, locale)}</h2>
-        <PlayActions key={url} locale={locale} image={partnerImage(locale, filters, true)} url={url}
+        <PlayActions key={url} locale={locale} image={partnerImage(locale, filters, true) + '&v=' + version} url={url}
           filename={'yamal-passes-' + selected.id + '-' + (filters.fixture || filters.period || filters.competition || 'uefa') + '.png'} />
       </div>
       <div className="items-center md:grid md:grid-cols-[55%_1fr]">

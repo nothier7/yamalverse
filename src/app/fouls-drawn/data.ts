@@ -1,3 +1,4 @@
+import { versionedChart } from '../lib/chartCache';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
@@ -20,7 +21,7 @@ export async function pressureMetadata({ searchParams }: PressureProps, locale: 
   const { metaTitle: title, description } = text[locale];
   const alternates = siteAlternates('/fouls-drawn', locale);
   const summary = report ? chartSummary(report, locale) : description;
-  const images = report ? [{ url: pressureChart(locale, report.filters), width: 1200, height: 630, alt: summary, type: 'image/png' }]
+  const images = report ? [{ url: versionedChart(pressureChart(locale, report.filters), report), width: 1200, height: 630, alt: summary, type: 'image/png' }]
     : ['/og-image.jpeg'];
   return {
     title, description, alternates,
