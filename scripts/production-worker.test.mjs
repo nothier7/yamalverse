@@ -16,6 +16,10 @@ test('production uses the checked app and assets under a separate Worker identit
   const staging = read('wrangler.staging.jsonc');
   verifyProductionConfig(config);
   assert.equal(config.name, productionWorker);
+  assert.equal(config.minify, true);
+  assert.equal(staging.minify, config.minify);
+  assert.equal(local.minify, config.minify);
+  reject({ minify: false });
   for (const other of [local, staging]) {
     assert.notEqual(config.name, other.name);
     assert.throws(() => verifyProductionConfig(other), /Unsafe production/);

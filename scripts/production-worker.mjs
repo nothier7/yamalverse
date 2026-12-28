@@ -9,6 +9,7 @@ const expected = {
   $schema: 'node_modules/wrangler/config-schema.json',
   name: productionWorker,
   main: 'cloudflare/worker.mjs',
+  minify: true,
   compatibility_date: '2026-12-01',
   compatibility_flags: ['nodejs_compat', 'global_fetch_strictly_public'],
   workers_dev: false,

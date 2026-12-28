@@ -9,10 +9,10 @@ const ciOrigin = 'https://yamalverse-staging.thiernolad.workers.dev';
 // alternate environments, storage bindings and scheduled triggers.
 export function verifyStagingConfig(config, filenames, ci = false) {
   const allowed = ['$schema', 'name', 'main', 'compatibility_date', 'compatibility_flags', 'workers_dev',
-    'preview_urls', 'upload_source_maps', 'vars', 'observability', 'assets', 'services'];
+    'preview_urls', 'upload_source_maps', 'vars', 'observability', 'assets', 'services', 'minify'];
   if (Object.keys(config).some(key => !allowed.includes(key)) ||
       config.name !== worker || config.main !== 'cloudflare/staging.mjs' || config.workers_dev !== true ||
-      config.preview_urls !== false || config.upload_source_maps !== false ||
+      config.minify !== true || config.preview_urls !== false || config.upload_source_maps !== false ||
       !isDeepStrictEqual(config.vars, { YV_ENVIRONMENT: 'staging' }) ||
       !isDeepStrictEqual(config.services, [{ binding: 'WORKER_SELF_REFERENCE', service: worker }]) ||
       !isDeepStrictEqual(config.assets, { directory: '.open-next/assets', binding: 'ASSETS',

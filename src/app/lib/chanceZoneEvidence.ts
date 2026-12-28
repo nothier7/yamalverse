@@ -43,8 +43,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'Onda Cero', 'https://www.ondacero.es/deportes/futbol/directo-barcelona-psg-cuartos-final-champions-league-vivo_20240416661eb850c0b95c0001fd0664.html'),
     to: existing('177:goal:42928869', 'right'), // Raphinha meets it at the near post.
   }],
-  ['180:goal:43066176', { // Christensen controls on his chest; no reception lane specified.
+  ['180:goal:43066176', { // 02:32: Christensen controls to the attacking right of the penalty arc before volleying.
     from: report('right', 'Foot Direct', 'https://www.foot-direct.com/live/8691133002954991618-girona-vs-barcelone'),
+    to: report('right', 'LaLiga', 'https://www.youtube.com/watch?v=FXXuly6uxqM&t=18s'),
   }],
   ['183:goal:43188142', {
     from: existing('183:goal:43188142', 'right'),
@@ -218,8 +219,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'ESPN', 'https://www.espn.com.ec/futbol/champions-league/nota/_/id/16240730/barcelona-vs-copenhague-fase-liga-fecha-8-champions-league-equipo-fecha-hora-tv-en-vivo'),
     to: report('middle', 'FC Barcelona', 'https://www.fcbarcelona.fr/fr/football/equipe-premiere/actualites/4440955/fc-barcelone-copenhague-direction-le-grand-8-4-1'),
   }],
-  ['290:goal:47054141', {
+  ['290:goal:47054141', { // 80:19: Fermín receives the short corner outside the right corner of the box, then carries inside.
     from: report('right', 'SportyTrader', 'https://www.sportytrader.com/es/resultados-vivo/barcelona-levante-7687544/'),
+    to: report('right', 'LaLiga', 'https://www.youtube.com/watch?v=PQknN4hvJd0&t=110s'),
   }],
   ['292:goal:47127941', {
     from: report('right', 'Coaches’ Voice', 'https://es.coachesvoice.com/cv/analisis-tactico-el-atletico-de-madrid-sobrevive-al-intento-de-remontada-del-barcelona-3-0/'),

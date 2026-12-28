@@ -57,7 +57,9 @@ if (command === 'build') {
     ...readdirSync('public/crests').filter(name => name.endsWith('.png')).map(name => 'public/crests/' + name),
     ...['latin-500', 'latin-800', 'latin-ext-800'].map(subset =>
       'node_modules/@fontsource/geist/files/geist-' + subset + '-normal.woff')];
-  writeFileSync('.open-next/graphic-files.json', JSON.stringify(Object.fromEntries(
+  // Wrangler bundles JSON as JavaScript, even for an import used only by
+  // the renderer. Send the same public assets as a lazy Text module.
+  writeFileSync('.open-next/graphic-files.txt', JSON.stringify(Object.fromEntries(
     files.map(file => [file, readFileSync(file, 'base64')]))));
   const { preparePages } = await import('./prepare-pages.mjs');
   run('tsx', 'scripts/prepare-social.mts');
