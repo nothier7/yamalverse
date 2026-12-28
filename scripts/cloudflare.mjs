@@ -61,6 +61,10 @@ if (command === 'build') {
   // the renderer. Send the same public assets as a lazy Text module.
   writeFileSync('.open-next/graphic-files.txt', JSON.stringify(Object.fromEntries(
     files.map(file => [file, readFileSync(file, 'base64')]))));
+  const { renderBrowserLogos } = await import('./browser-logos.mjs');
+  for (const [path, bytes] of await renderBrowserLogos()) {
+    writeFileSync('.open-next/assets' + path, bytes);
+  }
   const { preparePages } = await import('./prepare-pages.mjs');
   run('tsx', 'scripts/prepare-social.mts');
   const pages = await preparePages(env);

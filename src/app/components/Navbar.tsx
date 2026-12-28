@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { StatsMenu } from './StatsDirectory';
+import { browserLogo } from './browserLogos';
 import type { DirectoryRoster } from '../lib/statsDirectory';
 import { siteLanguages, canonicalPath, languageNames, languageTag, localizedPath, siteLanguage, type SiteLanguage } from '../lib/siteLanguages';
 import { languageHref, viewParameters } from '../lib/locale';
@@ -104,7 +105,7 @@ const Navbar = ({ roster }: { roster: DirectoryRoster }) => {
           className="flex min-h-11 shrink-0 items-center gap-2 rounded-md font-semibold text-white focus-visible:outline-2 focus-visible:outline-indigo-300"
           aria-label={start}>
           <Image
-            src="/yamal-logo.png"
+            src={browserLogo('navbar')}
             alt=""
             width={36}
             height={36}

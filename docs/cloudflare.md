@@ -1202,6 +1202,31 @@ Requalify the subsequent cache, Studio, telemetry and evidence changes
 before updating the protected release pin. Verify the owner-reviewed
 release separately; approval of an isolated version is not a traffic switch.
 
+### Same-build expiry checks — 28 December 2026, `32c50dc1`
+
+**Hold traffic.** The same staging script bundle and public build ran in
+both placements, with different gated deployments. All 217 HTTP samples
+passed and both tails matched every sample. This is not a CPU pass.
+
+| Placement / version | Startup | Home first / repeat / expired / repeat | Uncached chart | Outside target / above ceiling |
+| --- | ---: | --- | --- | ---: |
+| Frankfurt `7aaa6e0d-c54f-407d-a53b-9e35929fe175` | 607 ms | 7 / 3 / 4 / 3 ms | 291 / 257 ms | 2 / 0 |
+| Default, EWR `a22d8a90-7f91-4f64-9c47-bef2f85fe4fb` | 314 ms | 4 / 1 / 17 / 2 ms | 459 / 54 ms | 1 / 1 |
+
+Frankfurt fetched live data on first load and again after expiry. Its
+first home request and one repeat of match 158 (8 ms) missed the target.
+Default placement ran a background refresh (4 ms), deliberately skipped the
+next refresh, then verified a live schedule and archive marker after five
+minutes. That 17 ms request was the only ceiling miss. Values are per-request
+CPU, not wall time. At the previous 259k-request assumption with 1–5% custom
+renders, neither mix projected Workers overage, but only two dynamic renders
+were measured per placement.
+
+The subsequent homepage byte assembly, digest, image and location updates
+require their own measurements. Do not change the protected pin on the
+strength of a local build. Repeat the runner preflight and verify both
+published jobs on that same revision before the protected release.
+
 ### DNS-only transition and recovery
 
 Recheck the Vercel project domain settings and zone at the time of the move.
@@ -1226,8 +1251,49 @@ restoring the original explicit www CNAME as DNS-only. Keep the Vercel
 domains attached. Re-run TLS, redirect, sitemap, reports and chart checks.
 Use the delegation fallback in Phase 19 if the authoritative zone fails.
 
+### Preserve open tabs across a hosting change
+
+The two builds publish different Next asset paths. A tab opened on Vercel can
+request `/_next/static/immutable/chunks/…` or `/_next/static/immutable/media/…`
+long after the switch. A successful new homepage does not test those files.
+
+1. Immediately before switching, run `node scripts/verify-handoff.mjs vercel`
+   and save the JSON output outside the checkout. It contains only public asset
+   paths and hashes, not credentials. Freeze the Vercel production deployment.
+   A different deployment can change the set of files it serves.
+2. Prefer a temporary [Worker Route](https://developers.cloudflare.com/workers/configuration/routing/routes/)
+   over replacing the CNAME outright. Only after release approval, confirm Full
+   (strict) TLS and the Vercel certificate; preserve the recorded www CNAME
+   target and proxy only that record. Confirm HTTPS still reaches Vercel.
+   Before adding the broad route, set more-specific **no Worker** exceptions
+   for `https://www.yamalverse.com/_next/static/immutable/*` and
+   `https://www.yamalverse.com/.well-known/vercel/*`. Keep HTTP reaching the
+   origin, including uncached ACME challenges. Follow [Vercel's proxy requirements](https://vercel.com/docs/security/reverse-proxy).
+   Do not bypass all Next files or send the apex through the Worker.
+3. Route `https://www.yamalverse.com/*` to the qualified production Worker.
+   Run `node scripts/verify-handoff.mjs worker /path/to/baseline.json`.
+   Require the new prebuilt documents, unchanged bytes for **all** captured
+   Vercel assets, correct JS/CSS/font MIME types and the apex redirect. Test
+   `/_next/image?url=%2Fyamal-logo.png&w=96&q=75` too. Complete the live
+   SEO, refresh, Storage and API checks above. Keep the old files available
+   until old-tab traffic drains.
+4. On failure remove the broad Worker route first. Confirm Vercel responds,
+   restore www to DNS-only at the original TTL and remove just the temporary
+   exceptions. Run `node scripts/verify-handoff.mjs vercel /path/to/baseline.json`
+   and repeat the other public checks. This rollback does not require changing
+   nameservers or publishing a new Worker.
+
 ## Cache behavior
 
+- On Workers the browser loads small WebP logos generated during
+  `cf:build`. The original PNGs remain available to renderers. The smoke
+  test checks both homepage references, all six files and a legacy optimizer
+  URL. Other hosts still use the original Next Image configuration.
+- When inserting news, retain only the immutable UTF-8 HTML and Flight
+  segments per template. Assemble new bytes for each response. Verify both
+  the inline hydration payload and client navigation with `cf:smoke`.
+  The homepage checksum has the same inputs and encoding as the original
+  Web Crypto implementation.
 - Vercel production and Cloudflare builds create localized match preview PNGs
   from a single public archive query. Restore `.next/cache/match-cards` between
   builds to avoid repeat renders. Only a matching data fingerprint can select a

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
+import { browserLogo, browserLogos } from '../src/app/components/browserLogos.ts';
 import { matchPreviewPath } from './verify-seo-images.mjs';
 import { checkPreparedLinks, checkStaticPages } from './check-static-pages.mjs';
 import { pitch, selectedResult, sharedGraphics, sharedHeaders, sharedLinks } from './compare-hosts.mjs';
@@ -176,8 +177,28 @@ export async function checkHomeNavigation(request = fetch) {
   }
 }
 
+async function checkBrowserAssets() {
+  const home = await (await fetch(origin, { redirect: 'error' })).text();
+  for (const key of Object.keys(browserLogos)) {
+    const path = browserLogo(key, 'cloudflare');
+    if (key === 'navbar' || key === 'matchday') assert.ok(home.includes('src="' + path + '"'), path);
+    const logo = await fetch(origin + path, { redirect: 'error' });
+    assert.equal(logo.status, 200, path);
+    assert.equal(logo.headers.get('content-type'), 'image/webp', path);
+    const bytes = Buffer.from(await logo.arrayBuffer());
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', path);
+    assert.ok(bytes.length < 32 * 1024, path);
+  }
+  // A tab opened before the switch can still request an optimized Vercel image.
+  const old = await fetch(origin + '/_next/image?url=%2Fyamal-logo.png&w=96&q=75', { redirect: 'error' });
+  assert.equal(old.status, 200, 'Legacy image URL');
+  assert.match(old.headers.get('content-type') ?? '', /^image\//);
+  assert.ok((await old.arrayBuffer()).byteLength);
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const count = await checkAssets();
+  await checkBrowserAssets();
   await checkHomeNavigation();
   await checkStaticPages();
   const links = await checkPreparedLinks();

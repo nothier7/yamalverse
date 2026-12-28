@@ -20,12 +20,36 @@ const news = {
   bullets: ['<b>one</b>'], sources: [{ source: 'Team & Co', url: 'https://example.org/a?b=1&c=2' }],
 };
 
+test('homepage revisions retain the exact public Web Crypto digest across runtime changes', async () => {
+  const latest = '2027-01-02';
+  const day = { fixture: null, selection: 'unknown', partial: false, now: Date.parse(news.generated_at) };
+  const input = [latest, null, false, null, null, [news.generated_at, news.expires_at, news.headline,
+    news.summary, news.bullets, news.sources.map(s => [s.source, s.title, s.url])]];
+  const legacy = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(input)));
+  assert.equal(await homeRevision(day, latest, news), Buffer.from(legacy).toString('hex'));
+});
+
+test('repeated HTML and Flight renders share only the shell bytes, never the previous story', async () => {
+  for (const summary of ['First 🏆', 'Second <story> & é']) {
+    const markup = insightMarkup({ ...news, summary });
+    const full = insertHomeCard(template, markup, false);
+    const route = insertHomeCard(template, markup, true);
+    assert.ok(full instanceof Uint8Array && route instanceof Uint8Array);
+    const document = await new Response(full).text();
+    const payload = await new Response(route).text();
+    assert.ok(document.includes(markup));
+    assert.equal(JSON.parse(document.split('push(')[1].split(')</script>')[0])[1], payload);
+    assert.equal(JSON.parse(payload.slice(3))[3].dangerouslySetInnerHTML.__html, markup);
+    assert.equal(document.includes('First 🏆'), summary === 'First 🏆');
+  }
+});
+
 test('the installed Next decoder hydrates the same card, even with long Unicode text', async () => {
   const require = createRequire(import.meta.url);
   const { createFromReadableStream } = require('next/dist/compiled/react-server-dom-webpack/client.edge');
   const { renderToStaticMarkup } = require('react-dom/server');
   const markup = insightMarkup({ ...news, summary: '👑'.repeat(2100) });
-  const payload = insertHomeCard(template, markup, true).replace(/^3f:/, '0:');
+  const payload = insertHomeCard(template, markup, true).toString().replace(/^3f:/, '0:');
   const card = await createFromReadableStream(new Response(payload).body, {
     serverConsumerManifest: { moduleMap: {}, serverModuleMap: {}, moduleLoading: null },
   });
@@ -34,8 +58,8 @@ test('the installed Next decoder hydrates the same card, even with long Unicode 
 
 test('server content, embedded hydration and standalone Flight agree and escape untrusted text', () => {
   const markup = insightMarkup(news);
-  const document = insertHomeCard(template, markup, false);
-  const payload = insertHomeCard(template, markup, true);
+  const document = insertHomeCard(template, markup, false).toString();
+  const payload = insertHomeCard(template, markup, true).toString();
   const embedded = JSON.parse(document.split('push(')[1].split(')</script>')[0])[1];
   assert.equal(embedded, payload);
   assert.equal(JSON.parse(payload.slice(3))[3].dangerouslySetInnerHTML.__html, markup);

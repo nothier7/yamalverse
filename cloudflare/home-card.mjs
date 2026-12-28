@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer';
+
 // Next embeds Flight text in JS strings. Escape the enclosing script as
 // well as the string itself; never splice untrusted text into the document.
 function inline(value) {
@@ -38,11 +40,26 @@ export function homeCardTemplate(html, flight) {
   throw Error('Unknown Flight form guide');
 }
 
+// Encode each immutable build shell once per isolate. Do not retain news
+// text or response bodies between requests.
+const shells = new WeakMap();
+function encoded(parts) {
+  let bytes = shells.get(parts);
+  if (!bytes) {
+    bytes = parts.map(part => Buffer.from(part));
+    shells.set(parts, bytes);
+  }
+  return bytes;
+}
+
 export function insertHomeCard(template, markup, flight) {
   const model = JSON.stringify(['$', 'aside', null, {
     'aria-labelledby': label, className: template.className, dangerouslySetInnerHTML: { __html: markup },
   }]);
-  if (flight) return template.flight[0] + model + template.flight[1];
-  const [before, between, after] = template.html;
-  return before + markup + between + inline(model) + after;
+  if (flight) {
+    const [before, after] = encoded(template.flight);
+    return Buffer.concat([before, Buffer.from(model), after]);
+  }
+  const [before, between, after] = encoded(template.html);
+  return Buffer.concat([before, Buffer.from(markup), between, Buffer.from(inline(model)), after]);
 }

@@ -17,6 +17,7 @@ import KickoffClock from './KickoffClock';
 import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
 import { LatestMatch } from './RecentFormSection';
 import TeamCrest from './TeamCrest';
+import { browserLogo } from './browserLogos';
 
 export const matchdayLabels = {
   en: {
@@ -120,11 +121,11 @@ export default async function MatchdayHeader({ data, matches, lang, insight }: M
   const latest = matches.at(-1);
   const gap = latest && verifiedGap(latest.date, data.now);
   const revision = process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare' && latest
-    ? await homeRevision(data, latest.date, insight) : undefined;
+    ? homeRevision(data, latest.date, insight) : undefined;
   return (
     <header data-yv-home={revision}>
       <div className="mb-5 flex items-center gap-3 sm:gap-4">
-        <Image src="/yamal-logo.png" alt="" width={84} height={84} loading="eager" className="size-16 shrink-0 sm:size-20" />
+        <Image src={browserLogo('matchday')} alt="" width={84} height={84} loading="eager" className="size-16 shrink-0 sm:size-20" />
         <div>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">Lamine Yamal</h1>
           <p className="mt-1 text-sm text-slate-300">{teamName('Barcelona', lang)} · {teamName('Spain', lang)}</p>

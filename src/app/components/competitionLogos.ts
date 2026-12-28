@@ -1,8 +1,10 @@
+import { browserLogo } from './browserLogos';
+
 const COMPETITION_LOGOS: Record<string, string> = {
-  'la liga': '/liga.png',
-  'copa del rey': '/copadelrey.png',
-  'champions lg': '/ucl.png',
-  'uefa nations league': '/nationsleague.png',
+  'la liga': browserLogo('liga'),
+  'copa del rey': browserLogo('copa'),
+  'champions lg': browserLogo('champions'),
+  'uefa nations league': browserLogo('nations'),
   'uefa euro': 'https://upload.wikimedia.org/wikipedia/en/7/7b/UEFA_Euro_2024_logo.svg',
   'uefa euro qualifying': 'https://upload.wikimedia.org/wikipedia/en/7/7b/UEFA_Euro_2024_logo.svg',
   'supercopa de espana': 'https://upload.wikimedia.org/wikipedia/en/8/8a/Supercopa_de_Espa%C3%B1a_logo.svg',

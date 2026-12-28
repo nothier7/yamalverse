@@ -128,7 +128,7 @@ async function verifyHome(path, key, options, archive) {
   // Only the English archive template can vary independently of the
   // verified shell. Older deployments keep their original digest contract.
   const slot = path === '/' && manifest.homeCard;
-  const actual = await homeRevision(day, manifest.latest, slot ? null : insight);
+  const actual = homeRevision(day, manifest.latest, slot ? null : insight);
   let value = actual;
   if (slot && actual === manifest.homes[path] && insight && Date.parse(insight.expires_at) > start &&
       Date.parse(insight.generated_at) >= Date.parse(manifest.latest)) {
