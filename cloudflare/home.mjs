@@ -77,7 +77,7 @@ function recentFixture(snapshot, now) {
   return { day: { fixture: snapshot.fixture, selection: 'unknown', now, partial: false }, until };
 }
 
-export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now, requireLiveSchedule }, archive) {
+export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now, requireLiveSchedule, recordHome }, archive) {
   const english = path === '/';
   const key = cacheKey(homeChecks[english ? 0 : 1]);
   const expected = manifest.homes[path];
@@ -86,8 +86,10 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
   if (until > now() && until <= now() + 300000) {
     if (await hit.text() !== expected) return false;
     if (archive && !await archive({ timestamp: hit.headers.get('x-yv-archive-checked') })) return false;
+    recordHome?.(hit.headers.get('x-yv-background') === '1' ? 'background' : 'cache');
     return now() < until;
   }
+  recordHome?.('live');
   const start = now();
   const proof = {};
   const [{ day, until: scheduleDeadline }, insight, matches] = await Promise.all([
@@ -106,4 +108,25 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
     ...(archive && { 'X-YV-Archive-Checked': String(proof.verified) }),
   } })).catch(() => console.warn('Home revision cache write failed')));
   return actual === expected;
+}
+
+// An authenticated staging timer verifies the fixture and insight only.
+// The public request must independently check the archive. In particular
+// never copy the previous archive timestamp into a refreshed proof.
+export async function refreshHome({ manifest, settings, cache, cacheKey, request, now = Date.now }) {
+  let pending;
+  const matches = await currentHome('/', {
+    manifest, settings, cacheKey, request, now, requireLiveSchedule: true,
+    ctx: { waitUntil() {} },
+    cache: {
+      match: () => undefined,
+      put(key, response) {
+        response.headers.set('X-YV-Background', '1');
+        pending = cache.put(key, response);
+        return pending;
+      },
+    },
+  });
+  await pending;
+  return matches;
 }

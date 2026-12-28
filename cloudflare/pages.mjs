@@ -158,6 +158,8 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   try {
     const options = { manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now, requireLiveSchedule };
     const measure = path === '/' && env.YV_ENVIRONMENT === 'staging';
+    let verification;
+    if (measure) options.recordHome = value => { verification = value; };
     let check = 'cache';
     const recordCheck = measure ? value => { check = value; } : undefined;
     if (manifest.homes?.[path] && scope === 'archive' && manifest.archiveMarker) {
@@ -180,6 +182,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
     const headers = new Headers(manifest.headers);
     if (measure) headers.set('x-yv-archive-check', check);
+    if (verification) headers.set('x-yv-home-check', verification);
     headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
     headers.set('cache-control', flight || custom || attributed ? 'private, no-store' : 'public, max-age=0, must-revalidate');
     headers.set('vary', 'Accept-Encoding, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, Cookie, Authorization');

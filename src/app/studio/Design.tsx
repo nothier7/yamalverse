@@ -60,9 +60,11 @@ export function useBrandSkin(brand: Brand, pro: boolean) {
   return {skin, loading:!!logo && valid && !current, error:!valid || current?.image===null};
 }
 
-type Props = {brand:Brand; onChange:(brand:Brand)=>void; pro:boolean};
+type Props = {brand:Brand; onChange:(brand:Brand)=>void; pro:boolean; graphic?: boolean};
 
-export default function Design({brand,onChange,pro}:Props) {
+export default function Design({brand,onChange,pro,graphic=false}:Props) {
+  const colorName = (player: typeof players[number]) => graphic
+    ? {yamal:'Accent', messi:'Detail', ronaldo:'Trim'}[player] : labels[player].name;
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const version = useRef(0);
@@ -115,12 +117,12 @@ export default function Design({brand,onChange,pro}:Props) {
       </div>
     </fieldset>
     <fieldset>
-      <legend className={legend}>Bar colors</legend>
+      <legend className={legend}>{graphic ? 'Header colors' : 'Bar colors'}</legend>
       <div className="grid grid-cols-3 gap-2">
         {players.map(player=><label key={player} className={field+' relative justify-center gap-1.5 text-xs font-medium text-slate-100 hover:border-white/40 sm:text-[13px]'}>
           <span className="size-4 rounded-full border border-white/30" style={{backgroundColor:brand.colors[player]}}/>
-          {labels[player].name}
-          <input type="color" aria-label={labels[player].name+' bar color'} value={brand.colors[player]}
+          {colorName(player)}
+          <input type="color" aria-label={colorName(player)+(graphic ? ' color' : ' bar color')} value={brand.colors[player]}
             onChange={e=>onChange({...brand,colors:{...brand.colors,[player]:e.target.value}})}
             className="absolute inset-0 size-full cursor-pointer opacity-0"/>
         </label>)}

@@ -168,6 +168,8 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         const placement = res.headers.get('cf-placement');
         if (/^(local|remote)-[A-Z]{3}$/.test(placement)) result.placement = placement;
         const revision = res.headers.get('x-yv-archive-check');
+        const verification = res.headers.get('x-yv-home-check');
+        if (path === '/' && ['live', 'cache', 'background'].includes(verification)) result.home = verification;
         if (path === '/' && ['marker', 'full', 'cache'].includes(revision)) result.revision = revision;
         const body = Buffer.from(await res.arrayBuffer());
         result.total = Math.round(performance.now() - start);
@@ -225,6 +227,19 @@ export async function afterExpiry(origin, options) {
   const run = randomUUID();
   const dynamic = await probeDynamic(origin, { ...options, run, expired: true });
   return { run, expired: true, results: [], dynamic };
+}
+
+export async function refreshProbe(origin, { key, request = fetch }) {
+  check(typeof origin === 'string' && rehearsal.test(origin), 'Invalid rehearsal origin');
+  const path = '/_yv-profile/refresh';
+  const response = await request(origin + path, { redirect: 'manual', credentials: 'omit',
+    signal: AbortSignal.timeout(12000), headers: { authorization: 'Bearer ' + key } });
+  const ray = rayId(response.headers);
+  check(response.status === 204 && !response.body && ray &&
+    response.headers.get('x-robots-tag')?.includes('noindex') &&
+    response.headers.get('cache-control')?.includes('no-store') && !response.headers.has('set-cookie'),
+    'Background home check failed or snapshot changed: ' + response.status);
+  return { path, ray, ok: true, status: response.status };
 }
 
 export async function profileHome(origin, { key, request = fetch }) {

@@ -11,6 +11,7 @@ import { localizedPath, siteLanguages } from './siteLanguages.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
 import { analyzeAssists } from './assistAnatomy.ts';
 import { assistFlow } from '../chance-creation/assistFlow.ts';
+import { graphicPath, studioGraphic } from './chanceStudio.ts';
 
 // Exercise matching logged totals using only published creator counts; missing counts stay unknown.
 const counts = new Map(evidence.reports.map(r => [r.id, r.creator]));
@@ -36,7 +37,7 @@ test('assist ribbons conserve each recorded goal and narrow the evidence at both
   assert.deepEqual(anatomy.counts.map(row => row.count), [44, 16, 12, 1, 0]);
   const { pass, finish } = { pass: 'cross', finish: 'header' } as const;
   const { left, right, ribbons } = assistFlow(anatomy, { pass, finish });
-  assert.deepEqual(left.map(r => r.count), [26, 21, 7, 11, 8]);
+  assert.deepEqual(left.map(r => r.count), [26, 21, 8, 17, 1]);
   assert.deepEqual(right.map(r => r.count), [33, 25, 15]);
   for (const row of left) assert.equal(row.count, ribbons.reduce((n, r) => n + (r.from === row.key ? r.count : 0), 0));
   for (const row of right) assert.equal(row.count, ribbons.reduce((n, r) => n + (r.to === row.key ? r.count : 0), 0));
@@ -49,8 +50,9 @@ test('assist ribbons conserve each recorded goal and narrow the evidence at both
   assert.deepEqual([noMap.pass, noMap.finish], ['cross', 'unmapped']);
 });
 
-test('keeper, scatter and assist links preserve scoped filters in every language and PNG format', () => {
-  for (const query of ['view=keepers&keeper=389050', 'view=scatter&player=raphinha&minimum=10', 'view=assists&pass=cross&finish=header']) {
+test('report and Studio links preserve scoped filters in every language and PNG format', () => {
+  for (const query of ['view=keepers&keeper=389050', 'view=scatter&player=raphinha&minimum=10', 'view=assists&pass=cross&finish=header',
+    'view=network&player=raphinha', 'view=zones&team=spain']) {
     const report = run(query);
     assert.ok(canShareChances(report), query);
     for (const locale of siteLanguages) {
@@ -59,6 +61,16 @@ test('keeper, scatter and assist links preserve scoped filters in every language
       assert.equal(languageHref(path, new URL(chanceShareUrl('en', report.filters)).searchParams), path + '?' + query);
       const meta = chanceShareMetadata(locale, report);
       assert.deepEqual(meta.twitter.images, meta.openGraph.images);
+      const studio = graphicPath(locale, report.filters);
+      assert.ok(studio);
+      const project = studioGraphic(games, Object.fromEntries(new URL(studio, SITE_ORIGIN).searchParams));
+      assert.ok(project);
+      assert.equal(project.report, path + '?' + query);
+      assert.equal(project.share, chanceShareUrl(locale, report.filters));
+      assert.equal(project.wide, meta.openGraph.images[0].url);
+      assert.equal(project.square, versionedChart(chanceImage(locale, report.filters, true), report));
+      assert.ok(project.languages.every(link => link.href?.includes('locale=' + link.lang)));
+      assert.ok(!JSON.stringify(project).includes('sourceUrl'));
       for (const square of [false, true]) {
         const png = chanceImage(locale, report.filters, square);
         const url = new URL(png, SITE_ORIGIN);
@@ -71,6 +83,18 @@ test('keeper, scatter and assist links preserve scoped filters in every language
     'view=map&pass=cross', 'view=scatter&minimum=05', 'view=scatter&minimum=10&player=marc-pubill',
     'view=assists&finish=unmapped', 'view=assists&minimum=10', 'view=scatter&keeper=389050']) {
     assert.equal(canShareChances(run(invalid)), false, invalid);
+  }
+});
+
+test('Studio never substitutes a different chart or leaks arbitrary parameters into a graphic', () => {
+  const graphic = studioGraphic(games, { graphic: 'zones', player: 'nacho' });
+  assert.ok(graphic);
+  assert.equal(graphic.choices.find(c => c.key === 'network')?.href, null);
+  assert.ok(graphic.choices.find(c => c.key === 'zones')?.href?.includes('player=nacho'));
+  for (const query of [{ graphic: 'network', player: 'nacho' }, { graphic: 'network', keeper: '123' },
+    { graphic: 'assists', pass: 'bad' }, { graphic: ['zones', 'scatter'] }, { graphic: 'zones', locale: 'XX' },
+    { graphic: 'keepers', keeper: '999999999' }, { graphic: 'zones', logo: 'secret' }, { graphic: 'unrelated' }]) {
+    assert.equal(studioGraphic(games, query), null);
   }
 });
 

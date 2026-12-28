@@ -18,6 +18,8 @@ import BigChances from './BigChances';
 import RecipientKeepers from './RecipientKeepers';
 import RecipientScatter from './RecipientScatter';
 import AssistAnatomy from './AssistAnatomy';
+import AssistNetwork from './AssistNetwork';
+import ChanceZones from './ChanceZones';
 import Partnerships from './Partnerships';
 
 export type ChancePageProps = MatchIndexProps;
@@ -112,7 +114,7 @@ function viewDescription(locale: SiteLanguage, view: ChanceCreationReport['filte
   const t = chanceViewsCopy[locale];
   return { partners: chanceLabels[locale].intro, map: t.origins, finishing: t.finishingIntro,
     quality: t.qualityIntro, big: t.bigIntro, keepers: t.keepersIntro,
-    scatter: t.scatterIntro, assists: t.assistsIntro }[view];
+    scatter: t.scatterIntro, assists: t.assistsIntro, network: t.networkIntro, zones: t.zonesIntro }[view];
 }
 
 function ShotAnalysis({ report, locale }: Panel) {
@@ -135,7 +137,8 @@ function ShotAnalysis({ report, locale }: Panel) {
           <select className={field} name="player" defaultValue={filters.player}>
             <option value="">{t.back}</option>
             {players.map(p => {
-              const n = filters.view === 'assists' ? p.goals : filters.view === 'keepers' ? p.goals + p.saved : p.chances;
+              const n = filters.view === 'assists' || filters.view === 'network'
+                ? p.goals : filters.view === 'keepers' ? p.goals + p.saved : p.chances;
               return n || p.slug === filters.player ? <option key={p.id} value={p.slug}>{p.name} ({n})</option> : null;
             })}
           </select>
@@ -150,6 +153,8 @@ function ShotAnalysis({ report, locale }: Panel) {
     {filters.view === 'keepers' && <RecipientKeepers locale={locale} report={report} />}
     {filters.view === 'scatter' && <RecipientScatter locale={locale} report={report} />}
     {filters.view === 'assists' && <AssistAnatomy locale={locale} report={report} />}
+    {filters.view === 'network' && <AssistNetwork locale={locale} report={report} />}
+    {filters.view === 'zones' && <ChanceZones locale={locale} report={report} />}
   </section>;
 }
 
@@ -164,10 +169,10 @@ export default async function Report({ locale, searchParams }: ChancePageProps &
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">{t.intro}</p>
       <p className="mt-2 text-xs text-slate-300">{t.through} <time dateTime={report.through}>{gameDate(report.through, locale, true)}</time></p>
     </header>
-    <nav aria-label={t.title} className="mt-4 grid grid-cols-6 border-b border-white/15 text-xs font-medium min-[400px]:grid-cols-4 min-[520px]:text-sm lg:flex lg:flex-wrap lg:gap-x-3">
+    <nav aria-label={t.title} className="mt-4 grid grid-cols-6 border-b border-white/15 text-xs font-medium min-[520px]:grid-cols-5 sm:text-sm lg:grid-cols-10">
       {chanceViews.map(view => <Link key={view} prefetch={false}
         aria-current={filters.view === view ? 'page' : undefined}
-        className={'grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center max-[400px]:col-span-2 max-[400px]:nth-[n+7]:col-span-3 sm:px-2 ' +
+        className={'grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center max-[520px]:col-span-2 max-[520px]:nth-[n+7]:col-span-3 ' +
           (filters.view === view ? 'border-teal-300 text-teal-200' : 'border-transparent text-slate-300 hover:text-white')}
         href={chanceCreationPath(locale, { ...filters, view })}>{copy[view]}</Link>)}
     </nav>

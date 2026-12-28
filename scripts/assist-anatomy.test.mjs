@@ -43,17 +43,21 @@ test('all 73 deliveries join to exactly one existing goal, in either order', () 
 test('phase, delivery, and attribution remain separate even on multi-assist days', () => {
   const counts = key => Object.fromEntries(Object.entries(Object.groupBy(events, e => e[key]))
     .map(([k, rows]) => [k, rows.length]));
-  assert.deepEqual(counts('delivery'), { cross: 26, through: 21, cutback: 7, other: 11, null: 8 });
+  assert.deepEqual(counts('delivery'), { cross: 26, through: 21, cutback: 8, other: 17, null: 1 });
+  assert.deepEqual(events.filter(e => e.delivery === null).map(e => [e.id, e.link]), [[263, 'goal:46199095']]);
   assert.equal(events.find(e => e.id === 228).delivery, 'other');
   assert.deepEqual(counts('phase'), { corner: 12, counter: 16, 'set-piece': 1, open: 3, null: 41 });
   assert.equal(counts('source').ESPN, 31);
   assert.deepEqual(events.filter(e => e.phase === 'open').map(e => [e.id, e.delivery]),
     [[173, 'other'], [185, 'cross'], [185, 'cross']]);
   assert.deepEqual(events.filter(e => e.id === 259).map(e => [e.delivery, e.phase]),
-    [['cutback', 'counter'], [null, 'counter']]);
+    [['cutback', 'counter'], ['other', 'counter']]);
   assert.deepEqual(events.filter(e => [290, 331].includes(e.id) && e.phase === 'corner').map(e => e.delivery),
     ['other', 'cross']);
-  assert.deepEqual(events.filter(e => e.id === 324).map(e => e.delivery), [null, 'other']);
+  assert.deepEqual(events.filter(e => e.id === 319).map(e => e.delivery), ['other', 'cross']);
+  assert.deepEqual(events.filter(e => e.id === 324).map(e => e.source), ['Onda Cero', 'La Vanguardia']);
+  assert.deepEqual(events.filter(e => e.id === 331).map(e => [e.delivery, e.phase]),
+    [['cross', 'corner'], ['cutback', null]]);
   assert.deepEqual(events.filter(e => e.id === 245).map(e => [e.delivery, e.phase]),
     [['cutback', 'counter'], ['through', 'counter']]);
   assert.deepEqual(events.filter(e => e.id === 321).map(e => e.delivery), ['cross', 'cross']);

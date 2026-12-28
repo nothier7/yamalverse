@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { handle } from '../cloudflare/public-cache.mjs';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
 import { fingerprint } from '../cloudflare/page-revisions.mjs';
+import { refreshHome } from '../cloudflare/home.mjs';
 
 const marker = '67d8b63d-01c0-496f-8da8-50b3e51f0001';
 const locales = ['/', '/es', '/fr', '/pt', '/ca'];
@@ -39,7 +40,7 @@ async function scenario() {
         state.full++;
         return state.fail ? Response.error() : Response.json(state.changed ? [2] : [1]);
       }
-      if (path.endsWith('/ai_insights')) return Response.json([]);
+      if (path.endsWith('/ai_insights')) return Response.json(state.insight ? [state.insight] : []);
       const id = path.match(/teams\/(83|164)\/schedule$/)?.[1];
       assert.ok(id);
       state.feeds++;
@@ -47,15 +48,46 @@ async function scenario() {
     },
   };
   state.resetIsolate = () => { options.manifest = structuredClone(manifest); };
+  state.refresh = () => refreshHome({ ...options, cache,
+    cacheKey: path => new Request('https://public.invalid/_yv-cache/phase14' + path) });
   state.visit = async (path, headers = {}) => {
     const tasks = [];
     const res = await handle(new Request('https://public.invalid' + path, { headers }), env,
       { waitUntil: task => tasks.push(task) }, next, {}, 'phase14', cache, options);
     await Promise.all(tasks);
+    state.home = res.headers.get('x-yv-home-check');
     return res.text();
   };
   return state;
 }
+
+test('background work never grants or prolongs an archive check', async () => {
+  const s = await scenario();
+  assert.equal(await s.refresh(), true);
+  assert.deepEqual([s.feeds, s.checks], [2, 0]);
+  assert.equal(await s.visit('/'), '/_yv-pages/index.html.gz');
+  assert.deepEqual([s.home, s.checks, s.feeds], ['background', 1, 2]);
+  s.now += 240000;
+  assert.equal(await s.refresh(), true);
+  s.now += 60000;
+  assert.equal(await s.visit('/'), '/_yv-pages/index.html.gz');
+  assert.deepEqual([s.home, s.checks, s.feeds], ['background', 2, 4]);
+  s.now += 240000;
+  assert.equal(await s.visit('/'), '/_yv-pages/index.html.gz');
+  assert.deepEqual([s.home, s.checks, s.feeds], ['live', 2, 6]);
+});
+
+test('a new insight, or archive correction after a refresh, disqualifies a stale homepage', async () => {
+  const s = await scenario();
+  s.insight = { generated_at: new Date(s.now).toISOString(), expires_at: new Date(s.now + 3600000).toISOString(), sources: [] };
+  assert.equal(await s.refresh(), false);
+  assert.equal(await s.visit('/'), 'Next');
+  const corrected = await scenario();
+  assert.equal(await corrected.refresh(), true);
+  corrected.marker = marker.slice(0, -1) + '2';
+  corrected.changed = true;
+  assert.equal(await corrected.visit('/'), 'Next');
+});
 
 for (const path of locales) {
   test('one cache read/write cold, repeat survives isolate replacement: ' + path, async () => {

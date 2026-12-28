@@ -14,6 +14,8 @@ import BigGraphic from './BigGraphic';
 import KeeperGraphic from './KeeperGraphic';
 import ScatterGraphic from './ScatterGraphic';
 import AssistGraphic from './AssistGraphic';
+import NetworkGraphic from './NetworkGraphic';
+import ZonesGraphic from './ZonesGraphic';
 
 type Props = { report: ChanceCreationReport; locale: SiteLanguage; square: boolean };
 const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between' };
@@ -63,9 +65,9 @@ export default function AnalysisPoster(props: Props) {
   const t = chanceLabels[locale], copy = chanceViewsCopy[locale];
   const subject = selected ? 'Lamine Yamal → ' + selected.name : t.title;
   const sources = new Set(['ESPN']);
-  if (filters.view !== 'assists') sources.add('LaLiga');
+  if (filters.view !== 'assists' && filters.view !== 'network') sources.add('LaLiga');
   if (filters.view === 'big' || filters.view === 'keepers') sources.add('FotMob');
-  if (['keepers', 'assists', 'map'].includes(filters.view)) {
+  if (['keepers', 'assists', 'map', 'zones'].includes(filters.view)) {
     for (const shot of report.shots) {
       if (shot.model && (filters.view !== 'assists' || shot.outcome === 'goals')) sources.add(shot.model);
     }
@@ -90,6 +92,8 @@ export default function AnalysisPoster(props: Props) {
     {filters.view === 'keepers' && <KeeperGraphic {...props} />}
     {filters.view === 'scatter' && <ScatterGraphic {...props} />}
     {filters.view === 'assists' && <AssistGraphic {...props} />}
+    {filters.view === 'network' && <NetworkGraphic {...props} />}
+    {filters.view === 'zones' && <ZonesGraphic {...props} />}
     {filters.view === 'finishing' && <FinishingGraphic {...props} />}
     <div style={{ ...row, paddingTop: 14, borderTop: rule, fontSize: square ? 23 : 20, color: muted }}>
       <span>{[...sources].join(' · ')}</span>

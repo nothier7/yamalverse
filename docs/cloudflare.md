@@ -791,6 +791,40 @@ pass. Run `npm run cf:build` again, then restart the preview and run
 Next prerender, including its Flight payload. Never edit the revision
 in the manifest to force a match.
 
+## Phase 16: prechecking the English homepage
+
+`npm run cf:stage:deploy -- --expiry --background` runs two separate,
+authenticated staging GETs to `/_yv-profile/refresh`: before the first
+request and four minutes later. It is a bounded rehearsal timer, **not**
+a permanent cron. Each request rereads the schedule and insight, bypasses
+any previous homepage proof and waits for the new proof to be written.
+The proof never extends its five-minute, schedule, kickoff or insight
+deadline. It cannot certify the match archive: the first visitor must
+still check the live archive marker. Mismatches fall through to Next.
+
+Private rehearsal at EWR on 28 December 2026 UTC, using the Phase 15
+archive (`da80d56`) with the new refresh code. Worker
+`9330b608-d5d2-4eab-9029-32e3b9a88b8a`, startup 641 ms.
+
+| Run | Refresh UTC | Refresh CPU | Homepage CPU first / repeat | HTTP total first / repeat |
+| --- | --- | --- | --- | --- |
+| Cold | 05:00:54 | 4 ms | 2 / 0 ms | 1058 / 47 ms |
+| After original expiry | 05:04:54 | 4 ms | 3 / 0 ms | 935 / 63 ms |
+
+Runs `ce455ab9-c373-43c1-aaee-612440c49374` and
+`e0c2d806-0efb-4adc-8906-64e614cf328a`. Workers Logs API returned
+403 (automated gate **not passed**). The dashboard matched all 94
+ordered Ray IDs: two refreshes (204), 84 cold checks and eight expiry
+checks, all outcomes ok and all below 7 ms CPU. Both homepage pairs
+were prebuilt with a background proof and a marker check followed by
+a cache hit. First-request wall time was still close to a second.
+
+Keep Vercel serving production. This is one run in one data centre.
+[Cache API writes are local](https://developers.cloudflare.com/workers/reference/how-the-cache-works/);
+a single scheduled refresh cannot warm every region. Repeat with
+another location and a missed refresh before proposing a cutover.
+No production triggers, storage bindings or DNS were changed.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs

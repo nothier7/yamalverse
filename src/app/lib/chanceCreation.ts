@@ -4,11 +4,12 @@ import { recipientModel, recipientShots } from './recipientShots.ts';
 import { buildBigChances } from './bigChanceEvidence.ts';
 import { analyzeAssists, deliveries, finishes } from './assistAnatomy.ts';
 import { recipientKeepers } from './recipientKeepers.ts';
+import { chanceZones } from './chanceZones.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export const chanceSorts = ['chances', 'goals', 'conversion', 'missed', 'unconverted'] as const;
 export const chanceTeams = ['all', 'club', 'spain'] as const;
-export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists'] as const;
+export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists', 'network', 'zones'] as const;
 export const shotMinimums = [1, 5, 10, 20] as const;
 export const chanceConversionMinimum = 5;
 export type ChanceCreationFilters = {
@@ -133,7 +134,7 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
     return { id, date, team: team ?? '', opponent: opponent ?? '', season,
       model: game ? recipientModel(id) : null, gap: game?.gap ?? false };
   }).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id) : [];
-  const compare = view === 'big' || view === 'finishing' || view === 'scatter';
+  const compare = view === 'big' || view === 'finishing' || view === 'scatter' || view === 'network';
   const shots = valid && view !== 'partners'
     ? recipientShots(games, players, compare ? undefined : selected?.id) : [];
   const counts = valid && view === 'big' ? games.map(({ id, date, team, opponent, gap }) => ({
@@ -142,6 +143,7 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
   const keepers = valid && view === 'keepers' ? recipientKeepers({ shots, filters }) : null;
   return {
     timeline, shots, keepers,
+    zones: valid && view === 'zones' ? chanceZones(shots) : null,
     anatomy: valid && view === 'assists' ? analyzeAssists(shots, filters) : null,
     big: valid && view === 'big' ? buildBigChances({ shots, counts, filters }) : null,
     valid: valid && (!filters.keeper || !!keepers?.selected),

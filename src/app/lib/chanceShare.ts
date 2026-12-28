@@ -17,6 +17,8 @@ import { intervalLabel } from './recipientBigChances.ts';
 import { recipientScatterCard } from './recipientScatter.ts';
 import { keeperLabels } from '../chance-creation/keeperLabels.ts';
 import { assistLabels } from '../chance-creation/assistLabels.ts';
+import { assistNetwork } from './assistNetwork.ts';
+import { networkLabels } from '../chance-creation/networkLabels.ts';
 
 export function canShareChances(report: ChanceCreationReport) {
   return report.valid && report.chances > 0 && report.players.length > 0 &&
@@ -27,6 +29,8 @@ export function canShareChances(report: ChanceCreationReport) {
     (report.filters.view !== 'keepers' || !!report.keepers?.total) &&
     (report.filters.view !== 'scatter' || !!recipientScatterCard(report)) &&
     (report.filters.view !== 'assists' || !!report.anatomy?.selected.length) &&
+    (report.filters.view !== 'network' || !!assistNetwork(report).goals.length) &&
+    (report.filters.view !== 'zones' || !!report.zones?.mapped) &&
     (report.filters.view !== 'finishing' || !!recipientFinishingCard(report));
 }
 
@@ -67,6 +71,8 @@ export function chanceScope(locale: SiteLanguage, report: ChanceCreationReport) 
   const covered = view === 'big' ? report.big?.games.length :
     view === 'keepers' ? report.keepers?.games :
     view === 'assists' ? report.anatomy?.matches :
+    view === 'zones' ? report.zones?.matches :
+    view === 'network' ? assistNetwork(report).matches :
     view === 'quality' ? recipientQualityCard(report)?.group.games : report.covered;
   return [
     team === 'club' ? t.Club : team === 'spain' ? t.International : t.both,
@@ -82,6 +88,14 @@ function chanceAlt(locale: SiteLanguage, report: ChanceCreationReport) {
   const view = report.filters.view;
   const heading = ['Lamine Yamal', report.selected?.name,
     view !== 'partners' && chanceViewsCopy[locale][view], chanceScope(locale, report)].filter(Boolean);
+  if (view === 'network') {
+    const group = assistNetwork(report), n = networkLabels[locale];
+    return [...heading, n.assists + ': ' + group.goals.length,
+      !group.selected && n.recipients + ': ' + group.rows.length].filter(Boolean).join(' · ');
+  }
+  if (view === 'zones' && report.zones) {
+    return [...heading, labels[locale].shots + ': ' + report.zones.mapped, t.goals + ': ' + report.zones.goals].join(' · ');
+  }
   if (view === 'keepers' && report.keepers) {
     const group = report.keepers, k = keeperLabels[locale];
     return [...heading, group.selected?.name ?? k.keepers + ': ' + group.rows.length,
