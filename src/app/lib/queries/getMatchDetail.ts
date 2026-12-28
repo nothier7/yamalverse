@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { FotmobFields } from '../expectedStats';
 import { readBuildMatches } from '../matchStatic';
 import { presentBlocks } from '../matchConfidence';
+import { withKeyPasses } from '../keyPasses';
 import { cache } from 'react';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
 import supabase from '../supabaseClient';
@@ -55,5 +56,5 @@ export const getMatchDetail = cache(async (id: number): Promise<DetailResult> =>
     console.error('Error loading match details:', error.message);
     return { kind: 'unavailable' };
   }
-  return data ? { kind: 'match', match: { ...data, blocks: presentBlocks(data) } } : { kind: 'missing' };
+  return data ? { kind: 'match', match: { ...withKeyPasses(data), blocks: presentBlocks(data) } } : { kind: 'missing' };
 });

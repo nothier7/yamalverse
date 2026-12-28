@@ -14,7 +14,8 @@ export async function handle(request, env, ctx, app, charts, buildId, cache, pag
   if (url.pathname.startsWith('/_yv-pages/') || url.pathname.startsWith('/_yv-cache/')) {
     return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
-  const cacheKey = path => new Request(url.origin + '/_yv-cache/' + buildId + path);
+  const cachePrefix = url.origin + '/_yv-cache/' + buildId;
+  const cacheKey = path => new Request(cachePrefix + path);
   if (request.method === 'POST' && url.pathname === '/api/cron/revalidate' &&
     url.searchParams.get('phase') === 'publish' && url.searchParams.get('target') === 'home-insight') {
     const response = await run();
@@ -26,7 +27,7 @@ export async function handle(request, env, ctx, app, charts, buildId, cache, pag
   const path = url.pathname + url.search;
   if (Object.hasOwn(charts, path) || url.pathname.endsWith('/chart') ||
       url.pathname === '/big-games-preview' || url.pathname === '/teammates-preview' || url.pathname.startsWith('/cards/match/')) {
-    return (await builtGraphic({ ...pages, url, env, client: request, charts, cache, cacheKey, ctx })) ?? run();
+    return (await builtGraphic({ ...pages, url, env, client: request, charts, cache, cacheKey, cachePrefix, ctx })) ?? run();
   }
 
   const flight = navigation(request, url);
@@ -36,7 +37,7 @@ export async function handle(request, env, ctx, app, charts, buildId, cache, pag
   if (url.pathname === '/studio' && (flight ||
       env.STUDIO_BILLING_ENABLED === 'true' || env.STUDIO_PACK_DOWNLOADS_ENABLED === 'true')) return run();
   if (pages && Object.hasOwn(pages.manifest.paths, url.pathname)) {
-    const response = await builtPage({ ...pages, url, env, cache, cacheKey, ctx, client: request });
+    const response = await builtPage({ ...pages, url, env, cache, cacheKey, cachePrefix, ctx, client: request });
     if (response) return response;
   }
   if (flight || url.search) return run();

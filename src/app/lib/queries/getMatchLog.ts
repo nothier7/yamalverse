@@ -2,6 +2,7 @@ import type { FotmobFields } from '../expectedStats';
 import { COVERAGE_FIELDS, type CoverageRow } from '../archiveCoverage';
 import { cache } from 'react';
 import { competitionKey } from '../competitionKey';
+import { withKeyPasses } from '../keyPasses';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
 import type { MatchDetail } from './getMatchDetail';
 import supabase from '../supabaseClient';
@@ -42,15 +43,15 @@ export function getMatchLog() {
   return readLog<MatchLogRow>(FIELDS);
 }
 
-export const getPerformanceLog = cache(() => readLog<PerformanceRow>([FIELDS, ...performanceFields].join(',')));
+export const getPerformanceLog = cache(() => readLog<PerformanceRow>([FIELDS, ...performanceFields].join(','), withKeyPasses));
 export const getShootingLog = cache(() => readLog<ShootingRow>([FIELDS, ...shootingFields, ...expectedFields].join(',')));
 
 export type DashboardRow = CoverageRow & PassingRow & DefenseRow & ShootingRow;
 const dashboardFields = new Set([FIELDS, COVERAGE_FIELDS].flatMap(value => value.split(/,\s*/))
   .concat([...passingFields, ...defenseFields, ...shootingFields, ...expectedFields]));
-export const getCoverageLog = cache(() => readLog<DashboardRow>([...dashboardFields].join(',')));
+export const getCoverageLog = cache(() => readLog<DashboardRow>([...dashboardFields].join(','), withKeyPasses));
 
-async function readLog<Row extends MatchLogRow>(fields: string): Promise<Row[] | null> {
+async function readLog<Row extends MatchLogRow>(fields: string, review?: (row: Row) => Row): Promise<Row[] | null> {
   const matches: Row[] = [];
   for (let start = 0; ; start += PAGE_SIZE) {
     const { data, error } = await supabase.from('yamal_matches')
@@ -66,7 +67,8 @@ async function readLog<Row extends MatchLogRow>(fields: string): Promise<Row[] |
     }
     for (const row of data) {
       const competition = row.competition && competitionKey(row.competition);
-      matches.push(competition === row.competition ? row : { ...row, competition });
+      const match = competition === row.competition ? row : { ...row, competition };
+      matches.push(review ? review(match) : match);
     }
     if (data.length < PAGE_SIZE) return matches;
   }

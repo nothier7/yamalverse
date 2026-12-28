@@ -6,6 +6,7 @@ import { bigGamePoster } from '../src/app/big-games/Preview.tsx';
 import { rankingSnapshots } from '../src/app/big-games/rankingSnapshots.ts';
 import { classifyBigGames, ROUND_FILTERS } from '../src/app/lib/bigGames.ts';
 import { bigGameReport } from '../src/app/lib/bigGameReport.ts';
+import { withKeyPasses } from '../src/app/lib/keyPasses.ts';
 import { bigGameSocial } from '../src/app/lib/bigGameSocial.ts';
 import { competitionKey } from '../src/app/lib/competitionKey.ts';
 import { previewFonts, reportFonts } from '../src/app/lib/previewFonts.ts';
@@ -20,7 +21,7 @@ import type { MatchDetail } from '../src/app/lib/queries/getMatchDetail.ts';
 // Use the same React poster, filters, fonts and public archive as the live
 // route. Cache by rendered element tree, not by URL: corrections change it.
 const rows: MatchDetail[] = JSON.parse(await readFile('.next/cache/match-details.json', 'utf8'));
-const entries = classifyBigGames(rows.map(row => ({ ...row,
+const entries = classifyBigGames(rows.map(row => ({ ...withKeyPasses(row),
   competition: row.competition && competitionKey(row.competition) })), rankingSnapshots);
 const [fonts, extended] = await Promise.all([previewFonts, reportFonts]);
 const partners = teammatesArchive(rows);

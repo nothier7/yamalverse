@@ -102,13 +102,23 @@ export function stagingAccount(env) {
   };
 }
 
+function invocationRay(meta, w) {
+  const parse = value => typeof value === 'string' && /^([a-f0-9]{1,32})(?:-[a-z]{3})?$/i.exec(value)?.[1].toLowerCase();
+  const metadata = parse(meta?.rayId);
+  const header = w.event?.request?.headers?.['cf-ray'];
+  if (header == null) return metadata;
+  const edge = parse(header);
+  return edge && (meta?.rayId == null || metadata === edge) ? edge : null;
+}
+
 export function joinInvocations(report, events) {
   const rays = new Map();
   for (const { $metadata: meta, $workers: w } of events) {
-    if (w?.scriptName !== worker || w.eventType !== 'fetch' || !meta?.rayId ||
+    if (w?.scriptName !== worker || w.eventType !== 'fetch' ||
         !Number.isFinite(w.cpuTimeMs) || !Number.isFinite(w.wallTimeMs) ||
         w.cpuTimeMs < 0 || w.wallTimeMs < 0 || typeof w.outcome !== 'string') continue;
-    const ray = meta.rayId.toLowerCase().split('-')[0];
+    const ray = invocationRay(meta, w);
+    if (!ray) continue;
     rays.set(ray, rays.has(ray) ? null : {
       cpuMs: w.cpuTimeMs, wallMs: w.wallTimeMs, outcome: w.outcome,
     });

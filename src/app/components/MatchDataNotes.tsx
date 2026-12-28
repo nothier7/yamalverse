@@ -6,6 +6,8 @@ import progression from '../../../scripts/backfills/reviewed-corrections-004.jso
 import shots from '../../../scripts/backfills/reviewed-corrections-006.json';
 import defense from '../../../scripts/backfills/reviewed-corrections-005.json';
 import { advancedEvidence, supplementalEvidence } from '../lib/advancedEvidence';
+import { chanceGame } from '../lib/chanceCreationArchive';
+import { analysis } from '../lib/reportLinks';
 import type { fotmobExpected } from '../lib/expectedStats';
 import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import { sources } from '../localizedGames/sourceLabels';
@@ -48,6 +50,9 @@ export default function MatchDataNotes({ locale, match, stats, fotmob, advanced 
     /^https:\/\/(?:www\.)?(fotmob\.com|fbref\.com)\/[^\s]+$/.exec(recoveryUrl);
   const rating = ratingEvidence(match);
   const report = advancedEvidence(match);
+  const game = chanceGame(match);
+  const attempts = new Map(game?.events.filter(event => event.outcome !== 'goals').map(event => [event.url, event.source]));
+  if (game && !attempts.size) attempts.set(game.espn, 'ESPN');
   const supplements = supplementalEvidence(match);
   const labels = {
     big_chances_created: t.chances, key_passes: t.key, duels_attempted: t.duels,
@@ -63,6 +68,7 @@ export default function MatchDataNotes({ locale, match, stats, fotmob, advanced 
     ['touches', t.touches], ['xg', 'xG'], ['npxg', t.npxg], ['xa', 'xA'],
   ] as const;
   const pending = fields.filter(([key]) => match[key] != null && stats[key] === null).map(([, name]) => name);
+  if (game?.gap) pending.push(t.key);
   const expected = fotmob ? [
     fotmob.xg !== null && 'xG', fotmob.npxg !== null && 'npxG', fotmob.xa !== null && 'xA',
     recovery && recovery[0] === fotmob.url && t.recoveries,
@@ -96,6 +102,13 @@ export default function MatchDataNotes({ locale, match, stats, fotmob, advanced 
       {rating && <Sources label={t.rating} items={[
         { name: es ? rating.label.replace(' via ', ' vía ') : rating.label, url: rating.href },
       ]} />}
+      {game && <p>
+        {t.key}:{' '}
+        <Link className={link} prefetch={false} href={localizedPath(analysis.chances.path, locale) ?? analysis.chances.path}>
+          {analysis.chances[locale]}
+        </Link>
+        {Array.from(attempts, ([url, name]) => <span key={url}> · <a className={link} href={url}>{name} ↗</a></span>)}
+      </p>}
       {advanced.kind === 'recorded' && <Sources label={t.advanced} items={[
         ...(report?.quotedBy ?? []).filter(item => !supplements.some(group => group.sources.some(source => source.url === item.url))),
         ...(pairingOnly ? [] : [{ name: 'Sofascore', url: advanced.stats.advanced_stats_source_url }]),

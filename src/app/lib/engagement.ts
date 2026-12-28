@@ -38,6 +38,7 @@ export function engagementSurface(pathname: string) {
   const path = canonicalPath(pathname);
   if (path === '/on-off') return 'availability';
   if (path === '/teammates') return 'chemistry';
+  if (path === '/chance-creation') return 'playmaking';
   if (path === '/young-stars/club') return 'young-stars-club';
   if (path.startsWith('/yamal-vs-messi-vs-ronaldo/')) return 'milestones';
   const section = path.split('/')[1];

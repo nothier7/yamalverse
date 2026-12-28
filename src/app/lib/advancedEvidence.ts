@@ -52,7 +52,10 @@ export function supplementalEvidence(match: MatchDetail) {
     if (row.date !== match.date || row.team !== match.team || row.opponent !== match.opponent ||
       row.competition !== match.competition || row.score !== match.result_score?.replace('–', '-') ||
       (row.check && ('duels_won' in row.check ? row.check.duels_won !== match.duels_won : row.check.assists !== match.assists))) return [];
-    const covered = fields.filter(key => row.stats[key] !== undefined);
+    // A reviewed key-pass correction must not discard valid duel/cross
+    // evidence in the same report. Keep the paired fields checked together.
+    const covered = fields.filter(key => row.stats[key] !== undefined &&
+      (key !== 'key_passes' || row.stats[key] === match[key]));
     if (!covered.length || covered.some(key => row.stats[key] !== match[key])) return [];
     return [{ fields: covered.filter(key => key !== 'duels_won' && key !== 'crosses_completed'), sources: row.sources }];
   });

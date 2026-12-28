@@ -24,6 +24,7 @@ export const extraRoutes = {
   '/attacking-threat': { fr: '/fr/menace-offensive', pt: '/pt/ameaca-ofensiva', ca: '/ca/amenaca-ofensiva' },
   '/finishing': { fr: '/fr/finition', pt: '/pt/finalizacao', ca: '/ca/definicio' },
   '/playmaking': { fr: '/fr/creation', pt: '/pt/criacao', ca: '/ca/creacio' },
+  '/chance-creation': { fr: '/fr/creation-occasions', pt: '/pt/criacao-de-chances', ca: '/ca/creacio-docasions' },
   '/shooting/xg-xa': { fr: '/fr/tirs/xg-xa', pt: '/pt/finalizacoes/xg-xa', ca: '/ca/xuts/xg-xa' },
   '/shooting/shot-map': { fr: '/fr/tirs/carte', pt: '/pt/finalizacoes/mapa', ca: '/ca/xuts/mapa' },
   '/shooting/goalkeepers': { fr: '/fr/tirs/gardiens', pt: '/pt/finalizacoes/goleiros', ca: '/ca/xuts/porters' },

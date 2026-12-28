@@ -7,6 +7,7 @@ const names = {
 };
 
 export const analysis = {
+  chances: { path: '/chance-creation', en: 'Chances by teammate', es: 'Ocasiones por compañero', fr: 'Occasions par coéquipier', pt: 'Chances por companheiro', ca: 'Ocasions per company' },
   onOff: { path: '/on-off', en: 'On & off the pitch', es: 'Dentro y fuera del campo', fr: 'Avec et sans Yamal', pt: 'Com e sem Yamal', ca: 'Amb i sense Yamal' },
   clutch: { path: '/big-games/clutch', en: 'Clutch performance', es: 'Momentos decisivos', fr: 'Moments décisifs', pt: 'Momentos decisivos', ca: 'Moments decisius' },
   chemistry: { path: '/chemistry', en: 'Chemistry', es: 'Química', fr: 'Affinités', pt: 'Química', ca: 'Química' },
@@ -37,6 +38,7 @@ const reports = [
   analysis.map,
   analysis.keepers,
   analysis.pairs,
+  analysis.chances,
   analysis.evolution,
   analysis.lines,
   { path: '/playmaking', fr: 'Création de jeu', pt: 'Criação de jogadas', ca: 'Creació de joc' },

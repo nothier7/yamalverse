@@ -69,8 +69,9 @@ const ligaGraphic = '/teammates-preview?locale=en&' + ligaQuery;
 export const sharedGraphics = [englandGraphic, madridGraphic, pedriGraphic, ligaGraphic];
 export const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 // Different query order separates browser visits from crawler reads in logs.
+const englandBrowser = '/big-games?q=England&view=ranked&top=20';
 const browser = new Map([
-  ['/big-games?q=England&view=ranked&top=20', search],
+  [englandBrowser, search],
   ['/studio?at=100&mode=games&stat=goals&rival=ronaldo', project],
   ['/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=club&view=ranked', madrid],
 ]);
@@ -134,7 +135,7 @@ export function selectedResult(path, headers, html) {
     / · Games: [1-9]\d* · Goals: \d+ · Assists: \d+(?: · |$)/.test(summary[3]);
 }
 
-export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false, mapImage }) {
+export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false, expired = false, mapImage }) {
   check(origin === local || rehearsal.test(origin), 'Invalid rehearsal origin');
   check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
   const results = [];
@@ -146,7 +147,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
   }
   if (mapImage !== undefined) check(/^\/fouls-drawn\/map\/chart\?locale=en&card=red&v=[a-f0-9]{16}$/.test(mapImage),
     'Invalid foul map image');
-  const probes = cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
+  const probes = expired ? ['/', englandBrowser, search, englandGraphic] : cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
     '/movement/chart?locale=en', '/cards/match/158/en-preview.png',
     ...sharedLinks, ...sharedGraphics, '/teammates', pitch, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : []),
     ...(mapImage ? [sharedMap, mapImage] : [])];
@@ -218,6 +219,12 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
     }
   }
   return results;
+}
+
+export async function afterExpiry(origin, options) {
+  const run = randomUUID();
+  const dynamic = await probeDynamic(origin, { ...options, run, expired: true });
+  return { run, expired: true, results: [], dynamic };
 }
 
 // Home must be the first document after deployment. Otherwise the archive

@@ -34,6 +34,20 @@ test('localized foul map shares keep the exact card selection or fall back to Ne
   assert.equal(await (await s.get(tracked)).text(), 'Next');
 });
 
+test('only a base partnership share may serve the all-teammates document', async () => {
+  const s = await setup();
+  const path = '/fr/creation-occasions';
+  const tracked = path + '?utm_source=statcard&utm_medium=share';
+  s.manifest.chances = [path];
+  s.manifest.paths[path] = 'archive';
+  const result = await s.get(tracked);
+  assert.equal(result.headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(result.headers.get('cache-control'), 'private, no-store');
+  for (const extra of ['player=raphinha', 'team=club', 'utm_source=statcard', 'code=private']) {
+    assert.equal(await (await s.get(tracked + '&' + extra)).text(), 'Next');
+  }
+});
+
 async function setup() {
   const state = { now: 0, rows: [row], queries: [], assets: [], live: [], cache: new Map() };
   const pages = {

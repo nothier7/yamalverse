@@ -29,6 +29,7 @@ const paths = [
   '/seasons',
   '/big-games',
   '/playmaking',
+  '/chance-creation',
   '/passing',
   '/speed',
   '/pitch-maps',

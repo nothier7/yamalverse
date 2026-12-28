@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
     '/speed/chart': ['./public/crests/*.png', ...previewFontFiles],
     '/yamal-vs-messi-vs-ronaldo/*/chart': previewFontFiles,
     '/playmaking/chart': previewFontFiles,
+    '/chance-creation/chart': reportFonts,
     '/passing/chart': previewFontFiles,
     '/defense/chart': previewFontFiles,
     '/shooting/chart': previewFontFiles,

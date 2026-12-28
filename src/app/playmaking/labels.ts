@@ -117,31 +117,31 @@ export const labels = {
 
 export const definitions = {
   en: {
-    'key-passes': 'The final pass before a teammate’s shot. We use the reported count without adding assists.',
+    'key-passes': 'The final pass before a teammate shoots without scoring. Assists count separately. Incomplete matches are excluded here, but their known shots appear in Chances by teammate.',
     'big-chances': 'Passes that put a teammate in a clear scoring position. Only explicitly reported chances count.',
     crosses: 'Crosses that reached a teammate. Accuracy uses games with both completed and attempted crosses.',
     assists: 'The final touch before a teammate scores, following Opta’s definition. Winning a penalty does not count.',
   },
   es: {
-    'key-passes': 'Último pase antes del remate de un compañero. Usamos la cifra publicada sin sumarle las asistencias.',
+    'key-passes': 'Último pase antes de un remate que no acaba en gol. Las asistencias se cuentan aparte. Los partidos incompletos se excluyen aquí, pero sus remates confirmados aparecen en Ocasiones por compañero.',
     'big-chances': 'Pases que dejan a un compañero en una posición clara de gol. Solo contamos las ocasiones registradas.',
     crosses: 'Centros que llegaron a un compañero. La precisión solo incluye partidos con centros acertados e intentados.',
     assists: 'Último toque antes del gol de un compañero, según el criterio de Opta. Provocar un penalti no cuenta.',
   },
   fr: {
-    'key-passes': 'Dernière passe avant le tir d’un coéquipier. Nous reprenons le nombre publié sans y ajouter les passes décisives.',
+    'key-passes': 'Dernière passe avant un tir qui ne donne pas de but. Les passes décisives comptent à part. Les matchs incomplets sont exclus ici, mais leurs tirs confirmés figurent dans Occasions par coéquipier.',
     'big-chances': 'Passes qui offrent à un coéquipier une occasion nette de marquer. Seules les occasions explicitement recensées comptent.',
     crosses: 'Centres reçus par un coéquipier. La précision ne tient compte que des matchs où les centres réussis et tentés sont renseignés.',
     assists: 'Dernière touche avant le but d’un coéquipier, selon la définition d’Opta. Obtenir un penalty ne compte pas.',
   },
   pt: {
-    'key-passes': 'Último passe antes da finalização de um companheiro. Usamos o número informado sem somar as assistências.',
+    'key-passes': 'Último passe antes de uma finalização que não resulta em gol. As assistências contam à parte. Jogos incompletos ficam de fora aqui, mas os chutes confirmados aparecem em Chances por companheiro.',
     'big-chances': 'Passes que deixam um companheiro em condição clara de marcar. Só entram na conta as chances registradas como tal.',
     crosses: 'Cruzamentos que chegaram a um companheiro. A precisão considera apenas os jogos com dados de cruzamentos certos e tentados.',
     assists: 'Último toque antes do gol de um companheiro, segundo o critério da Opta. Sofrer um pênalti não conta.',
   },
   ca: {
-    'key-passes': 'Última passada abans del xut d’un company. Fem servir la xifra publicada sense sumar-hi les assistències.',
+    'key-passes': 'Última passada abans d’un xut que no acaba en gol. Les assistències es compten a part. Aquí excloem els partits incomplets, però els xuts confirmats apareixen a Ocasions per company.',
     'big-chances': 'Passades que deixen un company en una posició clara de gol. Només compten les ocasions registrades com a tals.',
     crosses: 'Centrades que han arribat a un company. La precisió només inclou els partits amb dades de centrades bones i intentades.',
     assists: 'Últim toc abans del gol d’un company, segons el criteri d’Opta. Provocar un penal no compta.',

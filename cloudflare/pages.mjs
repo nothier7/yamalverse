@@ -65,10 +65,9 @@ async function checkRevision(scope, manifest, settings, request, recordCheck) {
   return liveRevision(settings, null, request);
 }
 
-export async function current({ scope, manifest, settings, cache, cacheKey, ctx, request, now = Date.now, recordCheck }) {
+export async function current({ scope, manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now = Date.now, recordCheck }) {
   if (scope === 'build') return true;
-  const key = cacheKey('/revision/' + scope);
-  const release = key.url.slice(0, key.url.lastIndexOf('/'));
+  const release = cachePrefix ? cachePrefix + '/revision' : cacheKey('/revision').url;
   const started = now();
   const previous = archiveChecks.get(manifest);
   const archive = previous?.release === release ? previous : null;
@@ -76,6 +75,7 @@ export async function current({ scope, manifest, settings, cache, cacheKey, ctx,
 
   // Cache reads never restart the clock. A changed archive requires fresh
   // confirmation of individual rows, even if an older row digest is cached.
+  const key = cacheKey('/revision/' + scope);
   const cached = await cache.match(key);
   const timestamp = cached?.headers.get('x-yv-checked');
   const checked = timestamp ? Number(timestamp) : NaN;
@@ -112,12 +112,13 @@ export function navigation(client, url) {
       'x-middleware-prefetch', 'next-router-prefetch'].some(name => h.has(name));
 }
 
-export async function builtPage({ url, manifest, settings, env, cache, cacheKey, ctx, client, request, now = Date.now, requireLiveSchedule }) {
+export async function builtPage({ url, manifest, settings, env, cache, cacheKey, cachePrefix, ctx, client, request, now = Date.now, requireLiveSchedule }) {
   const flight = navigation(client, url);
   const path = url.pathname;
   const kind = manifest.shells?.[path];
   const teammatePage = manifest.teammates?.includes(path);
-  const attributed = url.search && url.search.length <= 1024 && (kind || teammatePage || url.searchParams.get('view') === 'map') &&
+  const attributed = url.search && url.search.length <= 1024 &&
+    (kind || teammatePage || manifest.chances?.includes(path) || url.searchParams.get('view') === 'map') &&
     url.searchParams.get('utm_source') === 'statcard' && url.searchParams.getAll('utm_source').length === 1 &&
     url.searchParams.get('utm_medium') === 'share' && url.searchParams.getAll('utm_medium').length === 1;
   if (attributed) {
@@ -138,14 +139,15 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const scope = manifest.paths[path];
   if (!scope) return null;
   try {
-    const options = { manifest, settings, cache, cacheKey, ctx, request, now, requireLiveSchedule };
+    const options = { manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now, requireLiveSchedule };
     const measure = path === '/' && env.YV_ENVIRONMENT === 'staging';
     let check = 'cache';
     const recordCheck = measure ? value => { check = value; } : undefined;
     const archive = current({ scope, ...options, recordCheck });
-    const [fresh, home] = await Promise.all([archive,
-      manifest.homes?.[path] ? currentHome(path, options) : true]);
-    if (!fresh || !home) return null;
+    if (manifest.homes?.[path]) {
+      const [fresh, home] = await Promise.all([archive, currentHome(path, options)]);
+      if (!fresh || !home) return null;
+    } else if (!await archive) return null;
     const prepared = shared && manifest.selections?.[linkKey(url)];
     const stem = shared ? prepared || path + '/shared' : teammates || variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);

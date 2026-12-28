@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareHosts, deployedOrigin, probeDynamic, rehearseHosts } from './compare-hosts.mjs';
+import { afterExpiry, compareHosts, deployedOrigin, probeDynamic, rehearseHosts } from './compare-hosts.mjs';
 import { joinInvocations } from './staging-metrics.mjs';
 
 const prod = 'https://www.yamalverse.com';
@@ -103,6 +103,20 @@ test('dynamic samples keep only well formed Cloudflare placement values', async 
   }
 });
 
+test('after expiry sample home, browser, crawler and exact image twice on staging only', async () => {
+  const calls = [];
+  const report = await afterExpiry(stage, { key, request: async url => {
+    calls.push(url);
+    return probeFixture(url.slice(stage.length));
+  } });
+  assert.equal(report.expired, true);
+  assert.deepEqual(report.results, []);
+  assert.deepEqual(calls, ['/', browserSearch, search, graphic].flatMap(path => [stage + path, stage + path]));
+  assert.ok(report.dynamic.every(s => s.ok));
+  assert.equal(JSON.stringify(report).includes(key), false);
+  await assert.rejects(afterExpiry(prod, { key }), /origin/);
+});
+
 test('only homepage probes record allowlisted archive check markers', async () => {
   for (const value of ['marker', 'cache', 'full', null, key]) {
     const request = async url => {
@@ -156,6 +170,15 @@ test('count only unique invocation metrics for the staging Worker, never request
   assert.equal(metrics.atBudget, 1);
   assert.equal(metrics.missing, 3);
   assert.equal(JSON.stringify(metrics).includes(key), false);
+  const requestRay = value => ({ event: { request: { headers: { 'cf-ray': value, authorization: key } } } });
+  const fallback = joinInvocations(report, [
+    event(undefined, requestRay('1-FRA')), event('2', requestRay('2-SJC')),
+    event('3', requestRay('4')), event(undefined, requestRay('5-malformed')),
+    event('6', requestRay('6')), event(undefined, requestRay('6')),
+  ]);
+  assert.equal(fallback.missing, 6);
+  assert.deepEqual(fallback.rows.filter(r => r.cpuMs === 0).map(r => r.round), [0, 1]);
+  assert.equal(JSON.stringify(fallback).includes(key), false);
 });
 
 test('use only the staging workers.dev target printed by this deploy', () => {

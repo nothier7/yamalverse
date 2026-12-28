@@ -15,7 +15,7 @@ import { previewDocument } from '../cloudflare/shared.mjs';
 const reports = [
   '/matches', '/teammates', '/big-games', '/big-games/clutch', '/shooting', '/shooting/xg-xa',
   '/shooting/shot-map', '/shooting/goalkeepers', '/shooting/evolution', '/passing',
-  '/passing/line-breaking', '/defense', '/playmaking', '/on-off', '/fouls-drawn',
+  '/passing/line-breaking', '/defense', '/playmaking', '/chance-creation', '/on-off', '/fouls-drawn',
   '/attacking-threat', '/pitch-maps', '/finishing', '/speed', '/chemistry/goal-combinations',
   '/yamal-vs-messi', '/yamal-vs-ronaldo', '/yamal-vs-messi-vs-ronaldo',
 ];
@@ -57,6 +57,7 @@ export async function preparePages(settings, root = process.cwd()) {
     shared: sharedInputs(rows),
     posters: {}, selections: {}, teammatePages: {},
     teammates: siteLanguages.map(locale => localizedPath('/teammates', locale)),
+    chances: siteLanguages.map(locale => localizedPath('/chance-creation', locale)),
     paths: {}, flight: {}, variants: {}, homes: {}, shells: {},
     latest: rows.map(row => row.date).sort().at(-1),
     cards: JSON.parse(await readFile(join(root, '.next/cache/card-archive.json'), 'utf8')),

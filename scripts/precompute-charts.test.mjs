@@ -16,7 +16,7 @@ const settings = {
 };
 const wide = createCanvas(1200, 630).toBuffer('image/png');
 const square = createCanvas(1200, 1200).toBuffer('image/png');
-const pages = ['chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement',
+const pages = ['chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement', 'chance-creation',
   'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking', 'speed', 'big-games/clutch', 'on-off',
   'attacking-threat', 'shooting/evolution'];
 const wideOnly = ['passing', 'shooting', 'shooting/xg-xa', 'fouls-drawn', 'defense', 'playmaking'];

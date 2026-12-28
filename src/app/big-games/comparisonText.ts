@@ -58,7 +58,7 @@ export const comparisonText = {
   },
   pt: {
     dribbles: 'Dribles certos / 90',
-    keyPasses: 'Passes decisivos / 90',
+    keyPasses: 'Passes-chave / 90',
     bigChances: 'Grandes chances criadas / 90',
     fouls: 'Faltas sofridas / 90',
     duels: 'Duelos vencidos',

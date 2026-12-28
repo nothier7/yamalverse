@@ -1,3 +1,4 @@
+import { withKeyPasses } from './keyPasses.ts';
 import { positiveInteger, validMatchId } from './matchArchive.ts';
 import { previewVersion } from './matchPreview.ts';
 import type { MatchDetail } from './queries/getMatchDetail';
@@ -61,10 +62,12 @@ export function readBuildMatches(data: string, manifest: string) {
   if (!Array.isArray(rows) || rows.length !== versions.size) throw new Error('Incomplete match snapshot');
   const index = new Map<number, MatchDetail>();
   for (const row of rows) {
-    if (!isDetail(row) || index.has(row.id) || previewVersion(row) !== versions.get(row.id)) {
+    if (!isDetail(row) || index.has(row.id)) {
       throw new Error('Invalid or outdated match snapshot');
     }
-    index.set(row.id, row);
+    const match = withKeyPasses(row);
+    if (previewVersion(match) !== versions.get(row.id)) throw new Error('Invalid or outdated match snapshot');
+    index.set(row.id, match);
   }
   return index;
 }

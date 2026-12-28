@@ -49,6 +49,7 @@ export default function HomeClient({
           <Link prefetch={false} href="/progression">Progression</Link>
           <Link href="/seasons" prefetch={false}>By season</Link>
           <Link href="/playmaking" prefetch={false}>Playmaking</Link>
+          <Link href="/chance-creation" prefetch={false}>Chances by teammate</Link>
           <Link href="/passing" prefetch={false}>Passing</Link>
           <Link href="/speed" prefetch={false}>Speed &amp; distance</Link>
           <Link prefetch={false} href="/pitch-maps">Pitch maps</Link>

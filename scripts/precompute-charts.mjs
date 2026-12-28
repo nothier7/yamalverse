@@ -12,7 +12,7 @@ import { foulViews } from './foul-map-variants.mjs';
 const host = '127.0.0.1';
 const wideOnly = new Set(['shooting', 'shooting/xg-xa', 'passing', 'defense', 'playmaking', 'fouls-drawn']);
 const pages = [
-  'chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement',
+  'chemistry/goal-combinations', 'shooting/shot-map', 'shooting/goalkeepers', 'movement', 'chance-creation',
   'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking',
   'on-off', 'attacking-threat', 'speed', 'big-games/clutch', 'shooting/evolution', ...wideOnly,
 ];

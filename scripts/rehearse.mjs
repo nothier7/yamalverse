@@ -3,15 +3,16 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
-import { deployedOrigin, rehearseHosts } from './compare-hosts.mjs';
+import { afterExpiry, deployedOrigin, rehearseHosts } from './compare-hosts.mjs';
 import { ciStagingOrigin, ciWranglerEnv, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
 
 const [mode, ...extra] = process.argv.slice(2);
 const ci = mode === 'ci';
 const europe = mode === 'deploy-eu';
 const remote = mode === 'deploy' || europe || ci;
-if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) || extra.length) {
-  throw new Error('Expected check, local, deploy, deploy-eu or ci with no other arguments');
+const expiry = remote && !ci && extra.length === 1 && extra[0] === '--expiry';
+if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) || (extra.length && !expiry)) {
+  throw new Error('Expected check, local, deploy, deploy-eu or ci. Only manual deploys accept --expiry.');
 }
 const config = 'wrangler.staging.jsonc';
 const staging = JSON.parse(readFileSync(config, 'utf8'));
@@ -151,6 +152,21 @@ try {
     await refresh.verifyCandidate(settings, process.env.YV_EXPECTED_DIGEST, true);
     console.log('HTTP checks only. CPU usage not verified; no production approval.');
   } else if (remote) {
+    if (expiry) {
+      // Count from the last response, not the start of the upload. Leave
+      // the real caches untouched, including any still-warm isolate.
+      console.log('Waiting for the five-minute cache lifetime to elapse...');
+      const deadline = Date.now() + 305000;
+      while (Date.now() < deadline) await delay(Math.min(30000, deadline - Date.now()));
+      const next = await afterExpiry(origin, { key });
+      console.log(JSON.stringify(next));
+      if (next.dynamic.some(row => !row.ok || (europe && !row.placement?.startsWith('remote-'))) ||
+          next.dynamic[0].revision !== (marker ? 'marker' : 'full') || next.dynamic[1].revision !== 'cache') {
+        process.exitCode = 1;
+        console.error('Expired or repeat checks failed. Exclude this timing.');
+      }
+      report.dynamic.push(...next.dynamic);
+    }
     console.log('Waiting for staging invocation logs (up to 65s for ingestion)...');
     const metrics = await readMetrics(account, report, start);
     console.log(JSON.stringify({ metrics }));

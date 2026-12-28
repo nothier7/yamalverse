@@ -1,4 +1,5 @@
 import { versionedChart } from '../lib/chartCache';
+import { chanceCreationPath } from '../lib/chanceCreation';
 import { expectedHref } from '../lib/expectedReport';
 import Link from 'next/link';
 import { analysis } from '../lib/reportLinks';
@@ -62,6 +63,14 @@ function Overview({ report, locale }: { report: PlayReport; locale: SiteLanguage
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="max-w-xl text-sm leading-5 text-slate-300">
           <p><strong className="text-white">{names[stat]}.</strong> {definitions[locale][stat]}</p>
+          {(stat === 'key-passes' || stat === 'assists') && (
+            <Link prefetch={false} className={'mt-1 inline-block py-1 font-medium text-indigo-200 hover:underline ' + focus}
+              href={chanceCreationPath(locale, {
+                team: filters.scope === 'Club' ? 'club' : filters.scope === 'International' ? 'spain' : 'all',
+                period: filters.period?.split(':')[1]?.replace('/', '-') ?? 'all',
+                competition: 'all', sort: stat === 'assists' ? 'goals' : 'unconverted', player: '',
+              })}>{analysis.chances[locale]} →</Link>
+          )}
           {stat === 'crosses' && accuracy && accuracy.attempts > 0 && (
             <p className="mt-1 text-teal-200">
               {accuracy.completed}/{accuracy.attempts} · {Math.round(100 * accuracy.completed / accuracy.attempts)}% ({accuracy.matches} {accuracy.matches === 1 ? names.match : names.matches})

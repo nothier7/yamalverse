@@ -60,6 +60,12 @@ Use the wrapper commands below, not a raw deploy from the production config.
    Worker. The first requests a Frankfurt placement hint and requires remote
    placement headers on every probe. The second restores default placement.
    This is an execution-location test, not a visitor test from Europe.
+6. For a real cache expiry sample, append `-- --expiry` to **each** manual
+   deployment command. The runner leaves staging idle for 305 seconds after
+   the last response. It then repeats the homepage, England browser link,
+   crawler link and England PNG twice each. The first home must revalidate and
+   the second must report a cache hit. Both batches must match the invocation
+   logs. CI and local tests never add this wait.
 
 Static files also require access. Only a disallow-all robots.txt is public.
 Authenticated checks allow GET/HEAD only, exclude API and private paths, remove
@@ -620,6 +626,43 @@ Both improved on the previous 10 ms first home checks. Default still missed
 the strict sub-7 target. Repeat the measurements after expiry and investigate
 the England outlier before considering a traffic change. Production stays on Vercel.
 
+## Phase 12: expiry and deep-link measurements
+
+On 28 December 2026 UTC, both placements used the same Phase 11 content
+artifact (matching Vercel main `82b06a2`) and the new Worker cache path.
+It skips allocating a revision request on a warm isolate and avoids the
+home-only parallel check on other pages. Both cold and expired homepage
+requests checked the archive marker; both repeats reported a cache hit.
+The `--expiry` batch started at least 305 seconds after the initial checks
+finished. These are individual measurements from one EWR client, not p95s.
+
+| Execution | Startup | Cold / repeat home CPU | Expired / repeat home CPU | England browser CPU before / after expiry |
+| --- | ---: | ---: | ---: | ---: |
+| Frankfurt | 482 ms | 7 / 2 ms | 7 / 1 ms | 1, 1 / 4, 0 ms |
+| Default | 549 ms | 13 / 1 ms | 6 / 1 ms | 1, 1 / 1, 0 ms |
+
+- Frankfurt, 02:23:27–02:29:10, version `ac91dd71-d365-4423-8741-07f35ece397e`.
+  Runs `310a8831-c01e-4df5-a2ae-66543fcd2f99` and `024f1712-d1c3-42d5-b4a8-65aa8fbd1bf8`.
+  All probes reported `remote-FRA`. Home elapsed: 992 / 695 ms, then 599 / 282 ms.
+- Default, 02:31:03–02:36:23, version `9db35254-6dfb-4858-90ed-d2780764c1bb`.
+  Runs `497615bb-705d-4ed5-8b69-69f4470d2810` and `65c49541-91ef-44d7-a60b-98f235b037f2`.
+  No placement override. Home elapsed: 282 / 146 ms, then 751 / 69 ms.
+
+Each placement passed 36 page comparisons, 48 staging probes and eight
+post-expiry probes. The API returned HTTP 403 both times (nonzero exits).
+Workers Logs showed seven gate checks and 92 timed invocations per version,
+all with outcome `ok`. Ordered Ray ID checksums matched each client batch.
+The England spike did not recur, but the first default homepage exceeded
+10 ms despite a successful response. Neither placement met the strict cold
+target below 7 ms. Keep production on Vercel. Next isolate first-request
+initialization from schedule and insight verification; do not skip either
+freshness check to improve a benchmark.
+
+The Phase 12 candidate was built and checked **locally**, not used as the
+reference for those live CPU figures. It adds the five Chance Creation
+documents and ten charts. Only exact default shares take the prebuilt path.
+Retest against the matching Vercel revision after release.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -630,7 +673,7 @@ the England outlier before considering a traffic change. Production stays on Ver
 - Canonical chart URLs include a report fingerprint. Only exact URLs get long
   cache headers. Public legacy URLs lead to the current version. Bump the
   revision in `chartCache.ts` after visual-only changes.
-- The Worker maps 19 default charts to built assets in five languages (13 in
+- The Worker maps 20 default charts to built assets in five languages (14 in
   both shapes and six landscape-only). Exact versioned URLs select the image.
   Legacy chart shortcuts and unversioned match previews require a matching
   archive or row before redirecting or serving the PNG. A changed report,

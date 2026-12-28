@@ -151,7 +151,7 @@ export default async function Report({ locale, searchParams }: Props & { locale:
       <Leaders report={report} locale={locale} />
       <p className="mt-3 text-sm leading-relaxed text-slate-300">{t.note} <a className={link} href="/partners/credits.txt">{t.photos} ↗</a></p>
       <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-        {[analysis.teammates, analysis.chemistry, analysis.map, analysis.keepers].map(a =>
+        {[analysis.chances, analysis.teammates, analysis.chemistry, analysis.map, analysis.keepers].map(a =>
           <Link key={a.path} className={link} href={localizedPath(a.path, locale) ?? a.path}>{a[locale]} →</Link>)}
       </nav>
       {!!report.goals.length && <GoalList report={report} locale={locale} />}

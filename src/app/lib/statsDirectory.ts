@@ -41,6 +41,7 @@ const groups = [
     heading: { en: 'Passing & creation', es: 'Pases y creación', fr: 'Passes et création', pt: 'Passes e criação', ca: 'Passades i creació' },
     reports: [
       { path: '/playmaking', en: 'Playmaking', es: 'Creación de juego', tags: 'assists chances asistencias assistências assistències passes décisives' },
+      { ...analysis.chances, tags: 'chance creation key passes conversion misses partnerships ocasiones creadas asistencias remates duos parelles' },
       { ...analysis.pairs, tags: 'combinations combinaciones combinacions passeurs assists partners asistencias assistências assistències passes décisives goles gols buts' },
       analysis.chemistry,
       { ...analysis.teammates, tags: 'lineups starts starting xi alineaciones titulares titularisations escalações alineacions' },

@@ -6,6 +6,7 @@ import { ImageResponse } from 'next/og';
 import { matchPoster } from '../src/app/cards/match/MatchPoster.tsx';
 import { graphicData, crestData } from '../src/app/lib/crestData.ts';
 import { matchCard } from '../src/app/lib/matchCard.ts';
+import { withKeyPasses } from '../src/app/lib/keyPasses.ts';
 import { FORMATS } from '../src/app/lib/matchCardFormat.ts';
 import { previewVersion } from '../src/app/lib/matchPreview.ts';
 import type { MatchDetail } from '../src/app/lib/queries/getMatchDetail.ts';
@@ -34,7 +35,8 @@ async function prepare() {
   const manifest: Record<string, string> = {};
   const { width, height } = FORMATS.preview;
   let rendered = 0;
-  for (const row of data) {
+  for (const raw of data) {
+    const row = withKeyPasses(raw);
     if (!Number.isSafeInteger(row.id) || row.id <= 0) throw new Error('Invalid match ID');
     const version = previewVersion(row);
     const output = 'public/card-archive/' + row.id + '/' + version;

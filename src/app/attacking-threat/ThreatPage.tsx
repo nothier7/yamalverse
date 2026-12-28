@@ -82,7 +82,7 @@ function Breakdown({ report: { rows, filters, active, thirdSources }, lang }: Pa
         <td>{row.overall.total ?? '–'}<span className="block text-[11px] text-slate-300">{row.overall.covered}/{row.overall.played}</span></td>
       </tr>)}</tbody>
     </table>
-    <p className="mt-2 text-sm leading-relaxed text-slate-300">{t.compare} {t.total} · {t.coverage}: {active.overall.played} {t.games}.</p>
+    <p className="mt-2 text-sm leading-relaxed text-slate-300">{t.compare} {t.total} · {t.coverage}: {active.overall.covered}/{active.overall.played} {t.games}.</p>
   </section>;
 }
 

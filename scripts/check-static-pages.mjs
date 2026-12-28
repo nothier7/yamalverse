@@ -18,6 +18,7 @@ const loopback = 'http://127.0.0.1:8787';
 const fixture = ratings.find(row => row.id === 158);
 const detail = '/matches/' + fixture.id;
 const samples = [...siteLanguages.flatMap(lang => [localizedPath(detail, lang), localizedPath('/fouls-drawn', lang)]),
+  ...siteLanguages.map(lang => localizedPath('/chance-creation', lang)),
   '/matches', '/big-games', '/movement', '/passing'];
 
 function tags(html, tag) {
