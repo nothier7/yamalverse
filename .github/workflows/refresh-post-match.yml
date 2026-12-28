@@ -93,6 +93,8 @@ jobs:
   # the reconciliation job or npm. Only the final Node command receives it.
   stage:
     needs: [reconcile, cloudflare]
+    env:
+      PUBLISH_PITCH_REVISION: ${{ vars.PUBLISH_PITCH_REVISION }}
     if: >-
       github.repository == 'nothier7/yamalverse' && github.ref == 'refs/heads/main' &&
       github.ref_protected && !inputs.video_match && vars.CF_AUTO_REBUILD == 'true' &&

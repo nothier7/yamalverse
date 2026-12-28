@@ -1,7 +1,7 @@
 import { getMatchday } from '../src/app/lib/queries/getMatchday.ts';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
 import { readLineup, teams } from '../src/app/lib/matchday.ts';
-import { fingerprint } from './page-revisions.mjs';
+import { createHash } from 'node:crypto';
 
 async function checked(request, url, headers) {
   const res = await request(url, { headers, redirect: 'manual', signal: AbortSignal.timeout(3000) });
@@ -12,24 +12,32 @@ async function checked(request, url, headers) {
 }
 
 const espn = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/';
+const schedules = Object.values(teams).map(id => 'teams/' + id + '/schedule?fixture=true');
+const insightPath = '/rest/v1/ai_insights?' + new URLSearchParams({
+  select: 'headline,summary,bullets,sources,generated_at,expires_at',
+  surface: 'eq.home', status: 'eq.success', order: 'generated_at.desc', limit: '1',
+});
+const envelope = new TextDecoder('utf-8', { ignoreBOM: true });
 
 // ESPN regenerates the envelope clock even for unchanged fixtures. Match
 // only its exact leading ASCII field; keep the original bytes for parsing.
 function scheduleDigest(bytes) {
-  const head = new TextDecoder('utf-8', { ignoreBOM: true }).decode(new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 48)));
+  const head = envelope.decode(new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 48)));
   const clock = /^\{"timestamp":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ",/.exec(head);
-  if (!clock) return fingerprint(bytes);
-  return fingerprint(new Uint8Array(bytes, clock[0].length)).then(hash => 'schedule:' + hash);
+  // Feed a view directly to the native hash, avoiding an async digest's
+  // input copy of both schedules. Keep the original manifest format.
+  const body = new Uint8Array(bytes, clock ? clock[0].length : 0);
+  const digest = createHash('sha256').update(body).digest('hex');
+  return clock ? 'schedule:' + digest : digest;
 }
 
 // ESPN doesn't issue validators. Keep the public fixture and two digests, not
 // entire schedules. If anything changes, reuse the exact bytes we just read.
 export async function verifySchedule(snapshot, request = fetch, clock = Date.now) {
   const started = clock();
-  const feeds = await Promise.all(Object.values(teams).map(async id => {
-    const route = 'teams/' + id + '/schedule?fixture=true';
+  const feeds = await Promise.all(schedules.map(async route => {
     const bytes = await (await checked(request, espn + route, { 'Accept-Encoding': 'identity' })).arrayBuffer();
-    return { route, bytes, digest: await scheduleDigest(bytes) };
+    return { route, bytes, digest: scheduleDigest(bytes) };
   }));
   const now = clock();
   if (snapshot && now >= snapshot.checked && now < Date.parse(snapshot.fixture.kickoff) &&
@@ -55,11 +63,7 @@ export async function verifySchedule(snapshot, request = fetch, clock = Date.now
 }
 
 export async function latestInsight(settings, request = fetch) {
-  const url = new URL('/rest/v1/ai_insights', settings.NEXT_PUBLIC_SUPABASE_URL);
-  url.search = new URLSearchParams({
-    select: 'headline,summary,bullets,sources,generated_at,expires_at',
-    surface: 'eq.home', status: 'eq.success', order: 'generated_at.desc', limit: '1',
-  });
+  const url = new URL(insightPath, settings.NEXT_PUBLIC_SUPABASE_URL);
   const rows = await (await checked(request, url, { apikey: settings.NEXT_PUBLIC_SUPABASE_ANON_KEY })).json();
   if (!Array.isArray(rows) || rows.length > 1) throw new Error('Invalid home insight response');
   return rows[0];
@@ -77,7 +81,8 @@ function recentFixture(snapshot, now) {
   return { day: { fixture: snapshot.fixture, selection: 'unknown', now, partial: false }, until };
 }
 
-export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now, requireLiveSchedule, recordHome }, archive) {
+export async function currentHome(path, options, archive) {
+  const { manifest, cache, cacheKey, now, recordHome } = options;
   const english = path === '/';
   const key = cacheKey(homeChecks[english ? 0 : 1]);
   const expected = manifest.homes[path];
@@ -94,11 +99,15 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
     return now() < until;
   }
   recordHome?.('live');
+  return verifyHome(path, key, options, archive);
+}
+
+async function verifyHome(path, key, { manifest, settings, cache, ctx, request = fetch, now, requireLiveSchedule }, archive) {
   const start = now();
-  const proof = {};
+  const proof = archive ? {} : undefined;
   const [{ day, until: scheduleDeadline }, insight, matches] = await Promise.all([
     (requireLiveSchedule ? null : recentFixture(manifest.schedule, start)) ?? verifySchedule(manifest.schedule, request, now),
-    english ? latestInsight(settings, request) : null,
+    path === '/' ? latestInsight(settings, request) : null,
     archive ? archive(proof) : true,
   ]);
   if (!matches) return false;
@@ -107,30 +116,21 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
   const deadlines = [start + 300000, scheduleDeadline, kickoff - 4 * 3600000, kickoff, Date.parse(insight?.expires_at)];
   const expiry = Math.min(...deadlines.filter(time => time > start));
   if (expiry <= now() || (archive && now() >= proof.verified + 300000)) return false;
-  ctx.waitUntil(cache.put(key, new Response(actual, { headers: {
+  const write = cache.put(key, new Response(actual, { headers: {
     'Cache-Control': 'public, max-age=300', 'X-YV-Until': String(expiry),
+    ...(!ctx && { 'X-YV-Background': '1' }),
     ...(archive && { 'X-YV-Archive-Checked': String(proof.verified) }),
-  } })).catch(() => console.warn('Home revision cache write failed')));
-  return actual === expected;
+  } }));
+  if (ctx) ctx.waitUntil(write.catch(() => console.warn('Home revision cache write failed')));
+  else await write;
+  return actual === manifest.homes[path];
 }
 
 // An authenticated staging timer verifies the fixture and insight only.
 // The public request must independently check the archive. In particular
 // never copy the previous archive timestamp into a refreshed proof.
-export async function refreshHome({ manifest, settings, cache, cacheKey, request, now = Date.now }) {
-  let pending;
-  const matches = await currentHome('/', {
-    manifest, settings, cacheKey, request, now, requireLiveSchedule: true,
-    ctx: { waitUntil() {} },
-    cache: {
-      match: () => undefined,
-      put(key, response) {
-        response.headers.set('X-YV-Background', '1');
-        pending = cache.put(key, response);
-        return pending;
-      },
-    },
+export function refreshHome({ manifest, settings, cache, cacheKey, request, now = Date.now }) {
+  return verifyHome('/', cacheKey(homeChecks[0]), {
+    manifest, settings, cache, request, now, requireLiveSchedule: true,
   });
-  await pending;
-  return matches;
 }

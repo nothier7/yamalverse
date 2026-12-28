@@ -660,6 +660,23 @@ test('unreadable, ambiguous and rotated markers require the actual complete arch
   }
 });
 
+test('schedule fingerprints preserve the original manifest format for both envelope shapes', async () => {
+  const s = await home();
+  const prefix = '{"timestamp":"2026-12-27T23:30:00Z",';
+  const expected = {};
+  const read = async url => {
+    const data = await s.originResponse(new URL(url)).json();
+    const id = data.team.id;
+    const payload = JSON.stringify({ ...data, note: 'Fútbol' });
+    const body = id === '83' ? payload.slice(1) : payload;
+    const digest = await fingerprint(new TextEncoder().encode(body));
+    expected['teams/' + id + '/schedule?fixture=true'] = id === '83' ? 'schedule:' + digest : digest;
+    return new Response(id === '83' ? prefix + body : body, { headers: { 'content-type': 'application/json' } });
+  };
+  const { snapshot } = await verifySchedule(null, read, () => s.now * 1000);
+  assert.deepEqual(snapshot.digests, expected);
+});
+
 test('a rotated ESPN envelope time can reuse a fixture, never a changed event or different schema', async () => {
   const s = await home();
   let timestamp = '2026-12-27T23:30:00Z';

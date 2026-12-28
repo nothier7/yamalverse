@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { fingerprint, publicRows } from '../cloudflare/page-revisions.mjs';
+import { publishedDeadline } from '../cloudflare/pitch-revision.mjs';
 import { readPitchFile } from './prepare-pitch.mjs';
 import { refresh } from './refresh-post-match.mjs';
 import updates from './backfills/post-match.json' with { type: 'json' };
@@ -26,7 +27,11 @@ function publicSettings({ NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_AN
 export async function snapshot(settings, request = fetch, appearances = updates.appearances, readPitch = readPitchFile) {
   const { digest: pitchDigest } = await readPitch();
   if (!/^[a-f0-9]{64}$/.test(pitchDigest)) throw new Error('Invalid Top Right digest');
-  const response = await publicRows(publicSettings(settings), null, (url, options) => request(url, {
+  const config = publicSettings(settings);
+  if (settings.PUBLISH_PITCH_REVISION === 'true' && !await publishedDeadline(pitchDigest, config, request)) {
+    throw Error('Published Top Right revision is missing, expired or different from the restored export');
+  }
+  const response = await publicRows(config, null, (url, options) => request(url, {
     ...options, headers: { ...options.headers, Prefer: 'count=exact' },
   }));
   const bytes = await response.arrayBuffer();

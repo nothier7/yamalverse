@@ -33,6 +33,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20240217/1002192489/lewandowski-derriba-muro-celta-golazo.html'),
     to: report('middle', 'Cadena SER', 'https://cadenaser.com/nacional/2024/02/17/lewandowski-le-da-la-victoria-al-barca-in-extremis-de-penalti-cadena-ser/?primarySection=%2Fdeportes%2Ffutbol'),
   }],
+  ['173:goal:42751066', { // Olmo receives on the right edge of the box before beating Beraldo.
+    to: report('right', 'Sportbox', 'https://news.sportbox.ru/Vidy_sporta/Futbol/stats/turnir_20291/game_1380885302'),
+  }],
   ['177:goal:42928869', {
     from: report('right', 'Onda Cero', 'https://www.ondacero.es/deportes/futbol/directo-barcelona-psg-cuartos-final-champions-league-vivo_20240416661eb850c0b95c0001fd0664.html'),
     to: existing('177:goal:42928869', 'right'), // Raphinha meets it at the near post.
@@ -45,6 +48,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('left', 'Relevo', 'https://www.relevo.com/futbol/liga-primera/historia-lewandowski-lamine-fotografias-explican-20240523100924-nt.html'), // Lewandowski at the far post.
   }],
   ['185:goal:43279977', {
+    from: report('right', 'Championat', 'https://www.championat.com/football/_russia/tournament/5868/match/1170238/'),
     to: report('left', 'Between The Posts', 'https://betweentheposts.net/luis-de-la-fuente-and-the-final-furlong/'),
   }],
   ['185:goal:43280373', {
@@ -90,6 +94,8 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['207:goal:44026234', {
     from: report('right', 'El País', 'https://elpais.com/deportes/futbol/2024-10-20/barcelona-sevilla-en-directo-el-partido-de-laliga-en-vivo.html'),
+    // Eurosport confirms the first-time contact after Koundé lets it through: https://www.eurosport.es/futbol/la-liga/2024-2025/live-barcelona-sevilla_mtc1524114/live-commentary.shtml?page=2
+    to: report('middle', 'Líbero', 'https://libero.pe/futbol-internacional/liga-espanola/2024/10/19/barcelona-vs-sevilla-en-vivo-laliga-via-directv-sports-movistar-plus-dgo-online-gratis-internet-cuando-juega-horario-canal-pronostico-estadisticas-donde-ver-partido-hoy-en-directo-lbev-1760202'),
   }],
   ['208:goal:44044435', {
     from: report('right', 'FC Bayern', 'https://fcbayern.com/es/noticias/matchreports/2024/10/cronica-champions-league-fc-barcelona-fc-bayern'),
@@ -105,6 +111,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['214:goal:44356448', {
     from: report('right', 'AS', 'https://chile.as.com/resultados/futbol/primera/2024_2025/directo/regular_a_16_480549/'),
+    to: report('middle', 'Championat', 'https://www.championat.com/football/_spain/tournament/6014/match/1178028/'),
   }],
   ['215:goal:44390604', {
     to: report('right', 'TNT Sports', 'https://www.tntsports.co.uk/football/champions-league/2024-2025/borussia-dortmund-v-barcelona-uefa-champions-league-live_sto10416122/story.shtml'),
@@ -131,6 +138,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['238:goal:44977791', {
     from: report('right', 'AS', 'https://as.com/futbol/copa_del_rey/polemica-analisis-y-reacciones-en-directo-atletico-barcelona-de-copa-del-rey-en-vivo-n/'),
+    to: report('right', 'Sportschau', 'https://www.sportschau.de/fussball/barcelona-ringt-atletico-nieder-und-folgt-real-ins-finale,copa-del-rey-178.html'),
   }],
   ['243:goal:45097429', {
     from: report('right', 'Sports Mole', 'https://www.sportsmole.co.uk/football/barcelona/race-for-the-la-liga-title/result/raphinha-remontada-barca-comeback-to-beat-celta-as-la-liga-title-in-sight_570687.html'),
@@ -139,6 +147,12 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['245:goal:45148244', {
     from: report('right', '20minutos', 'https://www.20minutos.es/deportes/noticia/5704109/0/barcelona-real-madrid-final-copa-rey-directo-marcador-goleadores-ultima-hora-partido/'),
     to: report('middle', 'TNT Sports', 'https://www.tntsports.co.uk/football/copa-del-rey/2024-2025/live-fc-barcelona-real-madrid_mtc1563564/live-commentary.shtml?page=3'), // Pedri meets the return on the penalty arc.
+  }],
+  ['245:goal:45149427', { // Torres runs onto the pass down the right before rounding Courtois.
+    to: report('right', 'The Guardian', 'https://www.theguardian.com/football/live/2025/apr/26/barcelona-v-real-madrid-copa-del-rey-final-live?filterKeyEvents=false&page=with%3Ablock-680d57378f08e65b05d1fe89'),
+  }],
+  ['250:goal:45267551', { // The return to Fermín comes from the right half-space.
+    from: report('right', 'Championat', 'https://www.championat.com/football/_spain/tournament/6014/match/1177642/'),
   }],
   ['255:goal:45669287', {
     from: report('right', 'beIN SPORTS', 'https://www.beinsports.com/es-us/football/la-liga/articles/-video-el-espectacular-gol-de-lamine-yamal-para-sellar-la-victoria-del-barcelona-contra-el-mallorca-2025-08-16'),
@@ -152,6 +166,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('middle', 'La Vanguardia', 'https://www.lavanguardia.com/deportes/futbol/20250904/11029785/bulgaria-espana-clasificacion-mundial-2026-df-futbol-partido-hoy-en-directo.amp.html'),
     from: report('right', 'Antena 3', 'https://www.antena3.com/noticias/deportes/futbol/espana-golea-bulgaria-sofia-comienza-buen-pie-camino-mundial-2026_2025090468b9f973ee9f0221df399cfa.html'),
   }],
+  ['259:goal:45843401', { // 53rd minute: Yamal behind the penalty spot, Torres arriving on his right.
+    from: report('middle', 'Sporx', 'https://www.sporx.com/a-milli-takim-ispanya-ya-farkli-kaybetti-SXHBQ1131400SXQ'),
+    to: report('right', 'A Haber', 'https://www.ahaber.com.tr/spor/2025/09/07/bizim-cocuklarda-hedef-ispanya-galibiyeti'),
+  }],
   ['259:goal:45843458', { // Merino receives centrally for 0–5, not the preceding pass to Torres.
     to: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/82889446661514670-turquie-vs-espagne'),
   }],
@@ -159,7 +177,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: existing('260:goal:46012990', 'right'),
     to: report('left', 'Sports Mole', 'https://www.sportsmole.co.uk/football/barcelona/race-for-the-la-liga-title/result/yamals-lewandowski-linkup-teenager-provides-winning-assist-against-sociedad_582509.html'),
   }],
-  ['262:goal:46163289', { from: existing('262:goal:46163289', 'right') }],
+  ['262:goal:46163289', {
+    from: existing('262:goal:46163289', 'right'),
+    to: report('middle', 'Sport Bild', 'https://m.sportdaten.sportbild.bild.de/fussball/la-liga/ma11223113/fc-barcelona_girona-fc/liveticker/'),
+  }],
   ['268:goal:46436843', {
     from: report('right', 'Sports Illustrated', 'https://www.si.com/soccer/barcelona-player-ratings-vs-athletic-club-camp-nou-return-turns-out-special/app/'),
     to: report('left', 'Sports Illustrated', 'https://www.si.com/soccer/barcelona-player-ratings-vs-athletic-club-camp-nou-return-turns-out-special/app/'),
@@ -194,6 +215,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['297:goal:47246186', {
     from: report('left', 'The Guardian', 'https://www.theguardian.com/football/live/2026/mar/18/barcelona-v-newcastle-champions-league-last-16-second-leg-live'),
+    to: report('middle', 'Championat', 'https://www.championat.com/football/_ucl/tournament/6560/match/1302906/'),
   }],
   ['304:goal:47426039', { // Opening corner, not the second goal in transition.
     from: report('right', 'Reuters · CNA', 'https://www.channelnewsasia.com/sport/barca-beat-espanyol-4-1-move-nine-points-clear-in-laliga-6051051'),
@@ -219,6 +241,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['325:goal:52649813', {
     to: report('right', 'Sofascore', 'https://www.sofascore.com/es/news/hat-trick-de-raphinha-impulsa-al-barcelona-frente-al-sevilla-en-laliga'),
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20260919/1004227321/sevilla-barcelona-directo-hoy-laliga-ea-sports-futbol.html'),
+  }],
+  ['325:goal:52652823', { // Raphinha's central run for 1–3, not the earlier header.
+    to: report('middle', 'Championat', 'https://www.championat.com/football/_spain/tournament/7144/match/1323032/'),
   }],
   ['327:goal:53022403', {
     from: report('left', 'HRT', 'https://sport.hrt.hr/hrvatski-nogomet/vatreni-na-testu-kod-furije-cekaju-se-sluzbeni-sastavi-12932142'),

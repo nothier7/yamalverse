@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
-import { startStagingTail } from './staging-tail.mjs';
+import { deployedVersion, startStagingTail } from './staging-tail.mjs';
 import { afterExpiry, deployedOrigin, profileCustom, profileHome, rehearseHosts, refreshProbe } from './compare-hosts.mjs';
 import { ciStagingOrigin, ciWranglerEnv, customProbesValid, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
 
@@ -30,7 +30,7 @@ const staging = JSON.parse(readFileSync(config, 'utf8'));
 verifyStagingConfig(staging, readdirSync('.'), ci);
 const refresh = remote ? await import('./refresh-cloudflare.mjs') : null;
 if (ci) refresh.assertStageContext(process.env);
-const settings = verifyWorkerEnv();
+const settings = { ...verifyWorkerEnv(), PUBLISH_PITCH_REVISION: process.env.PUBLISH_PITCH_REVISION };
 if (settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN) {
   throw new Error('Rebuild without the production web analytics token before staging.');
 }
@@ -39,6 +39,8 @@ const wrangler = 'node_modules/.bin/wrangler';
 const env = { ...(ci ? ciWranglerEnv(process.env) : process.env),
   WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true',
   CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false', CI: 'true' };
+// The optional read-only credential is never a Wrangler deployment credential.
+delete env.YV_CF_OBSERVABILITY_TOKEN;
 const flags = ['--config', config];
 if (europe) {
   // Manual measurements only. Same checked Worker, bindings and access
@@ -74,14 +76,16 @@ let origin = 'http://127.0.0.1:8788';
 async function checkGate() {
   for (let i = 0; i < 45; i++) {
     const ready = await fetch(origin + '/robots.txt', {
-      redirect: 'manual', signal: AbortSignal.timeout(3000),
+      redirect: 'manual', signal: AbortSignal.timeout(3000), headers: { connection: 'close' },
     }).catch(() => null);
     if (ready?.ok && (await ready.text()).includes('Disallow: /')) break;
     if (i === 44) throw new Error('Staging robots check failed');
     await delay(1000);
   }
   for (const path of ['/', '/spain.png', '/_yv-pages/matches/158.html.gz']) {
-    const response = await fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
+    const response = await fetch(origin + path, {
+      redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { connection: 'close' },
+    });
     await response.body?.cancel();
     if (response.status !== 401 || !response.headers.get('x-robots-tag')?.includes('noindex')) {
       throw new Error('Staging access check failed: ' + path);
@@ -97,6 +101,20 @@ async function checkGate() {
     });
     if (asset.status === 200 && asset.headers.get('content-type') === 'image/png' &&
         asset.headers.get('x-robots-tag')?.includes('noindex')) {
+      // Check the profile route without writing a proof or warming the
+      // homepage. An authorized HEAD is rejected with 404, not 401.
+      if (background) {
+        const probe = await fetch(origin + '/_yv-profile/refresh', {
+          method: 'HEAD', headers: { authorization: 'Bearer ' + key, connection: 'close' },
+          redirect: 'manual', signal: AbortSignal.timeout(5000),
+        });
+        if (probe.status === 401) {
+          consecutive = 0;
+          await delay(1000);
+          continue;
+        }
+        if (probe.status !== 404 || !probe.headers.get('x-robots-tag')?.includes('noindex')) break;
+      }
       if (!remote || ++consecutive === 3) return asset.headers.get('cf-ray')?.split('-')[0].toLowerCase();
     } else if (asset.status === 401) {
       consecutive = 0;
@@ -106,10 +124,10 @@ async function checkGate() {
   throw new Error('New staging access digest or public image not available');
 }
 
-let server, account, tail, pace;
+let server, account, tail, pace, version, live;
 try {
   if (remote) {
-    if (!ci) account = stagingAccount(env);
+    if (!ci) account = stagingAccount(env, process.env.YV_CF_OBSERVABILITY_TOKEN);
     const expected = ci ? await ciStagingOrigin(env) : await account.origin();
     // A manual deploy may reuse a previous build. Recheck the public rows
     // after the audit, before publishing, without importing generated JS.
@@ -124,6 +142,7 @@ try {
       }
     }
     const deployed = run(['deploy', ...flags, ...vars, '--strict', '--no-autoconfig'], true);
+    version = deployedVersion(deployed);
     const startup = deployed.match(/Worker Startup Time:\s*([\d.]+)\s*ms/);
     console.log('Worker startup:', startup ? startup[1] + ' ms' : 'not reported');
     origin = deployedOrigin(deployed);
@@ -139,9 +158,9 @@ try {
   }
   const gateRay = await checkGate();
   if (tail) {
-    const reader = await tail.reader(gateRay);
-    if (reader) {
-      account = reader;
+    live = await tail.reader(gateRay, version);
+    if (live) {
+      version = live.version;
       // Live tail can sample bursts. Space requests outside the measured
       // intervals. Never retry a timed probe or substitute a later result.
       pace = () => delay(1250);
@@ -158,7 +177,7 @@ try {
       process.exitCode = 1;
     }
     if (remote) {
-      const metrics = await readMetrics(account, checks, start, { paid });
+      const metrics = await readMetrics(account, checks, start, { paid, live, version });
       console.log(JSON.stringify({ metrics }));
       if (metrics.failures || metrics.missing || metrics.outsideTarget) process.exitCode = 1;
     }
@@ -245,7 +264,7 @@ async function standardRehearsal(start) {
     }
     report.dynamic.push(...refreshes);
     console.log('Waiting for staging invocation logs (up to 65s for ingestion)...');
-    const metrics = await readMetrics(account, report, start, { paid });
+    const metrics = await readMetrics(account, report, start, { paid, live, version });
     console.log(JSON.stringify({ metrics }));
     if (metrics.failures || metrics.missing || metrics.outsideTarget) process.exitCode = 1;
   }

@@ -31,6 +31,7 @@ jobs:
       - run: npm ci --omit=dev --ignore-scripts --no-audit
       - name: Publish Top Right and passing data from the runner
         env:
+          PUBLISH_PITCH_REVISION: ${{ vars.PUBLISH_PITCH_REVISION }}
           RUN_REFRESH_JOBS_IN_ACTIONS: ${{ vars.RUN_REFRESH_JOBS_IN_ACTIONS }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

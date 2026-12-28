@@ -4,6 +4,12 @@ import { floors, seasons, yamalId, type Player, type Season, type Snapshot } fro
 const competitions = Object.values(leagues);
 const validLeagues = new Set([...competitions, 'Multiple leagues']);
 
+// No preview, local rehearsal or standalone build may read private storage.
+export function cloudflarePitchSource(env: Record<string, string | undefined>) {
+  if (env.YV_PRERENDER_SHELL === 'true') return 'build';
+  return env.YV_ENVIRONMENT === 'production' && !env.VERCEL_ENV ? 'live' : 'asset';
+}
+
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }

@@ -1,5 +1,6 @@
 import { anonymousPage, builtPage, navigation } from './pages.mjs';
 import { homeChecks } from './home.mjs';
+import { pitchProof } from './pitch-revision.mjs';
 import { builtGraphic } from './graphics.mjs';
 
 // Never put API responses, filtered views, client navigations or Studio in
@@ -16,11 +17,12 @@ export async function handle(request, env, ctx, app, charts, buildId, cache, pag
   }
   const cachePrefix = url.origin + '/_yv-cache/' + buildId;
   const cacheKey = path => new Request(cachePrefix + path);
-  if (request.method === 'POST' && url.pathname === '/api/cron/revalidate' &&
-    url.searchParams.get('phase') === 'publish' && url.searchParams.get('target') === 'home-insight') {
+  if (request.method === 'POST' && url.pathname === '/api/cron/revalidate' && url.searchParams.get('phase') === 'publish') {
+    const target = url.searchParams.get('target');
     const response = await run();
     // Cache API is per data centre. Other regions expire within five minutes.
-    if (response.ok) await Promise.all([...homes, ...homeChecks].map(path => cache.delete(cacheKey(path))));
+    if (response.ok && target === 'home-insight') await Promise.all([...homes, ...homeChecks].map(path => cache.delete(cacheKey(path))));
+    if (response.ok && target === 'top-right' && env.YV_ENVIRONMENT === 'production') await cache.delete(cacheKey(pitchProof));
     return response;
   }
   if (!['GET', 'HEAD'].includes(request.method)) return run();

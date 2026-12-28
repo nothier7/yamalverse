@@ -94,9 +94,9 @@ changed after build, refresh the build before interpreting a fast-path failure.
 
 Client times are milliseconds; the first request is not necessarily cold and
 p95 is only the slowest of five repeats. Manual deployments first use a
-version-matched live tail (Phase 20). If the stream is unavailable they query the
+version-matched live tail (Phase 20). For a missing or partial stream they query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
-with the same Wrangler login, allowing up to 65 seconds for log ingestion.
+using the same Wrangler login or the optional local read-only credential, allowing up to 65 seconds for ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
 credentials stay out of the report. The 36 staging page requests and 54 probes
 must each have one matching invocation; missing data, failed responses or CPU
@@ -1017,10 +1017,14 @@ node scripts/refresh-readiness.mjs
 - Match live CPU, wall time and outcome using the Wrangler tail on
   `yamalverse-staging`, the script version of the final successful gate
   request, and the Ray ID of each unique probe. Never pipe raw tail output
-  into a log or CI artifact. If there is no gate match, the existing
+  into a log or CI artifact. For absent or incomplete coverage, the existing
   read-only Workers Logs query is attempted. The deployed account can use
   `workers_tail:read` without direct REST query permission. No broad API
-  key is necessary. A missing, duplicate or failed sample blocks the release.
+  key is necessary. An optional local environment variable, `YV_CF_OBSERVABILITY_TOKEN`,
+  may supply account-scoped Workers Observability Read just to the logs query.
+  It is excluded from Wrangler subprocesses. Store it outside the repository.
+  The same Ray ID and version must agree across sources; missing, duplicate,
+  contradictory or failed samples block the release.
 - Require `runners-verified` from the [readiness check](ai-insight-ops.md#switch-both-scheduled-jobs-to-github-actions-runners),
   and verify the resulting public archive and a subsequent corrected build.
   A local cache check cannot establish that GitHub has published data.
@@ -1048,8 +1052,76 @@ The automated run failed closed. Live tail supplied 38/100 standard and
 token with [Workers Observability Read](https://developers.cloudflare.com/api/observability/telemetry/methods/query/)
 is needed for that path. In a separate diagnostic, 13/18 rapid and 17/18
 spaced requests appeared in the tail. The harness now waits 1.25 s outside
-timed samples to reduce bursts. This adjustment still needs a live rerun.
+timed samples to reduce bursts. See the follow-up run below.
 Manual dashboard reconciliation does not override the automated checks.
+
+### Phase 21: live chart corrections
+
+On 28 December 2026 both protected GitHub runners on `e45d278` published
+and revalidated the canonical site. The [clean candidate](https://github.com/nothier7/yamalverse/actions/runs/52352605543)
+matched the local Worker and live archive. The [unchanged-data run](https://github.com/nothier7/yamalverse/actions/runs/52355302702)
+verified the archive and skipped the expensive build and marker write.
+`CF_AUTO_REBUILD=true` enables that audit during post-match reconciliation.
+`CF_AUTO_STAGE` remains unset. These checks precede the revision rollout below.
+
+### Staging evidence — 28 December, 18:06 UTC
+
+The first attempt returned 401 on the cold refresh after successful image
+HEADs. Discard that attempt. The gate now checks both endpoints on fresh
+connections, requiring a 404 on an authorized profile HEAD (no cache write).
+No timed request is retried.
+
+EWR, Worker `4e972534-8db4-4fe6-8297-022dafc98ce1`, startup 574 ms.
+The paid rehearsal used the `e45d278` site build and local refresh and
+monitoring patches. Not a test of production chart revisions or private APIs.
+All 110 distinct Ray IDs matched the live stream; all HTTP checks and
+invocation outcomes passed. No dropped, rejected or malformed records were
+reported. Stored-log fallback was not needed and still needs separate access.
+
+**CPU gate failed.** Across 108 fast samples the median was 1 ms and p95 was
+8 ms. Seven missed the strict <7 ms target: Big Games (7), the first and
+post-expiry homepage reads (8 and 10), two Studio Ronaldo links (9 and 8),
+match 158 navigation (9), and the cold refresh (12). Only the last exceeded
+the 10 ms project ceiling. The second refresh used 5 ms. The two deliberately
+dynamic chart controls used 303 / 53 ms and all eight preset probes used
+0–3 ms. These are individual observations, not evidence of a cold CPU win.
+Keep Vercel serving production; isolate cold initialization from fixture
+verification and repeat across regions before considering a switch.
+
+### Chart revision rollout
+
+A tag purge alone cannot replace a chart in the Worker's static assets.
+Before enabling production traffic:
+
+1. Apply [the revision migration](../supabase/migrations/202612280002_pitch_revision.sql)
+   with the normal production migration process. It creates an empty singleton
+   table. The public can read the digest and check time, not write them.
+2. After shipping the publisher, set the GitHub Actions variable
+   `PUBLISH_PITCH_REVISION=true`. Let **Refresh Top Right Lamine** publish
+   once on protected main. It reads the two seasons and both scopes, hashes
+   only validated public aggregates, persists the proof, checks public
+   visibility and only then notifies the site. Do not seed the row manually.
+3. Repeat **Check refresh runners** and **Rebuild Cloudflare staging candidate**
+   with force on the same revision. With the flag on, both the build decision
+   and final audit compare the restored export against the current public
+   digest. For a local manual rehearsal export the same flag in the shell.
+   A changed or expired proof requires a fresh publication and build.
+4. Production requires `YV_ENVIRONMENT=production`, a runtime service binding
+   for private Storage and the production notification secret. Keep previews
+   and builds isolated. Check a corrected aggregate in both the report and
+   its Studio editor, including custom selections. When a preset no longer
+   matches, Next reads the current published season and validates the selected
+   public projection; it must never load the private match archive.
+5. Positive agreement is cached per build for at most five minutes, bounded
+   by the proof's 24-hour lifetime. Successful publication evicts that proof
+   locally. Other locations age out independently. A correction or outage
+   disables the preset fast path; rebuild and release a current candidate
+   to regain it. If the proof cannot be published, fix the marker first;
+   do not rerun provider ingestion to repair a cache notification.
+
+The existing worker test is a private HTTP/CPU rehearsal, not proof of the
+production Storage binding. No migration, public route or Worker deployment
+is performed by a readiness check. Keep Vercel available throughout.
 
 ### DNS-only transition and recovery
 

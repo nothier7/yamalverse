@@ -24,7 +24,11 @@ async function scenario() {
   };
   const cache = {
     match(key) { state.reads++; return entries.get(key.url)?.clone(); },
-    async put(key, response) { state.writes++; entries.set(key.url, response); },
+    async put(key, response) {
+      state.writes++;
+      if (state.failWrite) throw Error('Cache unavailable');
+      entries.set(key.url, response);
+    },
     delete: key => entries.delete(key.url),
   };
   const options = {
@@ -60,6 +64,14 @@ async function scenario() {
   };
   return state;
 }
+
+test('the timer bypasses a fresh proof and only reports success after the write', async () => {
+  const s = await scenario();
+  assert.equal(await s.refresh(), true);
+  s.failWrite = true;
+  await assert.rejects(s.refresh(), /Cache unavailable/);
+  assert.deepEqual([s.reads, s.writes, s.feeds, s.checks], [0, 2, 4, 0]);
+});
 
 test('background work never grants or prolongs an archive check', async () => {
   const s = await scenario();

@@ -39,6 +39,7 @@ jobs:
       stage_digest: ${{ steps.plan.outputs.stage_digest }}
     # A direct manual audit must never satisfy the post-match publish marker.
     env:
+      PUBLISH_PITCH_REVISION: ${{ vars.PUBLISH_PITCH_REVISION }}
       YV_STAGE: ${{ inputs.revision != '' && vars.CF_AUTO_REBUILD == 'true' && vars.CF_AUTO_STAGE == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

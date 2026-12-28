@@ -62,7 +62,7 @@ function session(args, env) {
   catch { throw new Error('Wrangler returned an unreadable account response'); }
 }
 
-export function stagingAccount(env) {
+export function stagingAccount(env, observabilityToken) {
   const { loggedIn, accounts } = session(['whoami'], env);
   const id = accounts?.length === 1 ? accounts[0].id : null;
   if (!loggedIn || !/^[a-f0-9]{32}$/.test(id) ||
@@ -73,9 +73,10 @@ export function stagingAccount(env) {
   if (!token || type !== 'oauth') throw new Error('Expected a Wrangler OAuth session');
   const base = 'https://api.cloudflare.com/client/v4/accounts/' + id + '/workers/';
   async function read(path, query) {
+    const credential = path === 'observability/telemetry/query' && observabilityToken ? observabilityToken : token;
     const response = await fetch(base + path, {
       method: query ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(15000),
-      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      headers: { authorization: 'Bearer ' + credential, 'content-type': 'application/json' },
       body: query ? JSON.stringify(query) : undefined,
     });
     if (!response.ok) throw new Error('Cloudflare read failed: HTTP ' + response.status);
@@ -89,12 +90,13 @@ export function stagingAccount(env) {
       if (!/^[a-z0-9-]{1,63}$/.test(subdomain ?? '')) throw new Error('Missing workers.dev subdomain');
       return 'https://' + worker + '.' + subdomain + '.workers.dev';
     },
-    async events(from, to) {
+    async events(from, to, version) {
       const result = await read('observability/telemetry/query', {
         queryId: 'yv-staging-performance', view: 'events', limit: 200, timeframe: { from, to },
         parameters: { filters: [
           { key: '$workers.scriptName', operation: 'eq', type: 'string', value: worker },
           { key: '$workers.eventType', operation: 'eq', type: 'string', value: 'fetch' },
+          { key: '$workers.scriptVersion.id', operation: 'eq', type: 'string', value: version },
         ] },
       });
       return result.events?.events ?? [];
@@ -130,18 +132,28 @@ export function customProbesValid({ custom, dynamic, results }) {
     row.ok === true && row.status === 200 && row.prebuilt === (row.path !== control));
 }
 
-export function joinInvocations(report, events, { paid = false } = {}) {
+function invocationIndex(events, version) {
   const rays = new Map();
-  for (const { $metadata: meta, $workers: w } of events) {
-    if (w?.scriptName !== worker || w.eventType !== 'fetch' ||
+  for (const event of events) {
+    const w = event?.$workers;
+    if (w?.scriptName !== worker || w.eventType !== 'fetch' || w.truncated ||
+        (version && w.scriptVersion?.id !== version) ||
         !Number.isFinite(w.cpuTimeMs) || !Number.isFinite(w.wallTimeMs) ||
         w.cpuTimeMs < 0 || w.wallTimeMs < 0 || typeof w.outcome !== 'string') continue;
-    const ray = invocationRay(meta, w);
+    const ray = invocationRay(event.$metadata, w);
     if (!ray) continue;
     rays.set(ray, rays.has(ray) ? null : {
       cpuMs: w.cpuTimeMs, wallMs: w.wallTimeMs, outcome: w.outcome,
     });
   }
+  return rays;
+}
+
+export function joinInvocations(report, events, options) {
+  return score(report, invocationIndex(events), options);
+}
+
+function score(report, rays, { paid = false } = {}) {
   const expected = [
     ...report.results.flatMap(row => row.rays.map((ray, i) => ({ path: row.path, round: i, ray }))),
     ...report.dynamic,
@@ -162,19 +174,43 @@ export function joinInvocations(report, events, { paid = false } = {}) {
   return { missing, failures, atBudget, outsideTarget, rows };
 }
 
-export async function readMetrics(account, report, start, options) {
+// A duplicate within one source is ambiguous. Across snapshots/sources the
+// same invocation is expected; any disagreement stays ambiguous forever.
+function reconcile(rays, incoming) {
+  for (const [id, value] of incoming) {
+    if (!rays.has(id)) rays.set(id, value);
+    else if (!isDeepStrictEqual(rays.get(id), value)) rays.set(id, null);
+  }
+}
+
+export async function readMetrics(account, report, start, options, wait = delay) {
+  const { live, version } = options;
   const end = Date.now() + 5000;
-  let metrics = joinInvocations(report, [], options);
+  if (!version || (live && live.version !== version)) {
+    throw new Error('Cannot verify the staging Worker version for CPU measurements.');
+  }
+  const stored = new Map();
+  let metrics;
+  let denied = false;
   for (const ms of [15000, 20000, 30000]) {
-    await delay(ms);
-    try {
-      metrics = joinInvocations(report, await account.events(start - 5000, end), options);
-    } catch (error) {
-      const status = error.message.match(/HTTP \d{3}/)?.[0] ?? 'unavailable';
-      console.warn('Workers Logs query: ' + status + '. Check invocation metrics by Ray ID in the dashboard.');
-      break;
+    await wait(ms);
+    const events = live?.events() ?? [];
+    const rays = invocationIndex(events);
+    const tailMissing = score(report, new Map(rays), options).missing;
+    if (tailMissing && !denied) {
+      try {
+        const logs = await account.events(start - 5000, end, version);
+        reconcile(stored, invocationIndex(logs, version));
+      } catch (error) {
+        const status = error?.message?.match(/HTTP \d{3}/)?.[0] ?? 'unavailable';
+        denied = status === 'HTTP 403' || status === 'HTTP 401';
+        console.warn('Workers Logs query: ' + status + (denied ? '. Check Workers Observability Read.' : '.'));
+      }
     }
-    if (!metrics.missing) break;
+    reconcile(rays, stored);
+    metrics = score(report, rays, options);
+    metrics.sources = { tailMissing, storedRays: stored.size, ...live?.diagnostics() };
+    if (!metrics.missing || (denied && !live)) break;
   }
   return metrics;
 }

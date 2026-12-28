@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leagues } from './pitchClient.ts';
-import { publishedPitch } from './publishedPitch.ts';
+import { cloudflarePitchSource, publishedPitch } from './publishedPitch.ts';
 import { yamalId, type Season, type Snapshot } from './topRight.ts';
 
 function fixture(season: Season, liga: boolean): Snapshot {
@@ -15,6 +15,15 @@ function fixture(season: Season, liga: boolean): Snapshot {
     })),
   };
 }
+
+test('only the production Worker can use live Top Right storage instead of the isolated projection', () => {
+  const production = { YV_ENVIRONMENT: 'production' };
+  assert.equal(cloudflarePitchSource(production), 'live');
+  assert.equal(cloudflarePitchSource({ ...production, YV_PRERENDER_SHELL: 'true' }), 'build');
+  assert.equal(cloudflarePitchSource({ ...production, VERCEL_ENV: 'preview' }), 'asset');
+  assert.equal(cloudflarePitchSource({ YV_ENVIRONMENT: 'staging' }), 'asset');
+  assert.equal(cloudflarePitchSource({}), 'asset');
+});
 
 test('published charts keep only aggregate fields, in both seasons and scopes', () => {
   for (const season of ['2026', '2025'] as const) for (const liga of [false, true]) {

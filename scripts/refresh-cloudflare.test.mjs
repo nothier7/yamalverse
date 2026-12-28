@@ -42,6 +42,25 @@ test('one ordered read matches the Worker revision and does not depend on unrela
   assert.ok(needsBuild(digest, marker(digest), true));
 });
 
+test('the opted-in build rejects a stale export after a same-count correction, including rollback', async () => {
+  const config = { ...settings, PUBLISH_PITCH_REVISION: 'true' };
+  const revision = { digest: pitchDigest, checked: Date.now() };
+  const request = (url, options) => {
+    if (url.pathname === '/rest/v1/yamal_pitch_revision') {
+      assert.equal(options.headers.apikey, settings.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+      return Response.json([revision]);
+    }
+    return serve(rows)();
+  };
+  const original = await snapshot(config, request, []);
+  revision.digest = 'b'.repeat(64);
+  await assert.rejects(snapshot(config, request, []), /restored export/);
+  revision.digest = pitchDigest;
+  assert.deepEqual(await snapshot(config, request, []), original);
+  revision.checked -= 86_400_000;
+  await assert.rejects(snapshot(config, request, []), /expired/);
+});
+
 test('service, wrong-project and malformed keys never leave the runner', async () => {
   const jwt = (role, ref) => 'header.' + Buffer.from(JSON.stringify({ role, ref })).toString('base64url') + '.signature';
   const build = (key, request) => snapshot({ ...settings, NEXT_PUBLIC_SUPABASE_ANON_KEY: key }, request, []);

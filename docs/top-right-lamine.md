@@ -34,9 +34,13 @@ The latter two commands are checks only. Review the coverage, cutoff, exclusions
 
 ## Cloudflare chart inputs
 
-Vercel reads the private published object at request time. On Cloudflare the
-same reports and Studio graphics read a release snapshot instead. No Storage
-policy change, Supabase service key or PitchAPI token is needed in the Worker.
+Vercel reads the published season from private Storage. Cloudflare builds and
+isolated previews read an exported public projection. **Production** Workers
+serve prebuilt charts only while a current revision matches. Custom charts and
+changed or unverified presets load the published season server-side and validate
+the selected projection. Production needs the runtime Supabase service key, not
+the PitchAPI token. Do not change Storage policies or put private credentials in
+builds or staging.
 
 1. Locally, `npm run cf:build` runs a separate export process with the local
    Supabase settings. In Actions, **Refresh Top Right Lamine** exports after a
@@ -54,8 +58,11 @@ policy change, Supabase service key or PitchAPI token is needed in the Worker.
 4. For the first automated candidate, complete the runner cutover above and
    run **Refresh Top Right Lamine** successfully before enabling Cloudflare
    rebuilds. The legacy Vercel job does not seed the cache. Repeat the refresh
-   if the cache is evicted or expires. Reconciliation picks up later corrections
-   at the next build; a running Worker keeps its dated snapshot until redeployed.
+   if the cache is evicted or expires.
+5. Follow [the revision rollout](cloudflare.md#phase-21-live-chart-corrections)
+   before moving traffic. When enabled, the runner also verifies a public
+   digest and timestamp before revalidation. After a manual Storage correction,
+   refresh the proof as well. A new build restores the prebuilt fast path.
 
 The Worker prebuilds the standard per-90 dribbles selection for both
 seasons, both league scopes, four minute floors and two chart types across

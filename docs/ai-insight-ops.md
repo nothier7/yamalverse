@@ -22,6 +22,14 @@ The second migration was applied while Yamalverse used a separate news-discovery
 
 The existing GitHub workflows remain the only schedulers. Insight generation runs at 00:00, 08:00 and 16:00 UTC. [Top Right](top-right-lamine.md) keeps its four daily runs. Do not add hosting-provider cron triggers.
 
+**28 December 2026:** Runner mode is enabled. On `e45d278` the [preflight](https://github.com/nothier7/yamalverse/actions/runs/52352252000),
+[insight](https://github.com/nothier7/yamalverse/actions/runs/52352406993) and
+[Top Right](https://github.com/nothier7/yamalverse/actions/runs/52352409307) jobs
+passed. Both publishers revalidated the canonical site and skipped the legacy jobs.
+The ruleset on main prevents deletion and force pushes; normal owner and post-match
+bot pushes still work. These rules do **not** require reviews. Revisit the trust
+boundary before granting write access to anyone else.
+
 Protect `main` and restrict who can change its workflows before granting production access.
 The new runner jobs fail before checkout on an unprotected branch. This runtime check
 is not a replacement for repository access controls. Do not enable runner mode until
@@ -96,4 +104,4 @@ Missing settings or a failed preflight stop the runner before generation. OpenAI
 
 If an insight is missing, expired, invalidly dated or predates the latest match day, the homepage replaces it with a dated **Form guide**. This uses up to five consecutive appearances with complete goals and assists; fewer than two suppresses the panel. It is not presented as news or saved to the AI table.
 
-The workflow was disabled for inactivity at the December 2026 audit. After deploying the new route, verify the OpenAI budget and secrets, enable the existing workflow in Actions, and run it once. Confirm the job reports a saved ID and revalidation, then check the date and citations on the homepage. Each scheduled run can make up to two paid generation requests.
+If GitHub disables the workflow for inactivity again, verify the OpenAI budget and secrets, enable the existing workflow in Actions, and check its next publication. Confirm the job reports a saved ID and revalidation, then check the date and citations on the homepage. Each scheduled run can make up to two paid generation requests.

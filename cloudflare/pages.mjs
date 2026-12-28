@@ -1,5 +1,6 @@
 import { archiveMarker, liveRevision } from './page-revisions.mjs';
 import { currentHome, homeChecks } from './home.mjs';
+import { pitchDeadline } from './pitch-revision.mjs';
 import { previewDocument } from './shared.mjs';
 
 // Only anonymous document navigations can take this path. Flight has a
@@ -164,7 +165,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const path = url.pathname;
   const kind = manifest.shells?.[path];
   const teammatePage = manifest.teammates?.includes(path);
-  const pitch = url.search && manifest.pitch?.paths.includes(path) ? manifest.pitch : null;
+  const pitch = manifest.pitch?.paths.includes(path) ? manifest.pitch : null;
   const attributed = url.search.length <= 1024 && (url.search.includes('utm_') || url.search.includes('%')) &&
     (kind || pitch || teammatePage || manifest.chances?.includes(path) || url.searchParams.get('view') === 'map') &&
     !(path === '/studio' && url.searchParams.has('graphic')) &&
@@ -193,6 +194,10 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   if (!scope) return null;
   try {
     const options = { manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now, requireLiveSchedule };
+    const comparison = path === '/studio' ? url.searchParams.get('graphic') === 'top-right'
+      : pitch !== null || path.endsWith('/top-right-lamine');
+    const deadline = env.YV_ENVIRONMENT === 'production' && comparison ? await pitchDeadline(options) : Infinity;
+    if (!deadline) return null;
     const measure = path === '/' && env.YV_ENVIRONMENT === 'staging';
     let verification;
     if (measure) options.recordHome = value => { verification = value; };
@@ -214,6 +219,10 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     const stem = shared ? prepared || path + '/shared' : teammates || variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
+    if (deadline !== Infinity && now() >= deadline) {
+      await asset.body?.cancel();
+      return null;
+    }
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
     const headers = new Headers(manifest.headers);
     if (measure) headers.set('x-yv-archive-check', check);

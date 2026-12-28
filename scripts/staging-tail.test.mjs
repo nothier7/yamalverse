@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { joinInvocations } from './staging-metrics.mjs';
-import { tailCollector } from './staging-tail.mjs';
+import { joinInvocations, readMetrics } from './staging-metrics.mjs';
+import { deployedVersion, tailCollector } from './staging-tail.mjs';
 
 const version = 'a7776b00-d20a-421c-8daf-1fdd3f669240';
 const previous = '2532189e-3d35-4117-820f-4140a6515100';
@@ -53,4 +53,85 @@ test('duplicate rays cannot prove a deployment version or pass the invocation ga
   assert.equal(c.version(rayId), undefined);
   assert.equal(c.events(version).length, 2);
   assert.equal(joinInvocations(report, c.events(version)).missing, 1);
+});
+
+test('only a single deploy version is evidence; stream diagnostics omit raw events', () => {
+  const output = 'Current Version ID: ' + version + '\n';
+  assert.equal(deployedVersion(output), version);
+  assert.equal(deployedVersion(output + output), undefined);
+  assert.equal(deployedVersion('Current Version ID: private-token'), undefined);
+  const c = tailCollector();
+  c.push(line() + line({ truncated: true }) + line({ event: { type: 'overload' } }) + '{malformed}\n');
+  assert.deepEqual(c.diagnostics(), { overloads: 1, malformed: 1, rejected: 1, received: 1 });
+});
+
+const second = 'b7120f8adff5c3eb';
+const pair = { results: [], dynamic: [...report.dynamic, { path: '/', round: 'repeat', ray: { id: second } }] };
+const event = (id, changes) => ({
+  $workers: { scriptName, eventType: 'fetch', cpuTimeMs: 2, wallTimeMs: 10,
+    outcome: 'ok', scriptVersion: { id: version }, ...changes },
+  $metadata: { rayId: id, message: 'private-token' },
+});
+const noWait = async () => {};
+const reader = (...events) => ({ version, live: { version, events: () => events, diagnostics: () => ({ received: events.length }) } });
+
+test('full live evidence skips REST; partial tail merges only matching stored invocations', async () => {
+  let calls = 0;
+  const account = { events(from, to, id) {
+    calls++;
+    assert.equal(from, 500);
+    assert.ok(to > from);
+    assert.equal(id, version);
+    return [event(rayId), event(second, { scriptVersion: { id: previous } }),
+      event(second, { cpuTimeMs: 10 }), event(second, { truncated: true })];
+  } };
+  const complete = await readMetrics(account, report, 5500, reader(event(rayId)), noWait);
+  assert.equal(complete.missing, 0);
+  assert.equal(calls, 0);
+  const result = await readMetrics(account, pair, 5500, reader(event(rayId)), noWait);
+  assert.equal(calls, 1);
+  assert.equal(result.missing, 0);
+  assert.equal(result.atBudget, 1);
+  assert.equal(result.outsideTarget, 1);
+  assert.equal(result.sources.tailMissing, 1);
+  assert.equal(JSON.stringify(result).includes('private-token'), false);
+});
+
+test('denied storage preserves partial metrics and keeps listening to late live data', async () => {
+  let calls = 0;
+  const account = { events() { calls++; throw new Error('HTTP 403'); } };
+  const live = [event(rayId, { outcome: 'exceededCpu' })];
+  const partial = await readMetrics(account, pair, 5500, reader(...live), noWait);
+  assert.equal(calls, 1);
+  assert.equal(partial.failures, 1);
+  assert.equal(partial.missing, 1);
+  const result = await readMetrics(account, pair, 5500, { version, live: {
+    version, events: () => live, diagnostics: () => ({}),
+  } }, async ms => { if (ms === 20000) live.push(event(second)); });
+  assert.equal(calls, 2);
+  assert.equal(result.missing, 0);
+  assert.equal(result.failures, 1);
+});
+
+test('duplicate and conflicting evidence never becomes a pass after a later clean read', async () => {
+  for (const duplicate of [true, false]) {
+    let attempt = 0;
+    const account = { events: () => {
+      if (attempt++ > 0) return [event(rayId), event(second)];
+      return duplicate ? [event(second), event(second)] : [event(rayId, { cpuTimeMs: 15 }), event(second)];
+    } };
+    const result = await readMetrics(account, pair, 5500, reader(event(rayId)), noWait);
+    assert.equal(result.missing, 1);
+    assert.equal(attempt, 3);
+  }
+});
+
+test('stored-only fallback requires a verified version and can span ingestion polls', async () => {
+  let count = 0;
+  const account = { events: () => [event(count++ ? second : rayId)] };
+  await assert.rejects(readMetrics(account, pair, 5500, {}, noWait), /version/);
+  await assert.rejects(readMetrics(account, pair, 5500, { ...reader(), version: previous }, noWait), /version/);
+  const result = await readMetrics(account, pair, 5500, { version }, noWait);
+  assert.equal(result.missing, 0);
+  assert.equal(count, 2);
 });

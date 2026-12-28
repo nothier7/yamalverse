@@ -4,6 +4,7 @@ import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { generateScheduledInsight } from '../src/app/lib/ai-insights/generateHomeInsight.ts';
 import { refreshSeason } from '../src/app/lib/pitchRefresh.ts';
 import { syncRecentPassing } from '../src/app/lib/syncPassing.ts';
+import { publishPitchRevision } from './publish-pitch-revision.mjs';
 
 class RefreshError extends Error {}
 
@@ -55,6 +56,7 @@ export async function checkScheduledRefresh(target) {
 
 export async function runScheduledRefresh(target, {
   generate = generateScheduledInsight, refresh = refreshSeason, sync = syncRecentPassing, delay = wait,
+  publishRevision = publishPitchRevision,
 } = {}) {
   await checkScheduledRefresh(target);
   if (target === 'home-insight') {
@@ -74,6 +76,13 @@ export async function runScheduledRefresh(target, {
     const passing = await sync(key);
     if (passing.deferred) console.warn('::warning::Passing sync deferred. Check pending fixtures.');
     else console.info({ passing });
+    if (process.env.PUBLISH_PITCH_REVISION === 'true') {
+      try {
+        await publishRevision();
+      } catch {
+        throw new RefreshError('Top Right data saved; revision not verified. Cache refresh withheld.');
+      }
+    }
   }
   await notify(target, 'publish');
   console.info({ target, revalidated: true });
