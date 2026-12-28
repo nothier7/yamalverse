@@ -1,5 +1,33 @@
 import type { SiteLanguage } from '../lib/siteLanguages';
 
+export const chanceViewsCopy = {
+  en: {
+    partners: 'Partners', map: 'Shot map', finishing: 'Goals vs xG',
+    origins: 'Each mark is where a teammate shot after a Yamal pass. FotMob supplies pitch coordinates. Locations from 365Scores are approximate. Shots without verified positions stay off the map.',
+    quality: 'Compare how often teammates scored with the goals expected from their shots after Yamal’s passes.',
+  },
+  es: {
+    partners: 'Socios', map: 'Mapa de tiros', finishing: 'Goles vs. xG',
+    origins: 'Cada marca indica desde dónde remató un compañero tras un pase de Yamal. FotMob aporta las coordenadas. Las posiciones de 365Scores son aproximadas. Los tiros sin ubicación verificada no se dibujan.',
+    quality: 'Compara los goles de sus compañeros con los goles esperados de sus remates tras pases de Yamal.',
+  },
+  fr: {
+    partners: 'Partenaires', map: 'Carte des tirs', finishing: 'Buts et xG',
+    origins: 'Chaque point situe le tir d’un coéquipier après une passe de Yamal. FotMob fournit les coordonnées. Les positions de 365Scores sont approximatives. Les tirs non localisés sont absents de la carte.',
+    quality: 'Comparez les buts de ses coéquipiers aux buts attendus sur leurs tirs après une passe de Yamal.',
+  },
+  pt: {
+    partners: 'Parcerias', map: 'Mapa de chutes', finishing: 'Gols e xG',
+    origins: 'Cada marca mostra de onde um companheiro chutou após um passe de Yamal. O FotMob fornece as coordenadas. As posições do 365Scores são aproximadas. Chutes sem posição confirmada ficam fora do mapa.',
+    quality: 'Compare os gols dos companheiros com os gols esperados dos chutes após passes de Yamal.',
+  },
+  ca: {
+    partners: 'Socis', map: 'Mapa de xuts', finishing: 'Gols i xG',
+    origins: 'Cada marca indica des d’on ha xutat un company després d’una passada de Yamal. FotMob aporta les coordenades. Les posicions de 365Scores són aproximades. No es mostren els xuts sense ubicació verificada.',
+    quality: 'Compara els gols dels companys amb els gols esperats dels seus xuts després de passades de Yamal.',
+  },
+};
+
 const en = {
   title: 'Chances created by Lamine Yamal',
   intro: 'Who gets the shot, who scores and who misses? Follow Yamal’s final passes to his teammates at Barcelona and for Spain.',

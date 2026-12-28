@@ -5,11 +5,17 @@ import { shareUrl } from './engagement.ts';
 import { competitionName } from './footballNames.ts';
 import type { SiteLanguage } from './siteLanguages.ts';
 import { labels, percent } from '../shooting/labels.ts';
-import { chanceLabels } from '../chance-creation/labels.ts';
+import { metric } from '../chance-creation/recipientFinishingLabels.ts';
+import { chanceLabels, chanceViewsCopy } from '../chance-creation/labels.ts';
+import { recipientMapLabels } from '../chance-creation/recipientMapLabels.ts';
+import { recipientFinishingCard } from './recipientFinishing.ts';
+import { recipientPitch } from './recipientPitch.ts';
 
 export function canShareChances(report: ChanceCreationReport) {
   return report.valid && report.chances > 0 && report.players.length > 0 &&
-    (!report.filters.player || report.selected?.slug === report.filters.player);
+    (!report.filters.player || report.selected?.slug === report.filters.player) &&
+    (report.filters.view !== 'map' || recipientPitch(report.shots).marks.length > 0) &&
+    (report.filters.view !== 'finishing' || !!recipientFinishingCard(report));
 }
 
 export function chanceLeaders({ players, selected }: ChanceCreationReport, square: boolean) {
@@ -32,7 +38,7 @@ export function chanceImage(locale: SiteLanguage, filters: ChanceCreationFilters
 }
 
 export function chanceChartQuery(params: URLSearchParams) {
-  const keys = ['locale', 'team', 'period', 'competition', 'sort', 'player', 'format'];
+  const keys = ['locale', 'view', 'team', 'period', 'competition', 'sort', 'player', 'format'];
   for (const [key, value] of params) {
     if (!keys.includes(key) || !value || params.getAll(key).length !== 1) return null;
   }
@@ -54,17 +60,30 @@ export function chanceScope(locale: SiteLanguage, report: ChanceCreationReport) 
   ].join(' · ');
 }
 
-export function chanceShareMetadata(locale: SiteLanguage, report: ChanceCreationReport | null) {
+function chanceAlt(locale: SiteLanguage, report: ChanceCreationReport) {
   const t = chanceLabels[locale];
-  const stats = report?.selected ?? report;
-  const images = report && stats && canShareChances(report) ? [{
+  const stats = report.selected ?? report;
+  const view = report.filters.view;
+  const heading = ['Lamine Yamal', report.selected?.name,
+    view !== 'partners' && chanceViewsCopy[locale][view], chanceScope(locale, report)].filter(Boolean);
+  if (view === 'finishing') {
+    const card = recipientFinishingCard(report);
+    if (!card) return '';
+    const row = card.focus ?? card.group;
+    return [...heading, card.group.model, labels[locale].shots + ': ' + row.shots, t.goals + ': ' + row.goals,
+      'xG: ' + metric(row.xg, locale), t.goals + ' − xG: ' + metric(row.difference, locale, true)].join(' · ');
+  }
+  return [...heading, t.chances + ': ' + stats.chances, t.goals + ': ' + stats.goals,
+    view === 'map' ? recipientMapLabels[locale].mapped + ': ' + recipientPitch(report.shots).marks.length :
+      t.unconverted + ': ' + stats.unconverted, t.conversion + ': ' + percent(100 * stats.goals / stats.chances, locale),
+  ].join(' · ');
+}
+
+export function chanceShareMetadata(locale: SiteLanguage, report: ChanceCreationReport | null) {
+  const images = report && canShareChances(report) ? [{
     url: versionedChart(chanceImage(locale, report.filters), report),
     width: 1200, height: 630, type: 'image/png',
-    alt: [
-      'Lamine Yamal', report.selected?.name, chanceScope(locale, report),
-      t.chances + ': ' + stats.chances, t.goals + ': ' + stats.goals,
-      t.unconverted + ': ' + stats.unconverted, t.conversion + ': ' + percent(100 * stats.goals / stats.chances, locale),
-    ].filter(Boolean).join(' · '),
+    alt: chanceAlt(locale, report),
   }] : [{ url: '/og-image.jpeg' }];
   return { openGraph: { images }, twitter: { card: 'summary_large_image', images } } satisfies Pick<Metadata, 'openGraph' | 'twitter'>;
 }

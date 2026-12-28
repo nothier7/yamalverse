@@ -78,7 +78,7 @@ const viewKeys = new Map([
   ['/big-games', ['team', 'period', 'q', 'round', 'top', 'view', 'page', 'season', 'against', 'sample']],
   ['/top-right-lamine', ['season', 'chart', 'pair', 'league', 'minutes', 'group', 'mode', 'pin']],
   ['/playmaking', ['team', 'period', 'stat', 'top', 'mode']],
-  ['/chance-creation', ['team', 'period', 'competition', 'sort', 'player']],
+  ['/chance-creation', ['view', 'team', 'period', 'competition', 'sort', 'player']],
   ['/dribbles', ['team', 'competition', 'season', 'year', 'page']],
   ['/coverage', ['team', 'period', 'competition']],
   ['/passing', ['team', 'period', 'competition', 'source']],

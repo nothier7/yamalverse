@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
-import { foulViews } from './foul-map-variants.mjs';
+import { chartViews } from './chance-views.mjs';
 
 const host = '127.0.0.1';
 const wideOnly = new Set(['shooting', 'shooting/xg-xa', 'passing', 'defense', 'playmaking', 'fouls-drawn']);
@@ -30,15 +30,15 @@ async function freePort() {
 
 // Use the exact report version published by the corresponding document.
 // Never follow an origin or arbitrary filters from generated markup.
-async function defaultChart(output, page, locale, map) {
-  const route = localizedPath('/' + page, locale) + (map?.stem ?? '');
+async function defaultChart(output, page, locale, view) {
+  const route = localizedPath('/' + page, locale) + (view?.stem ?? '');
   const bytes = await readFile(join(output, 'assets/_yv-pages', route + '.html.gz'));
   const html = gunzipSync(bytes).toString();
   const image = html.match(/property="og:image" content="([^"]+)"/)?.[1].replaceAll('&amp;', '&');
   const prefix = '/' + page + '/chart?';
   const seasons = page === 'shooting/evolution'
     ? image?.match(/\?(from=20\d\d-\d\d&to=20\d\d-\d\d&)/)?.[1] : '';
-  const base = map ? map.chart(locale) : prefix + seasons + 'locale=' + locale;
+  const base = view ? view.chart(locale) : prefix + seasons + 'locale=' + locale;
   const version = image?.slice(-16);
   if (seasons === undefined || !/^[0-9a-f]{16}$/.test(version) || image !== SITE_ORIGIN + base + '&v=' + version) {
     throw new Error('Invalid default chart URL: ' + route);
@@ -126,11 +126,12 @@ export async function precomputeCharts(settings = process.env, root = process.cw
   const manifest = {};
   return withStandalone(settings, root, async port => {
     await mkdir(join(output, 'assets/chart-archive'), { recursive: true });
-    const reports = [...pages.map(page => ({ page })), ...foulViews.map(map => ({ page: 'fouls-drawn', map }))];
-    for (const { page, map } of reports) {
+    const reports = [...pages.map(page => ({ page })), ...chartViews.map(view => ({ page: view.page, view }))];
+    for (const { page, view } of reports) {
       for (const locale of siteLanguages) {
-        const { base, version } = await defaultChart(output, page, locale, map);
-        const paths = wideOnly.has(page) ? [base] : [base, base + '&format=square'];
+        const { base, version } = await defaultChart(output, page, locale, view);
+        const square = view?.square ?? !wideOnly.has(page);
+        const paths = square ? [base, base + '&format=square'] : [base];
         const charts = await Promise.all(paths.map(path => readChart(port, path, version)));
         for (const { canonical, data } of charts) {
           const key = createHash('sha256').update(canonical).digest('hex');

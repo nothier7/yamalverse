@@ -5,6 +5,7 @@ import type { SiteLanguage } from '../../lib/siteLanguages';
 import { gameDate } from '../../localizedGames/matchText';
 import { percent } from '../../shooting/labels';
 import { chanceLabels } from '../labels';
+import AnalysisPoster from './AnalysisPoster';
 
 const copy = {
   en: { verified: 'Documented chances', partners: 'Teammates' },
@@ -33,6 +34,7 @@ function pass() {
 
 export function chancePoster(report: ChanceCreationReport, locale: SiteLanguage, square: boolean) {
   const { selected, filters } = report;
+  if (filters.view !== 'partners') return <AnalysisPoster report={report} locale={locale} square={square} />;
   const focus = selected ?? report;
   const t = chanceLabels[locale], c = copy[locale];
   const players = chanceLeaders(report, square);

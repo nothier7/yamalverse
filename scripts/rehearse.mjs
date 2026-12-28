@@ -3,16 +3,18 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
-import { afterExpiry, deployedOrigin, rehearseHosts } from './compare-hosts.mjs';
+import { afterExpiry, deployedOrigin, profileHome, rehearseHosts } from './compare-hosts.mjs';
 import { ciStagingOrigin, ciWranglerEnv, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
 
 const [mode, ...extra] = process.argv.slice(2);
 const ci = mode === 'ci';
 const europe = mode === 'deploy-eu';
 const remote = mode === 'deploy' || europe || ci;
-const expiry = remote && !ci && extra.length === 1 && extra[0] === '--expiry';
-if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) || (extra.length && !expiry)) {
-  throw new Error('Expected check, local, deploy, deploy-eu or ci. Only manual deploys accept --expiry.');
+const expiry = extra.includes('--expiry');
+const profile = extra.includes('--profile');
+if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) ||
+    (extra.length && (!remote || ci || extra.length !== Number(expiry) + Number(profile)))) {
+  throw new Error('Expected check, local, deploy, deploy-eu or ci. Only manual deploys accept --expiry and --profile.');
 }
 const config = 'wrangler.staging.jsonc';
 const staging = JSON.parse(readFileSync(config, 'utf8'));
@@ -166,6 +168,12 @@ try {
         console.error('Expired or repeat checks failed. Exclude this timing.');
       }
       report.dynamic.push(...next.dynamic);
+    }
+    if (profile) {
+      const probe = await profileHome(origin, { key });
+      console.log(JSON.stringify(probe));
+      if (probe.dynamic.some(row => !row.ok)) process.exitCode = 1;
+      report.dynamic.push(...probe.dynamic);
     }
     console.log('Waiting for staging invocation logs (up to 65s for ingestion)...');
     const metrics = await readMetrics(account, report, start);

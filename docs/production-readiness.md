@@ -445,11 +445,24 @@ For the next fixture, add evidence to the existing fixture, lineup, scoring, ass
 
 ### Shot evidence for the recipients
 
-The [recipient maps](../scripts/backfills/recipient-shot-maps.json) link 306 of the 307 documented non-scoring chances to shots by 44 teammates in 148 games. All 208 appearances were checked in archive order. The pass credit still comes from ESPN or LaLiga. The shot record supplies the finish, position and xG: 300 FotMob events and six [365Scores](../scripts/backfills/365scores-shot-gaps.json) events from fixtures without FotMob maps. Keep the models separate. These are not Yamal’s shots, xA or additional chances. The five match-total gaps above and #158’s big-chance ruling remain open.
+The [recipient maps](../scripts/backfills/recipient-shot-maps.json) link all 307 documented non-scoring chances to shots by 44 teammates in 148 games. All 208 appearances were checked in archive order. The pass credit still comes from ESPN or LaLiga. The shot record supplies the finish, position and xG: 301 FotMob events and six [365Scores](../scripts/backfills/365scores-shot-gaps.json) events from fixtures without FotMob maps. Keep the models separate. These are not Yamal’s shots, xA or additional chances. The five match-total gaps above and #158’s big-chance ruling remain open.
 
-- Hold #318: [ESPN](https://www.espn.com/soccer/commentary/_/gameId/401882888) shows Gordon at 49′ (2,881 seconds), [FotMob](https://www.fotmob.com/match/5868049?player=1467236) at 48′. Do not attach the candidate’s xG. For repeated attempts, check the event sequence as well as the shooter and clock. In [Sevilla #325](https://www.espn.com/soccer/commentary/_/gameId/401882859), only the first Gordon miss at 78′ has a Yamal credit. Olmo’s block separates the two.
+- Reviewed #318: [ESPN](https://www.espn.com/soccer/commentary/_/gameId/401882888) shows Gordon at 49′ (2,881 seconds), [FotMob](https://www.fotmob.com/match/5868049?player=1467236) at 48′. Their shot origin and goal-line crossing match after calibration. Both feeds place it immediately before Raphinha’s goal and [El País](https://elpais.com/deportes/futbol/2026-09-06/valencia-barcelona-en-directo-el-partido-de-la-liga-en-vivo.html) records the Yamal pass and Gordon miss at 48′. Preserve both times for this exact play and shot ID only. For repeated attempts, check the event sequence as well as the shooter and clock. In [Sevilla #325](https://www.espn.com/soccer/commentary/_/gameId/401882859), only the first Gordon miss at 78′ has a Yamal credit. Olmo’s block separates the two.
 - In [PSG #261](https://www.lavanguardia.com/deportes/futbol/20251001/11115237/fc-barcelona-psg-en-directo-champions-league-partido-futbol-df.html), Zabarnyi cleared Torres’s shot off the line. ESPN reports a block and [FotMob](https://www.fotmob.com/match/4947145?player=1467236) marks it as saved off the line. Do not credit a goalkeeper save. Preserve missing xG on target separately from explicit zeroes.
-- Run `node --test --experimental-strip-types scripts/recipient-shot-maps.test.mjs scripts/espn-shot-recipients.test.mjs scripts/shot-calibration.test.mjs`. Of 290 linked ESPN plays, 262 agree with the [calibrated](../src/app/lib/supplementalShots.ts) FotMob position and five with the native 365Scores position. Six ESPN pairs are (0, 0), two fall outside the calibration range and 15 differ. Preserve the provider coordinates. The 12 commentary-only and four LaLiga links have no ESPN shot position to compare.
+- Run `node --test --experimental-strip-types scripts/recipient-shot-maps.test.mjs scripts/espn-shot-recipients.test.mjs scripts/shot-calibration.test.mjs`. Of 291 linked ESPN plays, 263 agree with the [calibrated](../src/app/lib/supplementalShots.ts) FotMob position and five with the native 365Scores position. Six ESPN pairs are (0, 0), two fall outside the calibration range and 15 differ. Preserve the provider coordinates. The 12 commentary-only and four LaLiga links have no ESPN shot position to compare.
+
+### Teammate shot map and goals vs xG · Phase 13
+
+[Goal evidence](../scripts/backfills/recipient-goal-maps.json) links all 73 existing assisted goals in 62 matches to 70 FotMob and three 365Scores shots. Join on fixture and source event ID, then check player, exact clock, outcome, sequence and side. These are file-backed enrichments, not database updates or new assist credits. All 380 named attempts now have locations and xG. The five differences in match totals remain separate and unassigned.
+
+| Provider | Shots | Goals | xG | Goals minus xG |
+| --- | ---: | ---: | ---: | ---: |
+| FotMob | 371 | 70 | 66.81 | +3.19 |
+| 365Scores | 9 | 3 | 1.73 | +1.27 |
+
+Use `/chance-creation?view=map` for the recipient's attempts and `?view=finishing` for comparisons within a model. A player selection highlights rather than removes the comparison group. The finishing card shows the model with the most shots for that player (or for the whole selection when no player is chosen), labels any omitted provider, and flags samples below ten shots. Never publish a blended xG total.
+
+Run `node --experimental-strip-types --test scripts/recipient-goal-maps.test.mjs src/app/lib/recipientShots.test.ts src/app/lib/recipientFinishing.test.ts src/app/lib/recipientPitch.test.ts src/app/lib/chanceShare.test.ts` alongside the non-goal checks above after extending either ledger.
 
 ## Search and funding experiment
 

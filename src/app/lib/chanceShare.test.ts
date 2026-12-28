@@ -33,18 +33,26 @@ test('share cards count documented shots, not provider differences, and preserve
 });
 
 test('localized previews, downloads and tracked links reopen the exact filtered selection', () => {
+  const scope = 'team=club&period=2025-26&competition=La+Liga';
+  const selections = [
+    ...chanceSorts.map(sort => scope + (sort === 'chances' ? '' : '&sort=' + sort)),
+    'view=map&' + scope + '&sort=goals',
+    'view=finishing&' + scope + '&sort=goals',
+  ];
   for (const locale of siteLanguages) {
     const overview = run();
     assert.match(chanceShareMetadata(locale, overview).openGraph.images[0].url,
       new RegExp('^/chance-creation/chart\\?locale=' + locale + '&v=[a-f0-9]{16}$'));
-    for (const sort of chanceSorts) {
-      const report = run('team=club&period=2025-26&competition=La+Liga&sort=' + sort + '&player=raphinha');
+    for (const selection of selections) {
+      const search = selection + '&player=raphinha';
+      const report = run(search);
       assert.ok(report.selected);
       const { filters } = report;
       const link = new URL(chanceShareUrl(locale, filters));
       assert.equal(arrivalAction(link), 'arrival');
       link.searchParams.delete('utm_source');
       link.searchParams.delete('utm_medium');
+      assert.equal(link.search, '?' + search);
       assert.equal(link.href, SITE_ORIGIN + chanceCreationPath(locale, filters));
       const { openGraph, twitter } = chanceShareMetadata(locale, report);
       assert.equal(twitter.card, 'summary_large_image');
@@ -53,7 +61,9 @@ test('localized previews, downloads and tracked links reopen the exact filtered 
       assert.ok('alt' in preview);
       assert.match(preview.alt, /Raphinha/);
       for (const square of [false, true]) {
-        const href = versionedChart(chanceImage(locale, filters, square), report);
+        const path = chanceImage(locale, filters, square);
+        assert.equal(path, '/chance-creation/chart?locale=' + locale + '&' + search + (square ? '&format=square' : ''));
+        const href = versionedChart(path, report);
         if (square) assert.match(href, /&format=square&v=[a-f0-9]{16}$/);
         else assert.equal(href, preview.url);
         const image = chartRequest(new Request(SITE_ORIGIN + href));
@@ -68,12 +78,55 @@ test('localized previews, downloads and tracked links reopen the exact filtered 
   }
 });
 
+test('map previews distinguish documented chances from shots with verified positions', () => {
+  for (const [query, stats] of [
+    ['view=map', 'Chances: 380 · Goals: 73 · On the map: 380'],
+    ['view=map&player=anthony-gordon', 'Chances: 6 · Goals: 1 · On the map: 6'],
+  ]) {
+    const { openGraph, twitter } = chanceShareMetadata('en', run(query));
+    assert.deepEqual(twitter.images, openGraph.images);
+    const [image] = openGraph.images;
+    assert.ok('alt' in image && image.alt.includes('Shot map') && image.alt.includes(stats), query);
+  }
+});
+
+test('finishing previews name the chosen xG model and only count shots from that model', () => {
+  for (const [query, stats] of [
+    ['view=finishing', 'FotMob · Shots: 371 · Goals: 70 · xG: 66.81'],
+    ['view=finishing&player=mikel-oyarzabal', 'FotMob · Shots: 2 · Goals: 0 · xG: 0.22'],
+    ['view=finishing&player=nacho', '365Scores · Shots: 1 · Goals: 0 · xG: 0.04'],
+    ['view=finishing&team=spain&competition=Friendlies+%28M%29', '365Scores · Shots: 7 · Goals: 3 · xG: 1.55'],
+  ]) {
+    const { openGraph, twitter } = chanceShareMetadata('en', run(query));
+    assert.deepEqual(twitter.images, openGraph.images);
+    const [image] = openGraph.images;
+    assert.ok('alt' in image && image.alt.includes('Goals vs xG') && image.alt.includes(stats), query);
+  }
+});
+
 test('malformed, conflicting and empty views never generate a misleading image', () => {
-  for (const query of ['locale=en&locale=fr', 'player=', 'player=gavi&player=pedri', 'format=tall', 'goals=999']) {
+  for (const query of ['locale=en&locale=fr', 'player=', 'player=gavi&player=pedri', 'format=tall', 'goals=999',
+    'view=', 'view=map&view=finishing', 'view=map&format=square&format=square']) {
     assert.equal(chanceChartQuery(new URLSearchParams(query)), null);
   }
-  for (const report of [run('player=unknown'), run('team=spain&player=raphinha'), run('team=club&competition=WCQ')]) {
+  for (const report of [run('view=unknown'), run('player=unknown'), run('team=spain&player=raphinha'), run('team=club&competition=WCQ')]) {
     assert.equal(canShareChances(report), false);
     assert.equal(chanceShareMetadata('en', report).openGraph.images[0].url, '/og-image.jpeg');
+  }
+});
+
+test('a missing map or xG for the selected player cannot share a teammate’s data instead', () => {
+  for (const view of ['map', 'finishing']) {
+    const unavailable = buildChanceCreationReport(games.filter(g => g.id === 318), { view, player: 'anthony-gordon' });
+    assert.ok(unavailable.valid && unavailable.selected?.chances === 1);
+    unavailable.shots = unavailable.shots.map(s => s.slug === 'anthony-gordon'
+      ? { ...s, model: null, modelUrl: null, x: null, y: null, xg: null } : s);
+    for (const report of [unavailable, run('view=' + view + '&player=unknown'),
+      run('view=' + view + '&team=club&competition=WCQ')]) {
+      assert.equal(canShareChances(report), false);
+      const { openGraph, twitter } = chanceShareMetadata('en', report);
+      assert.deepEqual(openGraph.images, [{ url: '/og-image.jpeg' }]);
+      assert.deepEqual(twitter.images, openGraph.images);
+    }
   }
 });

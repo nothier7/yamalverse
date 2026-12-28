@@ -11,6 +11,7 @@ export type ChanceFixture = Pick<MatchLogRow, 'id' | 'date' | 'team' | 'opponent
   'competition' | 'goals' | 'assists'>;
 
 export type ChanceEvent = {
+  link: string;
   player: number;
   minute: string;
   outcome: 'goals' | 'saved' | 'blocked' | 'woodwork' | 'missed';
@@ -67,7 +68,7 @@ function reviewedGame(row: typeof shots.reports[number]) {
   for (const goal of credits) {
     if (plays.has(goal.eventId) || !players.has(goal.playerId)) return null;
     plays.add(goal.eventId);
-    events.push({ player: goal.playerId, minute: goal.minute, outcome: 'goals', source: 'ESPN', url: espn });
+    events.push({ link: 'goal:' + goal.eventId, player: goal.playerId, minute: goal.minute, outcome: 'goals', source: 'ESPN', url: espn });
   }
   for (const [sequence, play, , minute, , , player, result] of row.shots ?? []) {
     const kind = outcome(result);
@@ -76,14 +77,14 @@ function reviewedGame(row: typeof shots.reports[number]) {
         plays.has(play) || sequences.has(sequence)) return null;
     plays.add(play);
     sequences.add(sequence);
-    events.push({ player, minute, outcome: kind, source: 'ESPN', url: espn });
+    events.push({ link: 'play:' + play, player, minute, outcome: kind, source: 'ESPN', url: espn });
   }
   for (const [sequence, minute, , player, result] of row.commentary ?? []) {
     const kind = outcome(result);
     if (!kind || typeof sequence !== 'number' || typeof minute !== 'string' || typeof player !== 'number' ||
         !players.has(player) || !names[player] || sequences.has(sequence)) return null;
     sequences.add(sequence);
-    events.push({ player, minute, outcome: kind, source: 'ESPN', url: espn });
+    events.push({ link: 'commentary:' + sequence, player, minute, outcome: kind, source: 'ESPN', url: espn });
   }
   for (const [index, , minute, name, result] of row.laliga ?? []) {
     const kind = outcome(result), url = laLiga.get(id);
@@ -91,7 +92,7 @@ function reviewedGame(row: typeof shots.reports[number]) {
     if (!kind || !url || typeof index !== 'number' || indices.has(index) ||
         typeof minute !== 'number' || candidates.length !== 1) return null;
     indices.add(index);
-    events.push({ player: candidates[0], minute: minute + "'", outcome: kind, source: 'LaLiga', url });
+    events.push({ link: 'laliga:' + index, player: candidates[0], minute: minute + "'", outcome: kind, source: 'LaLiga', url });
   }
   const gap = gapsById.get(id);
   if (gap && (gap.fotmob[0] !== events.length + 1 || gap.fotmob[1] !== credits.length)) return null;

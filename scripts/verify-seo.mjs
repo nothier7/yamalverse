@@ -677,6 +677,8 @@ for (const [path, query] of [
   ['/passing', 'team=club&source=pitchapi'],
   ['/movement', 'fixture=314'],
   ['/chance-creation', 'team=club&player=raphinha'],
+  ['/chance-creation', 'view=map&team=club&player=raphinha'],
+  ['/chance-creation', 'view=finishing&team=spain'],
   ['/pitch-maps', 'fixture=246&metric=losses'],
   ['/availability', 'team=club&season=2025-26'],
   ['/chemistry', 'partner=250096309'],
@@ -703,7 +705,12 @@ for (const [path, query] of [
     const url = target + '?' + query;
     const body = await filteredPage(url);
     const links = attributes(body, 'a').map(a => a.href);
-    if (path === '/fouls-drawn') {
+    if (path === '/chance-creation' && query.startsWith('view=')) {
+      const view = new URLSearchParams(query).get('view');
+      assert.ok(body.includes('data-yv-chance-view="' + view + '"'), url + ' selected report');
+      const preview = attributes(body, 'meta').find(tag => tag.property === 'og:image');
+      assert.equal(new URL(preview.content.replaceAll('&amp;', '&')).searchParams.get('view'), view);
+    } else if (path === '/fouls-drawn') {
       const target = links.find(href => href?.startsWith(archives[lang] + '?'));
       assert.ok(target, url + ' localized archive');
       const query = new URL(target.replaceAll('&amp;', '&'), base).searchParams;

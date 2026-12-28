@@ -66,6 +66,7 @@ function Overview({ report, locale }: { report: PlayReport; locale: SiteLanguage
           {(stat === 'key-passes' || stat === 'assists') && (
             <Link prefetch={false} className={'mt-1 inline-block py-1 font-medium text-indigo-200 hover:underline ' + focus}
               href={chanceCreationPath(locale, {
+                view: 'partners',
                 team: filters.scope === 'Club' ? 'club' : filters.scope === 'International' ? 'spain' : 'all',
                 period: filters.period?.split(':')[1]?.replace('/', '-') ?? 'all',
                 competition: 'all', sort: stat === 'assists' ? 'goals' : 'unconverted', player: '',

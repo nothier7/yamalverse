@@ -5,7 +5,7 @@ import { archiveMarker, fingerprint, publicRows, rowFingerprint } from '../cloud
 import { localizedPath, siteLanguages, languageTag } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { withStandalone } from './precompute-charts.mjs';
-import { foulViews } from './foul-map-variants.mjs';
+import { chartViews } from './chance-views.mjs';
 import { verifySchedule } from '../cloudflare/home.mjs';
 import { sharedInputs } from './shared-inputs.mjs';
 import { linkKey } from '../cloudflare/pages.mjs';
@@ -34,6 +34,29 @@ export function validatePage(path, html, locale) {
       !html.includes('</html>') || /<meta name="robots"[^>]*noindex|role="alert"|NEXT_HTTP_ERROR_FALLBACK/.test(html)) {
     throw new Error('Invalid static document: ' + path);
   }
+}
+
+export function registerVariant(variants, path, locale, filter, html) {
+  const view = chartViews.find(v => v.query === filter && localizedPath('/' + v.page, locale) === path);
+  let stem;
+  if (view) {
+    const image = SITE_ORIGIN + view.chart(locale).replaceAll('&', '&amp;') + '&amp;v=';
+    const url = SITE_ORIGIN + path + '?' + filter.replaceAll('&', '&amp;');
+    if (!html.includes(view.marker) || !html.includes('property="og:url" content="' + url + '"') ||
+        !html.includes('property="og:image" content="' + image) || !html.includes('name="twitter:image" content="' + image)) {
+      throw Error('Mismatched chart document: ' + path + '?' + filter);
+    }
+    stem = path + view.stem;
+  } else {
+    if (!filters.includes(filter) || path !== localizedPath('/big-games', locale)) {
+      throw Error('Unknown document variant: ' + path + '?' + filter);
+    }
+    stem = path + '/variant-' + filters.indexOf(filter);
+  }
+  for (const query of [filter, filter.split('&').reverse().join('&')]) {
+    variants[path + '?' + query] = stem;
+  }
+  return stem;
 }
 
 async function archiveVersion(settings, expected) {
@@ -96,21 +119,7 @@ export async function preparePages(settings, root = process.cwd()) {
         }
       }
     } else if (filter) {
-      const map = foulViews.find(view => view.query === filter);
-      if (map) {
-        const image = SITE_ORIGIN + map.chart(locale).replaceAll('&', '&amp;') + '&amp;v=';
-        if (!html.includes('id="foul-map"') || !html.includes('property="og:image" content="' + image) ||
-            !html.includes('name="twitter:image" content="' + image)) {
-          throw Error('Mismatched foul map document: ' + path + '?' + filter);
-        }
-        stem += map.stem;
-      } else {
-        if (!filters.includes(filter)) throw Error('Unknown document variant: ' + filter);
-        stem += '/variant-' + filters.indexOf(filter);
-      }
-      for (const query of [filter, filter.split('&').reverse().join('&')]) {
-        manifest.variants[path + '?' + query] = stem;
-      }
+      stem = registerVariant(manifest.variants, path, locale, filter, html);
     } else {
       if (Object.hasOwn(manifest.paths, path)) throw new Error('Duplicate page: ' + path);
       manifest.paths[path] = scope;
@@ -171,7 +180,7 @@ export async function preparePages(settings, root = process.cwd()) {
       return response.text();
     }
     for (const target of [...bundled, ...reports, '/studio', ...filters.map(q => '/big-games?' + q),
-      ...foulViews.map(({ query }) => '/fouls-drawn?' + query),
+      ...chartViews.map(({ page, query }) => '/' + page + '?' + query),
       '/studio?__yv_shell=1', '/big-games?__yv_shell=1']) {
       const [page, filter] = target.split('?');
       const languages = page === '/studio' ? ['en'] : siteLanguages;

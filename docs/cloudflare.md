@@ -663,6 +663,51 @@ reference for those live CPU figures. It adds the five Chance Creation
 documents and ten charts. Only exact default shares take the prebuilt path.
 Retest against the matching Vercel revision after release.
 
+## Phase 13: homepage dependency isolation
+
+On 28 December 2026 UTC (02:49:26–02:54:51), default staging version
+`f8f385e0-5faf-467b-bbaa-adf4af908b46` used the Phase 12 content build
+(`a6e052d`) and the new private profiler. Worker startup was 304 ms.
+This is an EWR observation, not a percentile or a production cutover.
+
+| Probe | CPU in ms | Elapsed time in ms |
+| --- | --- | --- |
+| First homepage / repeat | 8 / 1 | 854 / 142 |
+| Expired homepage / repeat | 6 / 1 | 938 / 72 |
+
+Both first reads checked the archive marker; repeats hit cache. The rest
+of the initial sample peaked at 3 ms. After expiry the England link used
+1 / 0 ms, its canonical order 0 / 0 ms and its preview 1 / 3 ms.
+
+To repeat, use `npm run cf:stage:deploy -- --expiry --profile` only with
+an audited build on private staging. This deploys a new staging version.
+After the normal checks, five rounds rotate the starting dependency.
+Each guarded GET returns an empty 204 on success. There is no production
+profile handler. The results below include the staging gate, are rounded
+by Workers Logs and cannot be added to predict full request cost.
+
+| Isolated operation | Five warm CPU readings (ms) |
+| --- | --- |
+| Gate only | 0, 0, 1, 0, 0 |
+| Read compressed homepage | 1, 0, 0, 0, 0 |
+| Check archive marker | 1, 0, 0, 1, 1 |
+| Read latest insight | 1, 1, 1, 1, 0 |
+| Verify fixture schedule | 1, 1, 1, 1, 1 |
+
+The logs API returned HTTP 403 (nonzero exit). Matched all three ordered
+Ray ID sequences to the dashboard: 84 requests in
+`9c39bfb6-41d8-4ae5-87c0-86dfef93bec0`, eight in
+`de983cab-1a64-4c86-9968-d4aecd3804a2` and 25 in
+`536fe2fa-ff9a-4e7b-b9ec-3c75108bc70b`. All 117 had outcome `ok`; seven
+gate probes are separate. No single warm dependency explains the cold cost.
+The homepage still exceeds the strict target below 7 ms. Keep Vercel and
+the freshness checks. A cold attribution experiment needs a fresh isolate
+for each first dependency, not another warm rotation.
+
+The Phase 13 local build adds exact `?view=map` and `?view=finishing`
+documents and both chart shapes for Chance Creation in five languages.
+Other filters continue through Next.js.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs

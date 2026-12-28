@@ -54,7 +54,7 @@ export async function verifySchedule(snapshot, request = fetch, clock = Date.now
   } };
 }
 
-async function latestInsight(settings, request) {
+export async function latestInsight(settings, request = fetch) {
   const url = new URL('/rest/v1/ai_insights', settings.NEXT_PUBLIC_SUPABASE_URL);
   url.search = new URLSearchParams({
     select: 'headline,summary,bullets,sources,generated_at,expires_at',

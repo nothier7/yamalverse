@@ -227,6 +227,32 @@ export async function afterExpiry(origin, options) {
   return { run, expired: true, results: [], dynamic };
 }
 
+export async function profileHome(origin, { key, request = fetch }) {
+  check(typeof origin === 'string' && rehearsal.test(origin), 'Invalid rehearsal origin');
+  check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
+  const run = randomUUID(), dynamic = [];
+  const tasks = ['gate', 'asset', 'marker', 'insight', 'schedule'];
+  // Rotate the starting point so each dependency goes first once.
+  for (let round = 0; round < tasks.length; round++) {
+    for (const name of tasks) {
+      const path = '/_yv-profile/' + name;
+      const row = { path, round, ok: false };
+      try {
+        const res = await request(origin + path, { redirect: 'manual', credentials: 'omit',
+          signal: AbortSignal.timeout(12000), headers: { authorization: 'Bearer ' + key } });
+        row.status = res.status;
+        row.ray = rayId(res.headers);
+        row.ok = res.status === 204 && !res.body && res.headers.get('x-robots-tag')?.includes('noindex') === true &&
+          res.headers.get('cache-control')?.includes('no-store') === true && !res.headers.has('set-cookie');
+        await res.body?.cancel();
+      } catch { row.ok = false; }
+      dynamic.push(row);
+    }
+    tasks.push(tasks.shift());
+  }
+  return { run, profile: true, results: [], dynamic };
+}
+
 // Home must be the first document after deployment. Otherwise the archive
 // check costs are attributed to a report and invisible in homepage timings.
 export async function rehearseHosts(origin, options) {

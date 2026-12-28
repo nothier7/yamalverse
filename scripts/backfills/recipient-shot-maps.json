@@ -1,17 +1,30 @@
 {
   "through": "2026-12-02",
   "scope": "Shooter-side evidence for documented non-scoring chances only. No new credits, goals, assists, key passes, xA or big-chance classifications. An empty list means no linked events, not a verified zero.",
-  "links": "Within the same archive id in espn-shot-recipients.json, play = shots[1] (ESPN play ID), commentary = commentary[0] (sequence), laliga = laliga[0] (comment index). That ledger supplies attribution, including its exclusions and conflicting rulings. Require a unique teammate, exact minute and added time, period where supplied, body part and outcome. Post covers bar and either post. See reviews for repeated attempts and goal-line clearance.",
+  "links": "Within the same archive id in espn-shot-recipients.json, play = shots[1] (ESPN play ID), commentary = commentary[0] (sequence), laliga = laliga[0] (comment index). That ledger supplies attribution, including its exclusions and conflicting rulings. Require a unique teammate, exact minute and added time except the specific clockReviews event, period where supplied, body part and outcome. Post covers bar and either post. See reviews for repeated attempts and goal-line clearance.",
   "shots": "Read the public FotMob report in fotmob-shot-events.json. Verify completion, match, competition, date (#309 venue date), teams, side, opponent ID, score, player 1467236, his ordered shot IDs and chances_created. Match the same non-goal, non-own-goal, non-shootout shot by event ID and fields in content.shotmap.shots and content.playerStats[playerId].shotmap for his teammate. players maps FotMob IDs to ESPN IDs and the observed player and event names.",
   "fields": "Keep raw FotMob coordinates and probabilities. isBlocked takes precedence over isOnTarget; isSavedOffLine does not mean a goalkeeper save. Use goalCrossedY/Z as goal-frame placements only for unblocked on-target shots. Do not turn null expectedGoalsOnTarget into a reported zero. Positions refer to the shot, not the pass.",
   "chart": "For the nine absent maps only, use 365scores-shot-gaps.json. Check game ID, competition, completion, date, sides, score, Yamal's member and athlete IDs and ordered shot keys. Match game.chartEvents.events by gameId, competitorNum and playerId against game.members on the same side. members maps member IDs to athlete and ESPN IDs. Keep outcome.name as result, y/z only on saves, native line and side, xg and xgot strings ('-' unavailable). Do not pool models.",
-  "unresolved": [
+  "unresolved": [],
+  "clockReviews": [
     {
       "id": 318,
       "link": "play:52019852",
       "candidate": 2965652579,
       "minute": 48,
-      "reason": "Gordon: ESPN 49′ (2881 seconds), FotMob 48′. Same body part and outcome; clock mismatch. Leave unlinked."
+      "espnMinute": "49'",
+      "seconds": 2881,
+      "sequence": 46,
+      "x": 84.8,
+      "y": 54.5,
+      "goalPositionY": 42.9,
+      "nextGoal": {"play": 52019918, "shot": 2965653857, "minute": 50},
+      "otherShot": {"id": 2965664471, "minute": 58, "eventType": "AttemptSaved"},
+      "espn": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882888",
+      "fotmob": "https://www.fotmob.com/match/5868049?player=1467236",
+      "eurosport": "https://www.eurosport.es/futbol/la-liga/2026-2027/valencia-barcelona_mtc21891403/live-commentary.shtml?page=2",
+      "elpais": "https://elpais.com/deportes/futbol/2026-09-06/valencia-barcelona-en-directo-el-partido-de-la-liga-en-vivo.html",
+      "reason": "ESPN records Gordon's right-footed miss from Yamal at 48:01 (49′), FotMob at 48′. Both shot origins and the crossing wide right agree after calibration. In both feeds this is the first second-half shot, immediately before Raphinha's third goal for Barcelona. Gordon's only other shot was saved at 58′. Eurosport and El País identify the Yamal-to-Gordon miss at 48′. Preserve both clocks; this is not a general time tolerance."
     }
   ],
   "reviews": [
@@ -710,6 +723,7 @@
     {"id":318,"url":"https://www.fotmob.com/match/5868049?player=1467236","shots":[
       {"link":"play:52017674","id":2965617169,"playerId":1404415,"playerName":"Fermín López","min":40,"minAdded":null,"period":"FirstHalf","shotType":"RightFoot","eventType":"AttemptSaved","isBlocked":false,"isOnTarget":true,"situation":"RegularPlay","x":96.605263157,"y":27.278333333000003,"expectedGoals":0.23433709144592285,"expectedGoalsOnTarget":0.21417833864688873,"goalCrossedY":34.38125,"goalCrossedZ":0.3659999982,"isSavedOffLine":false},
       {"link":"play:52018319","id":2965630555,"playerId":1404415,"playerName":"Fermín López","min":45,"minAdded":8,"period":"FirstHalf","shotType":"RightFoot","eventType":"AttemptSaved","isBlocked":false,"isOnTarget":true,"situation":"SetPiece","x":81.35873786479999,"y":36.745000000000005,"expectedGoals":0.03227229788899422,"expectedGoalsOnTarget":0.3215656876564026,"goalCrossedY":37.27875,"goalCrossedZ":1.0979999946,"isSavedOffLine":false},
+      {"link":"play:52019852","id":2965652579,"playerId":906937,"playerName":"Anthony Gordon","min":48,"minAdded":null,"period":"SecondHalf","shotType":"RightFoot","eventType":"Miss","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","x":90.3,"y":37.431250000000006,"expectedGoals":0.06240382790565491,"expectedGoalsOnTarget":0,"goalCrossedY":29.127380951,"goalCrossedZ":0.0898947364,"isSavedOffLine":false},
       {"link":"play:52021651","id":2965674975,"playerId":1404415,"playerName":"Fermín López","min":66,"minAdded":null,"period":"SecondHalf","shotType":"RightFoot","eventType":"Miss","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","x":98.535087719,"y":22.597961787499997,"expectedGoals":0.04046831652522087,"expectedGoalsOnTarget":0,"goalCrossedY":38.452380954,"goalCrossedZ":0.1797894728,"isSavedOffLine":false},
       {"link":"play:52024363","id":2965697861,"playerId":576165,"playerName":"Gabriel Jesus","min":85,"minAdded":null,"period":"SecondHalf","shotType":"RightFoot","eventType":"Miss","isBlocked":false,"isOnTarget":false,"situation":"RegularPlay","x":81.80922330160001,"y":30.267999999999997,"expectedGoals":0.08451508730649948,"expectedGoalsOnTarget":0,"goalCrossedY":39.881190477,"goalCrossedZ":0.0898947364,"isSavedOffLine":false}
     ]},

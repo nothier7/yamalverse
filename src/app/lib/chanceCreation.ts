@@ -1,11 +1,14 @@
 import { chanceGame, chanceThrough, recipientName, type ChanceEvent, type ChanceFixture } from './chanceCreationArchive.ts';
 import { competitionKey } from './competitionKey.ts';
+import { recipientShots } from './recipientShots.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export const chanceSorts = ['chances', 'goals', 'conversion', 'missed', 'unconverted'] as const;
 export const chanceTeams = ['all', 'club', 'spain'] as const;
+export const chanceViews = ['partners', 'map', 'finishing'] as const;
 export const chanceConversionMinimum = 5;
 export type ChanceCreationFilters = {
+  view: typeof chanceViews[number];
   team: typeof chanceTeams[number];
   period: string;
   competition: string;
@@ -15,6 +18,7 @@ export type ChanceCreationFilters = {
 
 export function chanceCreationParams(filters: ChanceCreationFilters) {
   const params = new URLSearchParams();
+  if (filters.view !== 'partners') params.set('view', filters.view);
   if (filters.team !== 'all') params.set('team', filters.team);
   if (filters.period !== 'all') params.set('period', filters.period);
   if (filters.competition !== 'all') params.set('competition', filters.competition);
@@ -79,6 +83,7 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
   const periods = [...seasons].sort().reverse().concat([...years].sort().reverse());
   const competitions = [...tournaments].sort();
   const team = chanceTeams.find(t => t === (query.team ?? 'all'));
+  const view = chanceViews.find(v => v === (query.view ?? 'partners'));
   const sort = chanceSorts.find(s => s === (query.sort ?? 'chances'));
   const period = ['all', ...periods].find(p => p === (query.period ?? 'all'));
   const competition = ['all', ...competitions].find(c => c === (query.competition ?? 'all'));
@@ -89,16 +94,19 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
   const events = games.flatMap(g => g.events);
   const players = rank(events, sort ?? 'chances');
   const selected = players.find(p => p.slug === query.player) ?? null;
-  const valid = !!(team && sort && period && competition && (query.player === undefined || selected));
+  const valid = !!(view && team && sort && period && competition &&
+    (query.player === undefined || (view !== 'partners' && query.player === '') || selected));
   const filters: ChanceCreationFilters = {
+    view: view ?? 'partners',
     team: team ?? 'all', period: period ?? 'all', competition: competition ?? 'all',
     sort: sort ?? 'chances', player: selected?.slug ?? '',
   };
-  const evidence = selected ? games.flatMap(game => {
+  const evidence = selected && view === 'partners' ? games.flatMap(game => {
     const attempts = game.events.filter(event => event.player === selected.id);
     return attempts.length ? [{ ...game, events: attempts }] : [];
   }) : [];
   return {
+    shots: valid && view !== 'partners' ? recipientShots(games, players, view === 'map' ? selected?.id : undefined) : [],
     valid, filters, periods, competitions, players, selected, evidence, ...tally(events),
     matches: scope.length, covered: games.length, gaps: games.filter(game => game.gap), through: chanceThrough,
   };

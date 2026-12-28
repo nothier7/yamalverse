@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import maps from './backfills/recipient-shot-maps.json' with { type: 'json' };
 import recipients from './backfills/espn-shot-recipients.json' with { type: 'json' };
+import clocks from './backfills/espn-event-clocks.json' with { type: 'json' };
+import scores from './backfills/score-sequences.json' with { type: 'json' };
 import lineups from './backfills/espn-lineups.json' with { type: 'json' };
 import fixtures from './backfills/fotmob-shot-events.json' with { type: 'json' };
 import supplements from './backfills/365scores-shot-gaps.json' with { type: 'json' };
@@ -51,7 +53,7 @@ test('recipient maps use the reviewed fixtures, player identities and exact fina
   }
   for (const { fotmob, espn } of identities) assert.equal(maps.players[fotmob].espn, espn);
 
-  const missing = [], linked = new Map();
+  const missing = [], linked = new Map(), clockDifferences = [];
   for (const [i, row] of maps.reports.entries()) {
     const report = fixtures.reports[i];
     const source = report.shots === null ? gaps.get(row.id) : report;
@@ -74,7 +76,8 @@ test('recipient maps use the reviewed fixtures, player identities and exact fina
         assert.equal(player.espn, c.shooter);
         assert.ok(player.names.includes(s.playerName));
         assert.ok(s.minAdded === null || (Number.isSafeInteger(s.minAdded) && s.minAdded >= 0));
-        assert.equal(s.min + "'" + (s.minAdded ? '+' + s.minAdded + "'" : ''), c.time);
+        const minute = s.min + "'" + (s.minAdded ? '+' + s.minAdded + "'" : '');
+        if (minute !== c.time) clockDifferences.push([row.id, s.link, s.id, minute, c.time]);
         const period = { FirstHalf: 1, SecondHalf: 2 }[s.period];
         assert.ok(period && (!c.half || period === c.half));
         assert.equal(s.shotType, { left: 'LeftFoot', right: 'RightFoot', head: 'Header' }[c.part]);
@@ -87,13 +90,45 @@ test('recipient maps use the reviewed fixtures, player identities and exact fina
     for (const link of pending.keys()) missing.push([row.id, link]);
   }
   assert.equal(teammates.size, 44);
-  assert.deepEqual(missing, [[318, 'play:52019852']]);
+  assert.deepEqual(missing, []);
+  assert.deepEqual(clockDifferences, [[318, 'play:52019852', 2965652579, "48'", "49'"]]);
   assert.deepEqual(maps.unresolved.map(r => [r.id, r.link]), missing);
   for (const r of maps.unresolved) assert.ok(!linked.has(r.candidate));
   for (const r of maps.reviews) {
     assert.deepEqual(linked.get(r.event), [r.id, r.link]);
     for (const event of r.exclude ?? []) assert.ok(!linked.has(event));
   }
+});
+
+test('only the Gordon miss before Raphinha’s goal has a reviewed clock exception', () => {
+  assert.equal(maps.clockReviews.length, 1);
+  const [r] = maps.clockReviews;
+  assert.deepEqual([r.id, r.link, r.candidate, r.minute, r.espnMinute, r.seconds],
+    [318, 'play:52019852', 2965652579, 48, "49'", 2881]);
+  const match = maps.reports.find(m => m.id === r.id);
+  const ledger = recipients.reports.find(m => m.id === r.id);
+  const fixture = scores.reports.find(m => m.id === r.id);
+  assert.equal(r.fotmob, match.url);
+  assert.equal(r.espn, fixture.url);
+  const credit = ledger.shots.find(s => 'play:' + s[1] === r.link);
+  assert.deepEqual(credit.slice(0, 9), [r.sequence, 52019852, 2, r.espnMinute, r.seconds, r.seconds, 268782, 'missed', 'right']);
+  assert.deepEqual(credit.slice(11), [r.x, r.y]);
+  assert.deepEqual([r.x, r.y, r.goalPositionY], [84.8, 54.5, 42.9]);
+  const origin = shotOrigin(r.x, r.y);
+  const crossing = shotOrigin(r.x, r.goalPositionY).y;
+  const candidates = match.shots.filter(s => s.x === origin.x && s.y === origin.y &&
+    Math.abs(s.goalCrossedY - crossing) < 1e-8);
+  assert.equal(candidates.length, 1);
+  const [shot] = candidates;
+  assert.deepEqual([shot.link, shot.id, shot.playerId, shot.period, shot.min, shot.minAdded, shot.shotType, shot.eventType],
+    [r.link, r.candidate, 906937, 'SecondHalf', r.minute, null, 'RightFoot', 'Miss']);
+  assert.deepEqual([shot.expectedGoals, shot.expectedGoalsOnTarget], [0.06240382790565491, 0]);
+  assert.ok(shot.goalCrossedY < 30.34);
+  const next = clocks.reports.find(m => m.id === r.id).events.find(e => e[2] === r.sequence + 1);
+  assert.deepEqual(next, [r.nextGoal.play, 2946, 47]);
+  assert.deepEqual([fixture.goals[2].event, fixture.goals[2].minute], [r.nextGoal.play, r.nextGoal.minute]);
+  assert.deepEqual([r.nextGoal.shot, r.nextGoal.minute], [2965653857, 50]);
+  assert.deepEqual(r.otherShot, { id: 2965664471, minute: 58, eventType: 'AttemptSaved' });
 });
 
 test('non-goal shots stay separate from Yamal’s events and from other xG models', () => {
@@ -129,10 +164,10 @@ test('non-goal shots stay separate from Yamal’s events and from other xG model
       assert.equal('y' in s && 'z' in s, s.result === 'Saved');
     }
   }
-  assert.equal(seen.size, 675 + 300);
+  assert.equal(seen.size, 675 + 301);
   assert.equal(keys.size, 16 + 6);
   assert.deepEqual(offLine, [[261, 2854376449]]);
-  assert.deepEqual({ missing, zero, saves }, { missing: 46, zero: 164, saves: 90 });
+  assert.deepEqual({ missing, zero, saves }, { missing: 46, zero: 165, saves: 90 });
 });
 
 test('compare both ESPN position scales without assuming every play has a matching point', () => {
@@ -160,7 +195,7 @@ test('compare both ESPN position scales without assuming every play has a matchi
       }
     }
   }
-  assert.deepEqual({ calibrated, native }, { calibrated: 262, native: 5 });
+  assert.deepEqual({ calibrated, native }, { calibrated: 263, native: 5 });
   assert.deepEqual(absent, [138, 146, 160, 186, 197, 286]);
   assert.deepEqual(outside, [275, 331]);
   assert.deepEqual(differences, [
