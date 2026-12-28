@@ -60,7 +60,10 @@ function rayId(headers) {
 const search = '/big-games?view=ranked&top=20&q=England';
 const project = '/studio?rival=ronaldo&mode=games&stat=goals&at=100';
 const madrid = '/big-games?team=club&view=ranked&period=season%3A2024%2F25&q=Real+Madrid';
-export const englandGraphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
+const englandGraphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
+const madridGraphic = '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
+const pedriGraphic = '/teammates-preview?locale=en&view=pitch&partner=250465';
+export const sharedGraphics = [englandGraphic, madridGraphic, pedriGraphic];
 export const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 // Different query order separates browser visits from crawler reads in logs.
 const browser = new Map([
@@ -84,10 +87,24 @@ export function selectedResult(path, headers, html) {
   const selection = browser.get(path) ?? path;
   const doc = markup(html);
   if (headers.get('x-yv-page') !== 'prebuilt' || headers.has('set-cookie')) return false;
-  if (selection === pitch) return /[>]\s*On the pitch\s*</.test(doc);
+  if (selection === pitch) {
+    const meta = tags(doc, 'meta');
+    const field = (key, value) => {
+      const matches = meta.filter(tag => (tag.property ?? tag.name) === key);
+      return matches.length === 1 && matches[0].content === value;
+    };
+    const query = 'view=pitch&partner=250465';
+    const main = doc.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+    return headers.get('x-yv-result') === 'prepared' &&
+      tags(main, 'div').some(tag => tag['data-yv-teammate'] === query) &&
+      /<button\b[^>]*aria-pressed="true"[^>]*>On the pitch<\/button>/.test(main) &&
+      main.replace(/<[^>]+>/g, '').includes('Yamal × Pedri') &&
+      field('og:url', production + '/teammates?' + query) &&
+      field('og:image', production + pedriGraphic) && field('twitter:image', production + pedriGraphic);
+  }
   const kind = selection === project ? 'studio' : 'big-games';
   if (headers.get('x-yv-shell') !== kind ||
-      headers.get('x-yv-result') !== (selection === search ? 'prepared' : 'indexed') ||
+      headers.get('x-yv-result') !== (selection === project ? 'indexed' : 'prepared') ||
       !doc.includes('data-yv-shell="' + kind + '"') || /<canvas\b|id="race-preview"/i.test(doc)) return false;
   if (kind === 'studio' ? !/<main\b[^>]* data-yv-studio="public"/.test(doc) : doc.includes('data-yv-studio=')) return false;
   const summary = doc.match(/<section data-yv-result="(studio|big-games)"><p( lang="en")?>([^<]+)<\/p>/);
@@ -98,8 +115,7 @@ export function selectedResult(path, headers, html) {
   if (selection === project) return image === production + '/og-image.jpeg' && !!summary[2] &&
     summary[3] === 'First 100 games · Club &amp; country · Goals · Yamal 21 / Ronaldo 17';
   const england = selection === search;
-  const graphic = england ? englandGraphic :
-    '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
+  const graphic = england ? englandGraphic : madridGraphic;
   const context = england ? 'vs England · Top 20 opponents' : '2024/25 · vs Real Madrid · Top 10 opponents';
   return image === production + graphic && summary[3].includes(context) &&
     / · Games: [1-9]\d* · Goals: \d+ · Assists: \d+(?: · |$)/.test(summary[3]);
@@ -117,7 +133,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
   }
   const probes = cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
     '/movement/chart?locale=en', '/cards/match/158/en-preview.png',
-    ...sharedLinks, englandGraphic, '/teammates', pitch, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
+    ...sharedLinks, ...sharedGraphics, '/teammates', pitch, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
   for (const path of probes) {
     for (const round of ['first', 'repeat']) {
       const start = performance.now();
@@ -132,11 +148,14 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         });
         result.status = res.status;
         result.ray = rayId(res.headers);
+        const placement = res.headers.get('cf-placement');
+        if (/^(local|remote)-[A-Z]{3}$/.test(placement)) result.placement = placement;
         const body = Buffer.from(await res.arrayBuffer());
         result.total = Math.round(performance.now() - start);
         const type = res.headers.get('content-type') ?? '';
+        const image = path.endsWith('.png') || path === chart || sharedGraphics.includes(path);
         const marker = rsc ? 'x-yv-navigation' :
-          path.endsWith('.png') || path.startsWith('/movement/') || path === englandGraphic ? 'x-yv-graphic' : 'x-yv-page';
+          image || path.startsWith('/movement/') ? 'x-yv-graphic' : 'x-yv-page';
         result.prebuilt = res.headers.get(marker) === 'prebuilt';
         if (path === workspace) check(!res.headers.has(marker), 'Expected bypass');
         else if (path !== card) check(result.prebuilt, 'Expected prebuilt response');
@@ -148,7 +167,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         } else if (rsc) {
           result.ok = res.status === 200 && type.startsWith('text/x-component') &&
             body.length > 0 && !/<!doctype html>/i.test(body.toString()) && !res.headers.has('x-yv-page');
-        } else if (path.endsWith('.png') || path === chart || path === englandGraphic) {
+        } else if (image) {
           result.ok = res.status === 200 && type === 'image/png' && body.readUInt32BE(0) === 0x89504e47 &&
             body.readUInt32BE(16) === 1200 && body.readUInt32BE(20) === 630;
         } else if (path.startsWith('/movement/')) {

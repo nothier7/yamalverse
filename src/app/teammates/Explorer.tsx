@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
 import { teams, teammateReport, type TeammateReport, type Filters, type Lineups } from '../lib/teammates';
 import { partnershipParams, partnershipReport, type PartnershipReport, type PitchGame } from '../lib/partnership';
-import ShareTeammate, { type TeammateSelection } from './ShareTeammate';
-import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
+import { selectionForReport, teammateSearch, teammateSocial, teammateView } from '../lib/teammateSelection';
+import ShareTeammate from './ShareTeammate';
+import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import { gameDate, gameHref } from '../localizedGames/matchText';
 import { teamName } from '../lib/footballNames';
 import { track } from '../lib/engagement';
@@ -34,10 +35,7 @@ function simplify(name: string) {
 function Compare({ report, locale, labels: t }: Language & { report: TeammateReport | PartnershipReport }) {
   const { selected, withPlayer, withoutPlayer, together } = report;
   const pitch = 'games' in report;
-  const mode = pitch ? 'pitch' : 'starts';
-  const { team, period } = report.filters;
-  const selection: TeammateSelection = { mode, team, period, name: selected.name, withPlayer, withoutPlayer,
-    query: partnershipParams({ team, period, partner: String(selected.id) }, mode).toString() };
+  const selection = selectionForReport(report);
   const number = (n: number | null) => n === null ? '–' : decimal(n, locale);
   const metrics = (group: typeof withPlayer) => [
     group.count,
@@ -50,7 +48,7 @@ function Compare({ report, locale, labels: t }: Language & { report: TeammateRep
   const headings = [pitch ? t.matches : t.starts, t.minutes, labels[locale].goals, t.assists,
     ...pitch ? [] : [t.rating, t.rated]];
   return <>
-    <div aria-live="polite" aria-atomic="true">
+    <div aria-live="polite" aria-atomic="true" data-yv-teammate={selection.query}>
       <h2 className="text-lg font-semibold">Yamal <span className="text-slate-400">×</span> {selected.name}</h2>
       <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center text-center text-sm">
         <div className="text-sky-200">{t.with}<strong className="block text-3xl">{number(withPlayer.per90)}</strong></div>
@@ -86,18 +84,25 @@ function Compare({ report, locale, labels: t }: Language & { report: TeammateRep
   </>;
 }
 
-export default function Explorer({ locale, labels: t, starts, players, pitch }: Language & Lineups & { pitch: PitchGame[] }) {
-  const search = useSyncExternalStore(subscribe, () => window.location.search, () => '');
+type Props = Language & Lineups & { pitch: PitchGame[]; initialSearch: string };
+
+export default function Explorer({ locale, labels: t, starts, players, pitch, initialSearch }: Props) {
+  const search = useSyncExternalStore(subscribe, () => window.location.search, () => initialSearch);
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(false);
   const panel = useRef<HTMLElement>(null);
-  const report = useMemo(() => {
-    const params = new URLSearchParams(search);
-    return params.get('view') === 'pitch' && pitch.length
-      ? partnershipReport({ pitch, players }, params)
-      : teammateReport({ starts, players }, params);
-  }, [players, starts, pitch, search]);
-  if (!report) return <p>{t.empty}</p>;
+  const report = useMemo(() => teammateView({ starts, players, pitch }, new URLSearchParams(search)),
+    [players, starts, pitch, search]);
+  // Native history changes don't rerun Next's metadata generator.
+  useEffect(() => {
+    if (window.location.pathname !== localizedPath('/teammates', locale)) return;
+    const filtered = teammateSearch(Object.fromEntries(new URLSearchParams(search)));
+    const title = report && filtered ? teammateSocial(locale, selectionForReport(report)).title : t.title;
+    const nextTitle = title + ' | Yamalverse';
+    if (document.title !== nextTitle) document.title = nextTitle;
+  }, [locale, report, search, t.title]);
+  if (!report) return <p className="my-4">{t.empty} · <Link href={localizedPath('/teammates', locale) ?? '/teammates'}
+    className={link}>{t.title}</Link></p>;
   const { filters, periods, ranked, selected, count } = report;
   const onPitch = 'games' in report;
   const heading = onPitch ? t.shared : t.chart;

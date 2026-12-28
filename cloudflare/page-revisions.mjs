@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer';
+
 // Both the build and the Worker read the same public PostgREST representation.
 // A row may be corrected without adding a game or changing the latest score.
 export async function publicRows(settings, id, request = fetch) {
@@ -20,7 +22,7 @@ export async function publicRows(settings, id, request = fetch) {
 
 export async function fingerprint(bytes) {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('');
+  return Buffer.from(hash).toString('hex');
 }
 
 export function rowFingerprint(row) {
@@ -29,8 +31,15 @@ export function rowFingerprint(row) {
 
 export async function liveRevision(settings, id, request) {
   const response = await publicRows(settings, id, request);
-  // Hash the aggregate in native code without parsing and reserializing 200+ rows.
-  if (!id) return fingerprint(await response.arrayBuffer());
+  // Workers can consume the entire representation in native code without
+  // ever bringing the archive into the JS heap. Node builds use the same
+  // SHA-256 over the unmodified bytes.
+  if (!id) {
+    if (typeof crypto.DigestStream !== 'function' || !response.body) return fingerprint(await response.arrayBuffer());
+    const hash = new crypto.DigestStream('SHA-256');
+    const [, bytes] = await Promise.all([response.body.pipeTo(hash), hash.digest]);
+    return Buffer.from(bytes).toString('hex');
+  }
   const rows = await response.json();
   if (!Array.isArray(rows) || rows.length !== 1 || rows[0]?.id !== id) {
     throw new Error('Match missing or mismatched');

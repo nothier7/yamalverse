@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fingerprint, publicRows, rowFingerprint } from '../cloudflare/page-revisions.mjs';
@@ -51,7 +51,7 @@ export async function preparePages(settings, root = process.cwd()) {
   if (!security?.headers.length || !rows.length) throw new Error('Missing security headers or public snapshot');
   const manifest = {
     shared: sharedInputs(rows),
-    posters: {}, selections: {},
+    posters: {}, selections: {}, teammatePages: {},
     teammates: siteLanguages.map(locale => localizedPath('/teammates', locale)),
     paths: {}, flight: {}, variants: {}, homes: {}, shells: {},
     latest: rows.map(row => row.date).sort().at(-1),
@@ -76,6 +76,7 @@ export async function preparePages(settings, root = process.cwd()) {
       manifest.shells[path] = kind;
       if (kind === 'big-games') {
         for (const image of Object.keys(posters)) {
+          if (!image.startsWith('/big-games-preview?')) continue;
           const params = new URL(image, SITE_ORIGIN).searchParams;
           if (params.get('locale') !== locale || !params.has('q')) continue;
           params.delete('locale');
@@ -132,9 +133,27 @@ export async function preparePages(settings, root = process.cwd()) {
     }));
   }
 
+  // The build server verifies these against each other. Keep them out of
+  // static assets; rendering every comparison must not re-read Supabase.
+  const isolated = join(root, '.next/standalone/.next/cache');
+  await mkdir(isolated, { recursive: true });
+  await Promise.all(['match-details.json', 'card-archive.json'].map(name =>
+    copyFile(join(root, '.next/cache', name), join(isolated, name))));
+
   // Snapshot the actual server-rendered HTML, including hydration data and
   // localized metadata. No remote redirects or arbitrary build URLs.
   await withStandalone(settings, root, async port => {
+    async function render(route) {
+      const response = await fetch('http://127.0.0.1:' + port + route, {
+        redirect: 'error', signal: AbortSignal.timeout(30000),
+        headers: { accept: 'text/html', 'user-agent': 'Twitterbot/1.0' },
+      });
+      if (response.status !== 200 || response.headers.has('set-cookie') ||
+          !response.headers.get('content-type')?.startsWith('text/html')) {
+        throw new Error('Unable to prepare ' + route + ': HTTP ' + response.status);
+      }
+      return response.text();
+    }
     for (const target of [...bundled, ...reports, '/studio', ...filters.map(q => '/big-games?' + q),
       '/studio?__yv_shell=1', '/big-games?__yv_shell=1']) {
       const [page, filter] = target.split('?');
@@ -142,17 +161,39 @@ export async function preparePages(settings, root = process.cwd()) {
       await Promise.all(languages.map(async locale => {
         const path = localizedPath(page, locale);
         if (!path) throw new Error('Missing translation: ' + page + ' ' + locale);
-        const response = await fetch('http://127.0.0.1:' + port + path + (filter ? '?' + filter : ''), {
-          redirect: 'error', signal: AbortSignal.timeout(30000),
-          headers: { accept: 'text/html', 'user-agent': 'Twitterbot/1.0' },
-        });
-        if (response.status !== 200 || response.headers.has('set-cookie') ||
-            !response.headers.get('content-type')?.startsWith('text/html')) {
-          throw new Error('Unable to prepare ' + path + ': HTTP ' + response.status);
-        }
-        await save(path, locale, await response.text(), bundled.includes(page) ? 'build' : 'archive', filter);
+        await save(path, locale, await render(path + (filter ? '?' + filter : '')),
+          bundled.includes(page) ? 'build' : 'archive', filter);
       }));
     }
+    // Every archived teammate graphic has a real matching Next document,
+    // including the selected table, translated social tags and React state.
+    const images = Object.keys(posters).filter(path => path.startsWith('/teammates-preview?'));
+    if (!images.length) throw Error('No teammate graphics');
+    await Promise.all(siteLanguages.map(locale =>
+      mkdir(join(root, '.open-next/assets/_yv-pages', localizedPath('/teammates', locale)), { recursive: true })));
+    for (let i = 0; i < images.length; i += 5) {
+      await Promise.all(images.slice(i, i + 5).map(async image => {
+        const params = new URL(image, SITE_ORIGIN).searchParams;
+        const locale = params.get('locale');
+        if (!siteLanguages.includes(locale)) throw Error('Unknown teammate language');
+        params.delete('locale');
+        const path = localizedPath('/teammates', locale);
+        const url = new URL(path + '?' + params, SITE_ORIGIN);
+        const html = await render(path + url.search);
+        validatePage(path, html, locale);
+        const selected = 'data-yv-teammate="' + params.toString().replaceAll('&', '&amp;') + '"';
+        const preview = 'content="' + SITE_ORIGIN + image.replaceAll('&', '&amp;') + '"';
+        const key = linkKey(url);
+        if (!html.includes(selected) || !html.includes('property="og:image" ' + preview) ||
+            !html.includes('name="twitter:image" ' + preview) || manifest.teammatePages[key]) {
+          throw Error('Mismatched teammate document: ' + key);
+        }
+        const target = path + '/partner-' + await fingerprint(new TextEncoder().encode(key));
+        manifest.teammatePages[key] = target;
+        await writeFile(join(root, '.open-next/assets/_yv-pages', target + '.html.gz'), gzipSync(html));
+      }));
+    }
+    console.log(images.length, 'teammate comparisons verified');
   });
   manifest.schedule = await verifySchedule().then(result => result.snapshot, () => {
     console.warn('No build-time fixture digest; the Worker will verify live schedules.');

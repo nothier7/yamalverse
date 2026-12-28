@@ -103,6 +103,7 @@ export async function withStandalone(settings, root, render) {
       // Standalone Next otherwise reloads .env files copied from the build.
       __NEXT_PROCESSED_ENV: 'true',
       YV_PRERENDER_SHELL: 'true',
+      YV_PRERENDER_TEAMMATES: 'true',
       NEXT_PUBLIC_SUPABASE_URL: settings.NEXT_PUBLIC_SUPABASE_URL,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: settings.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     },

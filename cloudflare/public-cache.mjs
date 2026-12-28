@@ -25,7 +25,7 @@ export async function handle(request, env, ctx, app, charts, buildId, cache, pag
   if (!['GET', 'HEAD'].includes(request.method)) return run();
   const path = url.pathname + url.search;
   if (Object.hasOwn(charts, path) || url.pathname.endsWith('/chart') ||
-      url.pathname === '/big-games-preview' || url.pathname.startsWith('/cards/match/')) {
+      url.pathname === '/big-games-preview' || url.pathname === '/teammates-preview' || url.pathname.startsWith('/cards/match/')) {
     return (await builtGraphic({ ...pages, url, env, client: request, charts, cache, cacheKey, ctx })) ?? run();
   }
 

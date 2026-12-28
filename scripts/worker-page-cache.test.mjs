@@ -60,6 +60,7 @@ async function setup() {
     return new Response('Next', { status: state.liveStatus ?? 200, headers: { 'Cache-Control': 'private, no-store' } });
   } };
   state.manifest = pages.manifest;
+  state.pages = pages;
   state.env = env;
   state.get = async (path, init, release = 'one') => {
     const tasks = [];
@@ -145,11 +146,12 @@ test('only validated, fresh teammate links and registered Big Games posters can 
   const card = '/big-games-preview?locale=en&view=ranked&top=20&q=England';
   s.manifest.paths['/teammates'] = 'archive';
   s.manifest.teammates = ['/teammates'];
+  s.manifest.teammatePages = { '/teammates?partner=250465&view=pitch': '/teammates/pedri' };
   s.manifest.posters = { '/big-games-preview?locale=en&q=England&top=20&view=ranked': 'verified.png' };
   assert.equal((await s.get(pitch)).headers.get('x-yv-page'), 'prebuilt');
   s.assetResponse = () => new Response('image', { headers: { 'content-type': 'image/png' } });
   assert.equal((await s.get(card)).headers.get('x-yv-graphic'), 'prebuilt');
-  assert.deepEqual(s.assets, ['/_yv-pages/teammates.html.gz', '/_yv-pages/posters/verified.png']);
+  assert.deepEqual(s.assets, ['/_yv-pages/teammates/pedri.html.gz', '/_yv-pages/posters/verified.png']);
   for (const path of [pitch + '&partner=1', pitch + '&unknown=1', card + '&q=France', card + '&code=1']) {
     assert.equal(await (await s.get(path)).text(), 'Next');
   }
@@ -160,6 +162,29 @@ test('only validated, fresh teammate links and registered Big Games posters can 
   s.now = 300;
   for (const path of [pitch, card]) assert.equal(await (await s.get(path)).text(), 'Next');
   assert.equal(s.assets.length, 2);
+});
+
+test('no default partner substitution, including on stale, unregistered or signed-in share links', async () => {
+  const s = await setup();
+  const page = '/teammates?partner=250465&view=pitch';
+  const image = '/teammates-preview?locale=en&partner=250465&view=pitch';
+  s.manifest.paths['/teammates'] = 'archive';
+  s.manifest.teammates = ['/teammates'];
+  s.manifest.teammatePages = { [page]: '/teammates/pedri' };
+  s.manifest.posters = { [image]: 'pedri.png' };
+  const res = await s.get(page + '&utm_source=statcard&utm_medium=share');
+  assert.equal(res.headers.get('x-yv-result'), 'prepared');
+  assert.equal(res.headers.get('cache-control'), 'private, no-store');
+  s.assetResponse = () => new Response('image', { headers: { 'content-type': 'image/png' } });
+  assert.equal((await s.get(image)).headers.get('x-yv-graphic'), 'prebuilt');
+  for (const path of [page, image]) {
+    assert.equal(await (await s.get(path + '&team=club')).text(), 'Next');
+    assert.equal(await (await s.get(path, { headers: { cookie: 'session=test' } })).text(), 'Next');
+  }
+  s.rows = [];
+  s.now = 300;
+  for (const path of [page, image]) assert.equal(await (await s.get(path)).text(), 'Next');
+  assert.deepEqual(s.assets, ['/_yv-pages/teammates/pedri.html.gz', '/_yv-pages/posters/pedri.png']);
 });
 
 test('localized match pages share only a five-minute digest per release', async () => {
@@ -463,7 +488,7 @@ test('a rotated ESPN envelope time can reuse a fixture, never a changed event or
   assert.equal(result.day.fixture.kickoff, '2027-02-04T20:00Z');
 });
 
-test('only matching live schedules can reuse the parsed fixture outside the lineup window', async () => {
+test('a matching schedule reuses the fixture but always rechecks the lineup through kickoff', async () => {
   const s = await home();
   const calls = [];
   const read = url => { calls.push(url); return s.originResponse(new URL(url)); };
@@ -472,9 +497,20 @@ test('only matching live schedules can reuse the parsed fixture outside the line
   assert.deepEqual(snapshot.fixture, fixture);
   assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
   assert.equal(calls.length, 4);
-  s.now = kickoff - 4 * 3600 + 1;
-  assert.notEqual((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
+  s.now = kickoff - 4 * 3600;
+  const first = await verifySchedule(snapshot, read, clock);
+  assert.equal(first.snapshot, snapshot);
+  assert.equal(first.day.selection, 'unknown');
   assert.match(calls.at(-1), /summary[?]event=771$/);
+  s.lineup = {
+    header: { id: '771', competitions: [{ id: '771', date: fixture.kickoff }] },
+    rosters: [{ team: { id: '83' }, roster: Array.from({ length: 11 }, (_, i) =>
+      ({ athlete: { id: i ? String(i) : '362150' }, starter: true })) }],
+  };
+  s.now += 300;
+  const second = await verifySchedule(snapshot, read, clock);
+  assert.equal(second.day.selection, 'starting');
+  assert.equal(calls.filter(path => path.endsWith('summary?event=771')).length, 2);
   s.now = kickoff;
   assert.equal((await verifySchedule(snapshot, read, clock)).day.fixture, undefined);
   s.now = kickoff - 7 * 3600;
@@ -484,6 +520,40 @@ test('only matching live schedules can reuse the parsed fixture outside the line
   assert.equal(s.queries.length, 4);
   s.spain = null;
   assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, null);
+});
+
+test('a fresh staging trial checks both schedules cold even with a recent build', async () => {
+  const s = await home();
+  s.manifest.schedule = (await verifySchedule(null, url => s.originResponse(new URL(url)), () => s.now * 1000)).snapshot;
+  s.pages.requireLiveSchedule = true;
+  assert.equal((await s.get('/')).headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(s.queries.length, 4);
+  await s.get('/');
+  assert.equal(s.queries.length, 4);
+  s.events = [];
+  assert.equal(await (await s.get('/', {}, 'other')).text(), 'Next');
+  assert.equal(s.queries.length, 8);
+});
+
+test('a previously matching schedule cannot mask a published starting XI or a crossed kickoff', async () => {
+  for (const crossKickoff of [false, true]) {
+    const s = await home({ now: kickoff - 60 });
+    s.manifest.schedule = (await verifySchedule(null, url => s.originResponse(new URL(url)), () => s.now * 1000)).snapshot;
+    const origin = s.originResponse;
+    s.originResponse = url => {
+      if (url.pathname.endsWith('/summary')) {
+        if (crossKickoff) s.now = kickoff;
+        else s.lineup = {
+          header: { id: '771', competitions: [{ id: '771', date: fixture.kickoff }] },
+          rosters: [{ team: { id: '83' }, roster: Array.from({ length: 11 }, (_, i) =>
+            ({ athlete: { id: i ? String(i) : '362150' }, starter: true })) }],
+        };
+      }
+      return origin(url);
+    };
+    assert.equal(await (await s.get('/')).text(), 'Next');
+    assert.equal(s.queries.length, 5);
+  }
 });
 
 test('build-time fixture reuse never extends the original five-minute deadline', async () => {

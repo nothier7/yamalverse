@@ -97,7 +97,7 @@ export function navigation(client, url) {
       'x-middleware-prefetch', 'next-router-prefetch'].some(name => h.has(name));
 }
 
-export async function builtPage({ url, manifest, settings, env, cache, cacheKey, ctx, client, request, now = Date.now }) {
+export async function builtPage({ url, manifest, settings, env, cache, cacheKey, ctx, client, request, now = Date.now, requireLiveSchedule }) {
   const flight = navigation(client, url);
   const path = url.pathname;
   const kind = manifest.shells?.[path];
@@ -115,18 +115,21 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const variant = !flight && url.search ? manifest.variants?.[path + url.search] : null;
   const custom = !flight && url.search && !variant;
   const shared = custom && manifest.shared && supportedLink(url, kind);
-  const teammates = custom && teammatePage && supportedLink(url, 'teammates');
+  // A filtered document must actually render the requested partner, even
+  // without JS. Unknown selections go through Next, never the default XI.
+  const teammates = custom && teammatePage && supportedLink(url, 'teammates') &&
+    manifest.teammatePages?.[linkKey(url)];
   if (flight ? !Object.hasOwn(manifest.flight ?? {}, path) : custom && !shared && !teammates) return null;
   const scope = manifest.paths[path];
   if (!scope) return null;
   try {
-    const options = { manifest, settings, cache, cacheKey, ctx, request, now };
+    const options = { manifest, settings, cache, cacheKey, ctx, request, now, requireLiveSchedule };
     const archive = current({ scope, ...options });
     const [fresh, home] = await Promise.all([archive,
       manifest.homes?.[path] ? currentHome(path, options) : true]);
     if (!fresh || !home) return null;
     const prepared = shared && manifest.selections?.[linkKey(url)];
-    const stem = shared ? prepared || path + '/shared' : variant || (path === '/' ? '/index' : path);
+    const stem = shared ? prepared || path + '/shared' : teammates || variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
@@ -138,6 +141,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
       headers.set('x-yv-shell', kind);
       headers.set('x-yv-result', prepared ? 'prepared' : 'indexed');
     }
+    if (teammates) headers.set('x-yv-result', 'prepared');
     if (flight) {
       headers.set('x-yv-navigation', 'prebuilt');
       for (const [key, value] of Object.entries(manifest.flight[path])) headers.set(key, value);

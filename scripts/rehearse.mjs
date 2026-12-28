@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
 import { deployedOrigin, rehearseHosts } from './compare-hosts.mjs';
@@ -8,9 +8,10 @@ import { ciStagingOrigin, ciWranglerEnv, readMetrics, stagingAccount, verifyStag
 
 const [mode, ...extra] = process.argv.slice(2);
 const ci = mode === 'ci';
-const remote = mode === 'deploy' || ci;
-if (!['local', 'check', 'deploy', 'ci'].includes(mode) || extra.length) {
-  throw new Error('Expected check, local, deploy or ci with no other arguments');
+const europe = mode === 'deploy-eu';
+const remote = mode === 'deploy' || europe || ci;
+if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) || extra.length) {
+  throw new Error('Expected check, local, deploy, deploy-eu or ci with no other arguments');
 }
 const config = 'wrangler.staging.jsonc';
 const staging = JSON.parse(readFileSync(config, 'utf8'));
@@ -27,6 +28,15 @@ const env = { ...(ci ? ciWranglerEnv(process.env) : process.env),
   WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true',
   CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false', CI: 'true' };
 const flags = ['--config', config];
+if (europe) {
+  // Manual measurements only. Same checked Worker, bindings and access
+  // gate. Keep the temporary config beside the original for relative paths.
+  const variant = '.yv-eu-' + randomBytes(12).toString('hex') + '.jsonc';
+  const target = { ...staging, placement: { region: 'aws:eu-central-1' } };
+  writeFileSync(variant, JSON.stringify(target), { flag: 'wx', mode: 0o600 });
+  process.once('exit', () => unlinkSync(variant));
+  flags[1] = variant;
+}
 const output = '.wrangler/staging-dry-run';
 
 function run(args, capture = false) {
@@ -119,6 +129,13 @@ try {
   if (report.dynamic.some(result => !result.ok) || report.results.some(row => row.failed.length)) process.exitCode = 1;
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));
+  if (europe) {
+    const locations = [...new Set(report.dynamic.map(row => row.placement))];
+    if (locations.some(value => !value?.startsWith('remote-'))) {
+      process.exitCode = 1;
+      console.error('Remote placement was not confirmed for all probes. Do not count this as a regional pass.');
+    } else console.log('Worker execution placement:', locations.join(', '));
+  }
   if (ci) {
     // The archive or main may have moved during propagation and HTTP checks.
     await refresh.verifyCandidate(settings, process.env.YV_EXPECTED_DIGEST, true);

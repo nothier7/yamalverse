@@ -2,7 +2,7 @@
 
 The normal Node/Vercel build remains supported. There are no configured production
 routes, DNS changes, paid bindings or Cloudflare schedules. Automatic deployment
-is opt-in and limited to the locked staging Worker described in Phases 7–8.
+is opt-in and limited to the locked staging Worker described in Phases 7–9.
 Do not move traffic based on a successful local build alone.
 
 ## Build and test locally
@@ -55,6 +55,11 @@ Use the wrapper commands below, not a raw deploy from the production config.
    in one command, run `npm run cf:stage:refresh` instead.
    It leaves a locked Worker in place. A fresh run replaces its access digest;
    the random key lives in the runner and expires after 30 minutes at most.
+5. To compare regional execution, run `npm run cf:stage:europe` and then
+   `npm run cf:stage:deploy` **sequentially**. These replace the same staging
+   Worker. The first requests a Frankfurt placement hint and requires remote
+   placement headers on every probe. The second restores default placement.
+   This is an execution-location test, not a visitor test from Europe.
 
 Static files also require access. Only a disallow-all robots.txt is public.
 Authenticated checks allow GET/HEAD only, exclude API and private paths, remove
@@ -65,10 +70,10 @@ After gate checks, the first two document requests are the homepage. This
 measures the cost of verifying the archive before other reports can warm it.
 The report compares six canonical pages (one initial request and five more per
 host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
-social image links and prebuilt selection. The 36 **staging-only** probes include
+social image links and prebuilt selection. The 40 **staging-only** probes include
 the home pair, Studio, filtered Big Games, a chart redirect, a live match image,
 the two versioned social images and a match navigation request for React Server
-Components (RSC). They require both Teammates views, the England graphic,
+Components (RSC). They require both Teammates views, the England, Madrid and Pedri graphics,
 separate browser and crawler checks for England, Real Madrid and a Ronaldo project, and two
 empty 404s from the staging gate for the workspace endpoint. No member
 credentials are sent. A mismatch or failed probe exits nonzero. If the archive
@@ -79,7 +84,7 @@ p95 is only the slowest of five repeats. Live runs query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
-credentials stay out of the report. The 36 staging page requests and 36 probes
+credentials stay out of the report. The 36 staging page requests and 40 probes
 must each have one matching invocation; missing data, failed responses or CPU
 overruns set a nonzero exit status. To review results or missing permissions, open
 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
@@ -465,6 +470,68 @@ time to first byte favored Cloudflare on five pages (Big Games 50.8 vs
 **No cutover.** The observed 9 ms is a narrow margin, not a guarantee.
 Repeat across locations, with actual schedule edits and during the lineup
 window. Test unprepared posters and signed-in flows before moving traffic.
+
+## Phase 9: player-specific links and regional checks
+
+The current 208-match snapshot generates 865 localized Teammates documents
+and matching 1200×630 PNGs: 79 starting-XI and 94 shared-minutes selections
+in each of five languages. The isolated Next server uses the verified build
+archive. The selected table, React state and social tags come from the same
+report. The canonical stays on the localized Teammates page. Query order and
+share tracking do not change the comparison. Unregistered combinations go to
+Next, not to a similarly named player or the default page.
+
+The 775 Big Games previews include 130 additional top-ten opponent and
+period combinations (club seasons and national years). The smoke test checks
+725 search documents and all teammate documents against the source reports.
+Every staging run uses a new revision namespace and reads both live schedules
+on its first home request. The Worker streams the public archive into a
+[native digest](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/).
+An unchanged fixture inside the four-hour lineup window still requires a
+fresh event summary on revalidation. Schedule or archive drift, unavailable
+origins and queries outside the prepared set still need Next capacity.
+
+### Staging measurements — 28 December 2026 UTC
+
+Each run starts with a fresh archive and fixture check. The probes share
+one client location, not two visitor populations. Use
+[`cf-placement`](https://developers.cloudflare.com/workers/configuration/placement/)
+to distinguish execution from ingress. Dashboard CPU is in whole milliseconds
+(0 means less than one). The separate Workers Logs query returned HTTP 403;
+the automated CPU gate did **not** pass. Dashboard rows were matched by
+deployment version, time, path, status and order, not by Ray ID.
+
+**Frankfurt hint** · run `584209f4-3eb4-43dc-ba4e-070cf37644e6`, version
+`1d00d716-0834-4ac0-a436-42e12b077956` (359 ms startup), 00:38:38–00:39:19.
+EWR ingress, `remote-FRA` on all 40 probes. All 36 page comparisons and 40
+probes passed HTTP checks. All 83 invocations including access checks had
+outcome `ok`. First / repeat home CPU: **10 / 4 ms** (1170 / 1101 ms total
+response time). Other timed requests peaked at 5 ms. Pedri document 2 / 1 ms,
+Pedri PNG 1 / 0 ms; Madrid and England PNGs each 1 / 1 ms. This is at the
+Free CPU limit on the first home request, not a safe margin.
+
+**Default placement restored** · run `1574ba75-af77-444b-ad2c-5db57678045f`,
+version `a11a3e00-d500-4f29-805f-9164087fe211` (277 ms startup),
+00:41:47–00:42:02. EWR ingress, no placement override or placement header.
+All 36 comparisons and 40 probes passed HTTP checks, 83/83 outcomes `ok`.
+First / repeat home CPU: **10 / 2 ms** (447 / 643 ms total response time).
+No other timed request exceeded 3 ms. Pedri document and PNG each 0 / 1 ms.
+
+| Default placement · median of five repeats | Vercel TTFB (ms) | Cloudflare TTFB (ms) |
+| --- | ---: | ---: |
+| Match 158 | 77.8 | 58.8 |
+| Big Games | 262.6 | 48.6 |
+| Match log | 143.5 | 144.6 |
+| Movement | 90.2 | 46.7 |
+| Passing | 257.8 | 44.5 |
+| Match 158 (Spanish) | 57.9 | 44.0 |
+
+**No cutover.** Both runs miss the sub-7 ms target for cold home. Neither
+proves live lineup-window CPU, actual users in Europe, or unprepared Next
+rendering. Lineup changes and kickoff during revalidation are covered by
+fixtures, not production observations. Measure the archive, schedules and
+insight checks separately before deciding which work to move off the request.
+Retain the five-minute ceiling and the earlier kickoff and lineup deadlines.
 
 ## Cache behavior
 

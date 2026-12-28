@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
     '/opponents/preview': reportFonts,
     '/big-games/clutch/chart': reportFonts,
     '/big-games-preview': previewFontFiles,
+    '/teammates-preview': reportFonts,
     '/big-games/seasons/preview': previewFontFiles,
     '/opponents/compare/preview': ['./public/crests/*.png', ...previewFontFiles],
     '/world-cup/chart': ['./public/crests/*.png', './public/spain.png', ...previewFontFiles],

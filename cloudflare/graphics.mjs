@@ -42,7 +42,7 @@ export async function builtGraphic(options) {
     // A URL containing its own exact build fingerprint is already immutable.
     if (Object.hasOwn(charts, path)) return await png(options, charts[path], false);
     if (!manifest || !anonymousPage(client)) return null;
-    if (url.pathname === '/big-games-preview' && url.search.length <= 1024) {
+    if ((url.pathname === '/big-games-preview' || url.pathname === '/teammates-preview') && url.search.length <= 1024) {
       const image = manifest.posters?.[linkKey(url)];
       if (!image || !await current({ ...options, scope: 'archive' })) return null;
       return await png(options, '/_yv-pages/posters/' + image, true);

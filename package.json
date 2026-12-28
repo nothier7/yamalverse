@@ -17,6 +17,7 @@
     "cf:stage:check": "node scripts/rehearse.mjs check",
     "cf:stage:local": "node scripts/rehearse.mjs local",
     "cf:stage:deploy": "node --experimental-strip-types scripts/rehearse.mjs deploy",
+    "cf:stage:europe": "node --experimental-strip-types scripts/rehearse.mjs deploy-eu",
     "precf:stage:refresh": "npm run cf:build",
     "cf:stage:refresh": "npm run cf:stage:deploy",
     "start": "next start",

@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { bigGameExplorer } from '../src/app/lib/bigGameExplorer.ts';
 import { bigGameSocial } from '../src/app/lib/bigGameSocial.ts';
+import { teammatesArchive } from '../src/app/lib/teammatesArchive.ts';
+import { teammateSelection, teammateSocial } from '../src/app/lib/teammateSelection.ts';
 import { linkKey } from '../cloudflare/pages.mjs';
 import { canonicalPath, languageTag, localizedPath, siteAlternates, siteLanguage,
   siteLanguages } from '../src/app/lib/siteLanguages.ts';
@@ -65,7 +67,7 @@ function pageFacts(path, html) {
 // Compare every prepared search with the ordinary explorer, deliberately
 // discarding the Worker's search index. No extra network requests.
 export async function checkPreparedLinks() {
-  const { posters, selections, shared } = JSON.parse(await readFile('.open-next/pages.json', 'utf8'));
+  const { posters, selections, teammatePages, shared } = JSON.parse(await readFile('.open-next/pages.json', 'utf8'));
   const entries = shared.entries.map(({ match, rank, knockout }) => ({ match, rank, knockout }));
   const paths = Object.keys(selections);
   assert.ok(paths.length && new Set(Object.values(selections)).size === paths.length, 'Missing or colliding search pages');
@@ -83,7 +85,25 @@ export async function checkPreparedLinks() {
       assert.deepEqual(meta.filter(m => (m.name ?? m.property) === key).map(m => m.content), [value], path + ' ' + key);
     }
   }
-  return paths.length;
+  const partners = teammatesArchive(JSON.parse(await readFile('.next/cache/match-details.json', 'utf8')));
+  const images = Object.keys(posters).filter(path => path.startsWith('/teammates-preview?'));
+  assert.ok(images.length && Object.keys(teammatePages).length === images.length, 'Missing teammate pages');
+  assert.equal(new Set(Object.values(teammatePages)).size, images.length, 'Colliding teammate pages');
+  for (const [path, stem] of Object.entries(teammatePages)) {
+    const url = new URL(path, SITE_ORIGIN);
+    const selection = teammateSelection(partners, url.searchParams);
+    assert.ok(selection, 'Invalid teammate: ' + path);
+    const social = teammateSocial(siteLanguage(url.pathname), selection);
+    const image = SITE_ORIGIN + social.image.url;
+    assert.ok(posters[linkKey(new URL(image))], 'Unregistered teammate poster: ' + path);
+    const bytes = await readFile('.open-next/assets/_yv-pages' + stem + '.html.gz');
+    const html = gunzipSync(bytes).toString();
+    const facts = pageFacts(url.pathname, html);
+    assert.equal(facts.url, SITE_ORIGIN + social.url, path);
+    assert.equal(facts.image, image, path);
+    assert.ok(html.includes('data-yv-teammate="' + selection.query.replaceAll('&', '&amp;') + '"'), path);
+  }
+  return paths.length + images.length;
 }
 
 export async function checkStaticPages(paths = samples, request = fetch, read = readFile) {

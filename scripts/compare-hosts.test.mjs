@@ -18,10 +18,18 @@ const browserProject = '/studio?at=100&mode=games&stat=goals&rival=ronaldo';
 const madrid = '/big-games?team=club&view=ranked&period=season%3A2024%2F25&q=Real+Madrid';
 const browserMadrid = '/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=club&view=ranked';
 const graphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
+const madridGraphic = '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
+const pedriGraphic = '/teammates-preview?locale=en&view=pitch&partner=250465';
+const graphics = [graphic, madridGraphic, pedriGraphic];
 const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
+const pitchHtml = '<meta property="og:url" content="' + prod + '/teammates?view=pitch&amp;partner=250465">' +
+  '<meta property="og:image" content="' + prod + pedriGraphic + '">' +
+  '<meta name="twitter:image" content="' + prod + pedriGraphic + '">' +
+  '<main><button aria-pressed="true">On the pitch</button><div data-yv-teammate="view=pitch&amp;partner=250465">' +
+  '<h2>Yamal <span>×</span> Pedri</h2></div></main>';
 const probes = ['/studio', '/big-games?view=ranked&top=15', '/movement/chart?locale=en',
   '/cards/match/158/en-preview.png', browserSearch, browserProject, browserMadrid,
-  search, project, madrid, graphic, '/teammates', pitch, workspace, chart, card, '/matches/158?_rsc'];
+  search, project, madrid, ...graphics, '/teammates', pitch, workspace, chart, card, '/matches/158?_rsc'];
 
 function probeFixture(path) {
   const headers = new Headers({ 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' });
@@ -31,7 +39,7 @@ function probeFixture(path) {
     headers.set('content-type', 'text/x-component');
     return new Response('0:[]', { headers });
   }
-  if (path.startsWith('/movement/') || path.endsWith('.png') || path === graphic) {
+  if (path.startsWith('/movement/') || path.endsWith('.png') || graphics.includes(path)) {
     if (path !== card) headers.set('x-yv-graphic', 'prebuilt');
     if (path === '/movement/chart?locale=en') {
       headers.set('location', chart);
@@ -46,13 +54,13 @@ function probeFixture(path) {
   }
   headers.set('content-type', 'text/html');
   headers.set('x-yv-page', 'prebuilt');
+  if (path === pitch) headers.set('x-yv-result', 'prepared');
   if ([browserProject, project, browserSearch, search, browserMadrid, madrid].includes(path)) {
     const kind = [browserProject, project].includes(path) ? 'studio' : 'big-games';
     const england = [browserSearch, search].includes(path);
     headers.set('x-yv-shell', kind);
-    headers.set('x-yv-result', england ? 'prepared' : 'indexed');
-    const image = kind === 'studio' ? '/og-image.jpeg' : england ? graphic :
-      '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
+    headers.set('x-yv-result', kind === 'studio' ? 'indexed' : 'prepared');
+    const image = kind === 'studio' ? '/og-image.jpeg' : england ? graphic : madridGraphic;
     const text = kind === 'studio' ? '<p lang="en">First 100 games · Club &amp; country · Goals · Yamal 21 / Ronaldo 17' :
       (england ? '<p>All competitions · vs England · Top 20 opponents' :
         '<p>Barcelona · 2024/25 · vs Real Madrid · Top 10 opponents') + ' · Games: 5 · Goals: 2 · Assists: 3';
@@ -65,10 +73,25 @@ function probeFixture(path) {
     '/teammates': '<main>Cubarsí · Pedri</main><link rel="canonical" href="' + prod + '/teammates">',
     '/': '<main data-yv-home="' + 'a'.repeat(64) + '">Home</main>',
     '/studio': '<main data-yv-studio="public"><section id="race-preview"></section></main>',
-    [pitch]: '<main><button>On the pitch</button></main>',
+    [pitch]: pitchHtml,
   };
   return new Response(html[path] ?? '<main>stats</main>', { headers });
 }
+
+test('dynamic samples keep only well formed Cloudflare placement values', async () => {
+  for (const value of ['local-EWR', 'remote-SJC', null, 'remote-xyz', 'local-SJCI', 'unknown-LAX', key]) {
+    const request = async () => {
+      const response = probeFixture('/');
+      if (value) response.headers.set('cf-placement', value);
+      return response;
+    };
+    const results = await probeDynamic(stage, { request, key, run: 'placement', cold: true });
+    for (const sample of results) {
+      if (['local-EWR', 'remote-SJC'].includes(value)) assert.equal(sample.placement, value);
+      else assert.ok(!('placement' in sample));
+    }
+  }
+});
 
 test('collects staging errors by Ray without counting failed requests as fast samples', async () => {
   let calls = 0;
@@ -263,8 +286,16 @@ test('probes detect wrong page selection, lost projects, irrelevant metadata and
     [browserSearch, r => { r.body = r.body.replace('Assists: 3', 'Assists: –'); }],
     [search, r => { r.body = r.body.replace('vs England', 'vs France'); }],
     [madrid, r => { r.body = r.body.replace('2024/25', '2023/24'); }],
+    [madrid, r => r.headers.set('x-yv-result', 'indexed')],
     [browserMadrid, r => { r.body = r.body.replace('team=club', 'team=all'); }],
     [pitch, r => { r.body = '<main><script><button>On the pitch</button></script></main>'; }],
+    [pitch, r => r.headers.delete('x-yv-result')],
+    [pitch, r => { r.body = r.body.replace('aria-pressed="true"', 'aria-pressed="false"'); }],
+    [pitch, r => { r.body = r.body.replace('data-yv-teammate=', 'data-other='); }],
+    [pitch, r => { r.body = r.body.replace('Pedri', 'Cubarsí'); }],
+    [pitch, r => { r.body = r.body.replace('og:image', 'invalid'); }],
+    [pitch, r => { r.body = r.body.replace('twitter:image', 'invalid'); }],
+    [pedriGraphic, r => r.headers.delete('x-yv-graphic')],
     [graphic, r => r.headers.delete('x-yv-graphic')],
     [workspace, r => { r.status = 200; }],
     [workspace, r => { r.body = key; }],

@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { matchPreviewPath } from './verify-seo-images.mjs';
 import { checkPreparedLinks, checkStaticPages } from './check-static-pages.mjs';
-import { englandGraphic, pitch, selectedResult, sharedHeaders, sharedLinks } from './compare-hosts.mjs';
+import { pitch, selectedResult, sharedGraphics, sharedHeaders, sharedLinks } from './compare-hosts.mjs';
 
 // Exercise the actual Worker on loopback only. Do not send credentials or
 // follow canonical redirects out to production.
@@ -59,9 +59,11 @@ export async function checkAssets(request = fetch, read = readFile) {
     assert.match(res.headers.get('content-type') ?? '', /^text\/html\b/);
     assert.ok(selectedResult(path, res.headers, await res.text()), 'Wrong shared selection: ' + path);
   }
-  const preview = await get(englandGraphic);
-  assert.equal(preview.headers.get('x-yv-graphic'), 'prebuilt', 'England graphic selection');
-  await png(preview, 630);
+  for (const path of sharedGraphics) {
+    const preview = await get(path);
+    assert.equal(preview.headers.get('x-yv-graphic'), 'prebuilt', 'Wrong graphic selection: ' + path);
+    await png(preview, 630);
+  }
   const archived = JSON.parse(await read('.next/cache/card-archive.json', 'utf8'));
   const ids = Object.keys(archived);
   assert.ok(ids.length);

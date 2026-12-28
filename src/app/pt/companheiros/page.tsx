@@ -1,8 +1,10 @@
-import Report, { metadataFor } from '../../teammates/Report';
+import Report, { metadataFor, type TeammatePageProps } from '../../teammates/Report';
 
 export const revalidate = 300;
-export const metadata = metadataFor('pt');
+export function generateMetadata({ searchParams }: TeammatePageProps) {
+  return metadataFor('pt', searchParams);
+}
 
-export default function Page() {
-  return <Report locale="pt" />;
+export default function Page({ searchParams }: TeammatePageProps) {
+  return <Report locale="pt" searchParams={searchParams} />;
 }

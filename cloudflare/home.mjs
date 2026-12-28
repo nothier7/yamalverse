@@ -1,6 +1,6 @@
 import { getMatchday } from '../src/app/lib/queries/getMatchday.ts';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
-import { teams } from '../src/app/lib/matchday.ts';
+import { readLineup, teams } from '../src/app/lib/matchday.ts';
 import { fingerprint } from './page-revisions.mjs';
 
 async function checked(request, url, headers) {
@@ -28,13 +28,20 @@ export async function verifySchedule(snapshot, request = fetch, clock = Date.now
   const started = clock();
   const feeds = await Promise.all(Object.values(teams).map(async id => {
     const route = 'teams/' + id + '/schedule?fixture=true';
-    const bytes = await (await checked(request, espn + route)).arrayBuffer();
+    const bytes = await (await checked(request, espn + route, { 'Accept-Encoding': 'identity' })).arrayBuffer();
     return { route, bytes, digest: await scheduleDigest(bytes) };
   }));
   const now = clock();
-  if (snapshot && now >= snapshot.checked && now < Date.parse(snapshot.fixture.kickoff) - 4 * 3600000 &&
+  if (snapshot && now >= snapshot.checked && now < Date.parse(snapshot.fixture.kickoff) &&
       feeds.every(({ route, digest }) => snapshot.digests[route] === digest)) {
-    return { day: { fixture: snapshot.fixture, now, selection: 'unknown', partial: false }, snapshot };
+    const { fixture } = snapshot;
+    if (fixture.timed && now >= Date.parse(fixture.kickoff) - 4 * 3600000) {
+      // Unchanged schedules still require a fresh roster within four hours.
+      const event = await (await checked(request, espn + 'summary?event=' + fixture.id)).json();
+      const selection = readLineup(event, fixture);
+      return { day: { fixture, now, selection, partial: false }, snapshot };
+    }
+    return { day: { fixture, now, selection: 'unknown', partial: false }, snapshot };
   }
   const day = await getMatchday(async route => {
     const feed = feeds.find(f => f.route === route);
@@ -70,7 +77,7 @@ function recentFixture(snapshot, now) {
   return { day: { fixture: snapshot.fixture, selection: 'unknown', now, partial: false }, until };
 }
 
-export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now }) {
+export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now, requireLiveSchedule }) {
   const english = path === '/';
   const key = cacheKey(homeChecks[english ? 0 : 1]);
   const expected = manifest.homes[path];
@@ -79,7 +86,7 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
   if (until > now() && until <= now() + 300000) return await hit.text() === expected;
   const start = now();
   const [{ day, until: scheduleDeadline }, insight] = await Promise.all([
-    recentFixture(manifest.schedule, start) ?? verifySchedule(manifest.schedule, request, now),
+    (requireLiveSchedule ? null : recentFixture(manifest.schedule, start)) ?? verifySchedule(manifest.schedule, request, now),
     english ? latestInsight(settings, request) : null,
   ]);
   const actual = await homeRevision(day, manifest.latest, insight);
