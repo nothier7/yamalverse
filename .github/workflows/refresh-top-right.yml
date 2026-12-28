@@ -12,10 +12,15 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS != ''
+    if: github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS != '' && github.repository == 'nothier7/yamalverse'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Require protected main for production runner credentials
+        if: ${{ !github.ref_protected }}
+        run: |
+          echo "::error::Protect main or remove RUN_REFRESH_JOBS_IN_ACTIONS to restore the Vercel job."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

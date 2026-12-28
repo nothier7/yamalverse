@@ -48,6 +48,7 @@ async function fixture(t, fault = '') {
       for (const view of variants) {
         const path = view.chart(lang);
         const chart = fault === 'wrongMap' ? path.replace('card=red', 'card=yellow') :
+          fault === 'wrongPart' ? path.replace('part=left&goals=1', 'part=right&goals=1') :
           fault === 'wrongView' ? path.replace('view=finishing', 'view=map') : path;
         await writeFile(base + view.stem + '.html.gz', gzipSync(
           '<meta property="og:image" content="https://' + host + chart.replaceAll('&', '&amp;') + '&amp;v=' + version + '">'));
@@ -90,10 +91,18 @@ test('archives default, square and localized pitch PNGs with exact versioned key
   await precomputeCharts(settings, root);
   assert.equal(await readFile(stopped, 'utf8'), 'yes');
   const entries = JSON.parse(await readFile(manifest, 'utf8'));
-  const total = (2 * pages.length + wideOnly.length + foulViews.length + 20) * siteLanguages.length;
+  const shots = ['goals=1', ...['left', 'right', 'head'].flatMap(part => ['part=' + part, 'part=' + part + '&goals=1'])];
+  const total = (2 * (pages.length + shots.length) + wideOnly.length + foulViews.length + 20) * siteLanguages.length;
   assert.equal(Object.keys(entries).length, total);
   assert.equal(new Set(Object.values(entries)).size, total);
   for (const lang of siteLanguages) {
+    for (const query of shots) {
+      for (const format of ['', '&format=square']) {
+        const path = '/shooting/shot-map/chart?' + query + '&locale=' + lang + format + '&v=0123456789abcdef';
+        assert.match(entries[path], /^\/chart-archive\/[a-f0-9]{64}\.png$/);
+        assert.deepEqual(await readFile(join(root, '.open-next/assets', entries[path])), format ? square : wide);
+      }
+    }
     for (const view of ['map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists', 'network', 'zones', 'expected']) {
       for (const format of ['', '&format=square']) {
         const path = '/chance-creation/chart?locale=' + lang + '&view=' + view + format + '&v=0123456789abcdef';
@@ -119,6 +128,7 @@ test('archives default, square and localized pitch PNGs with exact versioned key
 
 for (const [fault, error] of [
   ['wrongMap', /Invalid default chart URL/],
+  ['wrongPart', /Invalid default chart URL/],
   ['wrongView', /Invalid default chart URL/],
   ['metadata', /Invalid default chart URL/], ['stale', /Invalid chart redirect/],
   ['external', /Invalid chart redirect/], ['query', /Invalid chart redirect/], ['version', /Invalid chart redirect/],

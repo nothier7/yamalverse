@@ -66,3 +66,29 @@ test('reject malformed versions, preserve invalid filter checks and never cache 
     assert.equal(response.headers.get('cache-control'), 'no-store');
   }
 });
+
+test('HEAD validates the current report and sends PNG headers without rendering', async () => {
+  const chart = { href, report: cupGames, render: () => assert.fail('HEAD rendered a PNG') };
+  const head = (path: string) => chartResponse(new Request(request(path), { method: 'HEAD' }), chart);
+  const response = await head(canonical);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'image/png');
+  assert.equal(response.body, null);
+  assert.equal((await head(versionedChart(href, []))).status, 307);
+});
+
+test('overlapping public Node renders share only the same exact URL and retry failures', async () => {
+  let calls = 0;
+  const render = async () => new Uint8Array([++calls]).buffer;
+  const get = (url: string) => chartResponse(request(url), { href, report: cupGames, render });
+  const [first, second] = await Promise.all([get(canonical), get(canonical)]);
+  const cloudflare = process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare';
+  assert.equal(calls, cloudflare ? 2 : 1);
+  assert.deepEqual([...new Uint8Array(await first.arrayBuffer())], [1]);
+  assert.deepEqual([...new Uint8Array(await second.arrayBuffer())], [calls]);
+  const fail = () => chartResponse(request(canonical), {
+    href, report: cupGames, render: async () => { throw new Error('temporary failure'); },
+  });
+  assert.deepEqual((await Promise.all([fail(), fail()])).map(r => r.status), [503, 503]);
+  assert.equal((await get(canonical)).status, 200);
+});

@@ -496,7 +496,7 @@ Recheck a public commentary with `node scripts/collect-assist-anatomy.mjs 321`. 
 ### Chance Creation · Phase 16
 
 - [Assist network](../src/app/chance-creation/AssistNetwork.tsx): `/chance-creation?view=network` connects Yamal to 22 scorers across 73 assisted goals in 62 games. The thicker links represent more assists. Select a scorer (e.g. `&player=raphinha`) to see the goal log and share that selection. A teammate without a goal never falls back to the full network.
-- `/chance-creation?view=zones` maps 380 teammate shots from 161 games (371 FotMob, nine approximate 365Scores). Separately, the [lane evidence](../src/app/lib/chanceZoneEvidence.ts) supports 50 of 73 delivery lanes, 37 first-touch lanes and 31 complete pairs after Phase 18. At least one location is known for 56 assists; 17 have neither. These are left, centre or right, not coordinates. Neither the shot nor the goal location proves where a teammate received a pass.
+- `/chance-creation?view=zones` maps 380 teammate shots from 161 games (371 FotMob, nine approximate 365Scores). Separately, the [lane evidence](../src/app/lib/chanceZoneEvidence.ts) supports 54 of 73 delivery lanes, 41 first-touch lanes and 34 complete pairs. At least one location is known for 61 assists; 12 have neither. These are left, centre or right, not coordinates. Neither the shot nor the goal location proves where a teammate received a pass.
 - **Edit in Studio** opens the current report, language and filters. For example `/studio?graphic=network&locale=en&player=raphinha`. Network, heatmaps, assist breakdown, goalkeepers and teammate finishing use the same versioned source images as public shares. Both 1200 × 1200 and 1200 × 630 exports keep the underlying chart and credits. Guests can preview a kit and save the standard Yamalverse PNG. Branded saves recheck membership. Sharing the stats link does not share an uploaded logo or handle.
 
 Run `node --experimental-strip-types --test src/app/lib/{assistNetwork,chanceZones,chanceShare}.test.ts scripts/assist-anatomy.test.mjs` against the checked-in fixture. After a new match, refresh the fixture and recheck coverage separately from the live counts.
@@ -506,6 +506,23 @@ Run `node --experimental-strip-types --test src/app/lib/{assistNetwork,chanceZon
 - `/chance-creation?view=expected` compares the Opta-definition assists in the archive to FotMob xA only where both are recorded (70 vs 60.44 across 195 of 208 appearances). Filter by competition, then period to change the breakdown. Select a recipient to compare their goals with the xG of shots from Yamal's passes, separately by provider. It is not pass-level xA. A valid zero is data; an omitted match has no weight in either side of the comparison.
 - The comparison and Top Right share graphics can open in Studio. Use `/studio?graphic=comparison&rival=both&mode=games&at=100` or `/studio?graphic=top-right&chart=radar`. A share URL reopens the public analysis with the exact cutoff or cohort. A missing pinned player or a cutoff beyond either career makes the graphic unavailable. Original and branded files share chart data and source notes; custom uploads remain local.
 - Verify with `node --experimental-strip-types --test src/app/lib/{chemistry,assistExpectation,chanceShare,studioArtwork,chanceZones}.test.ts` and the integrated SEO check.
+
+## Crawler access and CPU
+
+- Check production `/robots.txt` after deploying. Only GPTBot and
+  Meta-ExternalAgent should have a site-wide disallow. Keep OAI-SearchBot,
+  ChatGPT-User, Googlebot, Bingbot and Meta-WebIndexer able to retrieve public
+  pages. [OpenAI documents separate search and training controls](https://developers.openai.com/api/docs/bots).
+  A robots directive is a request to cooperating bots, not a firewall.
+- Review the Vercel firewall draft and its complete diff before publishing.
+  Check only the two named user agents match, start with logging, inspect
+  preview and production traffic, and review false positives before any
+  enforcement. Do not block all AI agents or shared IP ranges. Logging
+  does not prevent a function invocation.
+- Compare per-route invocations and active CPU before and after deployment,
+  separating unfiltered Chance Creation pages from filtered reports and
+  shot-map chart requests. Check crawl errors, search impressions and
+  referral clicks separately. Cache hits are not a measure of search ranking.
 
 ## Search and funding experiment
 

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import {
   chanceConversionMinimum, chanceCreationPath, chanceSorts,
   type ChanceCreationPlayer, type ChanceCreationReport,
@@ -27,7 +28,7 @@ function Breakdown({ report, locale }: Panel) {
   return <section id="partnership" className="mt-5 scroll-mt-24 rounded-2xl border border-white/10 bg-[#0b1330] p-4 sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        {selected && <Link className={link} prefetch={false} href={chanceCreationPath(locale, { ...filters, player: '' })}>
+        {selected && <Link className={link} prefetch={false} {...filterLink(chanceCreationPath(locale, { ...filters, player: '' }))}>
           ← {t.back}
         </Link>}
         <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{selected ?
@@ -105,7 +106,7 @@ export default function Partnerships({ report, locale }: Panel) {
         <nav aria-label={t.sort} className="flex flex-wrap items-center gap-1 text-sm">
           <span className="mr-1 text-xs text-slate-300">{t.sort}</span>
           {chanceSorts.map(sort =>
-            <Link key={sort} href={chanceCreationPath(locale, { ...filters, sort }) + '#recipients'} prefetch={false}
+            <Link key={sort} {...filterLink(chanceCreationPath(locale, { ...filters, sort }) + '#recipients')} prefetch={false}
               aria-current={sort === filters.sort ? 'true' : undefined}
               className="rounded-lg px-2.5 py-2 text-slate-200 hover:bg-white/10 aria-current:bg-teal-200 aria-current:font-semibold aria-current:text-slate-950">
               {t[sort]}
@@ -127,7 +128,7 @@ export default function Partnerships({ report, locale }: Panel) {
             const unranked = filters.sort === 'conversion' && player.chances < chanceConversionMinimum;
             return <li key={player.id}>
               <Link prefetch={false} aria-current={active ? 'true' : undefined}
-                href={chanceCreationPath(locale, { ...filters, player: player.slug }) + '#partnership'}
+                {...filterLink(chanceCreationPath(locale, { ...filters, player: player.slug }) + '#partnership')}
                 className={grid + ' group py-3 text-right text-sm hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-200 aria-current:bg-teal-300/10 sm:text-base'}>
                 <span className="col-span-3 flex items-center gap-2 text-left sm:col-span-1">
                   <span className="w-5 shrink-0 text-center text-xs text-slate-400">{unranked ? '–' : i + 1}</span>

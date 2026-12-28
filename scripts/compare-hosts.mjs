@@ -234,6 +234,70 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
   return results;
 }
 
+// Keep a non-preset control as the archive grows. Never count a default
+// document or an HTTP 200 containing an empty chart as support for a filter.
+export async function profileCustom(origin, { key, request = fetch }) {
+  check(origin === local || rehearsal.test(origin), 'Invalid rehearsal origin');
+  check(/^[a-f0-9]{64}$/.test(key), 'Invalid staging credential');
+  const run = randomUUID(), dynamic = [];
+  const filters = 'season=2025&league=La+Liga&chart=radar&minutes=900';
+  const map = '/shooting/shot-map?part=left&goals=1';
+  const control = '/top-right-lamine?' + filters + '&pair=progression';
+  const paths = ['/top-right-lamine?' + filters, '/studio?graphic=top-right&' + filters, map, control];
+  let poster;
+  for (const path of paths) {
+    for (const round of ['first', 'repeat']) {
+      const start = performance.now();
+      const row = { path, round, ok: false };
+      try {
+        const res = await request(origin + path, {
+          headers: { authorization: 'Bearer ' + key, 'x-yv-benchmark': run + '-custom-' + dynamic.length },
+          redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(20000),
+        });
+        row.status = res.status;
+        row.ray = rayId(res.headers);
+        const image = path === poster;
+        row.prebuilt = res.headers.get(image ? 'x-yv-graphic' : 'x-yv-page') === 'prebuilt';
+        const body = Buffer.from(await res.arrayBuffer());
+        check(res.status === 200 && res.headers.get('cache-control')?.includes('no-store') &&
+          res.headers.get('x-robots-tag')?.includes('noindex') && !res.headers.has('set-cookie'), 'Staging guards');
+        if (image) {
+          row.ok = res.headers.get('content-type') === 'image/png' && body.readUInt32BE(0) === 0x89504e47 &&
+            body.readUInt32BE(16) === 1200 && body.readUInt32BE(20) === 630;
+        } else {
+          const doc = markup(body.toString());
+          check(res.headers.get('content-type')?.startsWith('text/html') && doc.includes('<main') &&
+            !doc.includes('role="alert"') && !doc.includes('NEXT_HTTP_ERROR_FALLBACK'), 'Invalid report');
+          if (path === map) {
+            const url = tags(doc, 'meta').find(t => t.property === 'og:image')?.content;
+            check(url?.startsWith(production + '/'), 'Invalid poster origin');
+            const selected = url.slice(production.length);
+            check(/^\/shooting\/shot-map\/chart\?part=left&goals=1&locale=en&v=[a-f0-9]{16}$/.test(selected), 'Wrong shot-map filters');
+            if (!poster) {
+              poster = selected;
+              paths.push(poster);
+            }
+            row.ok = poster === selected;
+          } else {
+            const studio = path.startsWith('/studio');
+            const prefix = studio ? '/top-right-lamine?' : '/studio?graphic=top-right&';
+            const link = tags(doc, 'a').find(a => a.href?.startsWith(prefix));
+            const query = new URLSearchParams(link?.href?.slice(prefix.length));
+            row.ok = /<main\b[^>]*data-yv-pitch="radar:2025:\d{4}-\d\d-\d\d"/.test(doc) &&
+              (studio ? /<canvas\b[^>]*role="img"/ : /<svg\b[^>]*role="img"/).test(doc) &&
+              [...new URLSearchParams(filters)].every(([k, v]) => query.getAll(k).length === 1 && query.get(k) === v) &&
+              query.get('pair') === (path === control ? 'progression' : 'dribbles');
+          }
+        }
+      } catch {
+        row.ok = false;
+      }
+      dynamic.push({ ...row, total: Math.round(performance.now() - start) });
+    }
+  }
+  return { run, custom: true, results: [], dynamic };
+}
+
 export async function afterExpiry(origin, options) {
   const run = randomUUID();
   const dynamic = await probeDynamic(origin, { ...options, run, expired: true });

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { useState, type KeyboardEvent, type MouseEvent } from 'react';
 import type { FinishingRow } from '../lib/recipientFinishing';
 import { scatterAxes, scatterCaptions } from '../lib/recipientScatter';
@@ -105,7 +106,7 @@ export default function ScatterPlot({ locale, model, pinned, rows }: Props) {
           <dd className={'text-lg font-semibold ' + (name === delta ? tone(focus.difference) : '')}>{value}</dd>
         </div>)}
       </dl>
-      <Link prefetch={false} scroll={false} href={focus.href} className="inline-block py-3 font-medium text-teal-200 hover:underline">
+      <Link prefetch={false} scroll={false} {...filterLink(focus.href)} className="inline-block py-3 font-medium text-teal-200 hover:underline">
         {focus.slug === pinned ? f.clear : t.pin} →
       </Link>
       {focus.smallSample && <p className="text-xs text-amber-200">{f.small}</p>}
@@ -127,7 +128,7 @@ export default function ScatterPlot({ locale, model, pinned, rows }: Props) {
         <tbody>{rows.map((row, i) => <tr key={row.player} data-active={active === i}
           className="relative border-b border-white/10 hover:bg-white/5 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-teal-200 data-[active=true]:bg-teal-300/10">
           <th scope="row" className="pl-1 text-left font-medium wrap-anywhere">
-            <Link href={row.href} scroll={false} prefetch={false} onFocus={() => setActive(i)}
+            <Link {...filterLink(row.href)} scroll={false} prefetch={false} onFocus={() => setActive(i)}
               onPointerEnter={e => { if (e.pointerType === 'mouse') setActive(i); }}
               aria-current={row.slug === pinned ? 'true' : undefined}
               className="flex min-h-11 items-center py-1 after:absolute after:inset-0 focus-visible:outline-none aria-current:text-teal-200 aria-current:underline">

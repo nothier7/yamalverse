@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { chanceCreationPath, type ChanceCreationReport } from '../lib/chanceCreation';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import KeeperExplorer from './KeeperExplorer';
@@ -15,7 +16,7 @@ export default function RecipientKeepers({ report, locale }: { report: ChanceCre
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
       <div>
         <h3 className="text-xl font-semibold tracking-tight">{selected?.name ?? t.all}</h3>
-        {filters.keeper && <Link href={url('')} prefetch={false}
+        {filters.keeper && <Link {...filterLink(url(''))} prefetch={false}
           className="inline-flex min-h-11 items-center text-sm text-teal-200 hover:underline">← {t.all}</Link>}
       </div>
       {total > 0 && <dl className="grid max-w-full grid-cols-2 gap-x-4 gap-y-2 text-xs text-slate-300 sm:flex sm:gap-6">
@@ -46,7 +47,7 @@ export default function RecipientKeepers({ report, locale }: { report: ChanceCre
               const active = r === selected;
               return <tr key={r.keeperId} className={'border-b border-white/10 ' + (active ? 'bg-teal-300/10' : 'hover:bg-white/5')}>
                 <th scope="row" className="text-left font-medium">
-                  <Link href={url(active ? '' : String(r.keeperId))} prefetch={false} aria-current={active || undefined}
+                  <Link {...filterLink(url(active ? '' : String(r.keeperId)))} prefetch={false} aria-current={active || undefined}
                     className="flex min-h-12 items-center py-1 pr-2 pl-1 text-slate-100 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-200 aria-current:text-teal-200">
                     <span className="wrap-anywhere">{r.name}</span>
                   </Link>

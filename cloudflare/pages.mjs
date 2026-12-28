@@ -59,6 +59,23 @@ export function preparedLink(index, url) {
   return sorted ?? index[linkKey(url)];
 }
 
+// Compact report links, full editor links and reordered form parameters
+// may omit exactly the defaults recorded by this build. Never drop pins,
+// unknown fields, or repeats (even a duplicate of a default).
+export function pitchKey(url, defaults) {
+  if (url.search.length > 1024) return;
+  const params = new URLSearchParams();
+  const seen = new Set();
+  for (const [key, value] of url.searchParams) {
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (defaults[key] === value || (url.pathname === '/studio' && key === 'locale' && value === 'en')) continue;
+    params.set(key, value);
+  }
+  params.sort();
+  return url.pathname + '?' + params;
+}
+
 // The build verifies every match against the same ordered archive. Keep one
 // verdict per loaded manifest, never a Request, Promise or database response.
 const archiveChecks = new WeakMap();
@@ -147,8 +164,10 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const path = url.pathname;
   const kind = manifest.shells?.[path];
   const teammatePage = manifest.teammates?.includes(path);
+  const pitch = url.search && manifest.pitch?.paths.includes(path) ? manifest.pitch : null;
   const attributed = url.search.length <= 1024 && (url.search.includes('utm_') || url.search.includes('%')) &&
-    (kind || teammatePage || manifest.chances?.includes(path) || url.searchParams.get('view') === 'map') &&
+    (kind || pitch || teammatePage || manifest.chances?.includes(path) || url.searchParams.get('view') === 'map') &&
+    !(path === '/studio' && url.searchParams.has('graphic')) &&
     url.searchParams.get('utm_source') === 'statcard' && url.searchParams.getAll('utm_source').length === 1 &&
     url.searchParams.get('utm_medium') === 'share' && url.searchParams.getAll('utm_medium').length === 1;
   if (attributed) {
@@ -158,7 +177,8 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     url.searchParams.delete('utm_source');
     url.searchParams.delete('utm_medium');
   }
-  const variant = !flight && url.search ? manifest.variants?.[path + url.search] : null;
+  const variant = !flight && url.search ? manifest.variants?.[path + url.search] ??
+    (pitch && pitch.pages[pitchKey(url, pitch.defaults)]) : null;
   const custom = !flight && url.search && !variant;
   // Prepared Big Games searches have already passed supportedLink at build
   // time. Only unregistered searches need field validation and a live index.

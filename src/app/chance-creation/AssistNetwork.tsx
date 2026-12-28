@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { assistNetwork, networkLayout } from '../lib/assistNetwork';
 import { chanceCreationPath, type ChanceCreationReport } from '../lib/chanceCreation';
 import { competitionName, teamName } from '../lib/footballNames';
@@ -15,7 +16,7 @@ export default function AssistNetwork({ report, locale }: { report: ChanceCreati
   const { selected, rows, goals, total, matches, club, spain } = assistNetwork(report);
   const n = networkLabels[locale], a = assistLabels[locale], c = chanceLabels[locale];
   const path = (player: string) => chanceCreationPath(locale, { ...report.filters, player });
-  const back = <Link prefetch={false} className={link} href={path('') + '#assist-network'}>← {c.back}</Link>;
+  const back = <Link prefetch={false} className={link} {...filterLink(path('') + '#assist-network')}>← {c.back}</Link>;
   if (!goals.length) return <div id="assist-network" className="mt-6 scroll-mt-20 text-sm">
     <p role="status">{a.empty}</p>{report.selected && back}
   </div>;
@@ -56,7 +57,7 @@ export default function AssistNetwork({ report, locale }: { report: ChanceCreati
       {nodes.map(({ row, left, y }) => {
         const color = connectionColor(row);
         const focused = row === selected;
-        return <Link key={row.id} href={path(focused ? '' : row.slug) + '#assist-network'} prefetch={false}
+        return <Link key={row.id} {...filterLink(path(focused ? '' : row.slug) + '#assist-network')} prefetch={false}
           aria-current={focused || undefined}
           aria-label={[row.name, n.assists + ': ' + row.assists, n.rank + ': ' + row.rank,
             name + ': ' + row.club, c.spain + ': ' + row.spain].join(' · ')}

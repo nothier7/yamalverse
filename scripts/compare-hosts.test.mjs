@@ -1,12 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { afterExpiry, compareHosts, deployedOrigin, probeDynamic, rehearseHosts } from './compare-hosts.mjs';
+import { afterExpiry, compareHosts, deployedOrigin, probeDynamic, profileCustom, rehearseHosts } from './compare-hosts.mjs';
 import { joinInvocations } from './staging-metrics.mjs';
 
 const prod = 'https://www.yamalverse.com';
 const stage = 'https://yamalverse-staging.demo-account.workers.dev';
 const local = 'http://127.0.0.1:8788';
 const key = 'synthetic-credential';
+test('custom staging ignores empty chart shells and never follows an untrusted image link', async () => {
+  const paths = [];
+  const options = { key: 'a'.repeat(64), request: async (url, init) => {
+    paths.push(url);
+    assert.equal(init.redirect, 'manual');
+    assert.equal(init.credentials, 'omit');
+    return new Response('<main></main><meta property="og:image" content="https://example.com/other.png">', {
+      headers: { 'content-type': 'text/html', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
+    });
+  } };
+  await assert.rejects(profileCustom(prod, options), /Invalid rehearsal origin/);
+  await assert.rejects(profileCustom(stage, { ...options, key: '' }), /Invalid staging credential/);
+  const report = await profileCustom(stage, options);
+  assert.equal(paths.length, 8);
+  assert.ok(paths.every(path => path.startsWith(stage + '/')));
+  assert.ok(report.dynamic.every(row => !row.ok && row.status === 200));
+});
 const routes = ['/matches/158', '/big-games', '/matches', '/movement', '/passing', '/es/partidos/158'];
 const chart = '/movement/chart?locale=en&v=0123456789abcdef';
 const card = '/card-archive/158/0123456789abcdef/en-preview.png';

@@ -57,6 +57,13 @@ policy change, Supabase service key or PitchAPI token is needed in the Worker.
    if the cache is evicted or expires. Reconciliation picks up later corrections
    at the next build; a running Worker keeps its dated snapshot until redeployed.
 
+The Worker prebuilds the standard per-90 dribbles selection for both
+seasons, both league scopes, four minute floors and two chart types across
+five languages, for the report and the public Studio editor. A floor is
+skipped when Yamal lacks the minutes. Other pairs and player pins are
+not equivalent pages. Exercise the [non-default checks](cloudflare.md#phase-19-non-default-traffic-and-rollback)
+before relying on prebuilt CPU measurements.
+
 For a new season, update the season labels, defaults, provider season names,
 refresh target, Cloudflare chart presets and smoke checks together. Seed and
 validate before changing the public default; early-season groups may not yet

@@ -6,12 +6,46 @@ import { handle } from '../cloudflare/public-cache.mjs';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
 import { verifySchedule } from '../cloudflare/home.mjs';
 import { linkKey } from '../cloudflare/pages.mjs';
+import { pitchPresets } from './pitch-pages.mjs';
+import { yamalId } from '../src/app/lib/topRight.ts';
 
 const row = { id: 158, goals: 1, tackles: 2 };
 const detail = '/matches/158';
 const translated = '/es/partidos/158';
 const report = '/big-games';
 const origin = 'https://www.yamalverse.com';
+
+test('Top Right report and Studio share only exact, eligible cohorts in all five languages', async () => {
+  const s = await setup();
+  s.manifest.paths['/studio'] = 'archive';
+  const snapshot = { cutoff: '2026-11-10', players: [{ id: yamalId, seconds: 1200 * 60 }] };
+  const scopes = { all: snapshot, liga: snapshot };
+  const jobs = pitchPresets({ snapshots: { 2025: scopes, 2026: scopes } }, s.manifest);
+  assert.equal(jobs.length, 320);
+  assert.equal(new Set(jobs.map(job => job.stem)).size, jobs.length);
+  const opposite = new Map(jobs.map(job => [job.stem, job.link]));
+  for (const job of jobs) {
+    const res = await s.get(job.url);
+    assert.equal(await res.text(), '<main>/_yv-pages' + job.stem + '.html.gz</main>', job.url);
+    const linked = await s.get(job.link);
+    assert.equal(linked.headers.get('x-yv-page'), 'prebuilt', job.link);
+    const stem = (await linked.text()).match(/_yv-pages(.*)\.html\.gz/)?.[1];
+    const back = opposite.get(stem);
+    assert.ok(back, 'Missing counterpart: ' + job.link);
+    assert.equal(await (await s.get(back)).text(), '<main>/_yv-pages' + job.stem + '.html.gz</main>', back);
+  }
+  const selection = 'season=2025&league=La+Liga&chart=radar&minutes=900';
+  for (const path of ['/top-right-lamine?' + selection, '/studio?graphic=top-right&' + selection]) {
+    assert.match(await (await s.get(path)).text(), /pitch-en-2025-liga-radar-900/);
+    for (const extra of ['&pin=p_other', '&minutes=450', '&mode=per90&mode=per90', '&pair=shots', '&custom=1']) {
+      assert.equal(await (await s.get(path + extra)).text(), 'Next');
+    }
+    assert.equal(await (await s.get(path, { headers: { cookie: 'session=1' } })).text(), 'Next');
+  }
+  const tracked = await s.get('/ca/top-right-lamine?' + selection.replace('+', '%20') + '&utm_source=statcard&utm_medium=share');
+  assert.equal(tracked.headers.get('cache-control'), 'private, no-store');
+  assert.match(await tracked.text(), /pitch-ca-2025-liga-radar-900/);
+});
 
 test('prepared pitch shares and free editor presets never become shared cache entries', async () => {
   const s = await setup();

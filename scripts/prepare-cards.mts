@@ -63,6 +63,10 @@ async function prepare() {
   }
   await writeFile('.next/cache/card-archive.json', JSON.stringify(manifest));
   await writeFile('.next/cache/match-details.json', JSON.stringify(data));
+  if (process.env.VERCEL_ENV === 'production' && process.env.NEXT_PUBLIC_HOSTING_PLATFORM !== 'cloudflare') {
+    const { prepareShotPosters } = await import('./prepare-shot-posters.mts');
+    await prepareShotPosters(data, fonts);
+  }
   console.log('Match previews: %d matches, %d rendered, %d reused', data.length, rendered,
     data.length * siteLanguages.length - rendered);
 }

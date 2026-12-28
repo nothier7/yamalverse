@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { chanceCreationPath, type ChanceCreationFilters } from '../lib/chanceCreation';
 import { summarizeRecipientFinishing, type FinishingGroup } from '../lib/recipientFinishing';
 import type { RecipientShot } from '../lib/recipientShots';
@@ -76,7 +77,7 @@ function Ranking({ locale, filters, group }: Selection & { group: FinishingGroup
           return <tr key={row.player} id={id + '-' + row.player} data-selected={active}
             className="relative scroll-mt-24 border-b border-white/10 hover:bg-white/5 focus-within:outline-2 focus-within:outline-teal-200 data-[selected=true]:bg-teal-300/10 max-md:[&>*]:pb-6">
             <th scope="row" className="pl-1 text-left font-medium [overflow-wrap:anywhere] md:pl-3">
-              <Link href={chanceCreationPath(locale, { ...filters, player: active ? '' : row.slug })}
+              <Link {...filterLink(chanceCreationPath(locale, { ...filters, player: active ? '' : row.slug }))}
                 prefetch={false} scroll={false} aria-current={active ? 'true' : undefined}
                 className="block py-3 decoration-teal-200/50 underline-offset-4 after:absolute after:inset-0 after:z-10 hover:text-teal-200 hover:underline focus-visible:outline-none aria-current:font-semibold aria-current:text-teal-200 aria-current:underline">
                 <span className="sr-only">{active ? t.clear : t.highlight}: </span>{row.name}

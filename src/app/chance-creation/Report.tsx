@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { cache } from 'react';
 import { buildChanceCreationReport, chanceCreationParams, chanceCreationPath, chanceViews, type ChanceCreationReport } from '../lib/chanceCreation';
 import { chanceShareMetadata } from '../lib/chanceShare';
@@ -177,7 +178,7 @@ export default async function Report({ locale, searchParams }: ChancePageProps &
         aria-current={filters.view === view ? 'page' : undefined}
         className={'grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center min-w-0 flex-[1_0_31%] sm:basis-[16%] lg:basis-[9%] ' +
           (filters.view === view ? 'border-teal-300 text-teal-200' : 'border-transparent text-slate-300 hover:text-white')}
-        href={chanceCreationPath(locale, { ...filters, view })}>{copy[view]}</Link>)}
+        {...filterLink(chanceCreationPath(locale, { ...filters, view }))}>{copy[view]}</Link>)}
     </nav>
     <Filters report={report} locale={locale} />
     {report.valid && <Coverage report={report} locale={locale} />}

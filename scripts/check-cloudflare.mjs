@@ -22,18 +22,18 @@ async function checkPitch(get, read) {
     assert.equal(snapshot.season, season, file);
     assert.match(snapshot.cutoff, /^\d{4}-\d{2}-\d{2}$/, file);
     await (await get(file, 404)).body?.cancel();
-    const preset = season === '2026' && scope === 'all';
     const league = scope === 'liga' ? 'La Liga' : 'Top 5 leagues';
-    const charts = preset ? ['scatter', 'radar'] : [scope === 'liga' ? 'radar' : 'scatter'];
-    for (const chart of charts) {
+    const probes = [['scatter', '450'], ['radar', '450'], ['radar', '900']];
+    for (const [chart, minutes] of probes) {
       for (const studio of [false, true]) {
         const url = new URL(studio ? editor : report, origin);
         if (season !== '2026') url.searchParams.set('season', season);
         if (scope === 'liga') url.searchParams.set('league', league);
         if (chart === 'radar') url.searchParams.set('chart', chart);
+        if (minutes !== '450') url.searchParams.set('minutes', minutes);
         const path = url.pathname + url.search;
         const res = await get(path);
-        assert.equal(res.headers.get('x-yv-page'), preset ? 'prebuilt' : null, 'Top Right routing: ' + path);
+        assert.equal(res.headers.get('x-yv-page'), 'prebuilt', 'Top Right routing: ' + path);
         assert.match(res.headers.get('content-type') ?? '', /^text\/html\b/, path);
         assert.ok(!res.headers.has('set-cookie'), path);
         const html = (await res.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -45,7 +45,7 @@ async function checkPitch(get, read) {
           .find(href => href.startsWith(prefix));
         assert.ok(target, 'Missing Top Right link: ' + path);
         const params = new URL(target, origin).searchParams;
-        for (const [key, value] of Object.entries({ season, chart, league })) {
+        for (const [key, value] of Object.entries({ season, chart, league, minutes })) {
           assert.deepEqual(params.getAll(key), [value], 'Top Right ' + key + ': ' + path);
         }
       }

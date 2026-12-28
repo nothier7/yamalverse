@@ -18,18 +18,19 @@ const graphics = [graphic, madridGraphic, pedriGraphic, ligaGraphic];
 const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 const report = '/top-right-lamine';
 const studio = '/studio?graphic=top-right';
-const presets = [report, report + '?chart=radar', studio, studio + '&chart=radar'];
-const adHoc = [report + '?season=2025', studio + '&season=2025', report + '?league=La+Liga&chart=radar',
-  studio + '&league=La+Liga&chart=radar', report + '?season=2025&league=La+Liga&chart=radar',
-  studio + '&season=2025&league=La+Liga&chart=radar'];
+const presets = ['', 'season=2025', 'league=La+Liga', 'season=2025&league=La+Liga'].flatMap(scope =>
+  ['', 'chart=radar', 'chart=radar&minutes=900'].flatMap(filter => {
+    const q = [scope, filter].filter(Boolean).join('&');
+    return q ? [report + '?' + q, studio + '&' + q] : [report, studio];
+  }));
 const unknownPin = studio + '&pin=p_missing_smoke_check';
 const date = (season, liga) => season + (liga ? '-10-03' : '-10-04');
 
 function pitchPage(url) {
   if (url.searchParams.has('pin')) return '<main>No graphic is available for this selection.</main>';
-  const { season = '2026', league = 'Top 5 leagues', chart = 'scatter' } = Object.fromEntries(url.searchParams);
+  const { season = '2026', league = 'Top 5 leagues', chart = 'scatter', minutes = '450' } = Object.fromEntries(url.searchParams);
   const editor = url.pathname === '/studio';
-  const link = (editor ? report + '?' : studio + '&') + new URLSearchParams({ season, league, chart });
+  const link = (editor ? report + '?' : studio + '&') + new URLSearchParams({ season, league, chart, minutes });
   const marker = [chart, season, date(season, league === 'La Liga')].join(':');
   return '<main data-yv-pitch="' + marker + '"><a href="' + link.replaceAll('&', '&amp;') + '">Edit</a>' +
     (editor ? '<canvas role="img"></canvas>' : '<svg role="img"></svg>') + '</main>';
@@ -126,15 +127,15 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongH
   assert.equal(count, 1);
   assert.deepEqual(agents.sort(), [...Array(3).fill('Twitterbot/1.0'), ...Array(3).fill('document')]);
   assert.ok(graphics.every(path => reads.has(path)) && reads.has(pitch) && reads.has(liga));
-  for (const path of [...presets, ...adHoc, unknownPin]) assert.ok(reads.has(path), path);
+  for (const path of [...presets, unknownPin]) assert.ok(reads.has(path), path);
   for (const path of homes) assert.ok(reads.has(path), path);
   for (const lang of ['en', 'es', 'ca', 'pt', 'fr']) {
     assert.ok(reads.has('/cards/match/158/' + lang + '-preview.png'), lang);
   }
 }
 
-test('Top Right presets, dynamic cohorts and unresolvable pins must take their own route', async () => {
-  for (const skip of [...presets, ...adHoc]) await assert.rejects(run({ skip }), /Top Right routing/);
+test('Top Right presets and unresolvable pins must take their own route', async () => {
+  for (const skip of presets) await assert.rejects(run({ skip }), /Top Right routing/);
   await assert.rejects(run({ skip: unknownPin }), /Unknown pin/);
   await assert.rejects(run({ skip: '/_yv-pages/pitch-2025-liga.json' }), /HTTP 200/);
   await assert.rejects(run({ alterPitch: path => path === unknownPin ? pitchPage(new URL(studio, origin)) : undefined }),
@@ -150,6 +151,8 @@ test('Top Right rejects a 200 fallback, script-only markers, missing charts and 
     [studio + '&season=2025', html => html.replace('2025', '2026'), /Top Right snapshot/],
     [studio + '&chart=radar', html => html.replace('-10-04', '-10-03'), /Top Right snapshot/],
     [report + '?league=La+Liga&chart=radar', html => html.replace('La+Liga', 'Top+5+leagues'), /Top Right league/],
+    [studio + '&season=2025&league=La+Liga&chart=radar&minutes=900',
+      html => html.replace('minutes=900', 'minutes=450'), /Top Right minutes/],
   ]) {
     await assert.rejects(run({ alterPitch: (url, html) => url === path ? edit(html) : html }), error);
   }

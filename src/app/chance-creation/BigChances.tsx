@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { chanceCreationPath, type ChanceCreationReport } from '../lib/chanceCreation';
 import { teamName } from '../lib/footballNames';
 import { intervalLabel } from '../lib/recipientBigChances';
@@ -63,7 +64,7 @@ export default function BigChances({ report, locale }: { report: ChanceCreationR
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
           <h3 className="text-lg font-semibold">{t.peers}</h3>
           {filters.player && <Link className={link + ' text-sm'} prefetch={false}
-            href={chanceCreationPath(locale, { ...filters, player: '' })}>{c.back} →</Link>}
+            {...filterLink(chanceCreationPath(locale, { ...filters, player: '' }))}>{c.back} →</Link>}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-xs text-slate-300">
           <span className="inline-flex items-center gap-2"><span className="h-2 w-4 bg-teal-300" />{t.certain}</span>
@@ -74,7 +75,7 @@ export default function BigChances({ report, locale }: { report: ChanceCreationR
             const active = filters.player === row.slug;
             return <li key={row.slug}>
               <Link prefetch={false} scroll={false} aria-current={active ? 'true' : undefined}
-                href={chanceCreationPath(locale, { ...filters, player: active ? '' : row.slug })}
+                {...filterLink(chanceCreationPath(locale, { ...filters, player: active ? '' : row.slug }))}
                 className="grid min-h-12 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_3.4rem] items-center gap-2 border-b border-white/5 px-1 py-1 text-sm text-slate-200 hover:bg-white/5 aria-current:bg-teal-300/10 aria-current:text-teal-200">
                 <span className="wrap-anywhere">{row.name}</span>
                 <Range {...row} max={max} />

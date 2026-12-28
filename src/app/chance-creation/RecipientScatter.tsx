@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { chanceCreationPath, shotMinimums, type ChanceCreationReport } from '../lib/chanceCreation';
 import { recipientScatter } from '../lib/recipientScatter';
 import type { SiteLanguage } from '../lib/siteLanguages';
@@ -11,14 +12,14 @@ export default function RecipientScatter({ report, locale }: { report: ChanceCre
   const { plots, excludedShots } = recipientScatter(report);
   const t = scatterLabels[locale], f = finishingLabels[locale];
   const reset = <Link prefetch={false} scroll={false} className="inline-block py-3 font-medium text-teal-200 hover:underline"
-    href={chanceCreationPath(locale, { ...filters, minimum: 1 })}>{t.reset} →</Link>;
+    {...filterLink(chanceCreationPath(locale, { ...filters, minimum: 1 }))}>{t.reset} →</Link>;
   return <div className="mt-5 border-t border-white/15 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
       <nav aria-label={t.minimum} className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="font-medium">{t.minimum}</span>
         <div className="flex items-center gap-1">
           {shotMinimums.map(minimum => <Link key={minimum}
-            href={chanceCreationPath(locale, { ...filters, minimum })}
+            {...filterLink(chanceCreationPath(locale, { ...filters, minimum }))}
             prefetch={false} scroll={false} aria-current={minimum === filters.minimum ? 'true' : undefined}
             className="grid size-11 place-items-center rounded-lg border border-white/15 font-medium hover:bg-white/10 aria-current:border-teal-200 aria-current:bg-teal-200 aria-current:text-slate-950">
             {minimum}+

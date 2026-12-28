@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { legacyRefreshEnabled, refreshCache } from '../src/app/lib/cronRefresh.ts';
-import { runScheduledRefresh } from './refresh-scheduled.mjs';
+import { checkScheduledRefresh, runScheduledRefresh } from './refresh-scheduled.mjs';
 
 function fixture(t) {
   const original = process.env;
@@ -60,6 +60,15 @@ test('only the two named surfaces can be invalidated; no legacy processing on Wo
   assert.equal(legacyRefreshEnabled(), true);
   delete process.env.VERCEL;
   assert.equal(legacyRefreshEnabled(), false);
+});
+
+test('runner cutover check uses both production preflights without invalidating or publishing', async t => {
+  const { events } = fixture(t);
+  await checkScheduledRefresh('top-right');
+  await checkScheduledRefresh('home-insight');
+  delete process.env.OPENAI_API_KEY;
+  await assert.rejects(checkScheduledRefresh('home-insight'), /OPENAI_API_KEY/);
+  assert.deepEqual(events, ['check', 'check']);
 });
 
 test('invalid configuration or failed preflight stops before provider or database work', async t => {
@@ -140,9 +149,21 @@ test('each workflow selects exactly one execution mode on main and scopes creden
     assert.ok(runner.includes("github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS != ''"));
     assert.ok(legacy.includes("github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS == ''"));
     assert.ok(runner.includes('scripts/refresh-scheduled.mjs ' + target));
+    assert.match(runner, /!github.ref_protected[^]*exit 1[^]*actions\/checkout@/);
+    assert.ok(runner.includes("github.repository == 'nothier7/yamalverse'"));
     assert.match(runner, /npm ci --omit=dev --ignore-scripts/);
     assert.ok(runner.indexOf('npm ci') < runner.indexOf('secrets.'));
     assert.match(runner, /secrets\.SUPABASE_SERVICE_ROLE_KEY/);
     assert.doesNotMatch(legacy, /SUPABASE_SERVICE_ROLE_KEY|OPENAI_API_KEY/);
   }
+});
+
+test('cutover preflight only checks both jobs, the public projection and the archive on protected main', async () => {
+  const yaml = await readFile(new URL('../.github/workflows/runner-preflight.yml', import.meta.url), 'utf8');
+  assert.match(yaml, /on: workflow_dispatch/);
+  assert.match(yaml, /github.ref == 'refs\/heads\/main'[^]*!github.ref_protected[^]*exit 1[^]*actions\/checkout@/);
+  assert.deepEqual([...yaml.matchAll(/scripts\/refresh-scheduled\.mjs (.*)/g)].map(m => m[1]),
+    ['home-insight --check', 'top-right --check']);
+  assert.match(yaml, /prepare-pitch.mjs export[^]*await snapshot\(process.env\)/);
+  assert.doesNotMatch(yaml, /schedule:|actions\/cache|contents: write|workflow_call:|wrangler/);
 });

@@ -48,11 +48,15 @@ async function notify(target, phase) {
     : 'Data saved; cache refresh failed. Retry revalidation only.');
 }
 
+export async function checkScheduledRefresh(target) {
+  validate(target);
+  await notify(target, 'check');
+}
+
 export async function runScheduledRefresh(target, {
   generate = generateScheduledInsight, refresh = refreshSeason, sync = syncRecentPassing, delay = wait,
 } = {}) {
-  validate(target);
-  await notify(target, 'check');
+  await checkScheduledRefresh(target);
   if (target === 'home-insight') {
     const { insight, angleType, sourceCount, attemptCount } = await generate();
     console.info({ insightId: insight.id, generatedAt: insight.generated_at, angleType, sourceCount, attemptCount });
@@ -76,7 +80,13 @@ export async function runScheduledRefresh(target, {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  runScheduledRefresh(process.argv[2]).catch(error => {
+  const args = process.argv.slice(2);
+  const checkOnly = args.length === 2 && args[1] === '--check';
+  if (!checkOnly && args.length !== 1) throw new RefreshError('Expected a refresh target and optional --check.');
+  const action = checkOnly ? checkScheduledRefresh : runScheduledRefresh;
+  action(args[0]).then(() => {
+    if (checkOnly) console.info('Cache preflight passed. No provider call, publication or revalidation.');
+  }).catch(error => {
     console.error(error instanceof RefreshError ? error.message : 'Scheduled refresh failed before revalidation.');
     process.exitCode = 1;
   });

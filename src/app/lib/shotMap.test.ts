@@ -5,6 +5,7 @@ import type { MatchLogRow } from './queries/getMatchLog';
 import { chartQuery, hasShotMap, onTarget, shotHref, shotImage, shotParams, shotReport, shotSource } from './shotMap.ts';
 import { languageHref } from './locale.ts';
 import { siteLanguages } from './siteLanguages.ts';
+import { posterPresets, shotPosterFile, validPoster } from './shotPosterArchive.ts';
 
 const games: MatchLogRow[] = archive.filter(g => g.date <= '2026-12-02').map(g => {
   const year = Number(g.date.slice(0, 4));
@@ -20,6 +21,30 @@ const games: MatchLogRow[] = archive.filter(g => g.date <= '2026-12-02').map(g =
 });
 
 const run = (query = '') => shotReport(games, new URLSearchParams(query));
+
+test('public shot poster slots separate locale, aspect, filters and corrections', () => {
+  const files = new Set<string>();
+  for (const query of posterPresets) {
+    const report = run(query);
+    for (const locale of siteLanguages) for (const square of [false, true]) {
+      const file = shotPosterFile(report, locale, square);
+      assert.ok(file);
+      assert.match(file, /^[a-f0-9]{16}\.png$/);
+      assert.equal(shotPosterFile(structuredClone(report), locale, square), file);
+      files.add(file);
+    }
+  }
+  assert.equal(files.size, 50);
+  for (const q of ['fixture=246','part=head','provider=365scores']) {
+    assert.equal(shotPosterFile(run(q), 'en', false), null);
+  }
+  const report = run();
+  const initial = shotPosterFile(report, 'en', false);
+  report.visible[0].x++;
+  assert.notEqual(shotPosterFile(report, 'en', false), initial);
+  assert.equal(shotPosterFile({ ...report, covered: 0 }, 'en', false), null);
+  assert.equal(validPoster(Buffer.alloc(1), false), false);
+});
 
 test('shot maps reconcile to the reviewed fixtures and exclude blocked attempts from goal placement', () => {
   const pitch = shotReport(games.toReversed(), new URLSearchParams('provider=fotmob'));

@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
-import { afterExpiry, deployedOrigin, profileHome, rehearseHosts, refreshProbe } from './compare-hosts.mjs';
+import { afterExpiry, deployedOrigin, profileCustom, profileHome, rehearseHosts, refreshProbe } from './compare-hosts.mjs';
 import { ciStagingOrigin, ciWranglerEnv, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
 
 const [mode, ...extra] = process.argv.slice(2);
@@ -14,10 +14,11 @@ const expiry = extra.includes('--expiry');
 const profile = extra.includes('--profile');
 const background = extra.includes('--background');
 const missed = extra.includes('--missed-refresh');
+const custom = extra.length === 1 && extra[0] === '--custom' && (mode === 'local' || (remote && !ci));
 if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) ||
     (missed && !(background && expiry)) ||
-    (extra.length && (!remote || ci || extra.length !== Number(expiry) + Number(profile) + Number(background) + Number(missed)))) {
-  throw new Error('Only manual deploys accept --expiry, --profile and --background. --missed-refresh requires --expiry --background.');
+    (!custom && extra.length && (!remote || ci || extra.length !== Number(expiry) + Number(profile) + Number(background) + Number(missed)))) {
+  throw new Error('Use --custom alone for manual staging or local. --missed-refresh requires --expiry --background on a manual deploy.');
 }
 const config = 'wrangler.staging.jsonc';
 const staging = JSON.parse(readFileSync(config, 'utf8'));
@@ -132,6 +133,28 @@ try {
   }
   await checkGate();
   const start = Date.now();
+  if (custom) {
+    const checks = await profileCustom(origin, { key });
+    console.log(JSON.stringify(checks));
+    if (checks.dynamic.length !== 10 || checks.dynamic.some(row => !row.ok)) process.exitCode = 1;
+    if (remote) {
+      const metrics = await readMetrics(account, checks, start);
+      console.log(JSON.stringify({ metrics }));
+      if (metrics.failures || metrics.missing || metrics.outsideTarget) process.exitCode = 1;
+    }
+    console.log('Custom paths only. Run the standard rehearsal separately.');
+  } else {
+    await standardRehearsal(start);
+  }
+} catch (error) {
+  if (!ci) throw error;
+  console.error('Staging publish or verification failed. Check account, target isolation, archive and main; retry after correction.');
+  process.exitCode = 1;
+} finally {
+  server?.kill('SIGTERM');
+}
+
+async function standardRehearsal(start) {
   async function refreshProof(round) {
     const result = { ...await refreshProbe(origin, { key }), round };
     console.log(JSON.stringify({ background: result }));
@@ -207,10 +230,4 @@ try {
     console.log(JSON.stringify({ metrics }));
     if (metrics.failures || metrics.missing || metrics.outsideTarget) process.exitCode = 1;
   }
-} catch (error) {
-  if (!ci) throw error;
-  console.error('Staging publish or verification failed. Check account, target isolation, archive and main; retry after correction.');
-  process.exitCode = 1;
-} finally {
-  server?.kill('SIGTERM');
 }

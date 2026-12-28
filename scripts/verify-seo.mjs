@@ -273,6 +273,15 @@ function checkPage(path, html) {
 
 const [sitemap, robots] = await Promise.all([get('/sitemap.xml'), get('/robots.txt')]);
 assert.ok(robots.split(/\r?\n/).includes(`Sitemap: ${canonicalOrigin}/sitemap.xml`), 'robots sitemap URL');
+const groups = robots.trim().split(/\r?\n\s*\r?\n/).map(block => block.toLowerCase().split(/\r?\n/));
+for (const agent of ['gptbot', 'meta-externalagent', 'oai-searchbot', 'chatgpt-user', 'meta-webindexer', 'googlebot', 'bingbot']) {
+  const group = groups.find(lines => lines.includes('user-agent: ' + agent)) ??
+    groups.find(lines => lines.includes('user-agent: *'));
+  assert.ok(group, 'Missing crawler policy for ' + agent);
+  const optOut = ['gptbot', 'meta-externalagent'].includes(agent);
+  assert.equal(group.includes('disallow: /'), optOut, agent);
+  assert.equal(group.includes('allow: /'), !optOut, agent);
+}
 assert.doesNotMatch(sitemap, /<lastmod>/i, 'no unverified sitemap timestamps');
 const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, location]) => new URL(location));
 assert.equal(new Set(urls.map(({ href }) => href)).size, urls.length, 'unique sitemap URLs');

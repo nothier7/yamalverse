@@ -22,6 +22,17 @@ The second migration was applied while Yamalverse used a separate news-discovery
 
 The existing GitHub workflows remain the only schedulers. Insight generation runs at 00:00, 08:00 and 16:00 UTC. [Top Right](top-right-lamine.md) keeps its four daily runs. Do not add hosting-provider cron triggers.
 
+Protect `main` and restrict who can change its workflows before granting production access.
+The new runner jobs fail before checkout on an unprotected branch. This runtime check
+is not a replacement for repository access controls. Do not enable runner mode until
+the project owner has configured the secrets below and the manual
+[Check refresh runners](../.github/workflows/runner-preflight.yml) workflow passes
+on the current main commit. Run that check **before** setting the repository variable:
+it sets runner mode only for its own preflight step. Both `phase=check` requests must
+return 200 with `revalidated: false`. It reads the published cohorts and public match
+rows but never seeds the release cache or calls an AI or sports provider. It cannot
+confirm provider balances, quotas or authorization for a subsequent write.
+
 1. Deploy the cache endpoint on production **before** switching runners. With the repository variable `RUN_REFRESH_JOBS_IN_ACTIONS` unset, the workflows continue calling the legacy Vercel endpoints. Those endpoints reject execution on Cloudflare.
 2. Configure Actions repository secrets for both jobs: `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Add `OPENAI_API_KEY` for insights and `PITCHAPI_KEY` plus `NEXT_PUBLIC_SUPABASE_ANON_KEY` for Top Right. Match the production project and bearer secret. Set the optional Actions variable `OPENAI_MODEL` to preserve a model override. Never put provider or service keys in variables or public configuration.
 3. Set the repository variable `RUN_REFRESH_JOBS_IN_ACTIONS` to exactly `true` before routing traffic to Cloudflare. Other nonempty values fail closed. Both jobs run only on `main`, with separate concurrency locks and no automatic HTTP fallback. Confirm that the existing workflows are enabled. Verify their next runs, or use **Run workflow** once on `main` if production writes and API spend are approved.

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { filterLink } from './filterLink';
 import { chanceCreationPath, type ChanceCreationReport } from '../lib/chanceCreation';
 import { teamName } from '../lib/footballNames';
 import type { SiteLanguage } from '../lib/siteLanguages';
@@ -27,7 +28,7 @@ export default function AssistAnatomy({ report, locale }: { report: ChanceCreati
         <div className="mt-2 grid h-80 grid-cols-[31%_1fr_27%] items-stretch sm:grid-cols-[9rem_1fr_8rem]">
           <div className="relative mr-2 sm:mr-4">
             {left.map(({ key, center, count }) => <Link prefetch={false} scroll={false} key={key}
-              href={chanceCreationPath(locale, { ...filters, pass: pass === key ? undefined : key })}
+              {...filterLink(chanceCreationPath(locale, { ...filters, pass: pass === key ? undefined : key }))}
               aria-current={pass === key ? 'true' : undefined}
               className={control + ' text-right'} style={{ top: center / 4 + '%' }}>
               <span className={pass === key ? 'underline underline-offset-2' : undefined}>{a[key]}</span>
@@ -42,7 +43,7 @@ export default function AssistAnatomy({ report, locale }: { report: ChanceCreati
           </svg>
           <div className="relative ml-2 sm:ml-4">
             {right.map(({ key, center, count }) => <Link prefetch={false} scroll={false} key={key}
-              href={chanceCreationPath(locale, { ...filters, finish: finish === key ? undefined : key })}
+              {...filterLink(chanceCreationPath(locale, { ...filters, finish: finish === key ? undefined : key }))}
               aria-current={finish === key ? 'true' : undefined} className={control} style={{ top: center / 4 + '%' }}>
               <span className={finish === key ? 'underline underline-offset-2' : undefined}>{a[key]}</span>
               <strong className="text-base text-white">{count}</strong>
@@ -58,7 +59,7 @@ export default function AssistAnatomy({ report, locale }: { report: ChanceCreati
             {narrowed && <span className="text-xl text-slate-400"> / {events.length}</span>}</p>
           {selected.length > 0 && <p className="mt-2 text-xs text-slate-300">{a.documented}: {classified}/{selected.length}</p>}
         </div>
-        {narrowed && <Link prefetch={false} scroll={false} className="inline-block py-3 text-sm text-teal-200 hover:underline" href={clear}>{a.clear} ↗</Link>}
+        {narrowed && <Link prefetch={false} scroll={false} className="inline-block py-3 text-sm text-teal-200 hover:underline" {...filterLink(clear)}>{a.clear} ↗</Link>}
         <h3 className="mt-4 text-sm font-semibold">{a.situation}</h3>
         <dl className="mt-2 text-sm">
           {counts.filter(r => r.count > 0).map(r => <div key={r.phase} className="flex justify-between gap-2 border-t border-white/10 py-2">

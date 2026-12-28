@@ -29,6 +29,10 @@ export function unavailable(status: 400 | 404 | 503) {
 
 type Chart = { href: string; report: object; render: () => Promise<ArrayBuffer> };
 
+// Coalesce only overlapping renders of an already validated public report.
+// No responses or failures outlive the render, even on a warm instance.
+const rendering = new Map<string, Promise<ArrayBuffer>>();
+
 export async function chartResponse(request: Request, { href, report, render }: Chart) {
   const url = new URL(request.url);
   const canonical = versionedChart(href, report);
@@ -48,7 +52,15 @@ export async function chartResponse(request: Request, { href, report, render }: 
       'Cache-Control': 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400',
     });
     if (url.searchParams.get('format') === 'square') headers.set('X-Robots-Tag', 'noindex');
-    return new Response(await render(), { headers });
+    if (request.method === 'HEAD') return new Response(null, { headers });
+    // Workerd isolates cannot share request-scoped I/O.
+    if (process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare') return new Response(await render(), { headers });
+    let png = rendering.get(canonical);
+    if (!png) {
+      png = render().finally(() => rendering.delete(canonical));
+      rendering.set(canonical, png);
+    }
+    return new Response(await png, { headers });
   } catch {
     return unavailable(503);
   }

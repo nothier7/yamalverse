@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 import { existsSync, readFileSync } from 'node:fs';
+import { chancePresetRoot, chanceViews } from './src/app/lib/chanceViews.ts';
+import { viewParameters } from './src/app/lib/locale.ts';
+import { siteAlternates, siteLanguages } from './src/app/lib/siteLanguages.ts';
 
 const archive = '.next/cache/card-archive.json';
 const archiveEnabled = process.env.VERCEL_ENV === 'production' || process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare';
@@ -8,13 +11,40 @@ const previewFontFiles = ['./node_modules/@fontsource/geist/files/geist-latin-{5
 
 const reportFonts = [...previewFontFiles, './node_modules/@fontsource/geist/files/geist-latin-ext-800-normal.woff'];
 
+const chanceRoutes = process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare' ? [] :
+  siteLanguages.flatMap(lang => chanceViews.map(view => ({
+    source: siteAlternates('/chance-creation', lang).canonical,
+    destination: chancePresetRoot + '/' + lang + '/' + view,
+    view,
+  })));
+
+function chanceRewrites() {
+  const keys = viewParameters('/chance-creation');
+  if (!keys?.includes('view')) throw new Error('Missing Chance Creation filters');
+  const selectors = keys.map(key => ({ type: 'query' as const, key }));
+  // Next treats blank keys as absent and uses the last repeated view.
+  // Only fixed tab paths can land in ISR, never a player or filter value.
+  return chanceRoutes.flatMap(({ source, destination, view }) => [
+    ...(view === 'partners' ? [{ source, destination, missing: selectors }] : []),
+    { source, destination, has: [{ type: 'query' as const, key: 'view', value: view }],
+      missing: selectors.filter(({ key }) => key !== 'view') },
+  ]);
+}
+
 const nextConfig: NextConfig = {
   env: {
     YV_CARD_ARCHIVE: archiveEnabled && existsSync(archive) ? readFileSync(archive, 'utf8') : '{}',
   },
+  async redirects() {
+    // Internal ISR paths should never become competing public URLs.
+    return chanceRoutes.map(({ source, destination, view }) => ({
+      source: destination, destination: view === 'partners' ? source : source + '?view=' + view,
+      permanent: false,
+    }));
+  },
   async rewrites() {
     // Older links keep working after a match correction removes an old asset.
-    return { beforeFiles: [], afterFiles: [], fallback: [{
+    return { beforeFiles: chanceRewrites(), afterFiles: [], fallback: [{
       source: '/card-archive/:id(\\d+)/:version([0-9a-f]{16})/:file',
       destination: '/cards/match/:id/:file',
     }] };
@@ -38,7 +68,9 @@ const nextConfig: NextConfig = {
     '/pitch-maps/chart': previewFontFiles,
     '/chemistry/chart': reportFonts,
     '/attacking-threat/chart': previewFontFiles,
-    '/shooting/shot-map/chart': previewFontFiles,
+    '/shooting/shot-map/chart': [...previewFontFiles,
+      ...(process.env.VERCEL_ENV === 'production' && process.env.NEXT_PUBLIC_HOSTING_PLATFORM !== 'cloudflare'
+        ? ['./build/shot-posters/*.png'] : [])],
     '/shooting/goalkeepers/chart': reportFonts,
     '/chemistry/goal-combinations/chart': reportFonts,
     '/shooting/evolution/chart': reportFonts,

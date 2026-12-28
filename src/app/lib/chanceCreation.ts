@@ -8,10 +8,11 @@ import type { FotmobFields } from './expectedStats.ts';
 import { assistExpectation } from './assistExpectation.ts';
 import { chanceZones } from './chanceZones.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
+import { chanceViews } from './chanceViews.ts';
 
 export const chanceSorts = ['chances', 'goals', 'conversion', 'missed', 'unconverted'] as const;
 export const chanceTeams = ['all', 'club', 'spain'] as const;
-export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists', 'network', 'zones', 'expected'] as const;
+export { chanceViews };
 export const shotMinimums = [1, 5, 10, 20] as const;
 export const chanceConversionMinimum = 5;
 export type ChanceCreationFilters = {

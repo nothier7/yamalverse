@@ -927,6 +927,68 @@ Manual CPU pass for this run only. Keep production on Vercel until automatic
 metrics work and a fresh [chart export](top-right-lamine.md#cloudflare-chart-inputs)
 has been exercised through the refresh workflow and next staging build.
 
+## Phase 19: non-default traffic and rollback
+
+Do not switch DNS on the strength of a default-page smoke test. Use
+`npm run cf:stage:local -- --custom` on a fresh build, then
+`npm run cf:stage:deploy -- --custom` on the gated staging Worker only.
+These are read-only requests to staging, not a load test of the live domain.
+The latter updates the staging deployment. Match the returned Ray IDs to
+Workers Logs for that script version. A 200, client response time or
+`prebuilt` marker alone is not evidence of CPU headroom.
+
+28 December 2026 UTC, EWR. At 16:37 the first test of version
+`2532189e-3d35-4117-820f-4140a6515100` returned 200 on all eight
+requests. Workers Logs API access returned 403; dashboard matches for
+all eight Rays exposed the following costs. These are samples, not averages.
+
+| First / repeat CPU (ms) | Before expanding the archive | After |
+| --- | --- | --- |
+| 2025 La Liga radar, 900 minutes | 520 / 264 | 6 / 3 |
+| Same selection in Studio | 112 / 38 | 4 / 1 |
+| Left-foot goals map | 64 / 34 | 1 / 1 |
+| Left-foot goals poster | 468 / 954 | 1 / 1 |
+| Progression control (uncached) | Not tested | 319 / 49 |
+
+At 16:49 UTC, EWR, version `a7776b00-d20a-421c-8daf-1fdd3f669240`
+(341 ms startup), run `2393570e-8abf-44db-ad57-00f5f76a36db`:
+all ten returned the correct content with HTTP 200. Eight used the archive;
+two did not. The dashboard matched all ten Rays to this version, outcome
+ok. The automatic check failed (Workers Logs API 403). The custom chart
+still exceeds the [Free CPU limit](https://developers.cloudflare.com/workers/platform/limits/)
+even on repeat. Do not route production to the Worker.
+
+The expanded build adds a fifth pair of requests using `pair=progression`
+as a control. Confirm that it really selects progression and never borrows a
+dribbles chart. Test pins, uncached filters, expired data, signed-in Studio
+and API calls separately. Keep CPU below 7 ms for **each**
+sample, including misses. Restore automatic read access to Workers Logs
+before treating a run as a release gate.
+
+### Production handoff
+
+1. Keep the existing Vercel project, domains, production alias, TLS and
+   working schedules intact. Before changing anything, export the current
+   zone (including mail and verification records), record TTLs, DNSSEC state,
+   registrar delegation and exact host targets. At rehearsal the nameservers
+   were `ns1.vercel-dns.com` and `ns2.vercel-dns.com`; `www` is canonical
+   and the apex redirects to it. Recheck these values at cutover.
+2. Require both protected runner jobs to have refreshed successfully and a
+   subsequent staging build to have picked up the new public data. Verify
+   correction, expiry and rollback with no service credentials on staging.
+   Check the traffic budget as well as CPU. Complete the checks below.
+3. Treat a nameserver migration and a hosting switch as separate changes.
+   Verify the DNS copy and delegation with Vercel still serving the site.
+   Only after approval and green gates, route the canonical host to the
+   production Worker. Check both hosts, redirects, TLS, robots, sitemaps,
+   key pages, charts, auth and data freshness from outside the account.
+4. On CPU errors, broken authentication, stale data or redirects, remove
+   the new Worker binding/route and restore the recorded Vercel host records
+   in the authoritative zone. Verify HTTPS and the apex redirect again.
+   For delegation failure restore the recorded delegation and compatible
+   DNSSEC configuration at the registrar. Keep both origins available through
+   propagation. Do not detach the Vercel project or start a second scheduler.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -939,11 +1001,17 @@ has been exercised through the refresh workflow and next staging build.
   revision in `chartCache.ts` after visual-only changes.
 - The Worker maps 20 default charts to built assets in five languages (14 in
   both shapes and six landscape-only). With 11 landscape foul-map presets
-  and ten Chance Creation views in both shapes, this totals 325 images.
+  plus ten Chance Creation and seven additional shot-map views in both
+  shapes, this totals 395 images.
   Exact versioned URLs select the image.
   Legacy chart shortcuts and unversioned match previews require a matching
   archive or row before redirecting or serving the PNG. A changed report,
   filter or new match still works through OpenNext. Studio designs stay private.
+- Vercel builds also prepare 50 shot-map posters outside public assets.
+  The route selects only a matching report, locale and shape. New data
+  or an unsupported filter uses the live renderer. Chance Creation's
+  11 unfiltered views in five languages use 300-second ISR; compound
+  filters still render on demand.
 - The same build snapshot seeds five localized Next routes per match. On Vercel,
   they use 300-second ISR with on-demand generation for new IDs. Failed database
   reads throw during regeneration so that a good document isn't replaced with

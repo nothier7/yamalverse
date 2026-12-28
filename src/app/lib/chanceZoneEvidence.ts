@@ -29,6 +29,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/209544158086370394-antwerp-vs-barcelone'),
     to: report('middle', 'Sporting News', 'https://www.sportingnews.com/us/soccer/news/royal-antwerp-barcelona-score-result-champions-league/9c74e263b5a7eedfa5e590d0'),
   }],
+  ['166:goal:42454093', { // Lewandowski receives at the penalty arc before shooting.
+    to: report('middle', 'Cadena SER', 'https://cadenaser.com/nacional/2024/02/17/lewandowski-le-da-la-victoria-al-barca-in-extremis-de-penalti-cadena-ser/?primarySection=%2Fdeportes%2Ffutbol'),
+  }],
   ['177:goal:42928869', {
     from: report('right', 'Onda Cero', 'https://www.ondacero.es/deportes/futbol/directo-barcelona-psg-cuartos-final-champions-league-vivo_20240416661eb850c0b95c0001fd0664.html'),
     to: existing('177:goal:42928869', 'right'), // Raphinha meets it at the near post.
@@ -65,6 +68,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['195:goal:43639712', {
     from: report('right', 'El Diario', 'https://eldiariony.com/2024/08/27/fc-barcelona-mantiene-arranque-perfecto-gracias-a-su-fichaje-estrella-dani-olmo/'),
+  }],
+  ['196:goal:43657927', { // Counter through the middle for Raphinha's third, not the earlier assist to Lewandowski.
+    from: report('middle', 'L’Équipe', 'https://www.lequipe.fr/Football/match-direct/championnat-d-espagne/2024-2025/fc-barcelone-valladolid-live/657314'),
   }],
   ['198:goal:43712747', {
     from: report('right', 'Europa Press', 'https://www.europapress.es/deportes/futbol-00162/noticia-espana-golea-inferioridad-chaparron-suiza-20240908225445.html'),
@@ -134,7 +140,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['259:goal:45843458', { // Merino receives centrally for 0–5, not the preceding pass to Torres.
     to: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/82889446661514670-turquie-vs-espagne'),
   }],
-  ['260:goal:46012990', { from: existing('260:goal:46012990', 'right') }],
+  ['260:goal:46012990', { // Lewandowski meets the cross at the back post.
+    from: existing('260:goal:46012990', 'right'),
+    to: report('left', 'Sports Mole', 'https://www.sportsmole.co.uk/football/barcelona/race-for-the-la-liga-title/result/yamals-lewandowski-linkup-teenager-provides-winning-assist-against-sociedad_582509.html'),
+  }],
   ['262:goal:46163289', { from: existing('262:goal:46163289', 'right') }],
   ['268:goal:46439131', { // Break through the centre circle to Torres up the middle for 4–0.
     from: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/5146133611633477773-barcelone-vs-athletic-bilbao'),
@@ -146,9 +155,16 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['274:goal:46569811', { // Second Koundé goal. Reports disagree on where he met the cross.
     from: report('left', 'FC Barcelona', 'https://www.fcbarcelona.com/en/news/4417064/fc-barcelona-2-1-eintracht-frankfurt-kounde-crowns-comeback/amp'),
   }],
+  ['276:goal:46612861', { // Yamal moves inside from the right before releasing Rashford.
+    from: report('middle', 'FC Barcelona', 'https://www.fcbarcelona.fr/fr/actualites/4420691/guadalajara-fc-barcelone-premier-obstacle-franchi-0-2/amp'),
+  }],
   ['282:goal:46795090', {
     from: report('right', 'Sports Illustrated', 'https://www.si.com/es-us/futbol/la-real-sociedad-derrota-al-barcelona-y-le-corta-racha-de-11-triunfos-consecutivos'),
     to: report('left', 'Estadio Deportivo', 'https://www.estadiodeportivo.com/futbol/primera-division/remiro-real-var-frenan-racha-del-barcelona-anoeta-20260118-527011.html'),
+  }],
+  ['284:goal:46859720', { // Copenhagen equaliser: right-side break, square to Lewandowski in the middle.
+    from: report('right', 'ESPN', 'https://www.espn.com.ec/futbol/champions-league/nota/_/id/16240730/barcelona-vs-copenhague-fase-liga-fecha-8-champions-league-equipo-fecha-hora-tv-en-vivo'),
+    to: report('middle', 'FC Barcelona', 'https://www.fcbarcelona.fr/fr/football/equipe-premiere/actualites/4440955/fc-barcelone-copenhague-direction-le-grand-8-4-1'),
   }],
   ['292:goal:47127941', {
     from: report('right', 'Coaches’ Voice', 'https://es.coachesvoice.com/cv/analisis-tactico-el-atletico-de-madrid-sobrevive-al-intento-de-remontada-del-barcelona-3-0/'),
@@ -157,6 +173,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['304:goal:47426039', { // Opening corner, not the second goal in transition.
     from: report('right', 'Reuters · CNA', 'https://www.channelnewsasia.com/sport/barca-beat-espanyol-4-1-move-nine-points-clear-in-laliga-6051051'),
     to: report('left', 'AS', 'https://as.com/futbol/primera/barcelona-espanyol-en-directo-laliga-ea-sports-hoy-en-vivo-f202604-d/'),
+  }],
+  ['304:goal:47426184', { // Second goal: Torres meets the outside-foot pass on the right of the box.
+    from: report('right', 'La Razón', 'https://www.larazon.es/deportes/futbol/barca-espanyol-directo-hoy-jornada-31-laliga-sport_2026041169d8d59db7e0a27eb992aa54.html'),
+    to: report('right', 'BeSoccer', 'https://fr.besoccer.com/info/compositions-officielles-fc-barcelone-espanyol-suivez-direct-sur-besoccer-1403894'),
   }],
   ['319:goal:52125195', { from: existing('319:goal:52125195', 'right') }],
   ['319:goal:52129177', { // Jesus meets the cross at the near post.
