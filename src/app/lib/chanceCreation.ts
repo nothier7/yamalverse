@@ -1,11 +1,12 @@
 import { chanceGame, chanceThrough, recipientName, type ChanceEvent, type ChanceFixture } from './chanceCreationArchive.ts';
 import { competitionKey } from './competitionKey.ts';
-import { recipientShots } from './recipientShots.ts';
+import { recipientModel, recipientShots } from './recipientShots.ts';
+import { buildBigChances } from './bigChanceEvidence.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export const chanceSorts = ['chances', 'goals', 'conversion', 'missed', 'unconverted'] as const;
 export const chanceTeams = ['all', 'club', 'spain'] as const;
-export const chanceViews = ['partners', 'map', 'finishing'] as const;
+export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big'] as const;
 export const chanceConversionMinimum = 5;
 export type ChanceCreationFilters = {
   view: typeof chanceViews[number];
@@ -63,7 +64,7 @@ function rank(events: ChanceEvent[], sort: ChanceCreationFilters['sort']) {
 }
 
 type Query = Record<string, string | string[] | undefined>;
-type ReportRow = ChanceFixture & { season: string | null };
+type ReportRow = ChanceFixture & { season: string | null; big_chances_created?: number | null };
 export type ChanceCreationReport = ReturnType<typeof buildChanceCreationReport>;
 
 export function buildChanceCreationReport(rows: readonly ReportRow[], query: Query = {}) {
@@ -105,8 +106,20 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
     const attempts = game.events.filter(event => event.player === selected.id);
     return attempts.length ? [{ ...game, events: attempts }] : [];
   }) : [];
+  const timeline = valid && view === 'quality' ? scope.map(({ row }) => {
+    const game = chanceGame(row);
+    const { id, date, team, opponent, season } = row;
+    return { id, date, team: team ?? '', opponent: opponent ?? '', season,
+      model: game ? recipientModel(id) : null, gap: game?.gap ?? false };
+  }).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id) : [];
+  const shots = valid && view !== 'partners'
+    ? recipientShots(games, players, view === 'map' || view === 'quality' ? selected?.id : undefined) : [];
+  const counts = valid && view === 'big' ? games.map(({ id, date, team, opponent, gap }) => ({
+    id, date, team, opponent, gap, created: unique.get(id)?.big_chances_created ?? null,
+  })) : [];
   return {
-    shots: valid && view !== 'partners' ? recipientShots(games, players, view === 'map' ? selected?.id : undefined) : [],
+    timeline, shots,
+    big: valid && view === 'big' ? buildBigChances({ shots, counts, filters }) : null,
     valid, filters, periods, competitions, players, selected, evidence, ...tally(events),
     matches: scope.length, covered: games.length, gaps: games.filter(game => game.gap), through: chanceThrough,
   };

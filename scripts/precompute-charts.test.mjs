@@ -90,11 +90,11 @@ test('archives default, square and localized pitch PNGs with exact versioned key
   await precomputeCharts(settings, root);
   assert.equal(await readFile(stopped, 'utf8'), 'yes');
   const entries = JSON.parse(await readFile(manifest, 'utf8'));
-  const total = (2 * pages.length + wideOnly.length + foulViews.length + 4) * siteLanguages.length;
+  const total = (2 * pages.length + wideOnly.length + foulViews.length + 8) * siteLanguages.length;
   assert.equal(Object.keys(entries).length, total);
   assert.equal(new Set(Object.values(entries)).size, total);
   for (const lang of siteLanguages) {
-    for (const view of ['map', 'finishing']) {
+    for (const view of ['map', 'finishing', 'quality', 'big']) {
       for (const format of ['', '&format=square']) {
         const path = '/chance-creation/chart?locale=' + lang + '&view=' + view + format + '&v=0123456789abcdef';
         assert.match(entries[path], /^\/chart-archive\/[a-f0-9]{64}\.png$/);

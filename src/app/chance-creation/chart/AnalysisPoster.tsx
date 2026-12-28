@@ -9,6 +9,8 @@ import { chanceLabels, chanceViewsCopy } from '../labels';
 import { recipientMapLabels } from '../recipientMapLabels';
 import { shotPaths, symbols } from '../shotSymbols';
 import FinishingGraphic from './FinishingGraphic';
+import QualityGraphic from './QualityGraphic';
+import BigGraphic from './BigGraphic';
 
 type Props = { report: ChanceCreationReport; locale: SiteLanguage; square: boolean };
 const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between' };
@@ -72,9 +74,12 @@ export default function AnalysisPoster(props: Props) {
         marginTop: 9, lineHeight: 1.12, letterSpacing: '-0.04em' }}>{subject}</span>
       <span style={{ color: muted, fontSize: square ? 26 : 23, marginTop: 8 }}>{chanceScope(locale, report)}</span>
     </div>
-    {filters.view === 'map' ? <PitchGraphic {...props} /> : <FinishingGraphic {...props} />}
+    {filters.view === 'map' && <PitchGraphic {...props} />}
+    {filters.view === 'quality' && <QualityGraphic {...props} />}
+    {filters.view === 'big' && <BigGraphic {...props} />}
+    {filters.view === 'finishing' && <FinishingGraphic {...props} />}
     <div style={{ ...row, paddingTop: 14, borderTop: rule, fontSize: square ? 23 : 20, color: muted }}>
-      <span>{['ESPN', 'LaLiga', ...filters.view === 'map' ? sources : []].join(' · ')}</span>
+      <span>{['ESPN', 'LaLiga', ...(filters.view === 'map' ? sources : filters.view === 'big' ? ['FotMob'] : [])].join(' · ')}</span>
       <span>{t.through} {gameDate(report.through, locale, true)}</span>
     </div>
   </div>;

@@ -4,6 +4,19 @@ import type { chanceGame, ChanceEvent } from './chanceCreationArchive.ts';
 import type { ChanceCreationPlayer } from './chanceCreation.ts';
 import { shotOrigin } from './supplementalShots.ts';
 
+// Empty arrays are observed zeroes. The absence of an entire report or a
+// disagreement between the two ledgers is not a zero-shot appearance.
+function providers(ledger: typeof attempts | typeof goals) {
+  return new Map(ledger.reports.map(r => [r.id,
+    r.shots ? 'FotMob' : r.chart ? '365Scores' : null] as const));
+}
+const attemptModels = providers(attempts);
+const goalModels = providers(goals);
+export function recipientModel(match: number) {
+  const model = attemptModels.get(match);
+  return model && goalModels.get(match) === model ? model : null;
+}
+
 type Projection = {
   modelMinute?: string;
   model: 'FotMob' | '365Scores' | null;

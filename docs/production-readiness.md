@@ -464,6 +464,19 @@ Use `/chance-creation?view=map` for the recipient's attempts and `?view=finishin
 
 Run `node --experimental-strip-types --test scripts/recipient-goal-maps.test.mjs src/app/lib/recipientShots.test.ts src/app/lib/recipientFinishing.test.ts src/app/lib/recipientPitch.test.ts src/app/lib/chanceShare.test.ts` alongside the non-goal checks above after extending either ledger.
 
+### Chance quality and unconverted big chances · Phase 14
+
+Snapshot through 2 December 2026. Both views support the same language, recipient, team, competition and period filters as the shot map. Both omit incomplete matches (#208, #264, #325, #329 and #332); do not manufacture a shot or a zero for a missing credit.
+
+- `/chance-creation?view=quality` compares teammate goals with the xG of their shots, not Yamal's xA. Use ten complete Yamal appearances per provider, or individual appearances for shorter selections. Keep genuine zeroes, even when filtering to one teammate. Split club seasons from Spain calendar years. FotMob: 194 games, 363 shots, 66 goals, 64.89 xG. 365Scores: nine games, nine shots, three goals, 1.73 xG. Cards identify the displayed provider and coverage.
+- `/chance-creation?view=big` bounds how many big chances Yamal created that teammates did not convert. It does not count Yamal’s own misses. Exclude #158 (unknown) and #282, #285 and #317 (conflicting creator counts) as well as the five incomplete games. Across 199 comparable appearances, 136 big chances were created and 79–113 went unconverted. 167 individual games have an exact answer. These bounds depend on matching the creator totals to the recorded attempts; they are not official event tags or additional assists.
+
+The [evidence ledger](../scripts/backfills/recipient-big-chances.json) covers 157 public FotMob reports and 371 linked shots. Those reports do not provide shot-level flags. Explicit aggregate constraints resolve 46 non-goals (43 in comparable games), 14 goals and 44 negatives across the archive. Leave the other 276 of 380 attempts unknown, including all nine 365Scores shots. Missing counts are not zero. Never use an xG threshold to infer a big chance.
+
+For each fixture, subtract resolved positives from the creator count. Allocate the remainder to eligible shots outside the target set first for the minimum and inside it first for the maximum. Add resolved target positives to both bounds. Sum **match** ranges only: teammates compete for the same unresolved chances. Keep new discrepancies out of the report until reconciled.
+
+Recheck after refreshing the archive with `node --experimental-strip-types --test scripts/recipient-big-chances.test.mjs src/app/lib/recipientBigChances.test.ts src/app/lib/recipientQuality.test.ts src/app/lib/chanceShare.test.ts`. The [collector](../scripts/collect-recipient-big-chances.mjs) reads public reports; it does not update the database.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

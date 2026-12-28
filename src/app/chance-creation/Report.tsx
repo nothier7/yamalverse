@@ -8,16 +8,20 @@ import { analysis } from '../lib/reportLinks';
 import { languageTag, localizedPath, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { gameDate, gameHref } from '../localizedGames/matchText';
 import { readMatches, type MatchIndexProps } from '../matches/readView';
+import { getPerformanceLog } from '../lib/queries/getMatchLog';
 import { chanceLabels, chanceViewsCopy } from './labels';
 import ChanceShare from './ChanceShare';
 import RecipientMap from './RecipientMap';
 import RecipientFinishing from './RecipientFinishing';
+import RecipientQuality from './RecipientQuality';
+import BigChances from './BigChances';
 import Partnerships from './Partnerships';
 
 export type ChancePageProps = MatchIndexProps;
 type Panel = { locale: SiteLanguage; report: ChanceCreationReport };
 const readReport = cache(async (search: ChancePageProps['searchParams']) => {
-  const [rows, query] = await Promise.all([readMatches(), search]);
+  const query = await search;
+  const rows = await (query.view === 'big' ? getPerformanceLog() : readMatches());
   if (!rows?.length) throw new Error('Match log unavailable');
   return buildChanceCreationReport(rows, query);
 });
@@ -29,7 +33,7 @@ export async function metadataFor(locale: SiteLanguage, search: ChancePageProps[
   const { view } = report.filters, copy = chanceViewsCopy[locale];
   const subject = report.selected ? 'Lamine Yamal → ' + report.selected.name : t.title;
   const title = view !== 'partners' ? subject + ' · ' + copy[view] : report.selected ? subject + ' · ' + t.ranking : t.title;
-  const description = view === 'map' ? copy.origins : view === 'finishing' ? copy.quality : t.intro;
+  const description = view === 'partners' ? t.intro : viewDescription(locale, view);
   const alternates = siteAlternates('/chance-creation', locale);
   const url = report.valid ? chanceCreationPath(locale, report.filters) : alternates.canonical;
   return {
@@ -100,6 +104,12 @@ function Coverage({ report, locale }: Panel) {
   </details>;
 }
 
+function viewDescription(locale: SiteLanguage, view: ChanceCreationReport['filters']['view']) {
+  const t = chanceViewsCopy[locale];
+  return { partners: chanceLabels[locale].intro, map: t.origins, finishing: t.finishingIntro,
+    quality: t.qualityIntro, big: t.bigIntro }[view];
+}
+
 function ShotAnalysis({ report, locale }: Panel) {
   const { filters, players, shots } = report;
   const t = chanceLabels[locale], copy = chanceViewsCopy[locale];
@@ -111,10 +121,10 @@ function ShotAnalysis({ report, locale }: Panel) {
     </div>
     <div className="mt-3 flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
       <p className="max-w-xl text-sm leading-relaxed text-slate-300">
-        {filters.view === 'map' ? copy.origins : copy.quality}
+        {viewDescription(locale, filters.view)}
       </p>
       <form action={localizedPath('/chance-creation', locale) ?? '/chance-creation'} method="get"
-        className="flex min-w-0 items-end gap-2 text-sm">
+        className="flex min-w-0 flex-col gap-2 text-sm min-[420px]:flex-row min-[420px]:items-end">
         {Array.from(hidden, ([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <label className="min-w-0 flex-1 text-xs text-slate-300">{t.player}
           <select className={field} name="player" defaultValue={filters.player}>
@@ -125,8 +135,10 @@ function ShotAnalysis({ report, locale }: Panel) {
         <button className="min-h-11 cursor-pointer rounded-lg border border-white/20 px-3 font-medium hover:bg-white/10">{t.apply}</button>
       </form>
     </div>
-    {filters.view === 'map' ? <RecipientMap locale={locale} shots={shots} />
-      : <RecipientFinishing locale={locale} shots={shots} filters={filters} />}
+    {filters.view === 'map' && <RecipientMap locale={locale} shots={shots} />}
+    {filters.view === 'quality' && <RecipientQuality locale={locale} report={report} />}
+    {filters.view === 'finishing' && <RecipientFinishing locale={locale} shots={shots} filters={filters} />}
+    {filters.view === 'big' && <BigChances locale={locale} report={report} />}
   </section>;
 }
 
@@ -141,10 +153,10 @@ export default async function Report({ locale, searchParams }: ChancePageProps &
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">{t.intro}</p>
       <p className="mt-2 text-xs text-slate-300">{t.through} <time dateTime={report.through}>{gameDate(report.through, locale, true)}</time></p>
     </header>
-    <nav aria-label={t.title} className="mt-4 flex border-b border-white/15 text-sm font-medium sm:gap-6">
+    <nav aria-label={t.title} className="mt-4 grid grid-cols-6 border-b border-white/15 text-sm font-medium sm:flex sm:flex-wrap sm:gap-x-3">
       {chanceViews.map(view => <Link key={view} prefetch={false}
         aria-current={filters.view === view ? 'page' : undefined}
-        className={'grid min-h-12 flex-1 place-items-center border-b-2 px-1 py-2 text-center sm:flex-none sm:px-2 ' +
+        className={'col-span-2 grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center nth-[n+4]:col-span-3 sm:px-2 ' +
           (filters.view === view ? 'border-teal-300 text-teal-200' : 'border-transparent text-slate-300 hover:text-white')}
         href={chanceCreationPath(locale, { ...filters, view })}>{copy[view]}</Link>)}
     </nav>

@@ -679,6 +679,8 @@ for (const [path, query] of [
   ['/chance-creation', 'team=club&player=raphinha'],
   ['/chance-creation', 'view=map&team=club&player=raphinha'],
   ['/chance-creation', 'view=finishing&team=spain'],
+  ['/chance-creation', 'view=quality&team=club&player=raphinha'],
+  ['/chance-creation', 'view=big&team=club'],
   ['/pitch-maps', 'fixture=246&metric=losses'],
   ['/availability', 'team=club&season=2025-26'],
   ['/chemistry', 'partner=250096309'],

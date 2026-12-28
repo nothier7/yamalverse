@@ -11,6 +11,7 @@ export async function reportChart<T>(
   request: Request,
   parse: (params: URLSearchParams) => T | null,
   select: (games: MatchLogRow[], filters: T, locale: SiteLanguage, square: boolean) => Chart | null,
+  readLog: typeof getMatchLog = getMatchLog,
 ) {
   const q = chartRequest(request)?.searchParams;
   if (!q) return unavailable(400);
@@ -19,7 +20,7 @@ export async function reportChart<T>(
   const filters = parse(q);
   if (!isSiteLanguage(locale) || filters === null) return unavailable(400);
   try {
-    const [games, typefaces] = await Promise.all([getMatchLog(), fonts]);
+    const [games, typefaces] = await Promise.all([readLog(), fonts]);
     if (!games?.length) return unavailable(503);
     const chart = select(games, filters, locale, square);
     if (!chart) return unavailable(404);

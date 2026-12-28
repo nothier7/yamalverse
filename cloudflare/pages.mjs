@@ -1,5 +1,5 @@
 import { archiveMarker, liveRevision } from './page-revisions.mjs';
-import { currentHome } from './home.mjs';
+import { currentHome, homeChecks } from './home.mjs';
 import { previewDocument } from './shared.mjs';
 
 // Only anonymous document navigations can take this path. Flight has a
@@ -65,23 +65,32 @@ async function checkRevision(scope, manifest, settings, request, recordCheck) {
   return liveRevision(settings, null, request);
 }
 
-export async function current({ scope, manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now = Date.now, recordCheck }) {
+export async function current({ scope, manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now = Date.now, recordCheck, homeProof }) {
   if (scope === 'build') return true;
   const release = cachePrefix ? cachePrefix + '/revision' : cacheKey('/revision').url;
   const started = now();
   const previous = archiveChecks.get(manifest);
   const archive = previous?.release === release ? previous : null;
-  if (archive?.matches && started >= archive.checked && started < archive.checked + lifetime) return true;
+  if (archive && started >= archive.checked && started < archive.checked + lifetime) {
+    if (archive.matches) {
+      if (homeProof) homeProof.verified = archive.checked;
+      return true;
+    }
+    if (homeProof) return false;
+  }
 
   // Cache reads never restart the clock. A changed archive requires fresh
   // confirmation of individual rows, even if an older row digest is cached.
-  const key = cacheKey('/revision/' + scope);
-  const cached = await cache.match(key);
-  const timestamp = cached?.headers.get('x-yv-checked');
+  // The matching home digest can carry its original archive check. Do not
+  // read or write a second cache entry just to verify a 53-byte marker.
+  const key = homeProof ? null : cacheKey('/revision/' + scope);
+  const cached = key && await cache.match(key);
+  const timestamp = homeProof ? homeProof.timestamp : cached?.headers.get('x-yv-checked');
   const checked = timestamp ? Number(timestamp) : NaN;
   const fresh = checked <= started && started < checked + lifetime &&
     (!archive || checked > archive.checked || (scope === 'archive' && checked === archive.checked));
-  const actual = fresh ? await cached.text() : await checkRevision(scope, manifest, settings, request, recordCheck);
+  const actual = fresh ? (homeProof ? manifest.revisions.archive : await cached.text())
+    : await checkRevision(scope, manifest, settings, request, recordCheck);
   const verified = fresh ? checked : started;
   // An older fetch completing late must not undo a newer archive verdict.
   const latest = archiveChecks.get(manifest);
@@ -90,14 +99,22 @@ export async function current({ scope, manifest, settings, cache, cacheKey, cach
   if (latest?.release === release && latest !== previous && latest.checked >= verified) {
     // Another cold request finished first. Its verified archive also covers
     // this request's row. Never overwrite that verdict with our older fetch.
+    if (homeProof) homeProof.verified = latest.checked;
     return latest.matches && finished >= latest.checked && finished < latest.checked + lifetime;
   }
-  if (!fresh) {
-    ctx.waitUntil(cache.put(key, new Response(actual, { headers: {
+  const matches = actual === manifest.revisions[scope];
+  if (homeProof && matches) homeProof.verified = verified;
+  // Publish mismatches to the existing archive key so other pages also
+  // bypass their snapshot if a correction was detected on the homepage.
+  if (!fresh && (!homeProof || !matches)) {
+    ctx.waitUntil(cache.put(key ?? cacheKey('/revision/' + scope), new Response(actual, { headers: {
       'Cache-Control': 'public, max-age=300', 'X-YV-Checked': String(verified),
     } })).catch(() => console.warn('Page revision cache write failed')));
+    if (!matches && scope === 'archive' && manifest.archiveMarker) {
+      ctx.waitUntil(Promise.all(homeChecks.map(path => cache.delete(cacheKey(path))))
+        .catch(() => console.warn('Homepage proof invalidation failed')));
+    }
   }
-  const matches = actual === manifest.revisions[scope];
   if (scope === 'archive') archiveChecks.set(manifest, { release, checked: verified, matches });
   return matches;
 }
@@ -143,11 +160,19 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     const measure = path === '/' && env.YV_ENVIRONMENT === 'staging';
     let check = 'cache';
     const recordCheck = measure ? value => { check = value; } : undefined;
-    const archive = current({ scope, ...options, recordCheck });
-    if (manifest.homes?.[path]) {
-      const [fresh, home] = await Promise.all([archive, currentHome(path, options)]);
-      if (!fresh || !home) return null;
-    } else if (!await archive) return null;
+    if (manifest.homes?.[path] && scope === 'archive' && manifest.archiveMarker) {
+      const archive = homeProof => current({ scope, ...options, recordCheck, homeProof });
+      if (!await currentHome(path, options, archive)) return null;
+      // A newer correction may have completed during the schedule reads.
+      const latest = archiveChecks.get(manifest);
+      if (!latest?.matches || latest.checked + lifetime <= now()) return null;
+    } else {
+      const archive = current({ scope, ...options, recordCheck });
+      if (manifest.homes?.[path]) {
+        const [fresh, home] = await Promise.all([archive, currentHome(path, options)]);
+        if (!fresh || !home) return null;
+      } else if (!await archive) return null;
+    }
     const prepared = shared && manifest.selections?.[linkKey(url)];
     const stem = shared ? prepared || path + '/shared' : teammates || variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);

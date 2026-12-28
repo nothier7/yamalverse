@@ -708,6 +708,42 @@ The Phase 13 local build adds exact `?view=map` and `?view=finishing`
 documents and both chart shapes for Chance Creation in five languages.
 Other filters continue through Next.js.
 
+## Phase 14: one homepage freshness check in cache
+
+The marker-backed homepage keeps the original archive check timestamp
+alongside its localized revision. Do not reset the archive clock on reuse.
+The backend marker check, full archive fallback, schedule, kickoff and
+insight deadlines still apply. A detected archive mismatch invalidates
+both homepage keys and sends the request to Next.js. Other pages keep
+their archive cache. Run `node --experimental-strip-types --test scripts/home-proof.test.mjs`
+for cold, repeat, isolate replacement, exact expiry and correction cases.
+On cold/expired requests the happy path now does one cache read and one
+write rather than two of each; repeat requests do one read instead of two.
+
+Private staging, default placement at EWR on 28 December 2026, 03:51:15–
+03:56:40 UTC, Worker `2b7db654-44f4-4325-bd5b-fbbd05f61f3a`. Tested the
+new cache code against the Phase 13 content for parity with production.
+Startup was 342 ms; this is separate from request CPU.
+
+| Homepage | Worker CPU, first / repeat (ms) | HTTP total, first / repeat (ms) |
+| --- | --- | --- |
+| Cold | 6 / 2 | 718 / 149 |
+| After five minutes | 7 / 1 | 952 / 67 |
+
+The first requests checked the marker and repeats hit cache. The logs
+API returned HTTP 403 again. Matched all ordered Ray IDs in Workers Logs:
+84 for `71ba73e6-9e01-4fbe-b7fa-af0f40011512`, eight for
+`afe72e05-02a3-45d7-b30d-c7caee7431e2` and 25 for
+`32382dda-cfbc-48e1-bc28-f5fe9b96bec6`, separate from seven gate probes.
+All 117 had outcome `ok`. Other initial paths peaked at 4 ms. Four of
+five isolated schedule checks used 1 ms; one used 6 ms. All other isolated
+checks were at most 1 ms. One run is not evidence of a stable improvement:
+expiry still missed the strict below-7-ms target. Repeat cold and expired
+samples before considering a cutover. Production remains on Vercel.
+
+The local Phase 14 build adds `?view=quality` and `?view=big` to the
+prebuilt Chance Creation pages and both chart formats in all five languages.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs

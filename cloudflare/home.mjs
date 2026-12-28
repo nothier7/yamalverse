@@ -77,25 +77,33 @@ function recentFixture(snapshot, now) {
   return { day: { fixture: snapshot.fixture, selection: 'unknown', now, partial: false }, until };
 }
 
-export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now, requireLiveSchedule }) {
+export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now, requireLiveSchedule }, archive) {
   const english = path === '/';
   const key = cacheKey(homeChecks[english ? 0 : 1]);
   const expected = manifest.homes[path];
   const hit = await cache.match(key);
   const until = Number(hit?.headers.get('x-yv-until'));
-  if (until > now() && until <= now() + 300000) return await hit.text() === expected;
+  if (until > now() && until <= now() + 300000) {
+    if (await hit.text() !== expected) return false;
+    if (archive && !await archive({ timestamp: hit.headers.get('x-yv-archive-checked') })) return false;
+    return now() < until;
+  }
   const start = now();
-  const [{ day, until: scheduleDeadline }, insight] = await Promise.all([
+  const proof = {};
+  const [{ day, until: scheduleDeadline }, insight, matches] = await Promise.all([
     (requireLiveSchedule ? null : recentFixture(manifest.schedule, start)) ?? verifySchedule(manifest.schedule, request, now),
     english ? latestInsight(settings, request) : null,
+    archive ? archive(proof) : true,
   ]);
+  if (!matches) return false;
   const actual = await homeRevision(day, manifest.latest, insight);
   const kickoff = Date.parse(day.fixture?.kickoff);
   const deadlines = [start + 300000, scheduleDeadline, kickoff - 4 * 3600000, kickoff, Date.parse(insight?.expires_at)];
   const expiry = Math.min(...deadlines.filter(time => time > start));
-  if (expiry <= now()) return false;
+  if (expiry <= now() || (archive && now() >= proof.verified + 300000)) return false;
   ctx.waitUntil(cache.put(key, new Response(actual, { headers: {
     'Cache-Control': 'public, max-age=300', 'X-YV-Until': String(expiry),
+    ...(archive && { 'X-YV-Archive-Checked': String(proof.verified) }),
   } })).catch(() => console.warn('Home revision cache write failed')));
   return actual === expected;
 }

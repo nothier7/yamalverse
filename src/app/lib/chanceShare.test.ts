@@ -1,18 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import ledger from '../../../scripts/backfills/score-sequences.json' with { type: 'json' };
+import evidence from '../../../scripts/backfills/recipient-big-chances.json' with { type: 'json' };
 import { buildChanceCreationReport, chanceCreationPath, chanceSorts } from './chanceCreation.ts';
 import { canShareChances, chanceChartQuery, chanceImage, chanceLeaders, chanceShareMetadata, chanceShareUrl } from './chanceShare.ts';
 import { chartRequest, versionedChart } from './chartCache.ts';
 import { arrivalAction } from './engagement.ts';
-import { siteLanguages } from './siteLanguages.ts';
+import { languageHref } from './locale.ts';
+import { localizedPath, siteLanguages } from './siteLanguages.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
 
+// Exercise matching logged totals using only published creator counts; missing counts stay unknown.
+const counts = new Map(evidence.reports.map(r => [r.id, r.creator]));
 const games = ledger.reports.map(r => {
   const start = Number(r.date.slice(0, 4)) - Number(r.date.slice(5, 7) < '08');
   return {
     id: r.id, date: r.date, team: r.team, opponent: r.opponent, result_score: r.score.replace('-', '–'),
     competition: r.competition, season: start + '/' + String(start + 1).slice(2),
+    big_chances_created: counts.get(r.id) ?? null,
     goals: r.goals.filter(g => g.role === 'goal').length, assists: r.goals.filter(g => g.role === 'assist').length,
   };
 });
@@ -38,6 +43,8 @@ test('localized previews, downloads and tracked links reopen the exact filtered 
     ...chanceSorts.map(sort => scope + (sort === 'chances' ? '' : '&sort=' + sort)),
     'view=map&' + scope + '&sort=goals',
     'view=finishing&' + scope + '&sort=goals',
+    'view=quality&' + scope + '&sort=goals',
+    'view=big&' + scope + '&sort=goals',
   ];
   for (const locale of siteLanguages) {
     const overview = run();
@@ -50,6 +57,11 @@ test('localized previews, downloads and tracked links reopen the exact filtered 
       const { filters } = report;
       const link = new URL(chanceShareUrl(locale, filters));
       assert.equal(arrivalAction(link), 'arrival');
+      for (const target of siteLanguages) {
+        const path = localizedPath('/chance-creation', target);
+        assert.ok(path);
+        assert.equal(languageHref(path, link.searchParams), path + '?' + search);
+      }
       link.searchParams.delete('utm_source');
       link.searchParams.delete('utm_medium');
       assert.equal(link.search, '?' + search);
@@ -60,6 +72,26 @@ test('localized previews, downloads and tracked links reopen the exact filtered 
       const preview = openGraph.images[0];
       assert.ok('alt' in preview);
       assert.match(preview.alt, /Raphinha/);
+      if (filters.view === 'quality') {
+        const expected = {
+          en: 'Matches: 27 · Shots: 7 · Goals: 1 · xG: 1.05 · xG/shot: 0.15',
+          es: 'Partidos: 27 · Tiros: 7 · Goles: 1 · xG: 1,05 · xG/tiro: 0,15',
+          fr: 'Matchs: 27 · Tirs: 7 · Buts: 1 · xG: 1,05 · xG/tir: 0,15',
+          pt: 'Jogos: 27 · Chutes: 7 · Gols: 1 · xG: 1,05 · xG/chute: 0,15',
+          ca: 'Partits: 27 · Xuts: 7 · Gols: 1 · xG: 1,05 · xG/xut: 0,15',
+        };
+        assert.ok(preview.alt.endsWith('FotMob · ' + expected[locale]), preview.alt);
+      }
+      if (filters.view === 'big') {
+        const expected = {
+          en: 'Big chances missed: 2–3 · Matches included: 5',
+          es: 'Ocasiones claras falladas: 2–3 · Partidos incluidos: 5',
+          fr: 'Grosses occasions ratées: 2–3 · Matchs retenus: 5',
+          pt: 'Grandes chances perdidas: 2–3 · Jogos incluídos: 5',
+          ca: 'Ocasions clares fallades: 2–3 · Partits inclosos: 5',
+        };
+        assert.ok(preview.alt.endsWith(expected[locale]), preview.alt);
+      }
       for (const square of [false, true]) {
         const path = chanceImage(locale, filters, square);
         assert.equal(path, '/chance-creation/chart?locale=' + locale + '&' + search + (square ? '&format=square' : ''));
@@ -104,9 +136,41 @@ test('finishing previews name the chosen xG model and only count shots from that
   }
 });
 
+test('trend previews use complete appearances from one provider; big chances distinguish bounds from exact zeroes', () => {
+  const match = games.filter(g => g.id === 209);
+  for (const [report, expected] of [
+    [run('view=quality'), 'FotMob · Matches: 194 · Shots: 363 · Goals: 66 · xG: 64.89 · xG/shot: 0.18'],
+    [run('view=quality&player=nacho'), '365Scores · Matches: 9 · Shots: 1 · Goals: 0 · xG: 0.04 · xG/shot: 0.04'],
+    [run('view=big'), 'Big chances missed: 85–116 · Matches included: 99'],
+    [buildChanceCreationReport(match, { view: 'big', player: 'robert-lewandowski' }), 'Big chances missed: 1 · Matches included: 1'],
+    [buildChanceCreationReport(match, { view: 'big', player: 'raphinha' }), 'Big chances missed: 0 · Matches included: 1'],
+  ] as const) {
+    const [image] = chanceShareMetadata('en', report).openGraph.images;
+    assert.ok('alt' in image && image.alt.endsWith(expected), expected);
+  }
+});
+
+test('gaps, missing counts and invalid selections hide cards instead of sharing another player or view', () => {
+  const missing = run('view=big&player=nacho');
+  assert.ok(missing.valid && missing.selected && missing.big?.games.length === 0);
+  for (const view of ['quality', 'big']) {
+    const partial = buildChanceCreationReport(games.filter(g => g.id === 325), { view, player: 'raphinha' });
+    assert.ok(partial.valid && partial.selected && partial.gaps.length === 1);
+    for (const report of [null, missing, partial, run('view=' + view + '&player=unknown'),
+      run('view=' + view + '&team=spain&player=raphinha'), run('view=' + view + '&team=club&competition=WCQ')]) {
+      if (report) assert.equal(canShareChances(report), false);
+      for (const locale of siteLanguages) {
+        const { openGraph, twitter } = chanceShareMetadata(locale, report);
+        assert.deepEqual(openGraph.images, [{ url: '/og-image.jpeg' }]);
+        assert.deepEqual(twitter.images, openGraph.images);
+      }
+    }
+  }
+});
+
 test('malformed, conflicting and empty views never generate a misleading image', () => {
   for (const query of ['locale=en&locale=fr', 'player=', 'player=gavi&player=pedri', 'format=tall', 'goals=999',
-    'view=', 'view=map&view=finishing', 'view=map&format=square&format=square']) {
+    'view=', 'view=map&view=finishing', 'view=quality&view=big', 'view=map&format=square&format=square']) {
     assert.equal(chanceChartQuery(new URLSearchParams(query)), null);
   }
   for (const report of [run('view=unknown'), run('player=unknown'), run('team=spain&player=raphinha'), run('team=club&competition=WCQ')]) {
