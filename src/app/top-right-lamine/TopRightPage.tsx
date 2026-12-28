@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { unstable_cache } from 'next/cache';
-import { readSnapshot } from '../lib/pitchStore';
+import { cachedSnapshot } from '../lib/chartSnapshot';
 import { readView } from '../lib/topRight';
 import { topRightCopy } from '../lib/topRightCopy';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
@@ -44,10 +43,6 @@ export function topRightMetadata(lang: SiteLanguage): Metadata {
     twitter: { card: 'summary_large_image', title, description, images: ['/og-image.jpeg'] },
   };
 }
-
-export const cachedSnapshot = unstable_cache(readSnapshot, ['top-right-v1'], {
-  revalidate: 300, tags: ['top-right'],
-});
 
 export type PageQuery = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

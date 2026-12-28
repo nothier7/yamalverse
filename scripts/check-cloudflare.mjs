@@ -10,6 +10,54 @@ import { pitch, selectedResult, sharedGraphics, sharedHeaders, sharedLinks } fro
 // follow canonical redirects out to production.
 const origin = 'http://127.0.0.1:8787';
 const production = 'https://www.yamalverse.com';
+
+// Both unavailable states are HTTP 200. Require the populated chart and
+// its link back to the same selection, not a marker hidden in Flight data.
+async function checkPitch(get, read) {
+  const report = '/top-right-lamine';
+  const editor = '/studio?graphic=top-right';
+  for (const [season, scope] of [['2026', 'all'], ['2025', 'all'], ['2026', 'liga'], ['2025', 'liga']]) {
+    const file = '/_yv-pages/pitch-' + season + '-' + scope + '.json';
+    const snapshot = JSON.parse(await read('.open-next/assets' + file, 'utf8'));
+    assert.equal(snapshot.season, season, file);
+    assert.match(snapshot.cutoff, /^\d{4}-\d{2}-\d{2}$/, file);
+    await (await get(file, 404)).body?.cancel();
+    const preset = season === '2026' && scope === 'all';
+    const league = scope === 'liga' ? 'La Liga' : 'Top 5 leagues';
+    const charts = preset ? ['scatter', 'radar'] : [scope === 'liga' ? 'radar' : 'scatter'];
+    for (const chart of charts) {
+      for (const studio of [false, true]) {
+        const url = new URL(studio ? editor : report, origin);
+        if (season !== '2026') url.searchParams.set('season', season);
+        if (scope === 'liga') url.searchParams.set('league', league);
+        if (chart === 'radar') url.searchParams.set('chart', chart);
+        const path = url.pathname + url.search;
+        const res = await get(path);
+        assert.equal(res.headers.get('x-yv-page'), preset ? 'prebuilt' : null, 'Top Right routing: ' + path);
+        assert.match(res.headers.get('content-type') ?? '', /^text\/html\b/, path);
+        assert.ok(!res.headers.has('set-cookie'), path);
+        const html = (await res.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+        const marker = html.match(/<main\b[^>]* data-yv-pitch="([^"]+)"/)?.[1];
+        assert.equal(marker, [chart, season, snapshot.cutoff].join(':'), 'Top Right snapshot: ' + path);
+        assert.match(html, studio ? /<canvas\b[^>]*role="img"/ : /<svg\b[^>]*role="img"/, 'Top Right chart: ' + path);
+        const prefix = studio ? report + '?' : editor + '&';
+        const target = Array.from(html.matchAll(/<a\b[^>]* href="([^"]+)"/g), m => m[1].replaceAll('&amp;', '&'))
+          .find(href => href.startsWith(prefix));
+        assert.ok(target, 'Missing Top Right link: ' + path);
+        const params = new URL(target, origin).searchParams;
+        for (const [key, value] of Object.entries({ season, chart, league })) {
+          assert.deepEqual(params.getAll(key), [value], 'Top Right ' + key + ': ' + path);
+        }
+      }
+    }
+  }
+  const missing = await get(editor + '&pin=p_missing_smoke_check');
+  assert.ok(!missing.headers.has('x-yv-page'), 'Unknown pin received a preset');
+  const html = await missing.text();
+  assert.match(html, /No graphic is available for this selection/);
+  assert.doesNotMatch(html, /data-yv-pitch=|<canvas\b/);
+}
+
 export async function checkAssets(request = fetch, read = readFile) {
   async function get(path, status = 200, headers) {
     const url = new URL(path, origin);
@@ -42,6 +90,7 @@ export async function checkAssets(request = fetch, read = readFile) {
 
   for (const lang of siteLanguages) await page(localizedPath('/', lang), true);
   await page('/big-games');
+  await checkPitch(get, read);
   const studio = await get('/studio');
   assert.equal(studio.headers.get('x-yv-page'), 'prebuilt', 'Public Studio selection');
   assert.ok(!studio.headers.has('set-cookie'));
@@ -110,6 +159,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const count = await checkAssets();
   await checkStaticPages();
   const links = await checkPreparedLinks();
-  console.log('Local Worker: five prebuilt homepages, Big Games, Studio, teammate season and competition, archive, match previews,',
+  console.log('Local Worker: five prebuilt homepages, Big Games, Top Right reports and Studio charts, teammate season and competition, archive, match previews,',
     count, 'prebuilt charts,', links, 'search previews, legacy redirects, Flight parity and private route guards passed.');
 }

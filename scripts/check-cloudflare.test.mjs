@@ -16,6 +16,24 @@ const liga = '/teammates?' + ligaQuery;
 const ligaGraphic = '/teammates-preview?locale=en&' + ligaQuery;
 const graphics = [graphic, madridGraphic, pedriGraphic, ligaGraphic];
 const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
+const report = '/top-right-lamine';
+const studio = '/studio?graphic=top-right';
+const presets = [report, report + '?chart=radar', studio, studio + '&chart=radar'];
+const adHoc = [report + '?season=2025', studio + '&season=2025', report + '?league=La+Liga&chart=radar',
+  studio + '&league=La+Liga&chart=radar', report + '?season=2025&league=La+Liga&chart=radar',
+  studio + '&season=2025&league=La+Liga&chart=radar'];
+const unknownPin = studio + '&pin=p_missing_smoke_check';
+const date = (season, liga) => season + (liga ? '-10-03' : '-10-04');
+
+function pitchPage(url) {
+  if (url.searchParams.has('pin')) return '<main>No graphic is available for this selection.</main>';
+  const { season = '2026', league = 'Top 5 leagues', chart = 'scatter' } = Object.fromEntries(url.searchParams);
+  const editor = url.pathname === '/studio';
+  const link = (editor ? report + '?' : studio + '&') + new URLSearchParams({ season, league, chart });
+  const marker = [chart, season, date(season, league === 'La Liga')].join(':');
+  return '<main data-yv-pitch="' + marker + '"><a href="' + link.replaceAll('&', '&amp;') + '">Edit</a>' +
+    (editor ? '<canvas role="img"></canvas>' : '<svg role="img"></svg>') + '</main>';
+}
 const pitchHtml = '<meta property="og:url" content="' + origin + '/teammates?view=pitch&amp;partner=250465">' +
   '<meta property="og:image" content="' + origin + pedriGraphic + '">' +
   '<meta name="twitter:image" content="' + origin + pedriGraphic + '">' +
@@ -32,7 +50,7 @@ png.writeUInt32BE(0x89504e47);
 png.writeUInt32BE(1200, 16);
 png.writeUInt32BE(630, 20);
 
-async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongHeight } = {}) {
+async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongHeight, alterPitch } = {}) {
   const reads = new Set();
   const agents = [];
   const count = await checkAssets(async (url, { redirect, headers: sent }) => {
@@ -46,6 +64,14 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongH
     }
     if (path.endsWith('&v=bad')) return new Response(null, { status: 400 });
     const headers = new Headers();
+    if (path.startsWith('/_yv-pages/')) return new Response(null, { status: path === skip ? 200 : 404 });
+    if (url.pathname === report || url.searchParams.get('graphic') === 'top-right') {
+      headers.set('content-type', 'text/html; charset=utf-8');
+      const prebuilt = presets.includes(path);
+      if (path === skip ? !prebuilt : prebuilt) headers.set('x-yv-page', 'prebuilt');
+      const html = pitchPage(url);
+      return new Response(alterPitch?.(path, html) ?? html, { headers });
+    }
     if (path === pitch || path === liga) {
       if (path === liga) assert.equal(sent['user-agent'], 'Twitterbot/1.0');
       if (skip !== path) headers.set('x-yv-page', 'prebuilt');
@@ -90,6 +116,8 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongH
     return new Response('<link rel="canonical" href="' + href + '"/><meta property="og:image" content="' +
       origin + '/card-archive/158/' + version + '/en-preview.png"/>', { headers });
   }, async path => {
+    const projection = path.match(/^\.open-next\/assets\/_yv-pages\/pitch-(2025|2026)-(all|liga)\.json$/);
+    if (projection) return JSON.stringify({ season: projection[1], cutoff: date(projection[1], projection[2] === 'liga') });
     if (path === '.next/cache/card-archive.json') return JSON.stringify({ 158: version });
     if (path === '.open-next/charts.json') return JSON.stringify({ [canonical]: file });
     assert.equal(path, '.open-next/assets' + file);
@@ -98,11 +126,34 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongH
   assert.equal(count, 1);
   assert.deepEqual(agents.sort(), [...Array(3).fill('Twitterbot/1.0'), ...Array(3).fill('document')]);
   assert.ok(graphics.every(path => reads.has(path)) && reads.has(pitch) && reads.has(liga));
+  for (const path of [...presets, ...adHoc, unknownPin]) assert.ok(reads.has(path), path);
   for (const path of homes) assert.ok(reads.has(path), path);
   for (const lang of ['en', 'es', 'ca', 'pt', 'fr']) {
     assert.ok(reads.has('/cards/match/158/' + lang + '-preview.png'), lang);
   }
 }
+
+test('Top Right presets, dynamic cohorts and unresolvable pins must take their own route', async () => {
+  for (const skip of [...presets, ...adHoc]) await assert.rejects(run({ skip }), /Top Right routing/);
+  await assert.rejects(run({ skip: unknownPin }), /Unknown pin/);
+  await assert.rejects(run({ skip: '/_yv-pages/pitch-2025-liga.json' }), /HTTP 200/);
+  await assert.rejects(run({ alterPitch: path => path === unknownPin ? pitchPage(new URL(studio, origin)) : undefined }),
+    /No graphic is available/);
+});
+
+test('Top Right rejects a 200 fallback, script-only markers, missing charts and substituted selections', async () => {
+  for (const [path, edit, error] of [
+    [report, () => '<main role="alert">Unavailable</main>', /Top Right snapshot/],
+    [studio, html => '<script>' + html + '</script>', /Top Right snapshot/],
+    [studio, html => html.replace('canvas', 'div'), /Top Right chart/],
+    [report + '?chart=radar', html => html.replace('radar', 'scatter'), /Top Right snapshot/],
+    [studio + '&season=2025', html => html.replace('2025', '2026'), /Top Right snapshot/],
+    [studio + '&chart=radar', html => html.replace('-10-04', '-10-03'), /Top Right snapshot/],
+    [report + '?league=La+Liga&chart=radar', html => html.replace('La+Liga', 'Top+5+leagues'), /Top Right league/],
+  ]) {
+    await assert.rejects(run({ alterPitch: (url, html) => url === path ? edit(html) : html }), error);
+  }
+});
 
 test('crawler and browser results, pitch navigation and shared images require prebuilt assets', async () => {
   for (const skip of ['studio', 'big-games', pitch, liga]) await assert.rejects(run({ skip }), /Wrong shared selection/);

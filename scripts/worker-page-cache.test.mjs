@@ -13,6 +13,25 @@ const translated = '/es/partidos/158';
 const report = '/big-games';
 const origin = 'https://www.yamalverse.com';
 
+test('prepared pitch shares and free editor presets never become shared cache entries', async () => {
+  const s = await setup();
+  const report = '/top-right-lamine';
+  const tracked = report + '?chart=radar&utm_source=statcard&utm_medium=share';
+  const studio = '/studio?graphic=top-right&chart=radar';
+  s.manifest.paths[report] = 'build';
+  s.manifest.paths['/studio'] = 'archive';
+  for (const path of [studio, tracked]) {
+    s.manifest.variants[path] = '/studio/pitch-radar';
+    const res = await s.get(path);
+    assert.equal(res.headers.get('x-yv-page'), 'prebuilt');
+    assert.equal(res.headers.get('cache-control'), 'private, no-store');
+    for (const extra of ['&pin=p_other', '&season=2025', '&chart=scatter']) {
+      assert.equal(await (await s.get(path + extra)).text(), 'Next');
+    }
+    assert.equal(await (await s.get(path, { headers: { cookie: 'session=1' } })).text(), 'Next');
+  }
+});
+
 test('localized foul map shares keep the exact card selection or fall back to Next', async () => {
   const s = await setup();
   const route = '/es/faltas-recibidas';
@@ -173,6 +192,36 @@ test('shared links serve the same fresh selection to anonymous browsers and craw
   s.now += 300;
   s.rows[0] = { ...row, goals: 2 };
   for (const url of [project, search]) assert.equal(await (await s.get(url, { headers })).text(), 'Next');
+});
+
+test('prepared Big Games links keep one archive deadline across query orders, crawlers and PNGs', async () => {
+  const s = await setup();
+  const key = 'q=England&top=20&view=ranked';
+  const page = '/big-games?' + key;
+  const image = '/big-games-preview?locale=en&' + key;
+  s.manifest.shared = {};
+  s.manifest.shells = { [report]: 'big-games' };
+  s.manifest.selections = { [page]: '/big-games/england' };
+  s.manifest.posters = { [image]: 'england.png' };
+  for (const url of [page, '/big-games?q=England&view=ranked&top=20', '/big-games?view=ranked&top=20&q=England',
+    '/big-games?top=20&view=ranked&q=%45ngland', page + '&%75tm_source=statcard&utm_medium=share']) {
+    const response = await s.get(url);
+    assert.equal(response.headers.get('x-yv-result'), 'prepared');
+    assert.equal(s.assets.at(-1), '/_yv-pages/big-games/england.html.gz');
+  }
+  s.now = 299;
+  s.assetResponse = () => new Response('image', { headers: { 'content-type': 'image/png' } });
+  assert.equal((await s.get(image)).headers.get('x-yv-graphic'), 'prebuilt');
+  assert.equal(s.queries.length, 1);
+  for (const path of [page, image]) {
+    for (const suffix of ['&q=England', '&%71=France', '&token=x', '&'.repeat(1025)]) {
+      assert.equal(await (await s.get(path + suffix)).text(), 'Next');
+    }
+  }
+  s.now = 300;
+  s.rows = [];
+  for (const path of [page, image]) assert.equal(await (await s.get(path)).text(), 'Next');
+  assert.equal(s.assets.length, 6);
 });
 
 test('only validated, fresh teammate links and registered Big Games posters can use assets', async () => {

@@ -7,7 +7,7 @@ import { studioShell } from './shell';
 import Editor, { SharedEditor } from './Editor';
 import { comparisonArtwork, readArtwork, topRightArtwork } from '../lib/studioArtwork';
 import { getShootingLog } from '../lib/queries/getMatchLog';
-import { cachedSnapshot } from '../top-right-lamine/TopRightPage';
+import { cachedSnapshot } from '../lib/chartSnapshot';
 import { studioGraphic, studioGraphics } from '../lib/chanceStudio';
 import GraphicEditor from './GraphicEditor';
 
@@ -44,7 +44,9 @@ export default async function Page({ searchParams }: MatchIndexProps) {
   const shared = process.env.YV_PRERENDER_SHELL === 'true' && query.__yv_shell === '1';
   const shell = studioShell(shared ? {} : query);
   const link = 'inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-300 hover:text-white aria-[current=page]:text-teal-200';
-  return <main data-yv-studio={data ? shell.snapshot : undefined}
+  const pitch = chart?.kind === 'top-right' ? chart : null;
+  return <main data-yv-studio={pitch ? studioShell({}).snapshot : data ? shell.snapshot : undefined}
+    data-yv-pitch={pitch ? pitch.view.chart + ':' + pitch.snapshot.season + ':' + pitch.snapshot.cutoff : undefined}
     className="mx-auto max-w-[1160px] px-3 pb-14 pt-5 text-white sm:px-6 sm:pt-7">
     <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Creator Studio</h1>

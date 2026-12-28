@@ -5,7 +5,15 @@ import { handle } from '../cloudflare/public-cache.mjs';
 import { chanceShareUrl, chanceImage } from '../src/app/lib/chanceShare.ts';
 import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
-import { registerVariant } from './prepare-pages.mjs';
+import { preparedSearchKey, registerVariant } from './prepare-pages.mjs';
+
+test('only validated Big Games filters can enter the prepared search index', () => {
+  const key = query => preparedSearchKey(new URL('/big-games?' + query, SITE_ORIGIN));
+  assert.equal(key('view=ranked&top=20&q=England'), '/big-games?q=England&top=20&view=ranked');
+  for (const query of ['', 'view=ranked&top=11', 'q=England&q=France', 'q=England%0A', 'q=England&token=x']) {
+    assert.throws(() => key(query), /Invalid Big Games search/);
+  }
+});
 
 test('all chance presets serve their own localized document for direct and tracked links only', async () => {
   const chances = siteLanguages.map(locale => localizedPath('/chance-creation', locale));

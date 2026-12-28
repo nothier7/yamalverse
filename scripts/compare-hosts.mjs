@@ -76,6 +76,11 @@ const browser = new Map([
   ['/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=club&view=ranked', madrid],
 ]);
 const workspace = '/api/studio/workspace';
+const pitchCharts = new Map([
+  ['/top-right-lamine', 'scatter'],
+  ['/studio?graphic=top-right', 'scatter'],
+  ['/studio?graphic=top-right&chart=radar', 'radar'],
+]);
 const redMap = '/fouls-drawn?view=map&card=red';
 const sharedMap = redMap + '&utm_source=statcard&utm_medium=share';
 export const sharedLinks = [...browser.keys(), search, project, madrid, liga];
@@ -150,7 +155,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
   const probes = expired ? ['/', englandBrowser, search, englandGraphic] : cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
     '/movement/chart?locale=en', '/cards/match/158/en-preview.png',
     ...sharedLinks, ...sharedGraphics, '/teammates', pitch, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : []),
-    ...(mapImage ? [sharedMap, mapImage] : [])];
+    ...pitchCharts.keys(), ...(mapImage ? [sharedMap, mapImage] : [])];
   for (const path of probes) {
     for (const round of ['first', 'repeat']) {
       const start = performance.now();
@@ -213,6 +218,12 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
           if (path === '/teammates') result.ok &&= html.includes('Cubarsí') && html.includes('Pedri') &&
             html.includes('rel="canonical" href="' + production + path + '"');
           if (path === '/studio') result.ok &&= html.includes('data-yv-studio="public"') && html.includes('id="race-preview"');
+          if (pitchCharts.has(path)) {
+            const main = markup(html).match(/<main\b[^>]*>/)?.[0] ?? '';
+            const chart = main.match(/data-yv-pitch="(scatter|radar):2026:\d{4}-\d\d-\d\d"/)?.[1];
+            result.ok &&= chart === pitchCharts.get(path) &&
+              (!path.startsWith('/studio') || main.includes('data-yv-studio="public"'));
+          }
         }
       } catch {
         result.ok = false;

@@ -1,4 +1,4 @@
-import { anonymousPage, current, linkKey } from './pages.mjs';
+import { anonymousPage, current, preparedLink } from './pages.mjs';
 
 // Only exact shorthand URLs emitted by this build may redirect. Never strip
 // query parameters from an arbitrary request (especially a Studio design).
@@ -30,7 +30,7 @@ async function png({ client, env, url }, asset, preview) {
     : 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400');
   headers.set('X-YV-Graphic', 'prebuilt');
   headers.set('X-Content-Type-Options', 'nosniff');
-  if (url.searchParams.get('format') === 'square') headers.set('X-Robots-Tag', 'noindex');
+  if (!preview && url.searchParams.get('format') === 'square') headers.set('X-Robots-Tag', 'noindex');
   return new Response(file.body, { headers });
 }
 
@@ -42,8 +42,8 @@ export async function builtGraphic(options) {
     // A URL containing its own exact build fingerprint is already immutable.
     if (Object.hasOwn(charts, path)) return await png(options, charts[path], false);
     if (!manifest || !anonymousPage(client)) return null;
-    if ((url.pathname === '/big-games-preview' || url.pathname === '/teammates-preview') && url.search.length <= 1024) {
-      const image = manifest.posters?.[linkKey(url)];
+    if (url.pathname === '/big-games-preview' || url.pathname === '/teammates-preview') {
+      const image = preparedLink(manifest.posters, url);
       if (!image || !await current({ ...options, scope: 'archive' })) return null;
       return await png(options, '/_yv-pages/posters/' + image, true);
     }

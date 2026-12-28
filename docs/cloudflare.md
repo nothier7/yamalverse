@@ -9,7 +9,11 @@ Do not move traffic based on a successful local build alone.
 
 Use Node 22.19+ on the 22.x line, the lockfile and the two **public** Supabase
 values `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Public reads
-are required for prerendering. Start from a clean checkout when possible. Do not
+are required for prerendering. The public-only CI build also restores a fresh
+[Top Right chart export](top-right-lamine.md#cloudflare-chart-inputs) from the
+trusted runner. For local builds the wrapper exports the same file from the
+published objects using existing local Supabase server settings in a separate
+process. Keep the service key out of the build environment in CI. Do not
 give this job production service credentials, Stripe keys or provider keys.
 
 1. `npm ci`, then `npm run cf:build`. Allow several minutes for a cold image cache.
@@ -76,8 +80,9 @@ After gate checks, the first two document requests are the homepage. This
 measures the cost of verifying the archive before other reports can warm it.
 The report compares six canonical pages (one initial request and five more per
 host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
-social image links and prebuilt selection. The 48 **staging-only** probes include
-the home pair, Studio, filtered Big Games, a chart redirect, a live match image,
+social image links and prebuilt selection. The 54 **staging-only** probes include
+the home pair, Top Right and both Studio chart types, filtered Big Games,
+a chart redirect, a live match image,
 the two versioned social images and a match navigation request for React Server
 Components (RSC). They require both Teammates views, the England, Madrid and Pedri graphics,
 the 2024/25 La Liga split for Pedri and its PNG, a tracked straight-red
@@ -92,7 +97,7 @@ p95 is only the slowest of five repeats. Live runs query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
-credentials stay out of the report. The 36 staging page requests and 48 probes
+credentials stay out of the report. The 36 staging page requests and 54 probes
 must each have one matching invocation; missing data, failed responses or CPU
 overruns set a nonzero exit status. To review results or missing permissions, open
 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
@@ -231,7 +236,10 @@ The reconciliation job calls the reusable workflow directly on main, including
 when there are no new matches (to pick up corrections). Video-only runs skip it.
 
 The job compares the full public archive and committed post-match evidence with
-the latest successful audit marker. A change or missing marker rebuilds the
+the latest successful audit marker. The digest also covers both seasons and
+league scopes of the public Top Right projection. First seed that handoff
+with a successful Top Right refresh in runner mode on main. Missing or expired
+exports stop the job before installation. A change or missing marker rebuilds the
 candidate and runs the staging dry run. Incomplete or conflicting data, a new
 main revision or a changed archive during generation prevent a successful mark.
 For template, schedule or news changes use **Rebuild Cloudflare staging candidate**
@@ -884,6 +892,41 @@ produced the running preview. A separate local `npm run build` replaces
 `.next` without the Cloudflare match archive, invalidating the Flight
 comparison even if the Worker still serves the original assets.
 
+## Phase 18: Frankfurt retest with public Top Right data
+
+28 December 2026, 06:49:17–06:55:06 UTC. Ran
+`npm run cf:stage:europe -- --expiry --background` against the gated
+`yamalverse-staging` Worker on base `8e9bc29` with the precomputed Big Games
+lookup and public chart export. Version `9f9d4161-689c-484e-a06b-93d018e71526`,
+438 ms startup, EWR ingress, reported placement `remote-FRA`. Cold and expiry
+runs: `fa4e7e55-6dcf-4ab4-b721-1f2b1934315c` and
+`a0b48c5c-40fe-42f7-8bfd-e10eb42085ed`.
+
+All HTTP checks passed. The logs API returned 403 and the CLI exited nonzero.
+The dashboard matched all 100 ordered Ray IDs (90 cold, eight after expiry,
+two refreshes) to this version. All outcomes were ok, peak CPU 6 ms.
+Both homepage pairs used background freshness, read the archive marker
+once and hit the cache on repeat.
+
+| Request | Cold CPU first / repeat | After expiry CPU first / repeat |
+| --- | --- | --- |
+| Homepage | 4 / 4 ms | 2 / 2 ms |
+| England ranked top 20 | 0 / 2 ms | 1 / 2 ms |
+| England reordered query | 1 / 0 ms | 2 / 1 ms |
+| England preview PNG | 0 / 0 ms | 1 / 0 ms |
+| Top Right report | 2 / 0 ms | Not tested |
+| Studio scatter / radar | 0 / 0 ms and 1 / 1 ms | Not tested |
+
+The refreshes returned 204 in 3 and 6 ms CPU. Homepage HTTP totals were
+1012 / 929 ms cold and 495 / 274 ms after expiry. These are client timings
+from EWR, not a European browser measurement. The 22 additional preset
+share links were checked locally on the subsequent build, not timed here.
+Custom chart filters and pins are not covered by these CPU results.
+
+Manual CPU pass for this run only. Keep production on Vercel until automatic
+metrics work and a fresh [chart export](top-right-lamine.md#cloudflare-chart-inputs)
+has been exercised through the refresh workflow and next staging build.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -949,9 +992,9 @@ comparison even if the Worker still serves the original assets.
   render a populated chart. The public-only local Worker returned HTTP 200
   with the unavailable state for Top Right in Phase 17, even though the
   standard smoke test passed. Next with the configured server-side reader
-  rendered all four editors. `pitchStore.readSnapshot` downloads a private
-  published snapshot; provide a scoped read path for those published
-  aggregates before switching. Do not bundle a service key or the raw
+  rendered all four editors. Phase 18 uses the public projection for these
+  pages. Test the automated runner-to-build handoff and a subsequent
+  correction before switching. Do not bundle a service key or the raw
   match archive in public assets.
 
 - Keep production on Vercel until a non-production rehearsal measures cold and

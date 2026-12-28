@@ -16,12 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          package-manager-cache: false
       - run: npm ci --omit=dev --ignore-scripts --no-audit
       - name: Publish Top Right and passing data from the runner
         env:
@@ -32,6 +33,17 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
         run: node --experimental-strip-types scripts/refresh-scheduled.mjs top-right
+      # Actions caches are readable outside this job. Export only the public
+      # chart projection, never the private match archive or runner environment.
+      - name: Export verified public Top Right aggregates
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node --experimental-strip-types scripts/prepare-pitch.mjs export
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .yv-pitch.json
+          key: yv-pitch-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
   legacy-vercel:
     if: github.ref == 'refs/heads/main' && vars.RUN_REFRESH_JOBS_IN_ACTIONS == ''

@@ -23,6 +23,17 @@ function run(bin, ...args) {
 
 const [command, ...args] = process.argv.slice(2);
 if (command === 'build') {
+  // CI receives the already projected, public file from the refresh runner.
+  // For local builds keep the storage credential inside the export subprocess.
+  if (!process.env.CI) {
+    const files = ['.env', '.env.production', '.env.local', '.env.production.local'];
+    const result = spawnSync(process.execPath, ['--experimental-strip-types',
+      ...files.map(name => '--env-file-if-exists=' + name), 'scripts/prepare-pitch.mjs', 'export'],
+    { stdio: 'inherit' });
+    if (result.status !== 0) throw Error('Top Right export failed');
+  }
+  const { readPitchFile } = await import('./prepare-pitch.mjs');
+  await readPitchFile();
   // OpenNext normally serializes ALL .env* files for the Worker, including
   // development credentials. Only public settings belong in the artifact.
   const modulePath = '.open-next/cloudflare/next-env.mjs';

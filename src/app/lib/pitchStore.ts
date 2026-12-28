@@ -33,8 +33,13 @@ export async function readArchive(season: Season): Promise<Archive> {
   return archive;
 }
 
+// Both league scopes come from one publication even if a refresh runs during the export.
+export function readPublished(season: Season) {
+  return read(season, 'published');
+}
+
 export async function readSnapshot(season: Season, liga: boolean): Promise<Snapshot> {
-  const snapshots = await read(season, 'published') as { all: Snapshot; liga: Snapshot };
+  const snapshots = await readPublished(season) as { all: Snapshot; liga: Snapshot };
   const snapshot = liga ? snapshots.liga : snapshots.all;
   if (snapshot.season !== season || !Array.isArray(snapshot.players) || !snapshot.matches) {
     throw Error('Invalid season snapshot');

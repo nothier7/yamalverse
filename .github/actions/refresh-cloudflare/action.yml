@@ -8,11 +8,20 @@ inputs:
     description: Public Supabase anonymous key
     required: true
   digest:
-    description: Archive and reconciled evidence fingerprint
+    description: Archive, reconciled evidence and public Top Right fingerprint
     required: true
 runs:
   using: composite
   steps:
+    # Stage runs on a separate runner. A changed projection between plan and
+    # build invalidates the expected digest and stops publication.
+    - name: Restore latest public Top Right aggregates for this candidate
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .yv-pitch.json
+        key: yv-pitch-v1-latest
+        restore-keys: yv-pitch-v1-
+        fail-on-cache-miss: true
     - shell: bash
       run: npm ci --ignore-scripts
     - shell: bash

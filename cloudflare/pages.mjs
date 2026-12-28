@@ -42,10 +42,23 @@ export function supportedLink(url, kind) {
 }
 
 export function linkKey(url) {
-  const params = new URLSearchParams(url.search);
+  const params = new URLSearchParams(url.searchParams);
   params.sort();
   return url.pathname + '?' + params;
 }
+
+// The explorer and crawlers order fields differently. A permutation of the
+// exact encoded pairs is safe; no field is stripped or deduplicated. Only
+// alternate encodings need a full URLSearchParams round trip.
+export function preparedLink(index, url) {
+  if (!index || url.search.length > 1024) return;
+  const { pathname, search } = url;
+  const direct = index[pathname + search];
+  if (direct) return direct;
+  const sorted = index[pathname + '?' + search.slice(1).split('&').sort().join('&')];
+  return sorted ?? index[linkKey(url)];
+}
+
 // The build verifies every match against the same ordered archive. Keep one
 // verdict per loaded manifest, never a Request, Promise or database response.
 const archiveChecks = new WeakMap();
@@ -134,7 +147,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const path = url.pathname;
   const kind = manifest.shells?.[path];
   const teammatePage = manifest.teammates?.includes(path);
-  const attributed = url.search && url.search.length <= 1024 &&
+  const attributed = url.search.length <= 1024 && (url.search.includes('utm_') || url.search.includes('%')) &&
     (kind || teammatePage || manifest.chances?.includes(path) || url.searchParams.get('view') === 'map') &&
     url.searchParams.get('utm_source') === 'statcard' && url.searchParams.getAll('utm_source').length === 1 &&
     url.searchParams.get('utm_medium') === 'share' && url.searchParams.getAll('utm_medium').length === 1;
@@ -147,7 +160,10 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   }
   const variant = !flight && url.search ? manifest.variants?.[path + url.search] : null;
   const custom = !flight && url.search && !variant;
-  const shared = custom && manifest.shared && supportedLink(url, kind);
+  // Prepared Big Games searches have already passed supportedLink at build
+  // time. Only unregistered searches need field validation and a live index.
+  const prepared = custom && kind && preparedLink(manifest.selections, url);
+  const shared = custom && manifest.shared && ((kind === 'big-games' && prepared) || supportedLink(url, kind));
   // A filtered document must actually render the requested partner, even
   // without JS. Unknown selections go through Next, never the default XI.
   const teammates = custom && teammatePage && supportedLink(url, 'teammates') &&
@@ -175,7 +191,6 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
         if (!fresh || !home) return null;
       } else if (!await archive) return null;
     }
-    const prepared = shared && manifest.selections?.[linkKey(url)];
     const stem = shared ? prepared || path + '/shared' : teammates || variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
@@ -184,7 +199,9 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     if (measure) headers.set('x-yv-archive-check', check);
     if (verification) headers.set('x-yv-home-check', verification);
     headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
-    headers.set('cache-control', flight || custom || attributed ? 'private, no-store' : 'public, max-age=0, must-revalidate');
+    const privateVariant = variant && (path === '/studio' || url.search.includes('utm_source='));
+    headers.set('cache-control', flight || custom || attributed || privateVariant
+      ? 'private, no-store' : 'public, max-age=0, must-revalidate');
     headers.set('vary', 'Accept-Encoding, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, Cookie, Authorization');
     if (shared) {
       headers.set('x-yv-shell', kind);

@@ -112,7 +112,8 @@ try {
     } else {
       const current = await refresh.snapshot(settings);
       const manifest = JSON.parse(readFileSync('.open-next/pages.json', 'utf8'));
-      if (current.archive !== manifest.revisions.archive) {
+      if (!manifest.pitchDigest || current.pitchDigest !== manifest.pitchDigest ||
+          current.archive !== manifest.revisions.archive) {
         throw new Error('Public archive changed. Rebuild with npm run cf:stage:refresh.');
       }
     }

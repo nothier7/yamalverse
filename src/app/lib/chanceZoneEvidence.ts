@@ -25,9 +25,16 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20230827/1002058951/lamine-yamal-confirma-apuesta-xavi.html'),
     to: report('left', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20230827/1002058951/lamine-yamal-confirma-apuesta-xavi.html'),
   }],
+  ['154:goal:42070889', { // Yamal comes inside before the pass; Torres meets it down the middle.
+    from: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/209544158086370394-antwerp-vs-barcelone'),
+    to: report('middle', 'Sporting News', 'https://www.sportingnews.com/us/soccer/news/royal-antwerp-barcelona-score-result-champions-league/9c74e263b5a7eedfa5e590d0'),
+  }],
   ['177:goal:42928869', {
     from: report('right', 'Onda Cero', 'https://www.ondacero.es/deportes/futbol/directo-barcelona-psg-cuartos-final-champions-league-vivo_20240416661eb850c0b95c0001fd0664.html'),
     to: existing('177:goal:42928869', 'right'), // Raphinha meets it at the near post.
+  }],
+  ['180:goal:43066176', { // Christensen controls on his chest; no reception lane specified.
+    from: report('right', 'Foot Direct', 'https://www.foot-direct.com/live/8691133002954991618-girona-vs-barcelone'),
   }],
   ['183:goal:43188142', {
     from: existing('183:goal:43188142', 'right'),
@@ -86,8 +93,12 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['215:goal:44390604', {
     from: report('right', 'ElDesmarque', 'https://www.eldesmarque.com/futbol/champions-league/20241211/borussia-dortmund-fc-barcelona-champions-league-directo-goles-mejores-jugadas-ultima-hora-d1rect0_18_017202063.html'),
   }],
+  ['219:goal:44517690', { // One-touch return to Koundé.
+    from: report('right', 'Foot Mercato', 'https://www.footmercato.net/a8408356538911953612-coupe-du-roi-le-barca-dun-grand-lamine-yamal-gifle-le-betis'),
+  }],
   ['222:goal:44581075', {
     from: report('right', 'La Razón', 'https://www.larazon.es/deportes/futbol/barcelona-valencia-directo-hoy-partido-jornada-21-laliga-sports-vivo_20250126679234a71236b60001623405.html?outputType=amp'),
+    to: report('middle', 'El País', 'https://elpais.com/deportes/futbol/2025-01-26/barcelona-valencia-en-directo-el-partido-de-laliga-en-vivo.html'), // De Jong controls the cross at the penalty spot.
   }],
   ['228:goal:44749759', { from: existing('228:goal:44749759', 'right') }],
   ['229:goal:44770255', {
@@ -120,8 +131,18 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['258:goal:45826185', {
     from: report('right', 'Antena 3', 'https://www.antena3.com/noticias/deportes/futbol/espana-golea-bulgaria-sofia-comienza-buen-pie-camino-mundial-2026_2025090468b9f973ee9f0221df399cfa.html'),
   }],
+  ['259:goal:45843458', { // Merino receives centrally for 0–5, not the preceding pass to Torres.
+    to: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/82889446661514670-turquie-vs-espagne'),
+  }],
   ['260:goal:46012990', { from: existing('260:goal:46012990', 'right') }],
   ['262:goal:46163289', { from: existing('262:goal:46163289', 'right') }],
+  ['268:goal:46439131', { // Break through the centre circle to Torres up the middle for 4–0.
+    from: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/5146133611633477773-barcelone-vs-athletic-bilbao'),
+    to: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/5146133611633477773-barcelone-vs-athletic-bilbao'),
+  }],
+  ['270:goal:46490461', { // Olmo finds Yamal on the right for the return pass in added time.
+    from: report('right', 'Foot Direct', 'https://www.foot-direct.com/live/3064571804984133211-barcelone-vs-alaves'),
+  }],
   ['274:goal:46569811', { // Second Koundé goal. Reports disagree on where he met the cross.
     from: report('left', 'FC Barcelona', 'https://www.fcbarcelona.com/en/news/4417064/fc-barcelona-2-1-eintracht-frankfurt-kounde-crowns-comeback/amp'),
   }],
@@ -167,7 +188,17 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: existing('331:goal:53605549', 'right'),
     to: existing('331:goal:53605549', 'right'),
   }],
+  ['332:goal:53812247', { // The standing 1–3, not the preceding disallowed goal.
+    to: report('middle', 'La Vanguardia', 'https://www.lavanguardia.com/deportes/futbol/20261017/11661322/betis-barcelona-laliga-ea-sports-partido-futbol-hoy-en-directo.html'),
+  }],
   ['335:goal:54593225', { to: existing('335:goal:54593225', 'right') }],
+  ['337:goal:55129628', { // Fermín meets the right-wing pass at the near post for 1–2.
+    from: report('right', 'RTVE', 'https://www.rtve.es/deportes/20261108/atletico-madrid-barcelona-directo-hoy-partido-liga-resumen-resultado-goles/17301721.shtml'),
+    to: report('right', '20minutos', 'https://www.20minutos.es/deportes/futbol/atletico-madrid-barcelona-directo-resultado-goles-ultima-hora-jornada-12-laliga_7058681_6.html'),
+  }],
+  ['338:goal:55539809', { // The equaliser for 2–2.
+    from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20261122/1004254116/gerard-martin-fermin-igualan-partido-dos-golazos-tres-minutos.html'),
+  }],
   ['320:goal:55308651', { // Williams meets the cross at the far post; it goes in off the near post.
     from: report('left', 'The Guardian', 'https://www.theguardian.com/football/live/2026/nov/15/spain-v-england-nations-league-live'),
     to: report('right', '20minutos', 'https://www.20minutos.es/deportes/futbol/espana-inglaterra-nations-league-directo-marcador-goles-ultima-hora-jornada-6_7061362_6.html'),

@@ -6,9 +6,10 @@ import { localizedPath, siteLanguages, languageTag } from '../src/app/lib/siteLa
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { withStandalone } from './precompute-charts.mjs';
 import { chartViews } from './chance-views.mjs';
+import { preparePitchAssets, preparePitchPages } from './pitch-pages.mjs';
 import { verifySchedule } from '../cloudflare/home.mjs';
 import { sharedInputs } from './shared-inputs.mjs';
-import { linkKey } from '../cloudflare/pages.mjs';
+import { linkKey, supportedLink } from '../cloudflare/pages.mjs';
 import { previewDocument } from '../cloudflare/shared.mjs';
 
 // The home pages below have an additional check for fixtures and news.
@@ -22,6 +23,13 @@ const reports = [
 const bundled = ['/movement', '/chemistry'];
 const filters = ['view=ranked', 'view=ranked&top=10', 'view=ranked&top=15', 'view=ranked&top=20',
   'top=15', 'top=20', 'view=knockout', 'round=finals&view=knockout'];
+
+// A manifest hit is the whole allowlist check for a prepared search. Never
+// let a malformed or ambiguous selection become a trusted lookup key.
+export function preparedSearchKey(url) {
+  if (!supportedLink(url, 'big-games')) throw Error('Invalid Big Games search: ' + url.pathname);
+  return linkKey(url);
+}
 
 export function validatePage(path, html, locale) {
   if (path === '/studio' && (locale !== 'en' || !/<main\b[^>]* data-yv-studio="public"/.test(html))) {
@@ -114,7 +122,7 @@ export async function preparePages(settings, root = process.cwd()) {
             throw Error('Incorrect shared report metadata: ' + image);
           }
           const target = path + '/search-' + await fingerprint(new TextEncoder().encode(image));
-          manifest.selections[linkKey(url)] = target;
+          manifest.selections[preparedSearchKey(url)] = target;
           await writeFile(join(root, '.open-next/assets/_yv-pages', target + '.html.gz'), gzipSync(document));
         }
       }
@@ -162,6 +170,8 @@ export async function preparePages(settings, root = process.cwd()) {
   // static assets; rendering every comparison must not re-read Supabase.
   const isolated = join(root, '.next/standalone/.next/cache');
   await mkdir(isolated, { recursive: true });
+  const pitch = await preparePitchAssets(root, isolated);
+  manifest.pitchDigest = pitch.digest;
   await Promise.all(['match-details.json', 'card-archive.json'].map(name =>
     copyFile(join(root, '.next/cache', name), join(isolated, name))));
 
@@ -191,6 +201,7 @@ export async function preparePages(settings, root = process.cwd()) {
           bundled.includes(page) ? 'build' : 'archive', filter);
       }));
     }
+    await preparePitchPages({ root, pitch, manifest, render, validatePage });
     // Every archived teammate graphic has a real matching Next document,
     // including the selected table, translated social tags and React state.
     const images = Object.keys(posters).filter(path => path.startsWith('/teammates-preview?'));

@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { fingerprint, publicRows } from '../cloudflare/page-revisions.mjs';
+import { readPitchFile } from './prepare-pitch.mjs';
 import { refresh } from './refresh-post-match.mjs';
 import updates from './backfills/post-match.json' with { type: 'json' };
 
@@ -22,7 +23,9 @@ function publicSettings({ NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_AN
 
 // This check runs before npm ci. Reuse the reconciler, but never contact
 // providers or publish new evidence from the read-only build job.
-export async function snapshot(settings, request = fetch, appearances = updates.appearances) {
+export async function snapshot(settings, request = fetch, appearances = updates.appearances, readPitch = readPitchFile) {
+  const { digest: pitchDigest } = await readPitch();
+  if (!/^[a-f0-9]{64}$/.test(pitchDigest)) throw new Error('Invalid Top Right digest');
   const response = await publicRows(publicSettings(settings), null, (url, options) => request(url, {
     ...options, headers: { ...options.headers, Prefer: 'count=exact' },
   }));
@@ -34,8 +37,9 @@ export async function snapshot(settings, request = fetch, appearances = updates.
   }
   await refresh(rows, appearances, () => { throw new Error('Unreconciled match'); });
   const archive = await fingerprint(bytes);
-  const digest = await fingerprint(new TextEncoder().encode(JSON.stringify([archive, appearances])));
-  return { archive, digest };
+  // A re-export of unchanged aggregates must not invalidate the marker.
+  const digest = await fingerprint(new TextEncoder().encode(JSON.stringify([archive, appearances, pitchDigest])));
+  return { archive, pitchDigest, digest };
 }
 
 export function needsBuild(digest, marker, force = false, stage = false) {
@@ -60,7 +64,8 @@ export function planRefresh(digest, env) {
 
 export function verifySnapshot(current, expected, manifest) {
   if (!/^[a-f0-9]{64}$/.test(expected) || current.digest !== expected ||
-      manifest.revisions?.archive !== current.archive) throw new Error('Stale build');
+      manifest.revisions?.archive !== current.archive || !current.pitchDigest ||
+      manifest.pitchDigest !== current.pitchDigest) throw new Error('Stale build');
 }
 
 export function checkSource(ref, revision, latest) {
@@ -105,7 +110,7 @@ async function main(mode, env) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main(process.argv[2], process.env).catch(() => {
     // Provider responses and subprocess diagnostics may include private data.
-    console.error('Cloudflare refresh stopped. Check main, public archive access and verified evidence; retry on current data.');
+    console.error('Cloudflare refresh stopped. Check main, the latest Top Right export, public archive access and verified evidence.');
     process.exitCode = 1;
   });
 }

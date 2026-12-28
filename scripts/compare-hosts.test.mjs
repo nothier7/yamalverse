@@ -38,7 +38,8 @@ const ligaHtml = '<meta property="og:url" content="' + prod + liga + '">' +
   '<table><tr><td>28</td><th>Starts</th><td>3</td></tr></table></div></main>';
 const probes = ['/studio', '/big-games?view=ranked&top=15', '/movement/chart?locale=en',
   '/cards/match/158/en-preview.png', browserSearch, browserProject, browserMadrid,
-  search, project, madrid, liga, ...graphics, '/teammates', pitch, workspace, chart, card, '/matches/158?_rsc'];
+  search, project, madrid, liga, ...graphics, '/teammates', pitch, workspace, chart, card, '/matches/158?_rsc',
+  '/top-right-lamine', '/studio?graphic=top-right', '/studio?graphic=top-right&chart=radar'];
 
 function probeFixture(path) {
   const headers = new Headers({ 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' });
@@ -82,6 +83,9 @@ function probeFixture(path) {
     '/teammates': '<main>Cubarsí · Pedri</main><link rel="canonical" href="' + prod + '/teammates">',
     '/': '<main data-yv-home="' + 'a'.repeat(64) + '">Home</main>',
     '/studio': '<main data-yv-studio="public"><section id="race-preview"></section></main>',
+    '/top-right-lamine': '<main data-yv-pitch="scatter:2026:2026-12-27"></main>',
+    '/studio?graphic=top-right': '<main data-yv-studio="public" data-yv-pitch="scatter:2026:2026-12-27"></main>',
+    '/studio?graphic=top-right&chart=radar': '<main data-yv-studio="public" data-yv-pitch="radar:2026:2026-12-27"></main>',
     [pitch]: pitchHtml,
     [liga]: ligaHtml,
   };
@@ -206,7 +210,7 @@ test('home runs first, then paired documents, then staging-only probes under one
     return new Response(html, { headers });
   };
   const { run, dynamic } = await rehearseHosts(stage, { request, key });
-  assert.equal(dynamic.length, 44);
+  assert.equal(dynamic.length, 50);
   const twice = path => [path, path];
   const documents = routes.flatMap(path => Array(12).fill(path));
   assert.deepEqual(calls.map(c => c.path), [...twice('/'), ...documents, ...probes.flatMap(twice)]);
@@ -352,6 +356,9 @@ test('probes detect wrong page selection, lost projects, irrelevant metadata and
     ['/studio', r => r.headers.delete('x-yv-page')],
     ['/studio', r => { r.body = r.body.replace('data-yv-studio="public"', ''); }],
     ['/studio', r => { r.body = r.body.replace('race-preview', 'empty'); }],
+    ['/top-right-lamine', r => { r.body = '<main>Unavailable</main>'; }],
+    ['/studio?graphic=top-right', r => { r.body = r.body.replace('public', 'private'); }],
+    ['/studio?graphic=top-right&chart=radar', r => { r.body = r.body.replace('radar', 'scatter'); }],
     [browserSearch, r => r.headers.delete('x-yv-shell')],
     [browserProject, r => { r.body = r.body.replace('studio', 'big-games'); }],
     ['/teammates', r => { r.body = r.body.replace('Pedri', ''); }],

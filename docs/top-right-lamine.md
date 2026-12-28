@@ -32,4 +32,32 @@ node --experimental-strip-types --env-file=.env --env-file=.env.local scripts/pu
 
 The latter two commands are checks only. Review the coverage, cutoff, exclusions and Yamal totals. Append `--publish` to the appropriate command only to replace that season's archive and published snapshot. Avoid running this concurrently with the workflow. Manual publishes may take five minutes to appear in the page cache.
 
-For a new season, update the season labels, defaults, provider season names and refresh target together. Seed and validate before changing the public default; early-season groups may not yet meet the minimum playing time.
+## Cloudflare chart inputs
+
+Vercel reads the private published object at request time. On Cloudflare the
+same reports and Studio graphics read a release snapshot instead. No Storage
+policy change, Supabase service key or PitchAPI token is needed in the Worker.
+
+1. Locally, `npm run cf:build` runs a separate export process with the local
+   Supabase settings. In Actions, **Refresh Top Right Lamine** exports after a
+   successful runner refresh on main. It reads the published object once per
+   season, never the raw match archive. `publishedPitch` reconstructs only the
+   season metadata and public player totals for both league scopes.
+2. The handoff is **public data**. Only the projected `.yv-pitch.json` goes
+   into the Actions cache. Never cache environment files, raw responses,
+   signed download URLs, or the matches object. The cache is not a trust
+   boundary; only trusted main workflows should produce these entries.
+3. The Cloudflare plan, build and verification require an export less than
+   24 hours old. They check all four cohorts and a digest of their contents.
+   A corrected assist count changes this digest even when match counts and
+   cutoff dates do not. A change between planning and building blocks staging.
+4. For the first automated candidate, complete the runner cutover above and
+   run **Refresh Top Right Lamine** successfully before enabling Cloudflare
+   rebuilds. The legacy Vercel job does not seed the cache. Repeat the refresh
+   if the cache is evicted or expires. Reconciliation picks up later corrections
+   at the next build; a running Worker keeps its dated snapshot until redeployed.
+
+For a new season, update the season labels, defaults, provider season names,
+refresh target, Cloudflare chart presets and smoke checks together. Seed and
+validate before changing the public default; early-season groups may not yet
+meet the minimum playing time.

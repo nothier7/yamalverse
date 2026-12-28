@@ -58,6 +58,13 @@ jobs:
           key: yv-cf-${{ env.YV_STAGE == 'true' && 'stage' || 'check' }}-v1-latest
           restore-keys: yv-cf-${{ env.YV_STAGE == 'true' && 'stage' || 'check' }}-v1-
           lookup-only: true
+      - name: Restore latest public Top Right aggregates for the rebuild decision
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .yv-pitch.json
+          key: yv-pitch-v1-latest
+          restore-keys: yv-pitch-v1-
+          fail-on-cache-miss: true
       - name: Check public archive against committed evidence before installing dependencies
         id: plan
         env:

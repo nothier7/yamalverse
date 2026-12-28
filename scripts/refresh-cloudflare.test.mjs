@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { liveRevision } from '../cloudflare/page-revisions.mjs';
-import { checkSource, needsBuild, planRefresh, snapshot, verifySnapshot } from './refresh-cloudflare.mjs';
+import { checkSource, needsBuild, planRefresh, snapshot as readSnapshot, verifySnapshot } from './refresh-cloudflare.mjs';
 import { ciStagingOrigin, ciWranglerEnv, verifyStagingConfig } from './staging-metrics.mjs';
 import archive from './backfills/score-sequences.json' with { type: 'json' };
 import historic from './backfills/team-sheets-2023-26.json' with { type: 'json' };
@@ -21,6 +21,8 @@ const serve = (log, total = log.length) => async () => Response.json(log, {
   headers: { 'content-range': '0-' + (log.length - 1) + '/' + total },
 });
 const marker = digest => 'yv-cf-check-v1-' + digest + '-123-1';
+const pitchDigest = 'a'.repeat(64);
+const snapshot = (config, request, appearances) => readSnapshot(config, request, appearances, () => ({ digest: pitchDigest }));
 
 test('one ordered read matches the Worker revision and does not depend on unrelated commits', async () => {
   let reads = 0;
@@ -71,11 +73,29 @@ test('a correction and a subsequent rollback each need a new audit even when no 
   const after = await snapshot(settings, serve(corrected), []);
   assert.ok(needsBuild(after.digest, marker(before.digest)));
   assert.ok(needsBuild(before.digest, marker(after.digest)));
-  const manifest = { revisions: { archive: after.archive } };
+  const manifest = { revisions: { archive: after.archive }, pitchDigest };
   verifySnapshot(after, after.digest, manifest);
   assert.throws(() => verifySnapshot(after, before.digest, manifest), /Stale build/);
   assert.throws(() => verifySnapshot(before, before.digest, manifest), /Stale build/);
   assert.throws(() => verifySnapshot(before, before.digest, {}), /Stale build/);
+});
+
+test('Top Right corrections invalidate both the plan and the built manifest, not just a new export time', async () => {
+  const before = await snapshot(settings, serve(rows), []);
+  const manifest = { revisions: { archive: before.archive }, pitchDigest };
+  const read = digest => readSnapshot(settings, serve(rows), [], () => ({ digest, exportedAt: 'later' }));
+  const same = await read(pitchDigest);
+  assert.equal(needsBuild(same.digest, marker(before.digest)), false);
+  const changed = await read('b'.repeat(64));
+  assert.equal(changed.archive, before.archive);
+  assert.ok(needsBuild(changed.digest, marker(before.digest)));
+  assert.throws(() => verifySnapshot(changed, changed.digest, manifest), /Stale build/);
+  const next = { ...manifest, pitchDigest: changed.pitchDigest };
+  assert.throws(() => verifySnapshot(changed, before.digest, next), /Stale build/);
+  assert.throws(() => verifySnapshot(changed, changed.digest, { revisions: manifest.revisions }), /Stale build/);
+  verifySnapshot(changed, changed.digest, next);
+  await assert.rejects(read(undefined), /Invalid Top Right digest/);
+  await assert.rejects(readSnapshot(settings, () => assert.fail(), [], () => { throw Error('Expired'); }), /Expired/);
 });
 
 test('refuse partial archives, evidence conflicts and unverified games without looking up providers', async () => {
@@ -196,5 +216,16 @@ test('only the protected publish command receives the token; the cache records s
   assert.match(stage, /actions\/refresh-cloudflare[^]*secrets.CLOUDFLARE_API_TOKEN \}\}\s+run: node --experimental-strip-types scripts\/rehearse\.mjs ci[^]*actions\/cache\/save[^]*yv-cf-stage-v1-/);
   assert.equal(workflow.match(/secrets.CLOUDFLARE_API_TOKEN/g).length, 1);
   assert.doesNotMatch(stage, /always\(\)|continue-on-error/);
-  assert.deepEqual([...(job + stage).matchAll(/path: (\S+)/g)].map(m => m[1]), Array(3).fill('.yv-cloudflare-check'));
+  const pitch = await read('top-right');
+  assert.match(pitch, /refresh-scheduled\.mjs top-right[^]*prepare-pitch\.mjs export[^]*actions\/cache\/save@[a-f\d]{40}[^]*path: \.yv-pitch\.json\s+key: yv-pitch-v1-\$\{\{ github.run_id \}\}-\$\{\{ github.run_attempt \}\}/);
+  for (const source of [job, action]) {
+    assert.match(source, /actions\/cache\/restore@[a-f\d]{40}[^]*path: \.yv-pitch\.json\s+key: yv-pitch-v1-latest\s+restore-keys: yv-pitch-v1-\s+fail-on-cache-miss: true/);
+  }
+  assert.ok(job.indexOf('.yv-pitch.json') < job.indexOf('refresh-cloudflare.mjs check'));
+  assert.ok(action.indexOf('.yv-pitch.json') < action.indexOf('npm ci'));
+  const paths = source => [...source.matchAll(/path: (\S+)/g)].map(m => m[1]);
+  assert.deepEqual(paths(pitch), ['.yv-pitch.json']);
+  assert.deepEqual(paths(job), ['.yv-cloudflare-check', '.yv-pitch.json', '.yv-cloudflare-check']);
+  assert.deepEqual(paths(stage), ['.yv-cloudflare-check']);
+  assert.deepEqual(paths(action), ['.yv-pitch.json']);
 });

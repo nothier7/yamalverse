@@ -38,6 +38,7 @@ yarn-error.log*
 .vercel
 /.open-next/
 /.wrangler/
+/.yv-pitch.json
 .dev.vars*
 /public/card-archive/
 
