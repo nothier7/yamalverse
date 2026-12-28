@@ -38,6 +38,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('middle', 'Cadena SER', 'https://cadenaser.com/nacional/2024/02/17/lewandowski-le-da-la-victoria-al-barca-in-extremis-de-penalti-cadena-ser/?primarySection=%2Fdeportes%2Ffutbol'),
   }],
   ['173:goal:42751066', { // Olmo receives on the right edge of the box before beating Beraldo.
+    from: report('right', 'oGol', 'https://www.ogol.com.br/noticias/brilho-de-joia-polemicas-e-emocao-no-fim-brasil-e-espanha-empatam-no-bernabeu/604538'),
     to: report('right', 'Sportbox', 'https://news.sportbox.ru/Vidy_sporta/Futbol/stats/turnir_20291/game_1380885302'),
   }],
   ['177:goal:42928869', {
@@ -194,6 +195,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: existing('262:goal:46163289', 'right'),
     to: report('middle', 'Sport Bild', 'https://m.sportdaten.sportbild.bild.de/fussball/la-liga/ma11223113/fc-barcelona_girona-fc/liveticker/'),
   }],
+  ['263:goal:46199095', { // 06:04–06:05: keeper challenge, then Fermín controls on the right before moving inside.
+    from: report('right', 'FC Barcelona', 'https://www.youtube.com/watch?v=J6Nls0T_spE&t=12s'),
+    to: report('right', 'FC Barcelona', 'https://www.youtube.com/watch?v=J6Nls0T_spE&t=13s'),
+  }],
   ['268:goal:46436843', {
     from: report('right', 'Sports Illustrated', 'https://www.si.com/soccer/barcelona-player-ratings-vs-athletic-club-camp-nou-return-turns-out-special/app/'),
     to: report('left', 'Sports Illustrated', 'https://www.si.com/soccer/barcelona-player-ratings-vs-athletic-club-camp-nou-return-turns-out-special/app/'),
@@ -213,6 +218,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['276:goal:46612861', { // Yamal moves inside from the right before releasing Rashford.
     from: report('middle', 'FC Barcelona', 'https://www.fcbarcelona.fr/fr/actualites/4420691/guadalajara-fc-barcelone-premier-obstacle-franchi-0-2/amp'),
+    to: report('left', 'Sports.ru', 'https://www.sports.ru/football/match/barcelona-vs-deportivo-guadalajara/'),
   }],
   ['282:goal:46795090', {
     from: report('right', 'Sports Illustrated', 'https://www.si.com/es-us/futbol/la-real-sociedad-derrota-al-barcelona-y-le-corta-racha-de-11-triunfos-consecutivos'),

@@ -38,12 +38,12 @@ test('every verified shot belongs to exactly one heatmap cell, facing goal, inde
 
 test('documented delivery and first contact are independent, cited and limited to credited assists', () => {
   const { delivery, reception, origins, receipts } = chanceZones(shots);
-  assert.deepEqual([origins, receipts], [71, 71]);
-  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 60]);
-  assert.deepEqual(reception.map(g => g.events.length), [23, 27, 21]);
+  assert.deepEqual([origins, receipts], [73, 73]);
+  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 62]);
+  assert.deepEqual(reception.map(g => g.events.length), [24, 27, 22]);
   const from = new Set(delivery.flatMap(g => g.events.map(e => e.key)));
   const to = new Set(reception.flatMap(g => g.events.map(e => e.key)));
-  assert.equal([...from].filter(key => to.has(key)).length, 70);
+  assert.equal([...from].filter(key => to.has(key)).length, 73);
   assert.deepEqual(new Set([...from, ...to]), new Set(laneReports.keys()));
   for (const group of [...delivery, ...reception]) {
     for (const event of group.events) {
@@ -71,7 +71,7 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['154:goal:42070889', 'middle', 'middle'],
     ['160:goal:42257507', 'right', 'middle'],
     ['166:goal:42454093', 'right', 'middle'],
-    ['173:goal:42751066', null, 'right'],
+    ['173:goal:42751066', 'right', 'right'],
     ['180:goal:43066176', 'right', 'right'],
     ['185:goal:43279977', 'right', 'left'],
     ['185:goal:43280373', 'right', 'right'],
@@ -95,11 +95,12 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['259:goal:45843458', 'right', 'middle'],
     ['260:goal:46012990', 'right', 'left'],
     ['262:goal:46163289', 'right', 'middle'],
+    ['263:goal:46199095', 'right', 'right'],
     ['268:goal:46436843', 'right', 'left'],
     ['268:goal:46439131', 'middle', 'middle'],
     ['270:goal:46490461', 'right', 'middle'],
     ['274:goal:46569811', 'left', 'right'],
-    ['276:goal:46612861', 'middle', null],
+    ['276:goal:46612861', 'middle', 'left'],
     ['284:goal:46859720', 'right', 'middle'],
     ['290:goal:47054141', 'right', 'right'],
     ['297:goal:47246186', 'left', 'middle'],
@@ -124,7 +125,8 @@ test('reported lanes follow the particular delivery and reception, not the start
   assert.notEqual(laneReports.get('196:goal:43656143')?.from?.url, laneReports.get('196:goal:43657927')?.to?.url);
   assert.equal(laneReports.has('219:goal:44518117'), false); // Koundé's later goal was overturned.
   assert.notDeepEqual(laneReports.get('268:goal:46436843'), laneReports.get('268:goal:46439131'));
-  assert.equal(laneReports.has('263:goal:46199095'), false); // Contested ball after a keeper intervention.
+  // Document the locations, not a deliberate pass through the keeper.
+  assert.match(laneReports.get('263:goal:46199095')?.from?.url ?? '', /J6Nls0T_spE&t=12s/);
 });
 
 test('two assists to the same recipient can come from opposite flanks without sharing first-touch evidence', () => {
