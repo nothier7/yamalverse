@@ -30,6 +30,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('middle', 'Sporting News', 'https://www.sportingnews.com/us/soccer/news/royal-antwerp-barcelona-score-result-champions-league/9c74e263b5a7eedfa5e590d0'),
   }],
   ['166:goal:42454093', { // Lewandowski receives at the penalty arc before shooting.
+    from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20240217/1002192489/lewandowski-derriba-muro-celta-golazo.html'),
     to: report('middle', 'Cadena SER', 'https://cadenaser.com/nacional/2024/02/17/lewandowski-le-da-la-victoria-al-barca-in-extremis-de-penalti-cadena-ser/?primarySection=%2Fdeportes%2Ffutbol'),
   }],
   ['177:goal:42928869', {
@@ -97,6 +98,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'AS', 'https://chile.as.com/resultados/futbol/primera/2024_2025/directo/regular_a_16_480549/'),
   }],
   ['215:goal:44390604', {
+    to: report('right', 'TNT Sports', 'https://www.tntsports.co.uk/football/champions-league/2024-2025/borussia-dortmund-v-barcelona-uefa-champions-league-live_sto10416122/story.shtml'),
     from: report('right', 'ElDesmarque', 'https://www.eldesmarque.com/futbol/champions-league/20241211/borussia-dortmund-fc-barcelona-champions-league-directo-goles-mejores-jugadas-ultima-hora-d1rect0_18_017202063.html'),
   }],
   ['219:goal:44517690', { // One-touch return to Koundé.
@@ -106,7 +108,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'La Razón', 'https://www.larazon.es/deportes/futbol/barcelona-valencia-directo-hoy-partido-jornada-21-laliga-sports-vivo_20250126679234a71236b60001623405.html?outputType=amp'),
     to: report('middle', 'El País', 'https://elpais.com/deportes/futbol/2025-01-26/barcelona-valencia-en-directo-el-partido-de-laliga-en-vivo.html'), // De Jong controls the cross at the penalty spot.
   }],
-  ['228:goal:44749759', { from: existing('228:goal:44749759', 'right') }],
+  ['228:goal:44749759', {
+    from: existing('228:goal:44749759', 'right'),
+    to: report('middle', 'Cadena SER', 'https://cadenaser.com/nacional/2025/02/22/las-palmas-fc-barcelona-en-directo-jornada-25-de-laliga-hoy-en-vivo-cadena-ser/'),
+  }],
   ['229:goal:44770255', {
     from: report('right', 'RTVE', 'https://www.rtve.es/play/videos/copa-del-rey/barcelona-atletico-copa-del-rey-gol-lewandowski-pase-lamine-yamal/16466111/'),
     to: report('left', 'AS', 'https://mexico.as.com/resultados/futbol/copa_del_rey/2024_2025/directo/semifinal_a_1_520640/'), // Far-post tap-in.
@@ -135,6 +140,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: existing('256:goal:45738589', 'middle'),
   }],
   ['258:goal:45826185', {
+    to: report('middle', 'La Vanguardia', 'https://www.lavanguardia.com/deportes/futbol/20250904/11029785/bulgaria-espana-clasificacion-mundial-2026-df-futbol-partido-hoy-en-directo.amp.html'),
     from: report('right', 'Antena 3', 'https://www.antena3.com/noticias/deportes/futbol/espana-golea-bulgaria-sofia-comienza-buen-pie-camino-mundial-2026_2025090468b9f973ee9f0221df399cfa.html'),
   }],
   ['259:goal:45843458', { // Merino receives centrally for 0–5, not the preceding pass to Torres.
@@ -166,9 +172,15 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'ESPN', 'https://www.espn.com.ec/futbol/champions-league/nota/_/id/16240730/barcelona-vs-copenhague-fase-liga-fecha-8-champions-league-equipo-fecha-hora-tv-en-vivo'),
     to: report('middle', 'FC Barcelona', 'https://www.fcbarcelona.fr/fr/football/equipe-premiere/actualites/4440955/fc-barcelone-copenhague-direction-le-grand-8-4-1'),
   }],
+  ['290:goal:47054141', {
+    from: report('right', 'SportyTrader', 'https://www.sportytrader.com/es/resultados-vivo/barcelona-levante-7687544/'),
+  }],
   ['292:goal:47127941', {
     from: report('right', 'Coaches’ Voice', 'https://es.coachesvoice.com/cv/analisis-tactico-el-atletico-de-madrid-sobrevive-al-intento-de-remontada-del-barcelona-3-0/'),
     to: report('left', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20260303/1004137297/barcelona-atletico-madrid-directo-copa-rey-futbol.html'), // Second post.
+  }],
+  ['297:goal:47246186', {
+    from: report('left', 'The Guardian', 'https://www.theguardian.com/football/live/2026/mar/18/barcelona-v-newcastle-champions-league-last-16-second-leg-live'),
   }],
   ['304:goal:47426039', { // Opening corner, not the second goal in transition.
     from: report('right', 'Reuters · CNA', 'https://www.channelnewsasia.com/sport/barca-beat-espanyol-4-1-move-nine-points-clear-in-laliga-6051051'),
@@ -195,13 +207,15 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20260919/1004227321/sevilla-barcelona-directo-hoy-laliga-ea-sports-futbol.html'),
   }],
   ['327:goal:53022403', {
-    to: report('middle', 'El Nacional', 'https://www.elnacional.cat/es/deportes/lamine-yamal-estelar-lidera-victoria-espana-croacia-nations-league_1702612_102.html'), // Header at the heart of the box, not a known delivery flank.
+    from: report('left', 'HRT', 'https://sport.hrt.hr/hrvatski-nogomet/vatreni-na-testu-kod-furije-cekaju-se-sluzbeni-sastavi-12932142'),
+    to: report('middle', 'El Nacional', 'https://www.elnacional.cat/es/deportes/lamine-yamal-estelar-lidera-victoria-espana-croacia-nations-league_1702612_102.html'),
   }],
   ['330:goal:53406813', {
     from: report('right', 'GOAL', 'https://www.goal.com/en-za/lists/camp-nou-without-mercy-barcelona-s-train-crushes-getafe-with-minimal-effort/blt324e4766e5d3921c'),
     to: report('left', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20261010/1004235785/barcelona-getafe-directo-laliga-ea-sports-futbol-partido-barca-primera-division.html'),
   }],
   ['331:goal:53604846', { // Fermín meets the cross at the penalty spot.
+    from: report('right', 'Galatasaray', 'https://www.galatasaray.org/haber/futbol/sampiyonlar-ligi/galatasaray-1-4-barcelona/61129'),
     to: report('middle', 'El País', 'https://elpais.com/deportes/futbol/2026-10-13/galatasaray-barcelona-en-directo-el-partido-de-la-champions-league-en-vivo.html'),
   }],
   ['331:goal:53605549', {

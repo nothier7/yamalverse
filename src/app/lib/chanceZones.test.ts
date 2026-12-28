@@ -38,12 +38,12 @@ test('every verified shot belongs to exactly one heatmap cell, facing goal, inde
 
 test('documented delivery and first contact are independent, cited and limited to credited assists', () => {
   const { delivery, reception, origins, receipts } = chanceZones(shots);
-  assert.deepEqual([origins, receipts], [54, 41]);
-  assert.deepEqual(delivery.map(g => g.events.length), [3, 5, 46]);
-  assert.deepEqual(reception.map(g => g.events.length), [21, 12, 8]);
+  assert.deepEqual([origins, receipts], [59, 44]);
+  assert.deepEqual(delivery.map(g => g.events.length), [5, 5, 49]);
+  assert.deepEqual(reception.map(g => g.events.length), [21, 14, 9]);
   const from = new Set(delivery.flatMap(g => g.events.map(e => e.key)));
   const to = new Set(reception.flatMap(g => g.events.map(e => e.key)));
-  assert.equal([...from].filter(key => to.has(key)).length, 34);
+  assert.equal([...from].filter(key => to.has(key)).length, 40);
   assert.deepEqual(new Set([...from, ...to]), new Set(laneReports.keys()));
   for (const group of [...delivery, ...reception]) {
     for (const event of group.events) {
@@ -69,19 +69,26 @@ test('documented delivery and first contact are independent, cited and limited t
 test('reported lanes follow the particular delivery and reception, not the starting wing or the shot', () => {
   const expected = [
     ['154:goal:42070889', 'middle', 'middle'],
-    ['166:goal:42454093', null, 'middle'],
+    ['166:goal:42454093', 'right', 'middle'],
     ['180:goal:43066176', 'right', null],
     ['196:goal:43657927', 'middle', null],
+    ['215:goal:44390604', 'right', 'right'],
     ['219:goal:44517690', 'right', null],
     ['222:goal:44581075', 'right', 'middle'],
+    ['228:goal:44749759', 'right', 'middle'],
+    ['258:goal:45826185', 'right', 'middle'],
     ['259:goal:45843458', null, 'middle'],
     ['260:goal:46012990', 'right', 'left'],
     ['268:goal:46439131', 'middle', 'middle'],
     ['270:goal:46490461', 'right', null],
     ['276:goal:46612861', 'middle', null],
     ['284:goal:46859720', 'right', 'middle'],
+    ['290:goal:47054141', 'right', null],
+    ['297:goal:47246186', 'left', null],
     ['304:goal:47426039', 'right', 'left'],
     ['304:goal:47426184', 'right', 'right'],
+    ['327:goal:53022403', 'left', 'middle'],
+    ['331:goal:53604846', 'right', 'middle'],
     ['332:goal:53812247', null, 'middle'],
     ['337:goal:55129628', 'right', 'right'],
     ['338:goal:55539809', 'right', null],
