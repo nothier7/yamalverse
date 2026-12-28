@@ -1,4 +1,6 @@
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
+import { Buffer } from 'node:buffer';
+import { gunzipSync } from 'node:zlib';
 import { localizedPath, siteLanguage } from '../src/app/lib/siteLanguages.ts';
 import { teamName } from '../src/app/lib/footballNames.ts';
 import { bigGameReport } from '../src/app/lib/bigGameReport.ts';
@@ -52,6 +54,18 @@ function reportPreview(entries, params, path) {
   });
   return { summary, url: social?.url ?? path, image: social?.image.url ?? '/og-image.jpeg',
     body: '<p>' + escape(summary) + '</p><ul>' + links.join('') + '</ul>' };
+}
+
+// The shell already contains the complete React payload. Validate the
+// compressed asset before responding, but decode only the editable prefix.
+export function indexedDocument(bytes, kind, url, data) {
+  const html = gunzipSync(new Uint8Array(bytes), { maxOutputLength: 2 * 1024 * 1024 });
+  const slot = '<noscript><a';
+  const offset = html.indexOf(slot);
+  if (offset < 0) return null;
+  const end = offset + slot.length;
+  const prefix = previewDocument(html.toString('utf8', 0, end), kind, url, data);
+  return prefix && Buffer.concat([Buffer.from(prefix), html.subarray(end)]);
 }
 
 // Edit only the known document head and the non-script fallback. Never

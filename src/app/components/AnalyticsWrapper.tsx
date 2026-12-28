@@ -3,7 +3,8 @@
 import { canonicalPath } from '../lib/siteLanguages';
 import dynamic from 'next/dynamic';
 import Script from 'next/script';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { BEACON_SRC, cloudflareBeacon } from '../lib/cloudflareAnalytics';
 import { arrivalAction, isReportFilter, track } from '../lib/engagement';
 
 // Defer analytics loading - loads after hydration (bundle-defer-third-party)
@@ -16,6 +17,22 @@ const SpeedInsights = dynamic(
   () => import('@vercel/speed-insights/next').then((m) => m.SpeedInsights),
   { ssr: false }
 );
+
+// Inspect the complete document first: the edge can append a beacon after the app.
+function onDocumentReady(notify: () => void) {
+  document.addEventListener('DOMContentLoaded', notify);
+  return () => document.removeEventListener('DOMContentLoaded', notify);
+}
+
+function CloudflareAnalytics() {
+  const beacon = useSyncExternalStore(onDocumentReady, () =>
+    document.readyState === 'loading' ? null : cloudflareBeacon({
+      origin: window.location.origin,
+      token: process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN,
+      scripts: document.scripts,
+    }), () => null);
+  return beacon ? <Script src={BEACON_SRC} strategy="afterInteractive" data-cf-beacon={beacon} /> : null;
+}
 
 export default function AnalyticsWrapper() {
   const arrived = useRef(false);
@@ -39,9 +56,7 @@ export default function AnalyticsWrapper() {
     return () => document.removeEventListener('click', follow, true);
   }, []);
   if (process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare') {
-    const token = process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN;
-    return token ? <Script src="https://static.cloudflareinsights.com/beacon.min.js"
-      strategy="afterInteractive" data-cf-beacon={JSON.stringify({ token })} /> : null;
+    return <CloudflareAnalytics />;
   }
   return <><Analytics /><SpeedInsights /></>;
 }

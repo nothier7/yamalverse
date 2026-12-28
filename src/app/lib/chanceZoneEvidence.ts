@@ -29,6 +29,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/209544158086370394-antwerp-vs-barcelone'),
     to: report('middle', 'Sporting News', 'https://www.sportingnews.com/us/soccer/news/royal-antwerp-barcelona-score-result-champions-league/9c74e263b5a7eedfa5e590d0'),
   }],
+  ['160:goal:42257507', { // 90+2′: Torres receives centrally, then drifts right. The pass starts in Yamal's own half, flank unspecified.
+    to: report('middle', 'ФНК', 'https://www.football.kulichki.net/trans/2024/21312.htm'),
+  }],
   ['166:goal:42454093', { // Lewandowski receives at the penalty arc before shooting.
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20240217/1002192489/lewandowski-derriba-muro-celta-golazo.html'),
     to: report('middle', 'Cadena SER', 'https://cadenaser.com/nacional/2024/02/17/lewandowski-le-da-la-victoria-al-barca-in-extremis-de-penalti-cadena-ser/?primarySection=%2Fdeportes%2Ffutbol'),
@@ -78,11 +81,13 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['195:goal:43639712', {
     from: report('right', 'El Diario', 'https://eldiariony.com/2024/08/27/fc-barcelona-mantiene-arranque-perfecto-gracias-a-su-fichaje-estrella-dani-olmo/'),
   }],
-  ['196:goal:43656143', {
+  ['196:goal:43656143', { // 2–0, 23:29: #19 carries in from the touchline and releases from the right.
+    from: report('right', 'Opta via AS', 'https://asmedia.epimg.net/les/20240901/95cc4d17b31832ae858d6b8d3522755e/f2172fb5cb4b0ceeec027726beedb1f2_720.jpeg'),
     to: report('middle', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20240831/1002304653/barcelona-real-valladolid-directo-laliga-ea-sports-jornada-4.html'),
   }],
   ['196:goal:43657927', { // Counter through the middle for Raphinha's third, not the earlier assist to Lewandowski.
     from: report('middle', 'L’Équipe', 'https://www.lequipe.fr/Football/match-direct/championnat-d-espagne/2024-2025/fc-barcelone-valladolid-live/657314'),
+    to: report('middle', 'Opta via AS', 'https://asmedia.epimg.net/les/20240901/95cc4d17b31832ae858d6b8d3522755e/4dbf45ea303f403896b4b9ac40c536b7_720.jpeg'),
   }],
   ['198:goal:43712747', {
     from: report('right', 'Europa Press', 'https://www.europapress.es/deportes/futbol-00162/noticia-espana-golea-inferioridad-chaparron-suiza-20240908225445.html'),
@@ -117,8 +122,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('right', 'TNT Sports', 'https://www.tntsports.co.uk/football/champions-league/2024-2025/borussia-dortmund-v-barcelona-uefa-champions-league-live_sto10416122/story.shtml'),
     from: report('right', 'ElDesmarque', 'https://www.eldesmarque.com/futbol/champions-league/20241211/borussia-dortmund-fc-barcelona-champions-league-directo-goles-mejores-jugadas-ultima-hora-d1rect0_18_017202063.html'),
   }],
-  ['219:goal:44517690', { // One-touch return to Koundé.
+  ['219:goal:44517690', { // 2–0: #23 receives the return to the right of the six-yard box before moving inside.
     from: report('right', 'Foot Mercato', 'https://www.footmercato.net/a8408356538911953612-coupe-du-roi-le-barca-dun-grand-lamine-yamal-gifle-le-betis'),
+    to: report('right', 'Opta via AS', 'https://asmedia.epimg.net/les/20250115/01a3b571ae4d3839828034e9dbd16eb9/d9480d462de2d833121a6a0bc2990a71_720.png'),
   }],
   ['222:goal:44581075', {
     from: report('right', 'La Razón', 'https://www.larazon.es/deportes/futbol/barcelona-valencia-directo-hoy-partido-jornada-21-laliga-sports-vivo_20250126679234a71236b60001623405.html?outputType=amp'),
@@ -192,8 +198,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['270:goal:46490461', { // Olmo finds Yamal on the right for the return pass in added time.
     from: report('right', 'Foot Direct', 'https://www.foot-direct.com/live/3064571804984133211-barcelone-vs-alaves'),
   }],
-  ['274:goal:46569811', { // Second Koundé goal. Reports disagree on where he met the cross.
+  ['274:goal:46569811', { // Short corner at 53′, not Rashford's 50′ cross. Koundé meets Yamal's ball at the back post.
     from: report('left', 'FC Barcelona', 'https://www.fcbarcelona.com/en/news/4417064/fc-barcelona-2-1-eintracht-frankfurt-kounde-crowns-comeback/amp'),
+    to: report('right', 'Bundesliga', 'https://www.bundesliga.com/en/bundesliga/news/barcelona-eintracht-frankfurt-live-champions-league-preview-lamine-yamal-lewandowski-35046'),
   }],
   ['276:goal:46612861', { // Yamal moves inside from the right before releasing Rashford.
     from: report('middle', 'FC Barcelona', 'https://www.fcbarcelona.fr/fr/actualites/4420691/guadalajara-fc-barcelone-premier-obstacle-franchi-0-2/amp'),
@@ -261,10 +268,14 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: existing('331:goal:53605549', 'right'),
     to: existing('331:goal:53605549', 'right'),
   }],
-  ['332:goal:53812247', { // The standing 1–3, not the preceding disallowed goal.
+  ['332:goal:53812247', { // Fermín releases Yamal on the right for the 1–3 cutback, not the preceding offside volley.
+    from: report('right', 'FC Barcelona', 'https://www.fcbarcelona.com/en/football/first-team/news/4593638/betis-2-5-fc-barcelona-the-dream-start-continues'),
     to: report('middle', 'La Vanguardia', 'https://www.lavanguardia.com/deportes/futbol/20261017/11661322/betis-barcelona-laliga-ea-sports-partido-futbol-hoy-en-directo.html'),
   }],
-  ['335:goal:54593225', { to: existing('335:goal:54593225', 'right') }],
+  ['335:goal:54593225', { // Raphinha finds Yamal on the right; he plays in Fermín on the same side for 2–0.
+    from: report('right', 'Championat', 'https://www.championat.com/football/_spain/tournament/7144/match/1322962/'),
+    to: existing('335:goal:54593225', 'right'),
+  }],
   ['337:goal:55129628', { // Fermín meets the right-wing pass at the near post for 1–2.
     from: report('right', 'RTVE', 'https://www.rtve.es/deportes/20261108/atletico-madrid-barcelona-directo-hoy-partido-liga-resumen-resultado-goles/17301721.shtml'),
     to: report('right', '20minutos', 'https://www.20minutos.es/deportes/futbol/atletico-madrid-barcelona-directo-resultado-goles-ultima-hora-jornada-12-laliga_7058681_6.html'),

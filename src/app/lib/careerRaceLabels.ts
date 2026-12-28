@@ -2,6 +2,7 @@ import { ageLabel, type Matchup, type Metric, type Race, type Rival, type Scope 
 import { teamName } from './footballNames.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import { gameDate, gameHref } from '../localizedGames/matchText.ts';
+import { dateFormatter } from './dateFormatter.ts';
 
 export const names = {
   en: {ga:'Goals + assists', goals:'Goals', assists:'Assists'},
@@ -103,15 +104,15 @@ export function raceDate(date:string, locale:SiteLanguage) {
 }
 
 const compact = {
-  en:new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}),
-  es:new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeZone:'UTC'}),
-  fr:new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeZone:'UTC'}),
-  pt:new Intl.DateTimeFormat('pt-BR',{dateStyle:'medium',timeZone:'UTC'}),
-  ca:new Intl.DateTimeFormat('ca-ES',{dateStyle:'medium',timeZone:'UTC'}),
+  en:dateFormatter('en-GB',{dateStyle:'medium',timeZone:'UTC'}),
+  es:dateFormatter('es-ES',{dateStyle:'medium',timeZone:'UTC'}),
+  fr:dateFormatter('fr-FR',{dateStyle:'medium',timeZone:'UTC'}),
+  pt:dateFormatter('pt-BR',{dateStyle:'medium',timeZone:'UTC'}),
+  ca:dateFormatter('ca-ES',{dateStyle:'medium',timeZone:'UTC'}),
 };
 
 export function shortDate(date:string, locale:SiteLanguage) {
-  return compact[locale].format(new Date(date));
+  return compact[locale](new Date(date));
 }
 
 export function rate(value:number|null, locale:SiteLanguage) {

@@ -1,7 +1,6 @@
 import { archiveMarker, liveRevision } from './page-revisions.mjs';
 import { currentHome, homeChecks } from './home.mjs';
 import { pitchDeadline } from './pitch-revision.mjs';
-import { previewDocument } from './shared.mjs';
 
 // Only anonymous document navigations can take this path. Flight has a
 // separate allowlist, with its own files, MIME type and cache policy.
@@ -196,9 +195,20 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     const options = { manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now, requireLiveSchedule };
     const comparison = path === '/studio' ? url.searchParams.get('graphic') === 'top-right'
       : pitch !== null || path.endsWith('/top-right-lamine');
-    const deadline = env.YV_ENVIRONMENT === 'production' && comparison ? await pitchDeadline(options) : Infinity;
+    const staging = env.YV_ENVIRONMENT === 'staging';
+    let pitchCheck;
+    let deadline = Infinity;
+    if (comparison && (staging || env.YV_ENVIRONMENT === 'production')) {
+      // Measure the real anonymous revision lookup, not a second profile
+      // request. Only a successful cache hit can skip the public fetch.
+      if (staging) pitchCheck = 'cache';
+      deadline = await pitchDeadline(staging ? { ...options, request: (...args) => {
+        pitchCheck = 'live';
+        return (request ?? fetch)(...args);
+      } } : options);
+    }
     if (!deadline) return null;
-    const measure = path === '/' && env.YV_ENVIRONMENT === 'staging';
+    const measure = path === '/' && staging;
     let verification;
     if (measure) options.recordHome = value => { verification = value; };
     let check = 'cache';
@@ -225,6 +235,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     }
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
     const headers = new Headers(manifest.headers);
+    if (pitchCheck) headers.set('x-yv-pitch-check', pitchCheck);
     if (measure) headers.set('x-yv-archive-check', check);
     if (verification) headers.set('x-yv-home-check', verification);
     headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
@@ -242,8 +253,8 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
       for (const [key, value] of Object.entries(manifest.flight[path])) headers.set(key, value);
     } else headers.set('x-yv-page', 'prebuilt');
     if (shared && !prepared && client.method !== 'HEAD') {
-      const html = await new Response(asset.body.pipeThrough(new DecompressionStream('gzip'))).text();
-      const result = previewDocument(html, kind, url, manifest.shared);
+      const { indexedDocument } = await import('./shared.mjs');
+      const result = indexedDocument(await asset.arrayBuffer(), kind, url, manifest.shared);
       return result ? new Response(result, { headers }) : null;
     }
     const encoding = client.headers.get('accept-encoding') ?? '';

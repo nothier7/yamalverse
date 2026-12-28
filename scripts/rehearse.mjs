@@ -4,7 +4,8 @@ import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
 import { deployedVersion, startStagingTail } from './staging-tail.mjs';
-import { afterExpiry, deployedOrigin, profileCustom, profileHome, rehearseHosts, refreshProbe } from './compare-hosts.mjs';
+import { afterExpiry, deployedOrigin, frankfurtVerified, homePairVerified, pitchChecksVerified,
+  profileCustom, profileHome, rehearseHosts, refreshProbe } from './compare-hosts.mjs';
 import { ciStagingOrigin, ciWranglerEnv, customProbesValid, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
 
 const [mode, ...extra] = process.argv.slice(2);
@@ -30,7 +31,9 @@ const staging = JSON.parse(readFileSync(config, 'utf8'));
 verifyStagingConfig(staging, readdirSync('.'), ci);
 const refresh = remote ? await import('./refresh-cloudflare.mjs') : null;
 if (ci) refresh.assertStageContext(process.env);
-const settings = { ...verifyWorkerEnv(), PUBLISH_PITCH_REVISION: process.env.PUBLISH_PITCH_REVISION };
+// A remote rehearsal always requires a fresh matching public marker, even
+// when the local shell has no publisher flag. This only performs a read.
+const settings = { ...verifyWorkerEnv(), PUBLISH_PITCH_REVISION: 'true' };
 if (settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN) {
   throw new Error('Rebuild without the production web analytics token before staging.');
 }
@@ -172,6 +175,8 @@ try {
     const start = Date.now();
     const checks = await profileCustom(origin, { key, pace });
     console.log(JSON.stringify(checks));
+    checkPlacement(checks);
+    checkPitch(checks, custom || expiry);
     if (!customProbesValid(checks)) {
       console.error('Expected four prebuilt selections and one dynamic control, each first and repeat.');
       process.exitCode = 1;
@@ -192,6 +197,21 @@ try {
   server?.kill('SIGTERM');
 }
 
+function checkPlacement(report) {
+  if (!europe) return;
+  if (!frankfurtVerified(report)) {
+    process.exitCode = 1;
+    console.error('Missing or different execution placement. Do not count this as a Frankfurt pass.');
+  } else console.log('Worker execution placement: remote-FRA for all samples in this suite.');
+}
+
+function checkPitch(report, fresh = true) {
+  if (!pitchChecksVerified(report, fresh)) {
+    process.exitCode = 1;
+    console.error('Missing or unexpected Top Right revision lookup or cache hit. Exclude this timing.');
+  }
+}
+
 async function standardRehearsal(start) {
   async function refreshProof(round) {
     const result = { ...await refreshProbe(origin, { key }), round };
@@ -206,24 +226,12 @@ async function standardRehearsal(start) {
   if (report.dynamic.some(result => !result.ok) || report.results.some(row => row.failed.length)) process.exitCode = 1;
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));
-  const cold = report.dynamic.find(row => row.path === '/' && row.round === 'first');
-  const repeat = report.dynamic.find(row => row.path === '/' && row.round === 'repeat');
-  if (background && (cold?.home !== 'background' || repeat?.home !== 'background' || repeat?.revision !== 'cache')) {
-    console.error('Missing background proof or repeat archive cache hit. Exclude this timing.');
-    process.exitCode = 1;
-  }
+  checkPitch(report);
   const marker = JSON.parse(readFileSync('.open-next/pages.json', 'utf8')).archiveMarker;
-  console.log('First home archive check:', cold?.revision ?? 'unknown');
-  if (cold?.revision !== (marker ? 'marker' : 'full')) {
+  console.log('First home archive check:', report.dynamic[0]?.revision ?? 'unknown');
+  if (!homePairVerified(report.dynamic, { marker, background })) {
     process.exitCode = 1;
-    console.error('Cold archive check did not match the build. Exclude this timing; rebuild after verifying the revision.');
-  }
-  if (europe) {
-    const locations = [...new Set(report.dynamic.map(row => row.placement))];
-    if (locations.some(value => !value?.startsWith('remote-'))) {
-      process.exitCode = 1;
-      console.error('Remote placement was not confirmed for all probes. Do not count this as a regional pass.');
-    } else console.log('Worker execution placement:', locations.join(', '));
+    console.error('Unexpected first or repeat homepage proof or archive check. Exclude this timing.');
   }
   if (ci) {
     // The archive or main may have moved during propagation and HTTP checks.
@@ -247,10 +255,8 @@ async function standardRehearsal(start) {
       while (Date.now() < deadline) await delay(Math.min(30000, deadline - Date.now()));
       const next = await afterExpiry(origin, { key, pace });
       console.log(JSON.stringify(next));
-      if ((background && (next.dynamic[0].home !== (missed ? 'live' : 'background') ||
-          next.dynamic[1].home !== (missed ? 'cache' : 'background'))) ||
-          next.dynamic.some(row => !row.ok || (europe && !row.placement?.startsWith('remote-'))) ||
-          next.dynamic[0].revision !== (marker ? 'marker' : 'full') || next.dynamic[1].revision !== 'cache') {
+      if (!homePairVerified(next.dynamic, { marker, background: background && !missed }) ||
+          next.dynamic.some(row => !row.ok)) {
         process.exitCode = 1;
         console.error('Expired or repeat checks failed. Exclude this timing.');
       }
@@ -263,6 +269,7 @@ async function standardRehearsal(start) {
       report.dynamic.push(...probe.dynamic);
     }
     report.dynamic.push(...refreshes);
+    checkPlacement(report);
     console.log('Waiting for staging invocation logs (up to 65s for ingestion)...');
     const metrics = await readMetrics(account, report, start, { paid, live, version });
     console.log(JSON.stringify({ metrics }));

@@ -39,9 +39,15 @@ test('service writes only the chart proof and anonymous readback verifies same-c
     assert.equal(endpoint.origin + endpoint.pathname, 'https://test.supabase.co/rest/v1/yamal_pitch_revision');
     assert.equal(endpoint.searchParams.get('select'), 'singleton,digest,checked');
     requests.push([request.method, request.headers.get('apikey')]);
-    if (request.method === 'POST') {
-      assert.equal(endpoint.searchParams.get('on_conflict'), 'singleton');
-      assert.match(request.headers.get('prefer'), /resolution=merge-duplicates/);
+    if (request.method === 'GET' && request.headers.get('apikey') === 'service') {
+      return Response.json(writes.slice(-1));
+    }
+    if (request.method !== 'GET') {
+      if (writes.length) {
+        assert.equal(request.method, 'PATCH');
+        assert.equal(endpoint.searchParams.get('checked'), 'eq.' + writes.at(-1).checked);
+        assert.equal(endpoint.searchParams.get('digest'), 'eq.' + writes.at(-1).digest);
+      } else assert.equal(request.method, 'POST');
       writes.push(await request.json());
     }
     return Response.json(writes.at(-1));
@@ -55,23 +61,56 @@ test('service writes only the chart proof and anonymous readback verifies same-c
   }
   assert.notEqual(writes[0].digest, writes[1].digest);
   assert.equal(writes[0].digest, writes[2].digest);
-  assert.deepEqual(requests, Array(3).fill([['POST', 'service'], ['GET', 'anon']]).flat());
+  assert.deepEqual(requests, ['POST','PATCH','PATCH'].flatMap(method =>
+    [['GET', 'service'], [method, 'service'], ['GET', 'anon']]));
 });
 
-test('unverified exports, rejected upserts and mismatched public readbacks fail without provider data', async t => {
+test('unverified exports, rejected writes and mismatched public readbacks fail without provider data', async t => {
   setup(t);
-  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ message: 'private' }, { status: 403 }));
+  const request = t.mock.method(globalThis, 'fetch', async (url, init) =>
+    new Request(url, init).method === 'GET' ? Response.json([]) : Response.json({ message: 'private' }, { status: 403 }));
   const failure = { message: 'Top Right revision publication or public verification failed.' };
   await assert.rejects(publishPitchRevision(() => ({ all: 'private' })), failure);
-  assert.equal(request.mock.callCount(), 0);
-  await assert.rejects(publishPitchRevision(publication), failure);
   assert.equal(request.mock.callCount(), 1);
+  await assert.rejects(publishPitchRevision(publication), failure);
+  assert.equal(request.mock.callCount(), 3);
   request.mock.mockImplementation(async (url, init) => {
     const req = new Request(url, init);
+    if (req.method === 'GET' && req.headers.get('apikey') === 'service') return Response.json([]);
     return Response.json(req.method === 'POST' ? await req.json() : { digest: 'private' });
   });
   await assert.rejects(publishPitchRevision(publication), failure);
-  assert.equal(request.mock.callCount(), 3);
+  assert.equal(request.mock.callCount(), 6);
+});
+
+test('a publication starting during export cannot be overwritten by an earlier reader', async t => {
+  setup(t);
+  const now = Date.now();
+  const previous = { singleton: true, checked: now - 1000, digest: '1'.repeat(64) };
+  const inFlight = { singleton: true, checked: now, digest: '0'.repeat(64) };
+  let revision = previous;
+  const methods = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    const req = new Request(url, init);
+    const query = new URL(req.url).searchParams;
+    methods.push(req.method);
+    if (req.method === 'GET') return Response.json([revision]);
+    if (query.get('checked') !== 'eq.' + revision.checked) {
+      return Response.json({ message: 'Conflict' }, { status: 406 });
+    }
+    revision = await req.json();
+    return Response.json(revision);
+  });
+  await assert.rejects(publishPitchRevision(season => {
+    revision = inFlight;
+    return publication(season);
+  }), /revision publication/);
+  assert.deepEqual(methods, ['GET', 'PATCH']);
+  assert.equal(revision, inFlight);
+  const read = t.mock.fn(publication);
+  await assert.rejects(publishPitchRevision(read), /revision publication/);
+  await assert.rejects(publishPitchRevision(read, () => now + 300_001), /revision publication/);
+  assert.equal(read.mock.callCount(), 0);
 });
 
 test('only an opted-in completed Top Right job can attest, before revalidation', async t => {

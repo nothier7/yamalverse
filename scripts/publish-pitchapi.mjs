@@ -6,6 +6,7 @@ import { verifiedSnapshot } from '../src/app/lib/pitchAggregate.ts';
 import { bucket, publish, readSnapshot } from '../src/app/lib/pitchStore.ts';
 import { createSupabaseServiceClient } from '../src/app/lib/supabaseServer.ts';
 import { yamalId } from '../src/app/lib/topRight.ts';
+import { publishPitchRevision } from './publish-pitch-revision.mjs';
 
 const season = process.argv[2];
 if (!['2026','2025'].includes(season)) throw Error('Pass 2026 or 2025 and optionally --publish');
@@ -51,5 +52,6 @@ if (process.argv.includes('--publish')) {
   await publish(season,matches);
   const saved = await readSnapshot(season,false);
   if (saved.matches !== matches.length) throw Error('Readback failed');
+  await publishPitchRevision();
   console.log('Verified published snapshot',saved.season,saved.matches);
 }

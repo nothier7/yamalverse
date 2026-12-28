@@ -55,6 +55,7 @@ function scenario() {
     const response = await handle(new Request('https://www.yamalverse.com' + path, init),
       s.env, { waitUntil: task => tasks.push(task) }, app, {}, build, cache, pages);
     await Promise.all(tasks);
+    s.headers = response.headers;
     return response.text();
   };
   return s;
@@ -151,9 +152,32 @@ test('invalid, missing, ambiguous and unavailable revisions never authorize the 
   assert.equal(s.entries.size, 0);
 });
 
+test('staging measures the same public lookup and expiry as production, with no private credentials', async () => {
+  const s = scenario();
+  s.env.YV_ENVIRONMENT = 'staging';
+  assert.match(await s.visit(report), /html/);
+  assert.equal(s.headers.get('x-yv-pitch-check'), 'live');
+  assert.match(await s.visit(editor + '&chart=radar'), /radar/);
+  assert.equal(s.headers.get('x-yv-pitch-check'), 'cache');
+  assert.equal(s.queries.length, 1);
+  assert.equal(s.queries[0].url.pathname, '/rest/v1/yamal_pitch_revision');
+  assert.deepEqual(s.queries[0].options.headers, { apikey: 'public', accept: 'application/json' });
+  s.now += 300_000;
+  s.row.digest = corrected;
+  assert.equal(await s.visit(report), 'Next');
+  assert.equal(s.headers.has('x-yv-pitch-check'), false);
+  assert.equal(s.queries.length, 2);
+  s.row.digest = original;
+  assert.match(await s.visit(editor), /scatter/);
+  assert.equal(s.headers.get('x-yv-pitch-check'), 'live');
+  s.env.YV_ENVIRONMENT = 'production';
+  assert.match(await s.visit(report, {}, 'production'), /html/);
+  assert.equal(s.headers.has('x-yv-pitch-check'), false);
+});
+
 test('previews, ordinary Studio, and private or unsupported selections avoid the production probe', async () => {
   const s = scenario();
-  for (const mode of ['staging', 'preview', undefined]) {
+  for (const mode of ['preview', undefined]) {
     s.env.YV_ENVIRONMENT = mode;
     assert.match(await s.visit(report), /html/);
   }

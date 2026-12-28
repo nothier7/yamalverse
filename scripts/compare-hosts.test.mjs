@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { afterExpiry, compareHosts, deployedOrigin, probeDynamic, profileCustom, rehearseHosts } from './compare-hosts.mjs';
+import { afterExpiry, compareHosts, deployedOrigin, frankfurtVerified, homePairVerified, pitchChecksVerified,
+  probeDynamic, profileCustom, profileHome, refreshProbe, rehearseHosts } from './compare-hosts.mjs';
 import { customProbesValid, joinInvocations } from './staging-metrics.mjs';
 
 const prod = 'https://www.yamalverse.com';
@@ -121,6 +122,78 @@ test('dynamic samples keep only well formed Cloudflare placement values', async 
       if (['local-EWR', 'remote-SJC'].includes(value)) assert.equal(sample.placement, value);
       else assert.ok(!('placement' in sample));
     }
+  }
+});
+
+test('Frankfurt verification includes every paired document, refresh, custom and profile request', async () => {
+  const headers = { 'cf-ray': '88aabbccddeeff11-EWR', 'cf-placement': 'remote-FRA',
+    'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
+  const options = { key: 'a'.repeat(64), request: async () => new Response(null, { status: 204, headers }) };
+  const refresh = await refreshProbe(stage, options);
+  const profile = await profileHome(stage, options);
+  const custom = await profileCustom(stage, options);
+  assert.equal(refresh.ray.colo, 'EWR');
+  assert.equal(refresh.placement, 'remote-FRA');
+  assert.equal(frankfurtVerified(profile), true);
+  assert.equal(frankfurtVerified(custom), true);
+  const report = await compareHosts(stage, { key, request: async url => {
+    const { origin, pathname } = new URL(url);
+    const f = fixture(pathname, origin === stage);
+    f.headers.set('cf-placement', origin === stage ? 'remote-FRA' : 'local-EWR');
+    return new Response(f.html, { headers: f.headers });
+  } });
+  report.dynamic = [refresh];
+  assert.equal(frankfurtVerified(report), true);
+  for (const placement of ['remote-SJC', 'local-FRA', undefined]) {
+    refresh.placement = placement;
+    assert.equal(frankfurtVerified(report), false);
+  }
+  refresh.placement = 'remote-FRA';
+  report.results.at(-1).placements.pop();
+  assert.equal(frankfurtVerified(report), false);
+  assert.equal(frankfurtVerified({ results: [], dynamic: [] }), false);
+});
+
+test('first and expired home pairs require the selected proof source and a repeat archive hit', () => {
+  for (const marker of ['revision', null]) {
+    const first = { path: '/', ok: true, round: 'first', revision: marker ? 'marker' : 'full', home: 'live' };
+    const repeat = { path: '/', ok: true, round: 'repeat', revision: 'cache', home: 'cache' };
+    const pair = [first, repeat];
+    assert.equal(homePairVerified(pair, { marker, background: false }), true);
+    assert.equal(homePairVerified(pair, { marker, background: true }), false);
+    assert.equal(homePairVerified([{ ...first, home: 'cache' }, repeat], { marker }), false);
+    assert.equal(homePairVerified([first, { ...repeat, home: 'live' }], { marker }), false);
+    assert.equal(homePairVerified([{ ...first, revision: 'cache' }, repeat], { marker }), false);
+    assert.equal(homePairVerified([first, { ...repeat, revision: first.revision }], { marker }), false);
+    assert.equal(homePairVerified([first], { marker }), false);
+    const refreshed = pair.map(row => ({ ...row, home: 'background' }));
+    assert.equal(homePairVerified(refreshed, { marker, background: true }), true);
+    assert.equal(homePairVerified(refreshed, { marker, background: false }), false);
+  }
+});
+
+test('standard and post-expiry Top Right probes require a live proof then shared cache hits', async () => {
+  const request = async url => {
+    const path = url.slice(stage.length);
+    const response = probeFixture(path);
+    response.headers.set('x-yv-pitch-check', path === '/studio' ? key : 'cache');
+    return response;
+  };
+  const dynamic = await probeDynamic(stage, { key, request, run: 'revision' });
+  assert.equal(JSON.stringify(dynamic).includes(key), false);
+  const standard = { dynamic };
+  const custom = customProfile().report;
+  for (const report of [standard, custom]) {
+    const presets = report.dynamic.filter(row => row.prebuilt && row.path.startsWith('/top-right-lamine'));
+    if (report.custom) report.dynamic.forEach(row => { if (row.prebuilt) row.pitchCheck = 'cache'; });
+    assert.equal(pitchChecksVerified(report), false);
+    assert.equal(pitchChecksVerified(report, false), true);
+    presets[0].pitchCheck = 'live';
+    assert.equal(pitchChecksVerified(report), true);
+    presets[1].pitchCheck = 'live';
+    assert.equal(pitchChecksVerified(report), false);
+    delete presets[1].pitchCheck;
+    assert.equal(pitchChecksVerified(report, false), false);
   }
 });
 

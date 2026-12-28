@@ -5,6 +5,7 @@ import { parseEnv } from 'node:util';
 
 import { auditWorker, publicKeys, renderWorkerEnv, verifyWorkerEnv } from './audit-worker.mjs';
 import { precomputeCharts } from './precompute-charts.mjs';
+import { verifyProductionConfig } from './production-worker.mjs';
 
 const env = {
   ...process.env, NEXT_PUBLIC_HOSTING_PLATFORM: 'cloudflare',
@@ -70,6 +71,31 @@ if (command === 'build') {
   verifyWorkerEnv();
   run('wrangler', 'deploy', '--dry-run', '--outdir', '.wrangler/dry-run');
   auditWorker();
+} else if (command === 'production-check') {
+  const config = 'wrangler.production.jsonc';
+  const out = '.wrangler/production-dry-run';
+  if (args.length) throw Error('Production audit does not accept deployment overrides');
+  verifyProductionConfig(JSON.parse(readFileSync(config, 'utf8')), readdirSync('.'));
+  const settings = verifyWorkerEnv();
+  if (!/^[a-f0-9]{32}$/.test(settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN ?? '')) {
+    throw Error('Expected a dedicated production build with the public Web Analytics site ID');
+  }
+  const { snapshot } = await import('./refresh-cloudflare.mjs');
+  const manifest = JSON.parse(readFileSync('.open-next/pages.json', 'utf8'));
+  const current = await snapshot({ ...settings, PUBLISH_PITCH_REVISION: 'true' });
+  if (manifest.pitchDigest !== current.pitchDigest || manifest.revisions?.archive !== current.archive) {
+    throw Error('Rebuild production with the latest public data');
+  }
+  // Only the dry-run is available here. Never give it private application
+  // keys or Wrangler credentials from the calling process.
+  const audit = spawnSync('node_modules/.bin/wrangler',
+    ['deploy', '--dry-run', '--config', config, '--no-autoconfig', '--outdir', out], {
+      stdio: 'inherit',
+      env: { PATH: process.env.PATH, HOME: process.env.HOME, CI: 'true',
+        CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false', WRANGLER_SEND_METRICS: 'false' },
+    });
+  if (audit.status !== 0) throw Error('Production dry-run failed');
+  auditWorker(out);
 } else if (command === 'preview') {
   verifyWorkerEnv();
   if (readdirSync('.').some(name => /^\.dev\.vars(?:\.|$)/.test(name))) {
@@ -77,5 +103,5 @@ if (command === 'build') {
   }
   run('wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787', '--show-interactive-dev-session=false');
 } else {
-  throw new Error('Expected build, check or preview');
+  throw new Error('Expected build, check, production-check or preview');
 }

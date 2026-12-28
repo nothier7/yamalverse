@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { gzipSync } from 'node:zlib';
+import { handle } from '../cloudflare/public-cache.mjs';
 import { previewDocument } from '../cloudflare/shared.mjs';
 import { sharedInputs } from './shared-inputs.mjs';
 import { bigGameReport } from '../src/app/lib/bigGameReport.ts';
@@ -71,6 +73,37 @@ test('Studio documents match editor scores, team horizons and clamped positions'
     const html = previewDocument(shell('studio'), 'studio', url, inputs);
     checkMetadata(html, summary, '/og-image.jpeg', '/studio?' + query);
     assert.ok(html.includes('<section data-yv-result="studio"><p lang="' + locale + '">' + escape(summary) + '</p>'), query);
+  }
+});
+
+test('indexed Studio and Big Games shells preserve every byte after the preview, including hydration', async () => {
+  const manifest = { shared: inputs, paths: { '/studio': 'build', '/big-games': 'build' },
+    shells: { '/studio': 'studio', '/big-games': 'big-games' } };
+  let bytes;
+  const env = { ASSETS: { fetch: () => new Response(bytes, { headers: { 'content-type': 'application/gzip' } }) } };
+  const app = { fetch: () => new Response('Next') };
+  const get = (url, headers) => handle(new Request(url, { headers }), env, {}, app, {}, 'build', {}, { manifest });
+  for (const path of [
+    '/studio?at=100&mode=games&rival=ronaldo&stat=goals',
+    '/studio?rival=ronaldo&mode=games&stat=goals&at=100',
+    '/studio?locale=ca&team=club&mode=age&stat=ga&rival=messi',
+    '/big-games?q=England&view=ranked&top=20',
+  ]) {
+    const url = new URL(path, origin);
+    const kind = manifest.shells[url.pathname];
+    const html = shell(kind).replace('<body>', '<body>Barça × España')
+      .replace('unchanged', '⚽ Yamal · '.repeat(12000));
+    const expected = previewDocument(html, kind, url, inputs);
+    bytes = gzipSync(html);
+    for (const headers of [{ 'accept-encoding': 'gzip' }, { 'user-agent': 'Twitterbot' }]) {
+      const response = await get(url, headers);
+      assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      assert.equal(response.headers.get('content-encoding'), null);
+      assert.equal(response.headers.get('x-yv-result'), 'indexed');
+      assert.equal(await response.text(), expected);
+    }
+    bytes = bytes.subarray(0, -4);
+    assert.equal(await (await get(url)).text(), 'Next');
   }
 });
 

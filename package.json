@@ -12,6 +12,7 @@
     "build": "next build",
     "cf:build": "node --experimental-strip-types scripts/cloudflare.mjs build",
     "cf:check": "node scripts/cloudflare.mjs check",
+    "cf:production:check": "node --experimental-strip-types scripts/cloudflare.mjs production-check",
     "cf:preview": "node scripts/cloudflare.mjs preview",
     "cf:smoke": "node --experimental-strip-types scripts/check-cloudflare.mjs",
     "cf:stage:check": "node scripts/rehearse.mjs check",

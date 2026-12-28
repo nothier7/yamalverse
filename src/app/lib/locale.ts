@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { dateFormatter } from './dateFormatter.ts';
 import { storySlugs } from './comparisonStorySlugs.ts';
 import { keeperSuffix } from './goalkeeperProfiles.ts';
 import { extraLanguages, extraPath, fromExtra } from './extraRoutes.ts';
@@ -166,13 +167,13 @@ export function localeAlternates(english: string, lang: Locale) {
 }
 
 const dates = {
-  short: new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
-  full: new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  short: dateFormatter('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+  full: dateFormatter('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
 };
 
 export function dateEs(iso: string, style: keyof typeof dates = 'short') {
   const date = new Date(iso);
-  return Number.isFinite(+date) ? dates[style].format(date) : '–';
+  return Number.isFinite(+date) ? dates[style](date) : '–';
 }
 
 const teams = new Map(Object.entries({

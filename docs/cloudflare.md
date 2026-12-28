@@ -1119,6 +1119,17 @@ Before enabling production traffic:
    to regain it. If the proof cannot be published, fix the marker first;
    do not rerun provider ingestion to repair a cache notification.
 
+All writers, including manual corrections, require the revision migration.
+Before overwriting a published season, the shared writer conditionally sets a
+non-serving marker (64 zeroes), then marks a completed upload unverified
+(64 f's). Neither authorizes a preset. A failed upload holds the marker for
+five minutes before retry; a competing writer or an older export cannot
+overwrite a changed row. Always set `PUBLISH_PITCH_REVISION=true` on manual
+publication. To retry just the proof after checking the saved seasons, run
+`node --experimental-strip-types --input-type=module -e 'import { publishPitchRevision } from "./scripts/publish-pitch-revision.mjs"; await publishPitchRevision()'`
+in the trusted runner environment with that flag enabled. Do not edit the
+digest directly. See the [isolated production audit](cloudflare-production.md).
+
 The existing worker test is a private HTTP/CPU rehearsal, not proof of the
 production Storage binding. No migration, public route or Worker deployment
 is performed by a readiness check. Keep Vercel available throughout.

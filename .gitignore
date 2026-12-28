@@ -39,6 +39,7 @@ yarn-error.log*
 /.open-next/
 /.wrangler/
 /.yv-pitch.json
+/.yv-eu-*.jsonc
 .dev.vars*
 /public/card-archive/
 

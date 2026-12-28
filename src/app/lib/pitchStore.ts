@@ -2,6 +2,7 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { isDeepStrictEqual } from 'node:util';
 import { createSupabaseServiceClient } from './supabaseServer.ts';
 import { verifiedSnapshot } from './pitchAggregate.ts';
+import { replacePublished } from './pitchRevision.ts';
 import type { Archive, Match } from './pitchMatches.ts';
 import type { Season, Snapshot } from './topRight.ts';
 
@@ -9,7 +10,7 @@ export const bucket = 'top-right-lamine';
 const location = (season: Season, file: string) => 'v1/' + season + '/' + file + '.json.gz';
 
 function storage() {
-  return createSupabaseServiceClient().storage.from(bucket);
+  return createSupabaseServiceClient(45_000).storage.from(bucket);
 }
 
 async function read(season: Season, file: string): Promise<unknown> {
@@ -47,8 +48,12 @@ export async function readSnapshot(season: Season, liga: boolean): Promise<Snaps
   return snapshot;
 }
 
-export async function saveArchive(season: Season, matches: Match[]) {
+async function writeArchive(season: Season, matches: Match[]) {
   await write(season, 'matches', { version:1, season, matches } satisfies Archive);
+}
+
+export async function saveArchive(season: Season, matches: Match[]) {
+  await replacePublished(() => writeArchive(season, matches));
 }
 
 export async function publish(season: Season, matches: Match[], mode: 'replace' | 'reconcile' = 'replace') {
@@ -57,9 +62,13 @@ export async function publish(season: Season, matches: Match[], mode: 'replace' 
   const snapshots = { all, liga };
   // A failed second upload leaves the verified archive ahead of the public stats.
   // Match counts cannot identify corrections, including changes only visible in La Liga.
-  if (mode === 'replace') await saveArchive(season,matches);
-  if (mode === 'replace' || !isDeepStrictEqual(await read(season, 'published'), snapshots)) {
+  const changed = mode === 'replace' || !isDeepStrictEqual(await readPublished(season), snapshots);
+  await replacePublished(async () => {
+    if (mode === 'replace') await writeArchive(season, matches);
     await write(season, 'published', snapshots);
-  }
+    if (!isDeepStrictEqual(await readPublished(season), snapshots)) {
+      throw Error('Top Right publication readback did not match both scopes');
+    }
+  }, changed);
   return { matches: all.matches, cutoff: all.cutoff, exclusions: all.exclusions };
 }

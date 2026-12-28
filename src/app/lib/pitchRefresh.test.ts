@@ -51,11 +51,15 @@ test('deadline, stalled fixture and failed same-size publication resume without 
   process.env = {...originalEnv, NEXT_PUBLIC_SUPABASE_URL:'https://storage.invalid', SUPABASE_SERVICE_ROLE_KEY:'test'};
   t.after(()=>{ process.env = originalEnv; });
   const files = new Map<string, Blob>();
+  let proof: {digest:string; checked:number} | undefined;
+  let tick = Date.now();
+  t.mock.method(Date, 'now', () => ++tick);
   const writes: string[] = [];
   const fetched: string[] = [];
   const deadline = new AbortController();
   let invalid = true;
   let failPublication = false;
+  let staleReadback: Blob | undefined;
   t.mock.method(globalThis,'fetch',async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input);
     if (url.hostname === 'api.pitchapi.dev') {
@@ -68,15 +72,22 @@ test('deadline, stalled fixture and failed same-size publication resume without 
       return Response.json({data:provider(path)});
     }
     assert.equal(url.hostname, 'storage.invalid');
+    if (url.pathname === '/rest/v1/yamal_pitch_revision') {
+      const req = new Request(input,init);
+      if (req.method === 'GET') return Response.json(proof ? [proof] : []);
+      proof = await req.json();
+      return Response.json(proof);
+    }
     const file = url.pathname.split('/').at(-1)?.split('.')[0];
     assert.ok(file);
     if (init?.method === 'POST') {
+      if (file === 'published') assert.equal(proof?.digest,'0'.repeat(64));
       if (failPublication && file === 'published') return Response.json({message:'offline'},{status:503});
       files.set(file, await new Response(init.body).blob());
       writes.push(file);
       return Response.json({});
     }
-    return new Response(files.get(file));
+    return new Response(file === 'published' && staleReadback ? staleReadback : files.get(file));
   });
   await publish('2026', games.map(g=>g.id==='m_1_0' || g.id==='m_1_1' ? {...g,score:'1-0'} : g));
   const before = await readSnapshot('2026',false);
@@ -96,6 +107,9 @@ test('deadline, stalled fixture and failed same-size publication resume without 
   invalid = false;
   failPublication = true;
   await assert.rejects(refreshSeason('test'),/Cannot store published/);
+  assert.equal(proof?.digest,'0'.repeat(64));
+  await assert.rejects(refreshSeason('test'),/publication in progress/);
+  tick += 300_001;
   assert.deepEqual(writes,['matches','matches']);
   assert.deepEqual(await readSnapshot('2026',false),before);
   assert.ok(fetched.every(path=>path.startsWith('matches/m_1_1/')));
@@ -103,6 +117,7 @@ test('deadline, stalled fixture and failed same-size publication resume without 
   fetched.length = 0;
   failPublication = false;
   assert.equal((await refreshSeason('test')).remaining,0);
+  assert.equal(proof?.digest,'f'.repeat(64));
   for (const liga of [false,true]) {
     const after = await readSnapshot('2026',liga);
     assert.equal(after.players.find(p=>p.id===yamalId)?.dribbles,2);
@@ -110,4 +125,18 @@ test('deadline, stalled fixture and failed same-size publication resume without 
   assert.equal((await refreshSeason('test')).updated,0);
   assert.deepEqual(fetched,[]);
   assert.deepEqual(writes,['matches','matches','published']);
+
+  // A correction can change both cohorts without changing match counts.
+  // Simulate a stale CDN read after the real object was already overwritten.
+  staleReadback = files.get('published');
+  await assert.rejects(publish('2026', games), /readback did not match/);
+  assert.equal(proof?.digest, '0'.repeat(64));
+  const count = writes.length;
+  await assert.rejects(publish('2026', archive.matches), /publication in progress/);
+  assert.equal(writes.length, count);
+  staleReadback = undefined;
+  tick += 300_001;
+  await publish('2026', games, 'reconcile');
+  assert.equal(proof?.digest, 'f'.repeat(64));
+  assert.deepEqual(writes.slice(count), ['published']);
 });

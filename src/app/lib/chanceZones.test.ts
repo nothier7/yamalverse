@@ -38,12 +38,12 @@ test('every verified shot belongs to exactly one heatmap cell, facing goal, inde
 
 test('documented delivery and first contact are independent, cited and limited to credited assists', () => {
   const { delivery, reception, origins, receipts } = chanceZones(shots);
-  assert.deepEqual([origins, receipts], [64, 59]);
-  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 53]);
-  assert.deepEqual(reception.map(g => g.events.length), [23, 20, 16]);
+  assert.deepEqual([origins, receipts], [67, 63]);
+  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 56]);
+  assert.deepEqual(reception.map(g => g.events.length), [23, 22, 18]);
   const from = new Set(delivery.flatMap(g => g.events.map(e => e.key)));
   const to = new Set(reception.flatMap(g => g.events.map(e => e.key)));
-  assert.equal([...from].filter(key => to.has(key)).length, 52);
+  assert.equal([...from].filter(key => to.has(key)).length, 58);
   assert.deepEqual(new Set([...from, ...to]), new Set(laneReports.keys()));
   for (const group of [...delivery, ...reception]) {
     for (const event of group.events) {
@@ -69,19 +69,20 @@ test('documented delivery and first contact are independent, cited and limited t
 test('reported lanes follow the particular delivery and reception, not the starting wing or the shot', () => {
   const expected = [
     ['154:goal:42070889', 'middle', 'middle'],
+    ['160:goal:42257507', null, 'middle'],
     ['166:goal:42454093', 'right', 'middle'],
     ['173:goal:42751066', null, 'right'],
     ['180:goal:43066176', 'right', null],
     ['185:goal:43279977', 'right', 'left'],
     ['185:goal:43280373', 'right', 'right'],
-    ['196:goal:43656143', null, 'middle'],
-    ['196:goal:43657927', 'middle', null],
+    ['196:goal:43656143', 'right', 'middle'],
+    ['196:goal:43657927', 'middle', 'middle'],
     ['207:goal:44026234', 'right', 'middle'],
     ['208:goal:44044435', 'right', 'left'],
     ['210:goal:44133135', 'right', 'right'],
     ['214:goal:44356448', 'right', 'middle'],
     ['215:goal:44390604', 'right', 'right'],
-    ['219:goal:44517690', 'right', null],
+    ['219:goal:44517690', 'right', 'right'],
     ['222:goal:44581075', 'right', 'middle'],
     ['228:goal:44749759', 'right', 'middle'],
     ['238:goal:44977791', 'right', 'right'],
@@ -96,6 +97,7 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['268:goal:46436843', 'right', 'left'],
     ['268:goal:46439131', 'middle', 'middle'],
     ['270:goal:46490461', 'right', null],
+    ['274:goal:46569811', 'left', 'right'],
     ['276:goal:46612861', 'middle', null],
     ['284:goal:46859720', 'right', 'middle'],
     ['290:goal:47054141', 'right', null],
@@ -106,7 +108,8 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['325:goal:52652823', null, 'middle'],
     ['327:goal:53022403', 'left', 'middle'],
     ['331:goal:53604846', 'right', 'middle'],
-    ['332:goal:53812247', null, 'middle'],
+    ['332:goal:53812247', 'right', 'middle'],
+    ['335:goal:54593225', 'right', 'right'],
     ['337:goal:55129628', 'right', 'right'],
     ['338:goal:55539809', 'right', null],
   ] as const;
@@ -115,8 +118,9 @@ test('reported lanes follow the particular delivery and reception, not the start
     assert.equal(delivery.find(group => group.events.length)?.lane ?? null, origin, key);
     assert.equal(reception.find(group => group.events.length)?.lane ?? null, receipt, key);
   }
-  // No transfer from the later goal to an earlier assist in the same game.
-  assert.equal(laneReports.get('196:goal:43656143')?.from, undefined);
+  // Distinct Opta sequences for 2–0 and 5–0, no transfer between the two assists.
+  assert.notEqual(laneReports.get('196:goal:43656143')?.from?.url, laneReports.get('196:goal:43657927')?.to?.url);
+  assert.equal(laneReports.has('219:goal:44518117'), false); // Koundé's later goal was overturned.
   assert.notDeepEqual(laneReports.get('268:goal:46436843'), laneReports.get('268:goal:46439131'));
   assert.equal(laneReports.has('263:goal:46199095'), false); // Contested ball after a keeper intervention.
 });

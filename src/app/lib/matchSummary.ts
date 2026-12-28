@@ -1,4 +1,5 @@
 import type { RecentMatchRow } from './queries/getRecentMatches';
+import { dateFormatter } from './dateFormatter.ts';
 
 const MATCH_OUTCOMES = {
   W: { label: 'Win', className: 'bg-emerald-300/10 text-emerald-200' },
@@ -19,13 +20,13 @@ export function matchHref(id: number) {
 
 const FORMAT_OPTIONS = { day: '2-digit', month: 'short', timeZone: 'UTC' } as const;
 const MATCH_DATES = {
-  compact: new Intl.DateTimeFormat('en-GB', FORMAT_OPTIONS),
-  full: new Intl.DateTimeFormat('en-GB', { ...FORMAT_OPTIONS, year: 'numeric' }),
+  compact: dateFormatter('en-GB', FORMAT_OPTIONS),
+  full: dateFormatter('en-GB', { ...FORMAT_OPTIONS, year: 'numeric' }),
 };
 
 export function formatMatchDate(value: string, style: keyof typeof MATCH_DATES = 'compact') {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '–' : MATCH_DATES[style].format(date);
+  return Number.isNaN(date.getTime()) ? '–' : MATCH_DATES[style](date);
 }
 
 export function readMatchScore(value: string | null) {

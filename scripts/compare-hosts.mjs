@@ -50,9 +50,39 @@ function facts(html, path, label) {
   return { title, image, text };
 }
 
-function rayId(headers) {
-  const ray = headers.get('cf-ray')?.match(/^([a-f0-9]{16,32})-([A-Z]{3})$/i);
-  return ray ? { id: ray[1], colo: ray[2] } : null;
+function execution(headers) {
+  const match = headers.get('cf-ray')?.match(/^([a-f0-9]{16,32})-([A-Z]{3})$/i);
+  const sample = { ray: match ? { id: match[1], colo: match[2] } : null };
+  const placement = headers.get('cf-placement');
+  if (/^(local|remote)-[A-Z]{3}$/.test(placement)) sample.placement = placement;
+  const pitch = headers.get('x-yv-pitch-check');
+  if (pitch === 'live' || pitch === 'cache') sample.pitchCheck = pitch;
+  return sample;
+}
+
+// A Ray's suffix identifies ingress, not necessarily where the Worker ran.
+export function frankfurtVerified({ results, dynamic }) {
+  const locations = [
+    ...results.flatMap(row => row.rays.map((_, i) => row.placements?.[i])),
+    ...dynamic.map(row => row.placement),
+  ];
+  return locations.length > 0 && locations.every(value => value === 'remote-FRA');
+}
+
+export function homePairVerified([first, repeat], { marker, background }) {
+  return first?.path === '/' && first.round === 'first' && first.ok === true &&
+    first.revision === (marker ? 'marker' : 'full') && first.home === (background ? 'background' : 'live') &&
+    repeat?.path === '/' && repeat.round === 'repeat' && repeat.ok === true &&
+    repeat.revision === 'cache' && repeat.home === (background ? 'background' : 'cache');
+}
+
+// The production proof is shared by both seasons and the Studio presets.
+// Only an immediate follow-up suite may inherit a previous live check.
+export function pitchChecksVerified({ dynamic, custom }, fresh = true) {
+  const presets = dynamic.filter(row => row.prebuilt &&
+    (row.path.startsWith('/top-right-lamine') || row.path.startsWith('/studio?graphic=top-right')));
+  return presets.length === (custom ? 4 : 6) && presets.every((row, index) =>
+    index === 0 && row.pitchCheck === 'live' || (!fresh || index > 0) && row.pitchCheck === 'cache');
 }
 
 // Keep expensive render checks off Vercel. Report every failure so one CPU
@@ -170,9 +200,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pace, pa
           redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(20000),
         });
         result.status = res.status;
-        result.ray = rayId(res.headers);
-        const placement = res.headers.get('cf-placement');
-        if (/^(local|remote)-[A-Z]{3}$/.test(placement)) result.placement = placement;
+        Object.assign(result, execution(res.headers));
         const revision = res.headers.get('x-yv-archive-check');
         const verification = res.headers.get('x-yv-home-check');
         if (path === '/' && ['live', 'cache', 'background'].includes(verification)) result.home = verification;
@@ -257,7 +285,7 @@ export async function profileCustom(origin, { key, request = fetch, pace }) {
           redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(20000),
         });
         row.status = res.status;
-        row.ray = rayId(res.headers);
+        Object.assign(row, execution(res.headers));
         const image = path === poster;
         row.prebuilt = res.headers.get(image ? 'x-yv-graphic' : 'x-yv-page') === 'prebuilt';
         const body = Buffer.from(await res.arrayBuffer());
@@ -311,12 +339,12 @@ export async function refreshProbe(origin, { key, request = fetch }) {
   const path = '/_yv-profile/refresh';
   const response = await request(origin + path, { redirect: 'manual', credentials: 'omit',
     signal: AbortSignal.timeout(12000), headers: { authorization: 'Bearer ' + key } });
-  const ray = rayId(response.headers);
-  check(response.status === 204 && !response.body && ray &&
+  const sample = execution(response.headers);
+  check(response.status === 204 && !response.body && sample.ray &&
     response.headers.get('x-robots-tag')?.includes('noindex') &&
     response.headers.get('cache-control')?.includes('no-store') && !response.headers.has('set-cookie'),
     'Background home check failed or snapshot changed: ' + response.status);
-  return { path, ray, ok: true, status: response.status };
+  return { path, ...sample, ok: true, status: response.status };
 }
 
 export async function profileHome(origin, { key, request = fetch, pace }) {
@@ -334,7 +362,7 @@ export async function profileHome(origin, { key, request = fetch, pace }) {
         const res = await request(origin + path, { redirect: 'manual', credentials: 'omit',
           signal: AbortSignal.timeout(12000), headers: { authorization: 'Bearer ' + key } });
         row.status = res.status;
-        row.ray = rayId(res.headers);
+        Object.assign(row, execution(res.headers));
         row.ok = res.status === 204 && !res.body && res.headers.get('x-robots-tag')?.includes('noindex') === true &&
           res.headers.get('cache-control')?.includes('no-store') === true && !res.headers.has('set-cookie');
         await res.body?.cancel();
@@ -373,7 +401,7 @@ async function sample({ origin, path, key, id, request, now, collectFailures }) 
     if (response.status !== 200) {
       await response.body?.cancel();
       if (staging && collectFailures) {
-        return { status: response.status, ray: rayId(response.headers) };
+        return { status: response.status, ...execution(response.headers) };
       }
       throw new ComparisonError(label + ': HTTP ' + response.status);
     }
@@ -388,7 +416,7 @@ async function sample({ origin, path, key, id, request, now, collectFailures }) 
     } else {
       check(!noindex, label + ': unexpected noindex');
     }
-    return { ttfb, total, facts: facts(html, path, label), ray: rayId(response.headers) };
+    return { ttfb, total, facts: facts(html, path, label), ...execution(response.headers) };
   } catch (error) {
     if (error instanceof ComparisonError) throw error;
     throw new ComparisonError(label + ': request failed or timed out');
@@ -435,7 +463,7 @@ export async function compareHosts(origin, {
     const preview = /^\/(movement\/chart\?locale=en&v=[a-f0-9]{16}|card-archive\/158\/[a-f0-9]{16}\/en-preview\.png)$/.test(image)
       ? image : undefined;
     results.push({ path, preview, vercel: times(vercel), cloudflare: failed.length ? null : times(cloudflare), failed,
-      rays: cloudflare.map(s => s.ray) });
+      rays: cloudflare.map(s => s.ray), placements: cloudflare.map(s => s.placement ?? null) });
   }
   return { run, origin, repeats, results };
 }
