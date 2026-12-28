@@ -824,15 +824,34 @@ test('a matching schedule reuses the fixture but always rechecks the lineup thro
 
 test('a fresh staging trial checks both schedules cold even with a recent build', async () => {
   const s = await home();
+  s.env.YV_ENVIRONMENT = 'staging';
   s.manifest.schedule = (await verifySchedule(null, url => s.originResponse(new URL(url)), () => s.now * 1000)).snapshot;
   s.pages.requireLiveSchedule = true;
-  assert.equal((await s.get('/')).headers.get('x-yv-page'), 'prebuilt');
+  const cold = await s.get('/');
+  assert.equal(cold.headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(cold.headers.get('x-yv-schedule-check'), 'build-digest');
   assert.equal(s.queries.length, 4);
-  await s.get('/');
+  assert.equal((await s.get('/')).headers.has('x-yv-schedule-check'), false);
   assert.equal(s.queries.length, 4);
   s.events = [];
   assert.equal(await (await s.get('/', {}, 'other')).text(), 'Next');
   assert.equal(s.queries.length, 8);
+});
+
+test('only staging discloses schedule parse vs reuse, without exposing the digest', async () => {
+  for (const staging of [true, false]) {
+    const s = await home();
+    s.env.YV_ENVIRONMENT = staging ? 'staging' : 'production';
+    s.pages.requireLiveSchedule = true;
+    s.manifest.schedule = (await verifySchedule(null, url => s.originResponse(new URL(url)), () => s.now * 1000)).snapshot;
+    s.events[0].extra = 'provider update';
+    for (const mode of ['parse', 'isolate-digest']) {
+      const response = await s.get('/');
+      assert.equal(response.headers.get('x-yv-page'), 'prebuilt');
+      assert.equal(response.headers.get('x-yv-schedule-check'), staging ? mode : null);
+      s.now += 301;
+    }
+  }
 });
 
 test('a previously matching schedule cannot mask a published starting XI or a crossed kickoff', async () => {

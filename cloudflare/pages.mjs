@@ -222,8 +222,11 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     }
     if (!deadline) return null;
     const measure = path === '/' && staging;
-    let verification;
-    if (measure) options.recordHome = value => { verification = value; };
+    let verification, scheduleCheck;
+    if (measure) {
+      options.recordHome = value => { verification = value; };
+      options.recordSchedule = value => { scheduleCheck = value; };
+    }
     let check = 'cache';
     const recordCheck = measure ? value => { check = value; } : undefined;
     if (manifest.homes?.[path] && scope === 'archive' && manifest.archiveMarker) {
@@ -253,6 +256,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     if (pitchCheck) headers.set('x-yv-pitch-check', pitchCheck);
     if (measure) headers.set('x-yv-archive-check', check);
     if (verification) headers.set('x-yv-home-check', verification);
+    if (scheduleCheck) headers.set('x-yv-schedule-check', scheduleCheck);
     headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
     const privateVariant = variant && (path === '/studio' || url.search.includes('utm_source='));
     headers.set('cache-control', flight || custom || attributed || privateVariant

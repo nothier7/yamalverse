@@ -38,7 +38,9 @@ export async function verifyHandoff(mode, previous, request = fetch) {
   requireCheck(worker || mode === 'vercel', 'Expected vercel or worker');
   if (worker || previous !== undefined) {
     requireCheck(previous?.host === 'vercel' && previous.assets, 'Expected a Vercel baseline');
-    validate(Object.keys(previous.assets), true);
+    const priorPaths = Object.keys(previous.assets);
+    validate(priorPaths, true);
+    requireCheck(previous.current === priorPaths.length, 'Incomplete Vercel baseline');
     requireCheck(Object.values(previous.assets).every(hash => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash)),
       'Invalid baseline digest');
   }

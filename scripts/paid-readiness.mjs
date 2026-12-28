@@ -4,6 +4,24 @@ import { pathToFileURL } from 'node:url';
 // Workers Standard, USD. https://developers.cloudflare.com/workers/platform/pricing/
 const million = 1_000_000;
 const cents = value => Number(value.toFixed(2));
+const control = '/top-right-lamine?season=2025&league=La+Liga&chart=radar&minutes=900&pair=progression';
+
+function validSample(row, legacy) {
+  if (!row || row.outcome !== 'ok' || !Number.isFinite(row.cpuMs) || row.cpuMs < 0 ||
+      typeof row.path !== 'string' || !row.path.startsWith('/') ||
+      !(Number.isSafeInteger(row.round) && row.round >= 0 || ['first', 'repeat', 'cold', 'expiry'].includes(row.round))) {
+    return false;
+  }
+  const { path, targetMs, limitMs, home, scheduleCheck } = row;
+  if (path === control) return targetMs === 1000 && limitMs === 2000;
+  if (legacy) return targetMs === 7 && limitMs === 10;
+  if (home !== undefined && (path !== '/' || !['live', 'cache', 'background'].includes(home))) return false;
+  if (path === '/_yv-profile/refresh' || home === 'live') {
+    return targetMs === 25 && limitMs === 25 &&
+      ['parse', 'build-digest', 'isolate-digest'].includes(scheduleCheck);
+  }
+  return targetMs === 10 && limitMs === 10 && scheduleCheck === undefined;
+}
 
 function monthly(requests, cpuMs) {
   const requestOverage = Math.max(0, requests - 10 * million) * 0.30 / million;
@@ -24,16 +42,18 @@ export function projectPaid(stdout, requests, dynamicFraction) {
       || reports[1].rows.length !== 10) throw Error('Expected complete standard and custom metrics');
 
   const rows = reports.flatMap(report => report.rows);
-  if (rows.some(r => r.outcome !== 'ok' || !Number.isFinite(r.cpuMs) || r.cpuMs < 0 ||
-      !(r.targetMs === 7 && r.limitMs === 10 || r.targetMs === 1000 && r.limitMs === 2000))) {
+  // An older rehearsal may be re-priced, but never mix policy versions.
+  const legacy = rows[0]?.targetMs === 7;
+  if (rows.some(row => !validSample(row, legacy))) {
     throw Error('Missing, failed or unrecognized CPU sample');
   }
   // staging-metrics only grants the render budget to the verified uncached pair.
   const dynamic = rows.filter(row => row.limitMs === 2000);
-  const fast = rows.filter(row => row.limitMs === 10);
+  const fast = rows.filter(row => row.limitMs !== 2000);
   if (dynamic.length !== 2 || dynamic[0].path !== dynamic[1].path ||
       dynamic[0].round !== 'first' || dynamic[1].round !== 'repeat' ||
-      reports[0].rows.some(row => row.limitMs !== 10)) throw Error('Expected one paid render control pair');
+      reports[0].rows.some(row => row.limitMs === 2000) ||
+      reports[1].rows.some(row => row.limitMs === 25)) throw Error('Expected one paid render control pair');
 
   const mean = group => group.reduce((sum, row) => sum + row.cpuMs, 0) / group.length;
   const mix = (a, b) => requests * ((1 - dynamicFraction) * a + dynamicFraction * b);

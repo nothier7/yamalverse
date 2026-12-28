@@ -125,6 +125,17 @@ test('dynamic samples keep only well formed Cloudflare placement values', async 
   }
 });
 
+test('only known staging schedule diagnostics enter the timing report', async () => {
+  for (const mode of ['build-digest', 'isolate-digest', 'parse', 'unknown', key]) {
+    const request = async () => new Response(null, { status: 204, headers: {
+      'cf-ray': '88aabbccddeeff11-EWR', 'cache-control': 'no-store', 'x-robots-tag': 'noindex',
+      'x-yv-schedule-check': mode,
+    } });
+    const sample = await refreshProbe(stage, { key, request });
+    assert.equal(sample.scheduleCheck, mode === key || mode === 'unknown' ? undefined : mode);
+  }
+});
+
 test('Frankfurt verification includes every paired document, refresh, custom and profile request', async () => {
   const headers = { 'cf-ray': '88aabbccddeeff11-EWR', 'cf-placement': 'remote-FRA',
     'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
@@ -246,8 +257,8 @@ test('collects staging errors by Ray without counting failed requests as fast sa
 test('count only unique invocation metrics for the staging Worker, never request headers', () => {
   const report = {
     results: [{ path: '/matches', rays: ['1', '2', '3', '4', '5', '6'].map(id => ({ id })) }],
-    dynamic: [{ path: '/studio', round: 'first', ray: { id: '7' } },
-      { path: '/studio', round: 'repeat', ray: { id: '8' } }],
+    dynamic: [{ path: '/', round: 'first', ray: { id: '7' }, scheduleCheck: 'parse' },
+      { path: '/', round: 'repeat', ray: { id: '8' }, scheduleCheck: key }],
   };
   const event = (rayId, changes) => ({ $metadata: { rayId }, $workers: {
     eventType: 'fetch', scriptName: 'yamalverse-staging', cpuTimeMs: 0, wallTimeMs: 100, outcome: 'ok',
@@ -260,6 +271,8 @@ test('count only unique invocation metrics for the staging Worker, never request
   ]);
   assert.equal(metrics.rows[0].cpuMs, 0);
   assert.equal(metrics.rows.at(-1).cpuMs, 4);
+  assert.equal(metrics.rows.at(-2).scheduleCheck, 'parse');
+  assert.ok(!('scheduleCheck' in metrics.rows.at(-1)));
   assert.equal(metrics.failures, 2);
   assert.equal(metrics.atBudget, 1);
   assert.equal(metrics.outsideTarget, 2);
@@ -297,7 +310,33 @@ function customProfile() {
   return { report: { custom: true, dynamic, results: [] }, events };
 }
 
-test('paid budget applies only to the verified dynamic pair and never hides a missing invocation', () => {
+test('paid refresh budget requires a measured live check, not just the homepage path', () => {
+  const homepage = { path: '/', ok: true, status: 200, prebuilt: true, home: 'live', scheduleCheck: 'parse' };
+  const timer = { path: '/_yv-profile/refresh', ok: true, status: 204, scheduleCheck: 'build-digest' };
+  function measure(probe, cpuTimeMs, paid = true) {
+    return joinInvocations({ results: [], dynamic: [{ ...probe, ray: { id: '7' } }] }, [{
+      $metadata: { rayId: '7' }, $workers: {
+        eventType: 'fetch', scriptName: 'yamalverse-staging', cpuTimeMs, wallTimeMs: 200, outcome: 'ok',
+      },
+    }], { paid });
+  }
+  for (const probe of [homepage, timer]) {
+    assert.equal(measure(probe, 24).outsideTarget, 0);
+    assert.equal(measure(probe, 25).outsideTarget, 1);
+    assert.equal(measure(probe, 26).failures, 1);
+    assert.equal(measure(probe, 7, false).outsideTarget, 1);
+    assert.equal(measure({ ...probe, scheduleCheck: undefined }, 14).failures, 1);
+  }
+  for (const change of [{ home: 'cache' }, { home: 'background' }, { path: '/other' },
+    { ok: false }, { status: 500 }, { prebuilt: false }, { scheduleCheck: 'other' }]) {
+    const probe = { ...homepage, ...change };
+    assert.equal(measure(probe, 9).outsideTarget, 0);
+    assert.equal(measure(probe, 10).outsideTarget, 1);
+    assert.equal(measure(probe, 14).failures, 1);
+  }
+});
+
+test('paid render budget applies only to the verified dynamic pair and never hides a missing invocation', () => {
   const { report, events } = customProfile();
   const score = () => joinInvocations(report, events, { paid: true });
   assert.ok(customProbesValid(report));
@@ -305,11 +344,12 @@ test('paid budget applies only to the verified dynamic pair and never hides a mi
   assert.equal(joinInvocations(report, events, { paid: 'false' }).failures, 2);
   assert.equal(score().outsideTarget, 0);
   assert.equal(score().failures, 0);
-  events[0].$workers.cpuTimeMs = 7;
+  events[0].$workers.cpuTimeMs = 9;
   events[6].$workers.cpuTimeMs = 1000;
-  assert.equal(score().outsideTarget, 2);
+  assert.equal(score().outsideTarget, 1);
   assert.equal(score().failures, 0);
   events[0].$workers.cpuTimeMs = 10;
+  assert.equal(score().outsideTarget, 2);
   events[6].$workers.cpuTimeMs = 2000;
   assert.equal(score().atBudget, 2);
   events[0].$workers.cpuTimeMs++;

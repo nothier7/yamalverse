@@ -16,9 +16,11 @@ export async function homeProfile(path, { settings, manifest, request = fetch, a
         await latestInsight(settings, request);
         break;
       case 'schedule': {
-        const { day } = await verifySchedule(manifest.schedule, request);
+        const headers = new Headers();
+        const { day } = await verifySchedule(manifest.schedule, request, Date.now,
+          mode => headers.set('x-yv-schedule-check', mode));
         if (day.partial) return new Response(null, { status: 503 });
-        break;
+        return new Response(null, { status: 204, headers });
       }
       case 'asset': {
         const response = await asset();

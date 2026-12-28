@@ -6,15 +6,20 @@ import { joinInvocations } from './staging-metrics.mjs';
 
 // Generate both summaries through the real staging scorer, including the
 // progression control. The repeated 4000 ms wall time must never be billed.
-function rehearsal(fast = 2, render = [400, 200]) {
+function rehearsal(fast = 2, render = [400, 200], live = false) {
   const control = '/top-right-lamine?season=2025&league=La+Liga&chart=radar&minutes=900&pair=progression';
   return [['/'], ['/a', '/b', '/c', control, '/d']].map((paths, suite) => {
     const dynamic = paths.flatMap((path, i) => ['first', 'repeat'].map((round, j) => ({
       path, round, ray: { id: String(i * 2 + j) }, status: 200, prebuilt: path !== control, ok: true,
     })));
+    if (!suite && live) {
+      Object.assign(dynamic[0], { home: 'live', scheduleCheck: 'parse' });
+      dynamic.push({ path: '/_yv-profile/refresh', round: 'cold', status: 204, ok: true,
+        ray: { id: '2' }, scheduleCheck: 'build-digest' });
+    }
     const events = dynamic.map(({ ray, prebuilt }, i) => ({ $metadata: { rayId: ray.id }, $workers: {
       scriptName: 'yamalverse-staging', eventType: 'fetch', outcome: 'ok', wallTimeMs: 4000,
-      cpuTimeMs: prebuilt ? fast : render[i % 2],
+      cpuTimeMs: !suite && live ? [25, 10, 26][i] : prebuilt ? fast : render[i % 2],
     } }));
     return { metrics: joinInvocations({ custom: suite === 1, results: [], dynamic }, events, { paid: true }) };
   });
@@ -23,10 +28,47 @@ function rehearsal(fast = 2, render = [400, 200]) {
 const lines = reports => reports.map(r => JSON.stringify(r)).join('\n');
 
 test('published 15 million requests at 7 ms example costs $8; over-target samples stay visible', () => {
-  const result = projectPaid(lines(rehearsal(7)), 15_000_000, 0);
+  const reports = rehearsal(7);
+  for (const { metrics } of reports) {
+    for (const row of metrics.rows) if (row.limitMs === 10) row.targetMs = 7;
+  }
+  const result = projectPaid(lines(reports), 15_000_000, 0);
   assert.deepEqual(result.estimate, { cpuMs: 105_000_000, baseUsd: 5, requestOverageUsd: 1.5,
     cpuOverageUsd: 1.5, totalUsd: 8 });
   assert.equal(result.samples.outsideTarget, 10);
+});
+
+const withLiveChecks = () => rehearsal(2, [400, 200], true);
+
+test('live checks stay in the fast mean; exact targets count as misses, not overruns', () => {
+  const reports = withLiveChecks();
+  const result = projectPaid(lines(reports), 1_000_000, 0);
+  assert.deepEqual(result.samples, { fast: 11, fastMeanMs: 7, render: 2, renderMeanMs: 300,
+    outsideTarget: 3, aboveCeiling: 1 });
+  assert.equal(result.estimate.cpuMs, 7_000_000);
+  reports[0].metrics.rows[0].scheduleCheck = 'isolate-digest';
+  assert.equal(projectPaid(lines(reports), 1_000_000, 0).stress.cpuMs, 8_000_000);
+});
+
+test('reject mixed policy versions, unverified refreshes and relabelled control paths', () => {
+  for (const edit of [
+    rows => { rows[0].home = 'cache'; },
+    rows => { delete rows[0].home; },
+    rows => { rows[0].scheduleCheck = 'unverified'; },
+    rows => { rows[0].path = '/other'; },
+    rows => { rows[0].limitMs = 10; },
+    rows => { rows[1].targetMs = 7; },
+    rows => { delete rows[2].scheduleCheck; },
+    rows => { rows[2].path = '/'; },
+    rows => { rows[2] = null; },
+  ]) {
+    const reports = withLiveChecks();
+    edit(reports[0].metrics.rows);
+    assert.throws(() => projectPaid(lines(reports), 1, 0), /CPU sample/);
+  }
+  const reports = withLiveChecks();
+  for (const row of reports[1].metrics.rows.slice(6, 8)) row.path = '/other';
+  assert.throws(() => projectPaid(lines(reports), 1, 0), /CPU sample/);
 });
 
 test('traffic mix is explicit; neither raw sample frequency nor wall time predicts spend', () => {

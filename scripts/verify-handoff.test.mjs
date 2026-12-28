@@ -56,6 +56,11 @@ test('no requests on a missing or malformed baseline, including paths escaping t
     await assert.rejects(verifyHandoff('worker', baseline, () => calls++), /Unexpected static/);
   }
   await assert.rejects(verifyHandoff('worker', undefined, () => calls++), /Vercel baseline/);
+  const incomplete = await verifyHandoff('vercel', undefined, site(false));
+  incomplete.current++;
+  for (const mode of ['worker', 'vercel']) {
+    await assert.rejects(verifyHandoff(mode, incomplete, () => calls++), /Incomplete Vercel baseline/);
+  }
   assert.equal(calls, 0);
   assert.throws(() => assets(references(old) + references(root), true), /Unexpected static/);
 });

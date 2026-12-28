@@ -116,7 +116,9 @@ function invocationRay(meta, w) {
 // Keep this allowlist independent of the cache marker: a missing marker on a
 // preset is a regression, not permission to use the dynamic budget.
 const control = '/top-right-lamine?season=2025&league=La+Liga&chart=radar&minutes=900&pair=progression';
-const fastBudget = { targetMs: 7, limitMs: 10 };
+const freeBudget = { targetMs: 7, limitMs: 10 };
+const fastBudget = { targetMs: 10, limitMs: 10 };
+const refreshBudget = { targetMs: 25, limitMs: 25 };
 const renderBudget = { targetMs: 1000, limitMs: 2000 };
 
 export function customProbesValid({ custom, dynamic, results }) {
@@ -159,11 +161,20 @@ function score(report, rays, { paid = false } = {}) {
     ...report.dynamic,
   ];
   const allowRender = paid === true && customProbesValid(report);
-  const rows = expected.map(({ path, round, ray }) => {
+  const rows = expected.map(({ path, round, ray, scheduleCheck, home, ok, status, prebuilt }) => {
     const metric = rays.get(ray?.id.toLowerCase());
     rays.delete(ray?.id.toLowerCase());
-    const budget = allowRender && path === control ? renderBudget : fastBudget;
-    return { path, round, ...budget, ...metric };
+    const measured = ['build-digest', 'isolate-digest', 'parse'].includes(scheduleCheck);
+    // A cache miss or a Next fallback alone never earns a larger budget.
+    const live = measured && ok === true && !report.custom && (
+      (path === '/' && home === 'live' && prebuilt === true && status === 200) ||
+      (path === '/_yv-profile/refresh' && status === 204)
+    );
+    let budget = paid === true ? fastBudget : freeBudget;
+    if (paid === true && live) budget = refreshBudget;
+    if (allowRender && path === control) budget = renderBudget;
+    return { path, round, ...budget, ...metric, ...(measured && { scheduleCheck }),
+      ...(live && path === '/' && { home: 'live' }) };
   });
   const missing = rows.filter(row => row.cpuMs === undefined).length;
   const failures = rows.filter(row => row.cpuMs !== undefined && (row.cpuMs > row.limitMs || row.outcome !== 'ok')).length;

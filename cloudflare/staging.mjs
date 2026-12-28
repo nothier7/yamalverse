@@ -18,9 +18,11 @@ const staging = {
         if (url.pathname === '/_yv-profile/refresh') {
           const prefix = url.origin + '/_yv-cache/' + release.id + '-' + env.YV_PREVIEW_UNTIL;
           try {
+            const headers = new Headers();
             const matches = await refreshHome({ settings, manifest, cache: caches.default,
+              recordSchedule: mode => headers.set('x-yv-schedule-check', mode),
               cacheKey: path => new Request(prefix + path) });
-            return new Response(null, { status: matches ? 204 : 409 });
+            return new Response(null, { status: matches ? 204 : 409, headers });
           } catch {
             return new Response(null, { status: 502 });
           }

@@ -37,7 +37,7 @@ function scheduleDigest(bytes) {
 // freshness verdict. Both feeds must still be fetched and hashed each time.
 const parsedSchedules = new WeakMap();
 
-export async function verifySchedule(snapshot, request = fetch, clock = Date.now) {
+export async function verifySchedule(snapshot, request = fetch, clock = Date.now, recordSchedule) {
   const started = clock();
   const feeds = await Promise.all(schedules.map(async route => {
     const bytes = await (await checked(request, espn + route, { 'Accept-Encoding': 'identity' })).arrayBuffer();
@@ -48,6 +48,7 @@ export async function verifySchedule(snapshot, request = fetch, clock = Date.now
     candidate && now >= candidate.checked && now < Date.parse(candidate.fixture.kickoff) &&
     feeds.every(({ route, digest }) => candidate.digests[route] === digest));
   if (matched) {
+    recordSchedule?.(matched === snapshot ? 'build-digest' : 'isolate-digest');
     const { fixture } = matched;
     if (fixture.timed && now >= Date.parse(fixture.kickoff) - 4 * 3600000) {
       // Unchanged schedules still require a fresh roster within four hours.
@@ -57,6 +58,7 @@ export async function verifySchedule(snapshot, request = fetch, clock = Date.now
     }
     return { day: { fixture, now, selection: 'unknown', partial: false }, snapshot: matched };
   }
+  recordSchedule?.('parse');
   const day = await getMatchday(async route => {
     const feed = feeds.find(f => f.route === route);
     if (feed) return JSON.parse(new TextDecoder().decode(feed.bytes));
@@ -120,7 +122,8 @@ async function verifyHome(path, key, options, archive) {
   const start = now();
   const proof = archive ? {} : undefined;
   const [{ day, until: scheduleDeadline }, insight, matches] = await Promise.all([
-    (requireLiveSchedule ? null : recentFixture(manifest.schedule, start)) ?? verifySchedule(manifest.schedule, request, now),
+    (requireLiveSchedule ? null : recentFixture(manifest.schedule, start)) ??
+      verifySchedule(manifest.schedule, request, now, options.recordSchedule),
     path === '/' ? latestInsight(settings, request) : null,
     archive ? archive(proof) : true,
   ]);
@@ -153,8 +156,8 @@ async function verifyHome(path, key, options, archive) {
 // An authenticated staging timer verifies the fixture and insight only.
 // The public request must independently check the archive. In particular
 // never copy the previous archive timestamp into a refreshed proof.
-export function refreshHome({ manifest, settings, cache, cacheKey, request, now = Date.now }) {
+export function refreshHome({ manifest, settings, cache, cacheKey, request, now = Date.now, recordSchedule }) {
   return verifyHome('/', cacheKey(homeChecks[0]), {
-    manifest, settings, cache, request, now, requireLiveSchedule: true,
+    manifest, settings, cache, request, now, recordSchedule, requireLiveSchedule: true,
   });
 }

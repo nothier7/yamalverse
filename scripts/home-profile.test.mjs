@@ -44,4 +44,9 @@ test('profile refuses unknown operations and fails closed on changed data or ups
   const request = async () => Response.json([{ revision: '11111111-1111-4111-8111-111111111111' }]);
   assert.equal((await homeProfile('marker', { ...options, request })).status, 409);
   assert.equal((await homeProfile('gate', options)).status, 204);
+  const schedule = await homeProfile('schedule', { ...options, request: url =>
+    Response.json({ team: { id: url.includes('/83/') ? '83' : '164' }, events: [] }) });
+  assert.equal(schedule.status, 204);
+  assert.equal(schedule.headers.get('x-yv-schedule-check'), 'parse');
+  assert.equal(schedule.body, null);
 });

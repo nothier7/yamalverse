@@ -57,6 +57,8 @@ function execution(headers) {
   if (/^(local|remote)-[A-Z]{3}$/.test(placement)) sample.placement = placement;
   const pitch = headers.get('x-yv-pitch-check');
   if (pitch === 'live' || pitch === 'cache') sample.pitchCheck = pitch;
+  const schedule = headers.get('x-yv-schedule-check');
+  if (['build-digest', 'isolate-digest', 'parse'].includes(schedule)) sample.scheduleCheck = schedule;
   return sample;
 }
 

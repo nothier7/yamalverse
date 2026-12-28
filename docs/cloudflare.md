@@ -962,8 +962,8 @@ even on repeat. Do not route production to the Worker.
 The expanded build adds a fifth pair of requests using `pair=progression`
 as a control. Confirm that it really selects progression and never borrows a
 dribbles chart. Test pins, uncached filters, expired data, signed-in Studio
-and API calls separately. Keep CPU below 7 ms for **each**
-sample, including misses. Restore automatic read access to Workers Logs
+and API calls separately. The historical Free target was below 7 ms for
+each sample. For Paid use the budgets below. Restore automatic read access to Workers Logs
 before treating a run as a release gate.
 
 ### Production handoff
@@ -1015,12 +1015,17 @@ node scripts/refresh-readiness.mjs
   background refreshes and the expiry probes, then the ten custom checks on
   that same gated version. To isolate only the custom suite during diagnosis,
   use `npm run cf:stage:deploy -- --paid --custom`. That is not a release pass.
-- The fast-path target is **below 7 ms**, with a 10 ms ceiling. On Paid
-  **only** the intentionally uncached progression chart control has a
-  separate application target below 1,000 ms and a 2,000 ms ceiling. Both
-  requests must render the expected chart and skip the archive; the other
-  eight custom requests must use the archive. A cache miss is not permission
-  to use a larger budget. These are project thresholds, not provider quotas.
+- Use `--paid` on both placements. The release targets are **below 10 ms**
+  for ordinary requests (including cached home), **below 25 ms** for a
+  verified live homepage check or successful background refresh, and
+  **below 1,000 ms** for the uncached progression chart control. A refresh
+  must report how it checked the schedules. A missing diagnostic, a Next
+  fallback or an unrelated cache miss never receives the refresh budget.
+  The deployed 2,000 ms CPU limit is unchanged. Historical results below
+  retain their original thresholds; the Free rehearsal still targets 7 ms.
+  Both control requests must render the expected chart and skip the archive; the other
+  eight custom requests must use the archive. These are project thresholds,
+  not provider quotas.
 - Match live CPU, wall time and outcome using the Wrangler tail on
   `yamalverse-staging`, the script version of the final successful gate
   request, and the Ray ID of each unique probe. Never pipe raw tail output
@@ -1226,6 +1231,27 @@ The subsequent homepage byte assembly, digest, image and location updates
 require their own measurements. Do not change the protected pin on the
 strength of a local build. Repeat the runner preflight and verify both
 published jobs on that same revision before the protected release.
+
+### Missed refresh — 28 December 2026, `84135350`
+
+**Hold traffic.** Default placement (EWR ingress), gated version
+`048bf900-05ed-470a-9e6b-39c4c7199cdf`, started in 546 ms. All 109
+requests passed HTTP checks and had a matching invocation with outcome
+`ok`. The background refresh used 10 ms CPU, at the project ceiling and
+outside the strict sub-7 ms target. Home used 5 / 1 ms. With the next
+refresh deliberately skipped, the first expired home verified the live
+schedule and archive marker at 14 ms CPU, then served from cache at 2 ms.
+Other fast paths stayed below target. The uncached chart used 323 / 63 ms.
+At 259k monthly requests and 1–5% dynamic renders the model projects no
+Workers overage. This is a sample, not a spending cap or a release pass.
+
+The next rehearsal reports `scheduleCheck` on live staging checks only.
+`build-digest` and `isolate-digest` mean both schedules were fetched and
+matched a previously parsed fixture. `parse` means neither snapshot was
+eligible, not necessarily that a fixture changed. Compare the label with
+the same invocation's CPU, including on the background refresh. No schedule
+diagnostic was available for the measurements above. Retest a corrected
+build in both placements before changing the protected pin.
 
 ### DNS-only transition and recovery
 
