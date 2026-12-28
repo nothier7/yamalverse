@@ -3,9 +3,29 @@ import assert from 'node:assert/strict';
 import archive from '../../../scripts/backfills/espn-fouls-drawn.json' with { type: 'json' };
 import context from '../../../scripts/backfills/espn-match-context.json' with { type: 'json' };
 import { foulMap, foulPosition } from './foulMap.ts';
+import { foulBreakdown, foulCardFilters, foulMapLocation, foulZones, selectFouls } from './foulMapSelection.ts';
+import { languageHref } from './locale.ts';
+import { pressurePath } from './pressure.ts';
+import { siteLanguages } from './siteLanguages.ts';
 
 const club = { team: 'Club', competition: 'all', period: null } as const;
 const spain = { ...club, team: 'International' } as const;
+
+test('changing the pitch filters preserves the URL, scatter state and hash for refresh and language switches', () => {
+  const extras = 'period=season%3A2024%2F25&competition=all&min=90&opponent=real-madrid';
+  const initial = new URL('https://www.yamalverse.com/fouls-drawn?' + extras + '&utm_source=statcard&card=yellow&card=red#foul-map');
+  const next = new URL(foulMapLocation(initial, 'right', 'red'), initial);
+  assert.equal(next.pathname, initial.pathname);
+  assert.equal(next.hash, initial.hash);
+  assert.equal(next.searchParams.get('utm_source'), 'statcard');
+  assert.deepEqual(next.searchParams.getAll('card'), ['red']);
+  for (const locale of siteLanguages) {
+    const path = pressurePath(locale);
+    assert.equal(languageHref(path, next.searchParams), path + '?view=map&' + extras + '&zone=right&card=red');
+  }
+  assert.equal(foulMapLocation(next, 'all', 'all'), '?' + extras + '&utm_source=statcard&view=map#foul-map');
+  assert.equal(foulMapLocation({ search: '', hash: '' }, 'all', 'yellow'), '?view=map&card=yellow');
+});
 
 // Exercise every archived incident against an aligned fixture in ledger order.
 // The site passes live totals instead; drift is tested separately below.
@@ -74,4 +94,51 @@ test('competition and season filters apply, and even a matching foul count canno
     { result_score: '0–0' }, { fouls_drawn: 3 }, { fouls_drawn: null }]) {
     assert.equal(foulMap([{ ...row, ...change }], club).verified, 0);
   }
+});
+
+test('card filters count each incident once, including unplotted events and missing reasons', () => {
+  assert.equal(rows.length, 208);
+  const maps = [foulMap(rows, club), foulMap(rows, spain)];
+  for (const data of maps) {
+    const fouls = selectFouls(data, 'all', 'all');
+    for (const zone of foulZones) {
+      for (const card of foulCardFilters) {
+        const expected = fouls.filter(f => zone === 'all' || f.zone === zone)
+          .filter(f => card === 'all' || f.card?.kind === card);
+        assert.deepEqual(selectFouls(data, zone, card), expected);
+        const counts = foulBreakdown(data, zone, card);
+        assert.equal(counts.zones[zone], expected.length);
+        assert.equal(counts.cards[card], expected.length);
+      }
+    }
+  }
+  const all = maps.flatMap(data => selectFouls(data, 'all', 'all'));
+  assert.equal(all.length, 345);
+  const cards = all.filter(f => f.card);
+  assert.equal(cards.length, 70);
+  assert.equal(cards.filter(f => f.card?.reason === 'foul').length, 62);
+  assert.deepEqual(cards.filter(f => !f.position).map(f => f.match.id), [338]);
+  const cautions = cards.filter(f => f.card?.kind === 'yellow');
+  assert.equal(cautions.length, 64);
+  assert.deepEqual(cautions.filter(f => f.card?.reason === null).map(f => f.match.id).sort(), [198, 238, 257]);
+  assert.deepEqual(cards.filter(f => f.card?.kind === 'red').map(f => f.match.id), [250, 277, 289, 302, 320]);
+  assert.deepEqual(cards.filter(f => f.card?.kind === 'second-yellow').map(f => f.match.id), [255]);
+  assert.equal(cards.filter(f => f.card && 'report' in f.card).length, 6);
+  assert.deepEqual(cards.filter(f => f.card?.kind === 'red' && f.card.upgrade).map(f => f.match.id), [250, 302]);
+  assert.equal(cards.find(f => f.match.id === 250)?.card?.reason, 'violent conduct');
+});
+
+test('card identity follows the ESPN play, not the player, a nearby UEFA card or a coincident clock', () => {
+  const barca = selectFouls(foulMap(rows, club), 'all', 'all');
+  const atletico = barca.filter(f => f.match.id === 302);
+  assert.equal(atletico[0].player, atletico[1].player);
+  assert.deepEqual(atletico.map(f => [f.minute, f.card?.kind, f.card?.minute]), [
+    ['22′', undefined, undefined], ['45+3′', 'red', '45+7′'], ['53′', 'yellow', '53′'],
+  ]);
+  assert.equal(barca.find(f => f.match.id === 266 && f.minute === '81′')?.card, null);
+  assert.equal(barca.filter(f => f.match.id === 248 && f.card).length, 3);
+  const national = selectFouls(foulMap(rows, spain), 'all', 'all');
+  assert.deepEqual(national.filter(f => f.uefaPlayer).map(f => [f.match.id, f.player, f.uefaPlayer, f.card]),
+    [[234, 'Virgil van Dijk', 'Jorrel Hato', null], [254, 'Rúben Neves', 'Vitinha', null]]);
+  assert.equal(national.find(f => f.match.id === 254 && f.minute === '81′')?.card?.minute, '82′');
 });

@@ -10,15 +10,16 @@ const preview = '/cards/match/158/en-preview.png';
 const passing = '/passing/chart?locale=pt';
 const movement = '/movement/chart?locale=es&format=square';
 const evolution = '/shooting/evolution/chart?from=2024-25&to=2025-26&locale=fr';
+const foulMap = '/fouls-drawn/map/chart?locale=ca&card=red';
 const canonical = path => path + '&v=' + version;
-const charts = Object.fromEntries([passing, movement, evolution].map((p, i) => [canonical(p), '/chart-archive/' + i + '.png']));
+const charts = Object.fromEntries([passing, movement, evolution, foulMap].map((p, i) => [canonical(p), '/chart-archive/' + i + '.png']));
 
 async function fixture() {
   const state = { assets: [], queries: [], time: 0, rows: [match] };
   const pages = {
     manifest: {
       cards: { 158: version },
-      paths: { '/movement': 'build', '/passing': 'archive', '/shooting/evolution': 'archive' },
+      paths: { '/movement': 'build', '/passing': 'archive', '/shooting/evolution': 'archive', '/fouls-drawn': 'archive' },
       revisions: { 158: await rowFingerprint(match), archive: await fingerprint(await Response.json([match]).arrayBuffer()) },
     },
     settings: { NEXT_PUBLIC_SUPABASE_URL: 'https://public.invalid', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon' },
@@ -70,7 +71,7 @@ test('legacy previews share a checked match revision, not the immutable asset ca
 
 test('exact chart aliases select canonical assets without rendering or unnecessary reads', async () => {
   const s = await fixture();
-  for (const path of [movement, passing, evolution]) {
+  for (const path of [movement, passing, evolution, foulMap]) {
     const redirect = await s.read(path);
     assert.equal(redirect.status, 307);
     assert.equal(redirect.headers.get('location'), canonical(path));
@@ -86,6 +87,8 @@ test('exact chart aliases select canonical assets without rendering or unnecessa
   s.rows = [{ id: 159 }, match];
   s.time = 300000;
   assert.equal(await (await s.read(passing)).text(), 'live');
+  assert.equal(await (await s.read(foulMap)).text(), 'live');
+  assert.equal(await (await s.read(canonical(foulMap))).text(), 'image');
   assert.equal(await (await s.read(canonical(passing))).text(), 'image');
 });
 

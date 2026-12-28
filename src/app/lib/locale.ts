@@ -96,7 +96,7 @@ const viewKeys = new Map([
   ['/shooting/evolution', ['team', 'from', 'to']],
   ['/passing/line-breaking', ['team', 'period', 'competition', 'fixture']],
   ['/shooting', ['team', 'period', 'competition', 'stat']],
-  ['/fouls-drawn', ['team', 'period', 'competition', 'min', 'opponent']],
+  ['/fouls-drawn', ['view', 'team', 'period', 'competition', 'min', 'opponent', 'zone', 'card']],
   ['/yamal-vs-messi', ['mode', 'team', 'stat', 'at']],
   ['/yamal-vs-ronaldo', ['mode', 'team', 'stat', 'at']],
   ['/yamal-vs-messi-vs-ronaldo', ['mode', 'team', 'stat', 'at']],

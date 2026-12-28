@@ -11,7 +11,6 @@ import { readPressure, type PressureProps } from './data';
 import Scatter from './Scatter';
 import Selector from './Selector';
 import FoulMap from './FoulMap';
-import type { FoulMapData } from '../lib/foulMap';
 
 const focus = 'rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const panel = 'overflow-hidden rounded-xl border border-white/10 bg-slate-950/55';
@@ -95,7 +94,7 @@ function Seasons({ report, locale }: Props) {
   );
 }
 
-function PressureView({ report, locale, map }: Props & { map: FoulMapData }) {
+function PressureView({ report, locale, map, selection, mapVersion }: Props & NonNullable<Awaited<ReturnType<typeof readPressure>>>) {
   const { filters, totals, opponents } = report;
   const t = text[locale];
   const url = shareUrl(pressurePath(locale), pressureParams(filters));
@@ -114,7 +113,8 @@ function PressureView({ report, locale, map }: Props & { map: FoulMapData }) {
           </div>
         ))}
       </dl>
-      <FoulMap key={context(filters, locale)} data={map} locale={locale} />
+      <FoulMap key={[context(filters, locale), selection.zone, selection.card, mapVersion].join(':')}
+        data={map} locale={locale} filters={filters} mapVersion={mapVersion} initialZone={selection.zone} initialCard={selection.card} />
       <section id="pressure-plot" className={panel + ' scroll-mt-20'}>
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <div>

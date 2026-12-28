@@ -209,6 +209,33 @@ test('home runs first, then paired documents, then staging-only probes under one
   }
 });
 
+test('red-card shares serve the exact downloadable map, never following markup as a URL', async () => {
+  const page = '/fouls-drawn?view=map&card=red';
+  const tracked = page + '&utm_source=statcard&utm_medium=share';
+  const mapImage = '/fouls-drawn/map/chart?locale=en&card=red&v=0123456789abcdef';
+  const image = mapImage.replaceAll('&', '&amp;');
+  const html = '<meta property="og:url" content="' + prod + page.replace('&', '&amp;') + '">' +
+    '<meta property="og:image" content="' + prod + image + '"><meta name="twitter:image" content="' + prod + image + '">' +
+    '<main><section id="foul-map"><a download="map.png" href="' + image + '">Save PNG</a></section></main>';
+  const calls = [];
+  let doc = html;
+  const request = async url => {
+    calls.push(url);
+    if (url === stage + tracked) return new Response(doc, { headers: probeFixture('/').headers });
+    return probeFixture(url === stage + mapImage ? chart : url.slice(stage.length));
+  };
+  const probe = (path = mapImage) => probeDynamic(stage, { key, run: 'maps', request, mapImage: path });
+  await assert.rejects(probe('//other.invalid' + mapImage), /Invalid foul map/);
+  assert.equal(calls.length, 0);
+  assert.deepEqual((await probe()).filter(r => !r.ok), []);
+  assert.deepEqual(calls.slice(-4), [tracked, tracked, mapImage, mapImage].map(path => stage + path));
+  for (doc of [html.replace('card=red', 'card=yellow'), html.replace('twitter:image', 'other'),
+    html.replace('href="/', 'href="https://other.invalid/'), html.replace('id="foul-map"', '')]) {
+    assert.deepEqual((await probe()).filter(r => !r.ok).map(r => r.path), [tracked, tracked]);
+  }
+  assert.ok(calls.every(url => url.startsWith(stage + '/')));
+});
+
 test('dynamic probes continue after errors and never follow offsite redirects or metadata', async () => {
   const pages = [{ path: '/movement', preview: chart }, { path: '/matches/158', preview: card }];
   const calls = [];

@@ -1,6 +1,10 @@
 import type { SiteLanguage } from '../lib/siteLanguages';
 
 const en = {
+  cards: 'Opponent cards', allFouls: 'All fouls', yellow: 'Yellow', 'second-yellow': 'Second yellow', red: 'Straight red',
+  cardNote: 'Cards shown to the opponent after a foul, including VAR upgrades. Coverage is partial and the reason isn’t always given.',
+  foulReason: 'For the foul', violent: 'Violent conduct', unstated: 'ESPN gives no reason', upgrade: 'VAR upgrade',
+  report: 'Match report', disputed: 'Sources disagree on the player',
   title: 'Where is Yamal fouled?', all: 'All zones', right: 'Right wing', left: 'Left wing',
   attacking: 'Attacking half', defensive: 'Own half', penalty: 'Penalty area',
   attack: 'Direction of attack', plotted: 'Locations shown', foul: 'Foul', by: 'Foul by',
@@ -13,6 +17,10 @@ const en = {
 export const mapText = {
   en,
   es: {
+    cards: 'Tarjetas al rival', allFouls: 'Todas las faltas', yellow: 'Amarilla', 'second-yellow': 'Segunda amarilla', red: 'Roja directa',
+    cardNote: 'Tarjetas al rival tras una falta, incluidos los cambios del VAR. La cobertura es parcial y no siempre se indica el motivo.',
+    foulReason: 'Por la falta', violent: 'Conducta violenta', unstated: 'ESPN no indica el motivo', upgrade: 'Roja tras el VAR',
+    report: 'Crónica', disputed: 'Las fuentes discrepan sobre el jugador',
     title: '¿Dónde le hacen faltas a Yamal?', all: 'Todas las zonas', right: 'Banda derecha', left: 'Banda izquierda',
     attacking: 'Campo rival', defensive: 'Campo propio', penalty: 'Área rival',
     attack: 'Sentido del ataque', plotted: 'Ubicaciones mostradas', foul: 'Falta', by: 'Falta de',
@@ -22,6 +30,10 @@ export const mapText = {
     source: 'Zonas según la narración del partido. Solo se incluyen partidos con totales de faltas coincidentes.',
   },
   fr: {
+    cards: 'Cartons adverses', allFouls: 'Toutes les fautes', yellow: 'Jaune', 'second-yellow': 'Deuxième jaune', red: 'Rouge direct',
+    cardNote: 'Cartons reçus par l’adversaire après une faute, y compris après intervention de la VAR. La couverture est partielle et le motif n’est pas toujours précisé.',
+    foulReason: 'Pour la faute', violent: 'Acte de brutalité', unstated: 'Motif non précisé par ESPN', upgrade: 'Rouge après VAR',
+    report: 'Compte rendu', disputed: 'Les sources divergent sur le joueur',
     title: 'Où Yamal subit-il des fautes ?', all: 'Toutes les zones', right: 'Aile droite', left: 'Aile gauche',
     attacking: 'Camp adverse', defensive: 'Son camp', penalty: 'Surface adverse',
     attack: 'Sens de l’attaque', plotted: 'Positions affichées', foul: 'Faute', by: 'Faute de',
@@ -31,6 +43,10 @@ export const mapText = {
     source: 'Zones issues du direct écrit. Seuls les matchs dont les totaux de fautes concordent sont inclus.',
   },
   pt: {
+    cards: 'Cartões ao adversário', allFouls: 'Todas as faltas', yellow: 'Amarelo', 'second-yellow': 'Segundo amarelo', red: 'Vermelho direto',
+    cardNote: 'Cartões ao adversário após uma falta, inclusive após revisão do VAR. A cobertura é parcial e o motivo nem sempre é informado.',
+    foulReason: 'Pela falta', violent: 'Conduta violenta', unstated: 'ESPN não informa o motivo', upgrade: 'Vermelho após o VAR',
+    report: 'Relato do jogo', disputed: 'As fontes discordam sobre o jogador',
     title: 'Onde Yamal sofre faltas?', all: 'Todas as zonas', right: 'Ponta direita', left: 'Ponta esquerda',
     attacking: 'Campo adversário', defensive: 'Campo próprio', penalty: 'Área adversária',
     attack: 'Sentido do ataque', plotted: 'Posições exibidas', foul: 'Falta', by: 'Falta de',
@@ -40,6 +56,10 @@ export const mapText = {
     source: 'Zonas segundo o lance a lance. Só entram jogos em que os totais de faltas coincidem.',
   },
   ca: {
+    cards: 'Targetes al rival', allFouls: 'Totes les faltes', yellow: 'Groga', 'second-yellow': 'Segona groga', red: 'Vermella directa',
+    cardNote: 'Targetes al rival després d’una falta, inclosos els canvis del VAR. La cobertura és parcial i no sempre se n’indica el motiu.',
+    foulReason: 'Per la falta', violent: 'Conducta violenta', unstated: 'ESPN no indica el motiu', upgrade: 'Vermella després del VAR',
+    report: 'Crònica', disputed: 'Les fonts discrepen sobre el jugador',
     title: 'On li fan faltes a Yamal?', all: 'Totes les zones', right: 'Banda dreta', left: 'Banda esquerra',
     attacking: 'Camp rival', defensive: 'Camp propi', penalty: 'Àrea rival',
     attack: 'Sentit de l’atac', plotted: 'Ubicacions mostrades', foul: 'Falta', by: 'Falta de',

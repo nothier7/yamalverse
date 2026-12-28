@@ -70,11 +70,12 @@ After gate checks, the first two document requests are the homepage. This
 measures the cost of verifying the archive before other reports can warm it.
 The report compares six canonical pages (one initial request and five more per
 host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
-social image links and prebuilt selection. The 44 **staging-only** probes include
+social image links and prebuilt selection. The 48 **staging-only** probes include
 the home pair, Studio, filtered Big Games, a chart redirect, a live match image,
 the two versioned social images and a match navigation request for React Server
 Components (RSC). They require both Teammates views, the England, Madrid and Pedri graphics,
-the 2024/25 La Liga split for Pedri and its PNG,
+the 2024/25 La Liga split for Pedri and its PNG, a tracked straight-red
+foul map and the exact downloadable PNG advertised by both social cards,
 separate browser and crawler checks for England, Real Madrid and a Ronaldo project, and two
 empty 404s from the staging gate for the workspace endpoint. No member
 credentials are sent. A mismatch or failed probe exits nonzero. If the archive
@@ -85,7 +86,7 @@ p95 is only the slowest of five repeats. Live runs query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
-credentials stay out of the report. The 36 staging page requests and 44 probes
+credentials stay out of the report. The 36 staging page requests and 48 probes
 must each have one matching invocation; missing data, failed responses or CPU
 overruns set a nonzero exit status. To review results or missing permissions, open
 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
@@ -571,6 +572,53 @@ For each view and up to nine recent periods, the build selects the leading
 partner overall and within the busiest competition. Other valid selections
 are rendered on demand. The smoke test verifies every registered URL against
 the Worker allowlist, source report and localized metadata.
+
+## Phase 11: foul map links and archive rollout
+
+The revision migration was applied on 28 December 2026. The preflight found
+no conflicting objects. The same 208 public rows (266,437 bytes) had identical
+SHA-256 fingerprints before and after. A read-only catalog check confirmed
+one singleton, enabled RLS, SELECT without write or function execution by
+anonymous and authenticated roles and the statement trigger for all four
+operations. Trigger mutations were tested in isolated Postgres only.
+
+The default Fouls Drawn link retains the scatter plot. With `view=map`, the
+HTML, download, Open Graph and Twitter cards use the selected pitch. Eleven
+common views per language cover La Liga, all club games, Spain, the three
+card filters and the five zones. This adds 55 documents and 55 versioned
+1200×630 charts. Unregistered combinations go to Next. A tracked link can
+ignore only the share parameter pair for lookup; extra filters are never
+discarded. The unversioned map image checks the parent report's revision.
+
+### Staging measurements — 28 December 2026 UTC
+
+Both runs used the same private staging artifact and one EWR client. Each
+first home request used the 53-byte revision response, then the cache.
+These are two fresh archive checks, not measurements from two populations.
+The automated telemetry query returned HTTP 403 both times, so both commands
+exited nonzero. Workers Logs showed all 91 invocations per version with
+outcome `ok`: seven gate checks and 84 timed requests. We verified the
+ordered Ray IDs of the 36 comparisons and 48 probes against the client
+samples using the dashboard's `$workers.event.request.headers.cf-ray` field.
+All HTTP checks passed. CPU is in whole milliseconds; 0 means under 1 ms.
+
+| Placement | Startup | First / repeat home CPU | First / repeat home elapsed | Map HTML CPU | Map PNG CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Frankfurt | 432 ms | 6 / 3 ms | 1070 / 731 ms | 1 / 1 ms | 0 / 1 ms |
+| Default | 350 ms | 7 / 4 ms | 362 / 1037 ms | 1 / 0 ms | 0 / 0 ms |
+
+- 02:10:11–02:10:51, run `6f271de3-2eca-4a70-b1f3-872ac6307587`,
+  version `62588e73-8175-42aa-a499-298203079f9e`, `remote-FRA` on all
+  probes. The repeat browser link for England in Top 20 Big Games was at
+  budget (10 ms). All other non-home requests were at most 5 ms.
+- 02:13:20–02:13:36, run `394b66f2-2cc4-4ec9-9e98-30561be7450a`,
+  version `660332f8-d7ac-4dc7-ae38-1a18fe94b483`. Default placement
+  restored, no placement override. England was 1 / 1 ms and all non-home
+  requests were at most 4 ms.
+
+Both improved on the previous 10 ms first home checks. Default still missed
+the strict sub-7 target. Repeat the measurements after expiry and investigate
+the England outlier before considering a traffic change. Production stays on Vercel.
 
 ## Cache behavior
 

@@ -59,7 +59,8 @@ export async function builtGraphic(options) {
 
     const canonical = chartTarget(charts, path);
     if (!canonical) return null;
-    const scope = manifest.paths[url.pathname.slice(0, -'/chart'.length)];
+    const report = url.pathname === '/fouls-drawn/map/chart' ? '/fouls-drawn' : url.pathname.slice(0, -'/chart'.length);
+    const scope = manifest.paths[report];
     if ((scope !== 'build' && scope !== 'archive') || !await current({ ...options, scope })) return null;
     return new Response(null, { status: 307, headers: {
       Location: canonical, 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-YV-Graphic': 'prebuilt',

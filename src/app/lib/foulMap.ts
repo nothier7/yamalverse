@@ -1,19 +1,50 @@
 import archive from '../../../scripts/backfills/espn-fouls-drawn.json' with { type: 'json' };
+import discipline from '../../../scripts/backfills/espn-foul-cards.json' with { type: 'json' };
 import fixtures from '../../../scripts/backfills/espn-match-context.json' with { type: 'json' };
 import duration from '../../../scripts/backfills/impact-duration.json' with { type: 'json' };
 import type { PressureFilters } from './pressure';
 import type { PerformanceRow } from './queries/getMatchLog';
 import { readMatchScore } from './matchSummary.ts';
+import { foulZones } from './foulMapSelection.ts';
 
-const zones = ['right', 'left', 'attacking', 'defensive', 'penalty'] as const;
+const zones = foulZones.filter(value => value !== 'all');
 type Zone = typeof zones[number];
 type Point = { x: number; y: number };
 type Fixture = Pick<PerformanceRow, 'id' | 'date' | 'team' | 'opponent' | 'type' | 'season' | 'year' | 'competition' | 'result_score' | 'fouls_drawn'>;
-type Event = { zone: Zone; minute: string; player: string; position: Point | null };
+type Card = { minute: string } & (
+  | { kind: 'yellow'; reason: 'foul' | null }
+  | { kind: 'second-yellow'; reason: 'foul'; report: string }
+  | { kind: 'red'; reason: 'violent conduct' | 'foul' | null; report: string; upgrade: boolean }
+);
+type Event = {
+  zone: Zone; minute: string; player: string; position: Point | null; card: Card | null;
+  uefaPlayer?: string;
+};
 const names: Record<string, string> = archive.players;
+const uefaNames: Record<string, string> = discipline.uefaPlayers;
 const games = new Map(fixtures.reports.map(row => [row.id, row]));
 const reviews = new Map(archive.reports.map(row => [row.id, row]));
 const cups = new Map(duration.regulationChecks.map(row => [row.id, row.url]));
+const sequences = new Map(discipline.reports.map(row => [row.id, row.cards]));
+const dismissals = new Map(discipline.dismissalReports.map(row => [row.card, row]));
+const minuteText = (clock: string) => clock.replaceAll("'", '′').replace('′+', '+');
+
+// An opponent can foul Yamal more than once. Join by winning play, never by
+// player or clock alone. A missing link is not proof that no card was shown.
+function cardAfter(id: number, play: unknown, player: unknown, period: unknown): Card | null {
+  const link = sequences.get(id)?.find(c => c.foul === play && c.player === player && c.period === period);
+  if (!link) return null;
+  const { kind, reason } = link;
+  const minute = minuteText(link.clock);
+  if (kind === 'yellow' && (reason === 'foul' || reason === null)) return { kind, reason, minute };
+  const report = dismissals.get(link.card);
+  if (!report || report.id !== id || report.foul !== play || report.player !== player || report.kind !== kind) return null;
+  if (kind === 'second yellow' && reason === 'foul') return { kind: 'second-yellow', reason, minute, report: report.url };
+  if (kind === 'red' && (reason === 'violent conduct' || reason === 'foul' || reason === null)) {
+    return { kind, reason, minute, report: report.url, upgrade: 'upgrade' in link };
+  }
+  return null;
+}
 
 // Coordinates are for the foul, not a shot. In the fractional feed each
 // half faces its own goal: unfold the defensive half with a half-turn.
@@ -38,10 +69,13 @@ function parseEvents(review: typeof archive.reports[number]) {
     const [clock, area, who] = review.events ? [line[3], line[6], line[7]] : [line[2], line[3], line[4]];
     const zone = zones.find(key => key === area);
     const player = typeof who === 'number' ? names[who] : who;
-    const minute = typeof clock === 'number' ? clock + '′' : clock?.replaceAll("'", '′').replace('′+', '+');
+    const minute = typeof clock === 'number' ? clock + '′' : clock && minuteText(clock);
     if (!zone || !player || !minute) return null;
     const position = review.events ? foulPosition(format, zone, line[8], line[9]) : null;
-    events.push({ zone, player, minute, position });
+    const conflict = discipline.attributionConflicts.find(c =>
+      c.id === review.id && c.sequence === line[0] && c.espn === who);
+    const card = review.events && !conflict ? cardAfter(review.id, line[1], who, line[2]) : null;
+    events.push({ zone, player, minute, position, card, ...(conflict && { uefaPlayer: uefaNames[conflict.uefa] }) });
   }
   return events;
 }

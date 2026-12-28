@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
     '/defense/chart': previewFontFiles,
     '/shooting/chart': previewFontFiles,
     '/fouls-drawn/chart': previewFontFiles,
+    '/fouls-drawn/map/chart': reportFonts,
     '/cards/match/*/*': [
       './public/crests/*.png', './public/spain.png', './public/yamal-logo.png',
       ...previewFontFiles,

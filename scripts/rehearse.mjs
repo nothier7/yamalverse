@@ -125,7 +125,10 @@ try {
   }
   await checkGate();
   const start = Date.now();
-  const report = await rehearseHosts(origin, { key, collectFailures: remote });
+  const charts = JSON.parse(readFileSync('.open-next/charts.json', 'utf8'));
+  const maps = Object.keys(charts).filter(path => path.startsWith('/fouls-drawn/map/chart?locale=en&card=red&v='));
+  if (maps.length !== 1) throw Error('Missing or ambiguous red-card preview. Rebuild with npm run cf:build.');
+  const report = await rehearseHosts(origin, { key, collectFailures: remote, mapImage: maps[0] });
   if (report.dynamic.some(result => !result.ok) || report.results.some(row => row.failed.length)) process.exitCode = 1;
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));

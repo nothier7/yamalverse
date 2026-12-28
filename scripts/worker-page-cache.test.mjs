@@ -13,6 +13,27 @@ const translated = '/es/partidos/158';
 const report = '/big-games';
 const origin = 'https://www.yamalverse.com';
 
+test('localized foul map shares keep the exact card selection or fall back to Next', async () => {
+  const s = await setup();
+  const route = '/es/faltas-recibidas';
+  const query = route + '?view=map&card=red';
+  const tracked = query + '&utm_source=statcard&utm_medium=share';
+  s.manifest.paths[route] = 'archive';
+  s.manifest.variants[query] = route + '/map-5';
+  for (const path of [query, tracked]) {
+    const res = await s.get(path);
+    assert.equal(res.headers.get('x-yv-page'), 'prebuilt');
+    assert.match(await res.text(), /faltas-recibidas\/map-5\.html\.gz/);
+  }
+  for (const path of [tracked + '&team=international', query + '&card=yellow',
+    tracked + '&utm_medium=other', query + '&zone=right', query + '&code=private']) {
+    assert.equal(await (await s.get(path)).text(), 'Next');
+  }
+  s.rows = [];
+  s.now = 301;
+  assert.equal(await (await s.get(tracked)).text(), 'Next');
+});
+
 async function setup() {
   const state = { now: 0, rows: [row], queries: [], assets: [], live: [], cache: new Map() };
   const pages = {

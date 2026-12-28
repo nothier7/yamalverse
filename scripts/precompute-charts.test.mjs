@@ -7,6 +7,7 @@ import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import test from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
 import { precomputeCharts } from './precompute-charts.mjs';
+import { foulViews } from './foul-map-variants.mjs';
 
 const settings = {
   NEXT_PUBLIC_SUPABASE_URL: 'https://fixture.invalid',
@@ -39,6 +40,15 @@ async function fixture(t, fault = '') {
       const file = join(root, '.open-next/assets/_yv-pages', localizedPath('/' + page, lang) + '.html.gz');
       await mkdir(dirname(file), { recursive: true });
       await writeFile(file, gzipSync('<meta property="og:image" content="' + image.replaceAll('&', '&amp;') + '">'));
+      if (page !== 'fouls-drawn') continue;
+      const base = file.slice(0, -'.html.gz'.length);
+      await mkdir(base, { recursive: true });
+      for (const view of foulViews) {
+        const path = view.chart(lang);
+        const map = 'https://' + host + (fault === 'wrongMap' ? path.replace('card=red', 'card=yellow') : path);
+        await writeFile(base + view.stem + '.html.gz', gzipSync(
+          '<meta property="og:image" content="' + map.replaceAll('&', '&amp;') + '&amp;v=' + version + '">'));
+      }
     }
   }
   await writeFile(join(dir, 'server.js'), `
@@ -72,13 +82,21 @@ async function fixture(t, fault = '') {
   return { root, stopped: join(dir, 'stopped'), manifest: join(root, '.open-next/charts.json') };
 }
 
-test('archives 160 distinct local PNGs with exact versioned keys in the Worker manifest', async t => {
+test('archives default, square and localized pitch PNGs with exact versioned keys', async t => {
   const { root, stopped, manifest } = await fixture(t);
   await precomputeCharts(settings, root);
   assert.equal(await readFile(stopped, 'utf8'), 'yes');
   const entries = JSON.parse(await readFile(manifest, 'utf8'));
-  assert.equal(Object.keys(entries).length, 160);
-  assert.equal(new Set(Object.values(entries)).size, 160);
+  const total = (2 * pages.length + wideOnly.length + foulViews.length) * siteLanguages.length;
+  assert.equal(Object.keys(entries).length, total);
+  assert.equal(new Set(Object.values(entries)).size, total);
+  for (const lang of siteLanguages) {
+    for (const suffix of ['', '&card=red', '&zone=right', '&competition=all', '&team=international']) {
+      const asset = entries['/fouls-drawn/map/chart?locale=' + lang + suffix + '&v=0123456789abcdef'];
+      assert.match(asset, /^\/chart-archive\/[a-f0-9]{64}\.png$/);
+      assert.deepEqual(await readFile(join(root, '.open-next/assets', asset)), wide);
+    }
+  }
   for (const page of [...pages, ...wideOnly]) {
     const formats = wideOnly.includes(page) ? [''] : ['', '&format=square'];
     for (const lang of siteLanguages) for (const format of formats) {
@@ -90,6 +108,7 @@ test('archives 160 distinct local PNGs with exact versioned keys in the Worker m
 });
 
 for (const [fault, error] of [
+  ['wrongMap', /Invalid default chart URL/],
   ['metadata', /Invalid default chart URL/], ['stale', /Invalid chart redirect/],
   ['external', /Invalid chart redirect/], ['query', /Invalid chart redirect/], ['version', /Invalid chart redirect/],
   ['second', /Invalid chart response/], ['magic', /Invalid PNG/], ['size', /Invalid PNG/],

@@ -117,7 +117,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const path = url.pathname;
   const kind = manifest.shells?.[path];
   const teammatePage = manifest.teammates?.includes(path);
-  const attributed = url.search && (kind || teammatePage) && url.search.length <= 1024 &&
+  const attributed = url.search && url.search.length <= 1024 && (kind || teammatePage || url.searchParams.get('view') === 'map') &&
     url.searchParams.get('utm_source') === 'statcard' && url.searchParams.getAll('utm_source').length === 1 &&
     url.searchParams.get('utm_medium') === 'share' && url.searchParams.getAll('utm_medium').length === 1;
   if (attributed) {

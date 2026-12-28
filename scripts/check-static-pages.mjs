@@ -11,6 +11,7 @@ import { canonicalPath, languageTag, localizedPath, siteAlternates, siteLanguage
   siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { matchPreviewPath } from './verify-seo-images.mjs';
+import { foulViews } from './foul-map-variants.mjs';
 import ratings from './backfills/sofascore-ratings-002.json' with { type: 'json' };
 
 const loopback = 'http://127.0.0.1:8787';
@@ -68,7 +69,22 @@ function pageFacts(path, html) {
 // Compare every prepared search with the ordinary explorer, deliberately
 // discarding the Worker's search index. No extra network requests.
 export async function checkPreparedLinks() {
-  const { posters, selections, teammatePages, shared } = JSON.parse(await readFile('.open-next/pages.json', 'utf8'));
+  const { posters, selections, teammatePages, shared, variants } = JSON.parse(await readFile('.open-next/pages.json', 'utf8'));
+  const charts = JSON.parse(await readFile('.open-next/charts.json', 'utf8'));
+  for (const locale of siteLanguages) {
+    const path = localizedPath('/fouls-drawn', locale);
+    for (const view of foulViews) {
+      const url = path + '?' + view.query;
+      assert.equal(variants[url], path + view.stem, url);
+      const bytes = await readFile('.open-next/assets/_yv-pages' + variants[url] + '.html.gz');
+      const html = gunzipSync(bytes).toString();
+      const facts = pageFacts(path, html);
+      const image = facts.image.slice(SITE_ORIGIN.length);
+      assert.equal(facts.url, SITE_ORIGIN + url, url);
+      assert.ok(charts[image] && image.startsWith(view.chart(locale) + '&v='), url);
+      assert.ok(tags(html, 'a').some(a => a.download && a.href === image), 'Wrong download: ' + url);
+    }
+  }
   const entries = shared.entries.map(({ match, rank, knockout }) => ({ match, rank, knockout }));
   const paths = Object.keys(selections);
   assert.ok(paths.length && new Set(Object.values(selections)).size === paths.length, 'Missing or colliding search pages');
@@ -105,7 +121,7 @@ export async function checkPreparedLinks() {
     assert.equal(facts.image, image, path);
     assert.ok(html.includes('data-yv-teammate="' + selection.query.replaceAll('&', '&amp;') + '"'), path);
   }
-  return paths.length + images.length;
+  return paths.length + images.length + siteLanguages.length * foulViews.length;
 }
 
 export async function checkStaticPages(paths = samples, request = fetch, read = readFile) {

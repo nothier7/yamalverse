@@ -136,8 +136,10 @@ function checkPage(path, html) {
   assert.doesNotMatch(meta('robots') ?? '', /\bnoindex\b/i, path);
   const comparison = canonicalUrl.pathname.match(/\/yamal-vs-(messi|ronaldo|messi-vs-ronaldo)$/);
   assert.equal(attributes(html, 'html')[0].lang, lang, path + ' language');
-  const chart = translations?.en === '/big-games' && new URL(path, canonicalOrigin).searchParams.has('against')
-    ? '/big-games/seasons/preview' : chartRoutes.get(translations?.en);
+  const query = new URL(path, canonicalOrigin).searchParams;
+  const map = translations?.en === '/fouls-drawn' && query.get('view') === 'map';
+  const chart = map ? '/fouls-drawn/map/chart' :
+    translations?.en === '/big-games' && query.has('against') ? '/big-games/seasons/preview' : chartRoutes.get(translations?.en);
   const studio = translations?.en === '/stat-cards';
   const tool = tools.includes(canonicalUrl.pathname);
   if (!tool && !comparison && !chart && !studio) assert.equal(new URL(meta('og:url')).href, canonicalUrl.href, `${path} Open Graph URL`);
@@ -198,8 +200,14 @@ function checkPage(path, html) {
     assert.equal(meta('og:image:width'), '1200', path);
     assert.equal(meta('og:image:height'), '630', path);
     assert.ok(meta('og:image:alt')?.trim(), path + ' image alt');
-    const expected = new URL(path, canonicalOrigin).searchParams;
+    const expected = new URLSearchParams(query);
     for (const key of ['page', 'utm_source', 'utm_medium']) expected.delete(key);
+    if (map) {
+      assert.equal(filters.has('view'), false, path);
+      filters.set('view', 'map');
+      const download = attributes(html, 'a').find(a => a.download === 'lamine-yamal-foul-map.png');
+      assert.equal(download?.href.replaceAll('&amp;', '&'), image.pathname + image.search, path + ' download');
+    }
     if (translations?.en === '/opponents/compare' && expected.size === 0) {
       expected.set('left', 'real-madrid');
       expected.set('right', 'atletico-madrid');
@@ -576,6 +584,7 @@ await get('/young-stars/preview?player=all&caps=99', 400);
 await get('/chart-builder/preview?metric=forged', 400);
 await get('/comparison-preview?locale=en&rival=both&stat=fake', 400);
 await get('/defense/chart?locale=en&stat=fake', 400);
+await get('/fouls-drawn/map/chart?locale=en&card=red&card=yellow', 400);
 await get('/world-cup/chart?locale=en&year=2026&format=fake', 400);
 await get('/opponents/compare/preview?locale=en&left=psg&right=psg', 400);
 await get('/big-games/seasons/preview?locale=en&sample=equal', 400);
@@ -635,6 +644,8 @@ for (const [path, filters] of [
   ['/es/remates', 'team=international&stat=accuracy'],
   ['/fouls-drawn', 'min=90&opponent=real-madrid'],
   ['/es/faltas-recibidas', 'team=international&period=year%3A2024&min=90'],
+  ['/fouls-drawn', 'view=map&card=red'],
+  ['/es/faltas-recibidas', 'view=map&competition=all&zone=right&card=yellow'],
   ...Object.values(bigGames).map(path => [path, 'team=club&view=ranked&top=15']),
   ['/es/grandes-partidos', 'team=international&view=knockout&round=finals'],
   ['/opponents/compare', 'left=real-madrid&right=psg&season=2025-26&stage=knockouts'],

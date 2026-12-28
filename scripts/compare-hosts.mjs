@@ -75,6 +75,8 @@ const browser = new Map([
   ['/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=club&view=ranked', madrid],
 ]);
 const workspace = '/api/studio/workspace';
+const redMap = '/fouls-drawn?view=map&card=red';
+const sharedMap = redMap + '&utm_source=statcard&utm_medium=share';
 export const sharedLinks = [...browser.keys(), search, project, madrid, liga];
 
 export function sharedHeaders(path) {
@@ -132,7 +134,7 @@ export function selectedResult(path, headers, html) {
     / · Games: [1-9]\d* · Goals: \d+ · Assists: \d+(?: · |$)/.test(summary[3]);
 }
 
-export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false }) {
+export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false, mapImage }) {
   check(origin === local || rehearsal.test(origin), 'Invalid rehearsal origin');
   check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
   const results = [];
@@ -142,9 +144,12 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
     check(/^\/movement\/chart\?locale=en&v=[a-f0-9]{16}$/.test(chart), 'Missing versioned chart');
     check(/^\/card-archive\/158\/[a-f0-9]{16}\/en-preview\.png$/.test(card), 'Missing archived card');
   }
+  if (mapImage !== undefined) check(/^\/fouls-drawn\/map\/chart\?locale=en&card=red&v=[a-f0-9]{16}$/.test(mapImage),
+    'Invalid foul map image');
   const probes = cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
     '/movement/chart?locale=en', '/cards/match/158/en-preview.png',
-    ...sharedLinks, ...sharedGraphics, '/teammates', pitch, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
+    ...sharedLinks, ...sharedGraphics, '/teammates', pitch, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : []),
+    ...(mapImage ? [sharedMap, mapImage] : [])];
   for (const path of probes) {
     for (const round of ['first', 'repeat']) {
       const start = performance.now();
@@ -166,7 +171,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         const body = Buffer.from(await res.arrayBuffer());
         result.total = Math.round(performance.now() - start);
         const type = res.headers.get('content-type') ?? '';
-        const image = path.endsWith('.png') || path === chart || sharedGraphics.includes(path);
+        const image = path.endsWith('.png') || path === chart || path === mapImage || sharedGraphics.includes(path);
         const marker = rsc ? 'x-yv-navigation' :
           image || path.startsWith('/movement/') ? 'x-yv-graphic' : 'x-yv-page';
         result.prebuilt = res.headers.get(marker) === 'prebuilt';
@@ -194,6 +199,14 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
             !html.includes('role="alert"') && !html.includes('NEXT_HTTP_ERROR_FALLBACK');
           if (path === '/') result.ok &&= /data-yv-home="[a-f0-9]{64}"/.test(html);
           if (sharedLinks.includes(path) || path === pitch) result.ok &&= selectedResult(path, res.headers, html);
+          if (path === sharedMap) {
+            const doc = markup(html);
+            const meta = tags(doc, 'meta');
+            const field = name => meta.find(tag => (tag.property ?? tag.name) === name)?.content;
+            result.ok &&= doc.includes('id="foul-map"') && field('og:url') === production + redMap &&
+              field('og:image') === production + mapImage && field('twitter:image') === production + mapImage &&
+              tags(doc, 'a').some(tag => tag.href === mapImage && tag.download);
+          }
           if (path === '/teammates') result.ok &&= html.includes('Cubarsí') && html.includes('Pedri') &&
             html.includes('rel="canonical" href="' + production + path + '"');
           if (path === '/studio') result.ok &&= html.includes('data-yv-studio="public"') && html.includes('id="race-preview"');

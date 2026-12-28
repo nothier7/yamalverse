@@ -5,6 +5,7 @@ import { archiveMarker, fingerprint, publicRows, rowFingerprint } from '../cloud
 import { localizedPath, siteLanguages, languageTag } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { withStandalone } from './precompute-charts.mjs';
+import { foulViews } from './foul-map-variants.mjs';
 import { verifySchedule } from '../cloudflare/home.mjs';
 import { sharedInputs } from './shared-inputs.mjs';
 import { linkKey } from '../cloudflare/pages.mjs';
@@ -94,7 +95,18 @@ export async function preparePages(settings, root = process.cwd()) {
         }
       }
     } else if (filter) {
-      stem += '/variant-' + filters.indexOf(filter);
+      const map = foulViews.find(view => view.query === filter);
+      if (map) {
+        const image = SITE_ORIGIN + map.chart(locale).replaceAll('&', '&amp;') + '&amp;v=';
+        if (!html.includes('id="foul-map"') || !html.includes('property="og:image" content="' + image) ||
+            !html.includes('name="twitter:image" content="' + image)) {
+          throw Error('Mismatched foul map document: ' + path + '?' + filter);
+        }
+        stem += map.stem;
+      } else {
+        if (!filters.includes(filter)) throw Error('Unknown document variant: ' + filter);
+        stem += '/variant-' + filters.indexOf(filter);
+      }
       for (const query of [filter, filter.split('&').reverse().join('&')]) {
         manifest.variants[path + '?' + query] = stem;
       }
@@ -158,6 +170,7 @@ export async function preparePages(settings, root = process.cwd()) {
       return response.text();
     }
     for (const target of [...bundled, ...reports, '/studio', ...filters.map(q => '/big-games?' + q),
+      ...foulViews.map(({ query }) => '/fouls-drawn?' + query),
       '/studio?__yv_shell=1', '/big-games?__yv_shell=1']) {
       const [page, filter] = target.split('?');
       const languages = page === '/studio' ? ['en'] : siteLanguages;
