@@ -11,13 +11,22 @@ const homes = ['/', '/es', '/ca', '/pt', '/fr'];
 const graphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
 const madridGraphic = '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
 const pedriGraphic = '/teammates-preview?locale=en&view=pitch&partner=250465';
-const graphics = [graphic, madridGraphic, pedriGraphic];
+const ligaQuery = 'team=club&period=2024%2F25&competition=laliga&partner=250465';
+const liga = '/teammates?' + ligaQuery;
+const ligaGraphic = '/teammates-preview?locale=en&' + ligaQuery;
+const graphics = [graphic, madridGraphic, pedriGraphic, ligaGraphic];
 const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 const pitchHtml = '<meta property="og:url" content="' + origin + '/teammates?view=pitch&amp;partner=250465">' +
   '<meta property="og:image" content="' + origin + pedriGraphic + '">' +
   '<meta name="twitter:image" content="' + origin + pedriGraphic + '">' +
   '<main><button aria-pressed="true">On the pitch</button><div data-yv-teammate="view=pitch&amp;partner=250465">' +
   '<h2>Yamal <span>×</span> Pedri</h2></div></main>';
+const ligaHtml = '<meta property="og:url" content="' + origin + liga + '">' +
+  '<meta property="og:image" content="' + origin + ligaGraphic + '">' +
+  '<meta name="twitter:image" content="' + origin + ligaGraphic + '">' +
+  '<main><button aria-pressed="true">Starts</button><div data-yv-teammate="' + ligaQuery.replaceAll('&', '&amp;') + '">' +
+  '<h2>Yamal <span>×</span> Pedri</h2><p>2024/25 · La Liga</p>' +
+  '<table><tr><td>28</td><th>Starts</th><td>3</td></tr></table></div></main>';
 const png = Buffer.alloc(24);
 png.writeUInt32BE(0x89504e47);
 png.writeUInt32BE(1200, 16);
@@ -37,11 +46,12 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongH
     }
     if (path.endsWith('&v=bad')) return new Response(null, { status: 400 });
     const headers = new Headers();
-    if (path === pitch) {
+    if (path === pitch || path === liga) {
+      if (path === liga) assert.equal(sent['user-agent'], 'Twitterbot/1.0');
       if (skip !== path) headers.set('x-yv-page', 'prebuilt');
       headers.set('content-type', 'text/html');
       headers.set('x-yv-result', 'prepared');
-      return new Response(pitchHtml, { headers });
+      return new Response(path === pitch ? pitchHtml : ligaHtml, { headers });
     }
     if (url.search && ['/studio', '/big-games'].includes(url.pathname)) {
       const kind = url.pathname.slice(1);
@@ -87,7 +97,7 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongH
   });
   assert.equal(count, 1);
   assert.deepEqual(agents.sort(), [...Array(3).fill('Twitterbot/1.0'), ...Array(3).fill('document')]);
-  assert.ok(graphics.every(path => reads.has(path)) && reads.has(pitch));
+  assert.ok(graphics.every(path => reads.has(path)) && reads.has(pitch) && reads.has(liga));
   for (const path of homes) assert.ok(reads.has(path), path);
   for (const lang of ['en', 'es', 'ca', 'pt', 'fr']) {
     assert.ok(reads.has('/cards/match/158/' + lang + '-preview.png'), lang);
@@ -95,7 +105,7 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongH
 }
 
 test('crawler and browser results, pitch navigation and shared images require prebuilt assets', async () => {
-  for (const skip of ['studio', 'big-games', pitch]) await assert.rejects(run({ skip }), /Wrong shared selection/);
+  for (const skip of ['studio', 'big-games', pitch, liga]) await assert.rejects(run({ skip }), /Wrong shared selection/);
   for (const path of graphics) {
     await assert.rejects(run({ skip: path }), /Wrong graphic selection/);
     await assert.rejects(run({ wrongHeight: path }), /630/);

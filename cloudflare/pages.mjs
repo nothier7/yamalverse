@@ -1,4 +1,4 @@
-import { liveRevision } from './page-revisions.mjs';
+import { archiveMarker, liveRevision } from './page-revisions.mjs';
 import { currentHome } from './home.mjs';
 import { previewDocument } from './shared.mjs';
 
@@ -17,7 +17,8 @@ const lifetime = 300_000;
 const season = /^\d{4}\/\d{2}$/;
 const team = /^(?:all|club|international)$/;
 const fields = {
-  teammates: { team, partner: /^[1-9]\d{0,9}$/, view: /^pitch$/, period: /^\d{4}(?:\/\d{2})?$/ },
+  teammates: { team, partner: /^[1-9]\d{0,9}$/, view: /^pitch$/, period: /^\d{4}(?:\/\d{2})?$/,
+    competition: /^(?:laliga|ucl|copa|supercup|worldcup|euro|nations|wcq|euroq|friendly)$/ },
   studio: {
     team, rival: /^(?:messi|ronaldo|both)$/, mode: /^(?:age|games)$/, stat: /^(?:ga|goals|assists)$/,
     at: /^[1-9]\d{0,5}$/, locale: /^(?:en|es|ca|fr|pt)$/,
@@ -49,7 +50,22 @@ export function linkKey(url) {
 // verdict per loaded manifest, never a Request, Promise or database response.
 const archiveChecks = new WeakMap();
 
-export async function current({ scope, manifest, settings, cache, cacheKey, ctx, request, now = Date.now }) {
+async function checkRevision(scope, manifest, settings, request, recordCheck) {
+  if (scope !== 'archive') return liveRevision(settings, Number(scope), request);
+  if (manifest.archiveMarker) {
+    const current = await archiveMarker(settings, request).catch(() => null);
+    if (current === manifest.archiveMarker) {
+      recordCheck?.('marker');
+      return manifest.revisions.archive;
+    }
+    // A no-op update also rotates the marker. Only trust the original
+    // archive digest when the token differs, is missing or can't be read.
+  }
+  recordCheck?.('full');
+  return liveRevision(settings, null, request);
+}
+
+export async function current({ scope, manifest, settings, cache, cacheKey, ctx, request, now = Date.now, recordCheck }) {
   if (scope === 'build') return true;
   const key = cacheKey('/revision/' + scope);
   const release = key.url.slice(0, key.url.lastIndexOf('/'));
@@ -65,8 +81,7 @@ export async function current({ scope, manifest, settings, cache, cacheKey, ctx,
   const checked = timestamp ? Number(timestamp) : NaN;
   const fresh = checked <= started && started < checked + lifetime &&
     (!archive || checked > archive.checked || (scope === 'archive' && checked === archive.checked));
-  const actual = fresh ? await cached.text() :
-    await liveRevision(settings, scope === 'archive' ? null : Number(scope), request);
+  const actual = fresh ? await cached.text() : await checkRevision(scope, manifest, settings, request, recordCheck);
   const verified = fresh ? checked : started;
   // An older fetch completing late must not undo a newer archive verdict.
   const latest = archiveChecks.get(manifest);
@@ -124,7 +139,10 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   if (!scope) return null;
   try {
     const options = { manifest, settings, cache, cacheKey, ctx, request, now, requireLiveSchedule };
-    const archive = current({ scope, ...options });
+    const measure = path === '/' && env.YV_ENVIRONMENT === 'staging';
+    let check = 'cache';
+    const recordCheck = measure ? value => { check = value; } : undefined;
+    const archive = current({ scope, ...options, recordCheck });
     const [fresh, home] = await Promise.all([archive,
       manifest.homes?.[path] ? currentHome(path, options) : true]);
     if (!fresh || !home) return null;
@@ -134,6 +152,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
     const headers = new Headers(manifest.headers);
+    if (measure) headers.set('x-yv-archive-check', check);
     headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
     headers.set('cache-control', flight || custom || attributed ? 'private, no-store' : 'public, max-age=0, must-revalidate');
     headers.set('vary', 'Accept-Encoding, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, Cookie, Authorization');

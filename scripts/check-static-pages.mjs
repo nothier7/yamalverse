@@ -6,7 +6,7 @@ import { bigGameExplorer } from '../src/app/lib/bigGameExplorer.ts';
 import { bigGameSocial } from '../src/app/lib/bigGameSocial.ts';
 import { teammatesArchive } from '../src/app/lib/teammatesArchive.ts';
 import { teammateSelection, teammateSocial } from '../src/app/lib/teammateSelection.ts';
-import { linkKey } from '../cloudflare/pages.mjs';
+import { linkKey, supportedLink } from '../cloudflare/pages.mjs';
 import { canonicalPath, languageTag, localizedPath, siteAlternates, siteLanguage,
   siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
@@ -16,7 +16,8 @@ import ratings from './backfills/sofascore-ratings-002.json' with { type: 'json'
 const loopback = 'http://127.0.0.1:8787';
 const fixture = ratings.find(row => row.id === 158);
 const detail = '/matches/' + fixture.id;
-const samples = [...siteLanguages.map(lang => localizedPath(detail, lang)), '/matches', '/big-games', '/movement', '/passing'];
+const samples = [...siteLanguages.flatMap(lang => [localizedPath(detail, lang), localizedPath('/fouls-drawn', lang)]),
+  '/matches', '/big-games', '/movement', '/passing'];
 
 function tags(html, tag) {
   return Array.from(html.matchAll(new RegExp('<' + tag + '\\b[^>]*>', 'gi')), ([element]) =>
@@ -91,6 +92,7 @@ export async function checkPreparedLinks() {
   assert.equal(new Set(Object.values(teammatePages)).size, images.length, 'Colliding teammate pages');
   for (const [path, stem] of Object.entries(teammatePages)) {
     const url = new URL(path, SITE_ORIGIN);
+    assert.ok(supportedLink(url, 'teammates'), 'Unreachable teammate document: ' + path);
     const selection = teammateSelection(partners, url.searchParams);
     assert.ok(selection, 'Invalid teammate: ' + path);
     const social = teammateSocial(siteLanguage(url.pathname), selection);

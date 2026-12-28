@@ -6,7 +6,7 @@ import { SITE_ORIGIN } from './siteOrigin.ts';
 import { arrivalAction } from './engagement.ts';
 
 const selection = {
-  name: 'Pedri', mode: 'starts', team: 'international', period: '',
+  name: 'Pedri', mode: 'starts', team: 'international', period: '', competition: '',
   query: 'team=international&partner=250465&extra=omit',
   withPlayer: { count: 19, goals: 4, assists: 9, minutes: 1405, per90: 90 * 13 / 1405 },
   withoutPlayer: { count: 14, goals: 6, assists: 4, minutes: 1201, per90: 90 * 10 / 1201 },

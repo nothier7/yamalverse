@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import TeamCrest from '../components/TeamCrest';
-import { teams, teammateReport, type TeammateReport, type Filters, type Lineups } from '../lib/teammates';
+import { teams, teammateCompetitions, teammateReport, type TeammateReport, type Filters, type Lineups } from '../lib/teammates';
 import { partnershipParams, partnershipReport, type PartnershipReport, type PitchGame } from '../lib/partnership';
 import { selectionForReport, teammateSearch, teammateSocial, teammateView } from '../lib/teammateSelection';
 import ShareTeammate from './ShareTeammate';
 import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
 import { gameDate, gameHref } from '../localizedGames/matchText';
-import { teamName } from '../lib/footballNames';
+import { competitionName, teamName } from '../lib/footballNames';
 import { track } from '../lib/engagement';
 import { decimal, labels } from '../shooting/labels';
 import type { copy } from './labels';
@@ -50,6 +50,10 @@ function Compare({ report, locale, labels: t }: Language & { report: TeammateRep
   return <>
     <div aria-live="polite" aria-atomic="true" data-yv-teammate={selection.query}>
       <h2 className="text-lg font-semibold">Yamal <span className="text-slate-400">×</span> {selected.name}</h2>
+      {(selection.period || selection.competition) && <p className="text-sm text-slate-300">
+        {[selection.period, selection.competition && competitionName(teammateCompetitions[selection.competition], locale)]
+          .filter(Boolean).join(' · ')}
+      </p>}
       <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center text-center text-sm">
         <div className="text-sky-200">{t.with}<strong className="block text-3xl">{number(withPlayer.per90)}</strong></div>
         <span className="font-semibold">G+A / 90</span>
@@ -103,8 +107,12 @@ export default function Explorer({ locale, labels: t, starts, players, pitch, in
   }, [locale, report, search, t.title]);
   if (!report) return <p className="my-4">{t.empty} · <Link href={localizedPath('/teammates', locale) ?? '/teammates'}
     className={link}>{t.title}</Link></p>;
-  const { filters, periods, ranked, selected, count } = report;
+  const { filters, periods, competitions, ranked, selected, count } = report;
   const onPitch = 'games' in report;
+  const canSwitch = (onPitch ? starts : pitch).some(game =>
+    (filters.team === 'all' || filters.team === game.team) &&
+    (!filters.period || filters.period === game.period) &&
+    (!filters.competition || teammateCompetitions[filters.competition] === game.competition));
   const heading = onPitch ? t.shared : t.chart;
   const unit = onPitch ? t.minutes : t.starts;
   const format = (value: number) => value.toLocaleString(languageTag[locale]);
@@ -122,13 +130,7 @@ export default function Explorer({ locale, labels: t, starts, players, pitch, in
   function filter(next: Partial<Filters>, mode: 'pitch' | 'starts' = onPitch ? 'pitch' : 'starts') {
     setQuery('');
     setExpanded(false);
-    const selection = { ...filters, ...next };
-    const candidates = mode === 'pitch' ? pitch : starts;
-    const valid = candidates.some(game =>
-      (selection.team === 'all' || selection.team === game.team) &&
-      (!selection.period || selection.period === game.period));
-    if (!valid) selection.period = '';
-    const params = partnershipParams(selection, mode);
+    const params = partnershipParams({ ...filters, ...next }, mode);
     const resolved = mode === 'pitch' ? partnershipReport({ pitch, players }, params)
       : teammateReport({ starts, players }, params);
     if (resolved) change(resolved.filters, mode);
@@ -144,24 +146,32 @@ export default function Explorer({ locale, labels: t, starts, players, pitch, in
     {pitch.length > 0 && <div role="group" aria-label={t.view} className="mt-4 flex gap-6 border-b border-white/15">
       {(['starts', 'pitch'] as const).map(mode => <button key={mode} type="button"
         aria-pressed={onPitch === (mode === 'pitch')} onClick={() => filter({}, mode)}
-        className="min-h-12 cursor-pointer border-b-2 border-transparent py-2 text-sm font-semibold text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-200 aria-pressed:border-sky-300 aria-pressed:text-sky-200">
+        disabled={!canSwitch && onPitch !== (mode === 'pitch')}
+        className="min-h-12 cursor-pointer border-b-2 border-transparent py-2 text-sm font-semibold text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-200 aria-pressed:border-sky-300 aria-pressed:text-sky-200 disabled:cursor-not-allowed disabled:text-slate-500">
         {mode === 'starts' ? t.starts : t.pitch}
       </button>)}
     </div>}
-    <div className="my-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="my-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
       <div role="group" aria-label={c.all} className="flex rounded-xl border border-white/10 bg-[#0b1330] p-1">
         {teams.map(team => <button key={team} type="button" aria-pressed={filters.team === team}
           className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-medium whitespace-nowrap hover:bg-white/10 aria-pressed:bg-[#303e68] sm:px-5"
-          onClick={() => filter({ team, period: '' })}>
+          onClick={() => filter({ team, period: '', competition: '' })}>
           {team !== 'all' && <TeamCrest team={team === 'club' ? 'Barcelona' : 'Spain'} size={17}/>}
           {names[team]}
         </button>)}
       </div>
-      <select aria-label={t.period} value={filters.period} className={field}
-        onChange={e => filter({ period: e.target.value })}>
-        <option value="">{t.period}</option>
-        {periods.map(p => <option key={p} value={p}>{p.includes('/') ? c.Club : c.International} · {p}</option>)}
-      </select>
+      <div className="grid min-w-0 gap-2 min-[480px]:grid-cols-2">
+        <select aria-label={t.period} value={filters.period} className={field}
+          onChange={e => filter({ period: e.target.value })}>
+          <option value="">{t.period}</option>
+          {periods.map(p => <option key={p} value={p}>{p.includes('/') ? c.Club : c.International} · {p}</option>)}
+        </select>
+        <select aria-label={c.competition} value={filters.competition} className={field}
+          onChange={e => filter({ competition: competitions.find(code => code === e.target.value) ?? '' })}>
+          <option value="">{c.competition}</option>
+          {competitions.map(code => <option key={code} value={code}>{competitionName(teammateCompetitions[code], locale)}</option>)}
+        </select>
+      </div>
     </div>
     <div className="grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
       <section className={chart}>

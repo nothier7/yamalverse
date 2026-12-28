@@ -110,6 +110,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const count = await checkAssets();
   await checkStaticPages();
   const links = await checkPreparedLinks();
-  console.log('Local Worker: five prebuilt homepages, Big Games, Studio, archive, match previews,',
+  console.log('Local Worker: five prebuilt homepages, Big Games, Studio, teammate season and competition, archive, match previews,',
     count, 'prebuilt charts,', links, 'search previews, legacy redirects, Flight parity and private route guards passed.');
 }

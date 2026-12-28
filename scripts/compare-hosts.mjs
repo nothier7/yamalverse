@@ -63,7 +63,10 @@ const madrid = '/big-games?team=club&view=ranked&period=season%3A2024%2F25&q=Rea
 const englandGraphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
 const madridGraphic = '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
 const pedriGraphic = '/teammates-preview?locale=en&view=pitch&partner=250465';
-export const sharedGraphics = [englandGraphic, madridGraphic, pedriGraphic];
+const ligaQuery = 'team=club&period=2024%2F25&competition=laliga&partner=250465';
+const liga = '/teammates?' + ligaQuery;
+const ligaGraphic = '/teammates-preview?locale=en&' + ligaQuery;
+export const sharedGraphics = [englandGraphic, madridGraphic, pedriGraphic, ligaGraphic];
 export const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 // Different query order separates browser visits from crawler reads in logs.
 const browser = new Map([
@@ -72,7 +75,7 @@ const browser = new Map([
   ['/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=club&view=ranked', madrid],
 ]);
 const workspace = '/api/studio/workspace';
-export const sharedLinks = [...browser.keys(), search, project, madrid];
+export const sharedLinks = [...browser.keys(), search, project, madrid, liga];
 
 export function sharedHeaders(path) {
   return browser.has(path) ? { 'sec-fetch-dest': 'document', accept: 'text/html' }
@@ -87,20 +90,28 @@ export function selectedResult(path, headers, html) {
   const selection = browser.get(path) ?? path;
   const doc = markup(html);
   if (headers.get('x-yv-page') !== 'prebuilt' || headers.has('set-cookie')) return false;
-  if (selection === pitch) {
+  if (selection === pitch || selection === liga) {
     const meta = tags(doc, 'meta');
     const field = (key, value) => {
       const matches = meta.filter(tag => (tag.property ?? tag.name) === key);
       return matches.length === 1 && matches[0].content === value;
     };
-    const query = 'view=pitch&partner=250465';
+    const query = selection === liga ? ligaQuery : 'view=pitch&partner=250465';
+    const image = production + (selection === liga ? ligaGraphic : pedriGraphic);
     const main = doc.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+    const text = main.replace(/<[^>]+>/g, '');
+    if (selection === liga) {
+      const rows = Array.from(main.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g), ([, row]) =>
+        row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+      if (!text.includes('2024/25 · La Liga') || !rows.includes('28 Starts 3')) return false;
+    }
     return headers.get('x-yv-result') === 'prepared' &&
       tags(main, 'div').some(tag => tag['data-yv-teammate'] === query) &&
-      /<button\b[^>]*aria-pressed="true"[^>]*>On the pitch<\/button>/.test(main) &&
-      main.replace(/<[^>]+>/g, '').includes('Yamal × Pedri') &&
+      /<button\b[^>]*aria-pressed="true"[^>]*>(On the pitch|Starts)<\/button>/.exec(main)?.[1] ===
+        (selection === liga ? 'Starts' : 'On the pitch') &&
+      text.includes('Yamal × Pedri') &&
       field('og:url', production + '/teammates?' + query) &&
-      field('og:image', production + pedriGraphic) && field('twitter:image', production + pedriGraphic);
+      field('og:image', image) && field('twitter:image', image);
   }
   const kind = selection === project ? 'studio' : 'big-games';
   if (headers.get('x-yv-shell') !== kind ||
@@ -150,6 +161,8 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         result.ray = rayId(res.headers);
         const placement = res.headers.get('cf-placement');
         if (/^(local|remote)-[A-Z]{3}$/.test(placement)) result.placement = placement;
+        const revision = res.headers.get('x-yv-archive-check');
+        if (path === '/' && ['marker', 'full', 'cache'].includes(revision)) result.revision = revision;
         const body = Buffer.from(await res.arrayBuffer());
         result.total = Math.round(performance.now() - start);
         const type = res.headers.get('content-type') ?? '';

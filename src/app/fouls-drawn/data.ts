@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { pressureChart, pressureHref, pressureReport } from '../lib/pressure';
+import { foulMap } from '../lib/foulMap';
 import { getPerformanceLog } from '../lib/queries/getMatchLog';
 import { chartSummary, text } from './labels';
 
@@ -13,11 +14,12 @@ export const readPressure = cache(async (query: PressureProps['searchParams']) =
   if (!matches) return null;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(search)) if (typeof value === 'string') params.set(key, value);
-  return pressureReport(matches, params);
+  const report = pressureReport(matches, params);
+  return { report, map: foulMap(matches, report.filters) };
 });
 
 export async function pressureMetadata({ searchParams }: PressureProps, locale: SiteLanguage): Promise<Metadata> {
-  const report = await readPressure(searchParams);
+  const report = (await readPressure(searchParams))?.report;
   const { metaTitle: title, description } = text[locale];
   const alternates = siteAlternates('/fouls-drawn', locale);
   const summary = report ? chartSummary(report, locale) : description;

@@ -10,6 +10,8 @@ import { competitionName, context, format, games, rate, text } from './labels';
 import { readPressure, type PressureProps } from './data';
 import Scatter from './Scatter';
 import Selector from './Selector';
+import FoulMap from './FoulMap';
+import type { FoulMapData } from '../lib/foulMap';
 
 const focus = 'rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const panel = 'overflow-hidden rounded-xl border border-white/10 bg-slate-950/55';
@@ -93,7 +95,7 @@ function Seasons({ report, locale }: Props) {
   );
 }
 
-function PressureView({ report, locale }: Props) {
+function PressureView({ report, locale, map }: Props & { map: FoulMapData }) {
   const { filters, totals, opponents } = report;
   const t = text[locale];
   const url = shareUrl(pressurePath(locale), pressureParams(filters));
@@ -112,10 +114,12 @@ function PressureView({ report, locale }: Props) {
           </div>
         ))}
       </dl>
+      <FoulMap key={context(filters, locale)} data={map} locale={locale} />
       <section id="pressure-plot" className={panel + ' scroll-mt-20'}>
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <div>
             <h2 className="text-base font-semibold">{context(filters, locale)}</h2>
+            <p className="mt-1 max-w-md text-xs text-slate-300">{t.intro}</p>
             <p className="mt-1 text-xs text-slate-300">
               {totals.covered}/{totals.games} {games(totals.games, locale)} · {totals.minutes.toLocaleString(languageTag[locale])} {t.minutes}
             </p>
@@ -136,13 +140,13 @@ function PressureView({ report, locale }: Props) {
 }
 
 export default async function Pressure({ locale, searchParams }: PressureProps & { locale: SiteLanguage }) {
-  const report = await readPressure(searchParams);
+  const data = await readPressure(searchParams);
   const t = text[locale];
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-5 text-white sm:px-6 sm:pt-8">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">{t.title}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-slate-300">{t.intro}</p>
-      {report ? <PressureView report={report} locale={locale} /> : <p className="my-5">{t.empty}</p>}
+      <p className="mt-2 text-sm leading-relaxed text-slate-300">{t.description}</p>
+      {data ? <PressureView {...data} locale={locale} /> : <p className="my-5">{t.empty}</p>}
       <nav className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-indigo-200" aria-label={t.more}>
         {[
           ['/dribbles', t.dribblesByMatch], ['/shooting', t.shooting], ['/playmaking', t.playmaking],

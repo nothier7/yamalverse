@@ -5,6 +5,14 @@ import changes from '../../../scripts/backfills/espn-team-changes.json' with { t
 import stints from '../../../scripts/backfills/espn-substitutions.json' with { type: 'json' };
 import { teammatesArchive } from './teammatesArchive.ts';
 import { partnershipParams, partnershipReport } from './partnership.ts';
+import { teammateCompetitions, teammateReport } from './teammates.ts';
+import { teammateSnapshots } from './teammateSnapshots.ts';
+import { teammateSearch, teammateSelection, teammateSocial } from './teammateSelection.ts';
+import { readTeammatePreview } from './teammatePreview.ts';
+import { teammateCard } from './teammateCard.ts';
+import { siteLanguages } from './siteLanguages.ts';
+import { languageHref } from './locale.ts';
+import { competitionName } from './footballNames.ts';
 
 const rows = ledger.reports.map(r => {
   const year = Number(r.date.slice(0, 4)) - Number(r.date.slice(5, 7) < '08');
@@ -87,4 +95,57 @@ test('partner, team and period share links round-trip and only accept eligible s
     assert.equal(partnershipParams(view.filters, 'starts').toString(), q.slice(11));
   }
   assert.equal(report('team=international&partner=231692').filters.partner, '');
+});
+
+test('the ten competitions partition starts, minutes and Opta contributions without double-counting friendlies', () => {
+  const all = report();
+  assert.equal(all.competitions.length, 10);
+  let games = 0, minutes = 0, starts = 0, goals = 0, assists = 0;
+  for (const code of all.competitions) {
+    const filter = 'competition=' + code;
+    const view = report(filter);
+    const start = teammateReport(archive, new URLSearchParams(filter));
+    assert.ok(start);
+    assert.equal(view.filters.competition, code);
+    assert.equal(start.filters.competition, code);
+    assert.ok([...start.together, ...start.other, ...view.together].every(g => g.competition === teammateCompetitions[code]));
+    assert.ok(view.periods.every(period => archive.pitch.some(g =>
+      g.period === period && g.competition === teammateCompetitions[code])));
+    games += view.games;
+    minutes += view.count;
+    starts += start.count;
+    goals += view.withPlayer.goals + view.withoutPlayer.goals;
+    assists += view.withPlayer.assists + view.withoutPlayer.assists;
+  }
+  assert.deepEqual([games, minutes, starts, goals, assists], [208, 15561, 175, 75, 73]);
+  assert.deepEqual(report('competition=worldcup').periods, ['2026']);
+  assert.deepEqual(report('team=club&period=2022%2F23').competitions, ['laliga']);
+});
+
+test('prepared competition leaders restore the same sample across all five report and image locales', () => {
+  const selections = teammateSnapshots(archive);
+  assert.equal(selections.length, 34);
+  assert.equal(new Set(selections.map(s => s.query)).size, selections.length);
+  const liga = selections.filter(s => s.period === '2024/25' && s.competition === 'laliga');
+  assert.deepEqual(liga.map(s => [s.mode, s.name, s.withPlayer.count, s.withPlayer.assists]),
+    [['starts', 'Pedri', 28, 10], ['pitch', 'Raphinha', 33, 12]]);
+  for (const selection of selections) for (const language of siteLanguages) {
+    const card = teammateCard(language, selection);
+    const post = new URL(card.post.url);
+    const social = teammateSocial(language, selection);
+    assert.equal(languageHref(post.pathname, post.searchParams), social.url);
+    assert.equal(teammateSearch(Object.fromEntries(post.searchParams)), selection.query);
+    assert.deepEqual(teammateSelection(archive, post.searchParams), selection);
+    assert.ok(card.context.includes(selection.period));
+    if (selection.competition) {
+      const tournament = competitionName(teammateCompetitions[selection.competition], language);
+      assert.ok(card.context.includes(tournament));
+      assert.ok(social.description.includes(tournament));
+      assert.ok(card.filename.includes('-' + selection.competition + '-'));
+    }
+    const image = readTeammatePreview(new URL(social.image.url, post.origin).searchParams);
+    assert.equal(image?.locale, language);
+    assert.ok(image);
+    assert.deepEqual(teammateSelection(archive, image.filters), selection);
+  }
 });

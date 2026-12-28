@@ -1,4 +1,4 @@
-import { teammateParams, teams, type Filters, type Lineups, type Start } from './teammates.ts';
+import { teammateParams, teammateScope, type Filters, type Lineups, type Start } from './teammates.ts';
 
 // Compact server-produced tuples keep the raw provider reports off the client.
 export type Overlap = [id: number, from: number, to: number, goals: number, assists: number];
@@ -26,11 +26,7 @@ function total(rows: Split[]) {
 }
 
 export function partnershipReport({ pitch, players }: { pitch: PitchGame[]; players: Lineups['players'] }, params: URLSearchParams) {
-  const team = teams.find(t => t === params.get('team')) ?? 'all';
-  const pool = pitch.filter(g => team === 'all' || g.team === team);
-  const periods = [...new Set(pool.flatMap(g => g.period ? [g.period] : []))];
-  const period = periods.find(p => p === params.get('period')) ?? '';
-  const games = pool.filter(g => !period || period === g.period);
+  const { scope, periods, competitions, games } = teammateScope(pitch, params);
   const counts = new Map<number, { id: number; name: string; club: number; international: number; count: number }>();
   for (const game of games) {
     for (const [id, from, to] of game.overlaps) {
@@ -57,9 +53,9 @@ export function partnershipReport({ pitch, players }: { pitch: PitchGame[]; play
     together.push({ ...game, from, to, minutes, goals, assists });
     other.push({ minutes: game.minutes - minutes, goals: game.goals - goals, assists: game.assists - assists });
   }
-  const filters = { team, period, partner: requested ? String(requested.id) : '' };
+  const filters = { ...scope, partner: requested ? String(requested.id) : '' };
   const withPlayer = total(together), withoutPlayer = total(other);
-  return { filters, periods, ranked, selected, together, withPlayer, withoutPlayer,
+  return { filters, periods, competitions, ranked, selected, together, withPlayer, withoutPlayer,
     count: withPlayer.minutes + withoutPlayer.minutes, games: games.length };
 }
 

@@ -6,7 +6,7 @@ import { readTeammatePreview, teammatePreviewUrl } from './teammatePreview.ts';
 
 const game = {
   id: 1, date: '2025-05-11', match: 330, opponent: 'Real Madrid', team: 'club',
-  period: '2024/25', goals: 1, assists: 2, minutes: 90,
+  period: '2024/25', competition: 'La Liga', goals: 1, assists: 2, minutes: 90,
 } as const;
 const archive: Parameters<typeof teammateSelection>[0] = {
   starts: [{ ...game, teammates: [250465], rating: 8 }],
@@ -36,7 +36,8 @@ test('image filters cannot change player identity, reuse a missing player, or in
   for (const query of ['locale=en', 'partner=1', 'locale=it&partner=1', 'locale=en&partner=00',
     'locale=fr&partner=9.1', 'locale=fr&partner=12345678901', base + '&view=other',
     base + '&team=club&team=club', base + '&period=2024-25', base + '&partner=1',
-    base + '&locale=es', base + '&name=Sam', base + '&club=Barca', base + '&utm_source=statcard']) {
+    base + '&locale=es', base + '&name=Sam', base + '&club=Barca', base + '&utm_source=statcard',
+    base + '&competition=unknown', base + '&competition=constructor', base + '&competition=laliga&competition=ucl']) {
     assert.equal(readTeammatePreview(new URLSearchParams(query)), null, query);
   }
   for (const query of ['partner=11', 'partner=250465&team=international', 'partner=250465&period=2027']) {

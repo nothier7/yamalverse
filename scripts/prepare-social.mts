@@ -13,6 +13,7 @@ import { siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { teammatePoster } from '../src/app/teammates/Preview.tsx';
 import { teammatePreviewUrl } from '../src/app/lib/teammatePreview.ts';
 import { teammateSelection } from '../src/app/lib/teammateSelection.ts';
+import { teammateSnapshots } from '../src/app/lib/teammateSnapshots.ts';
 import { teammatesArchive } from '../src/app/lib/teammatesArchive.ts';
 import type { MatchDetail } from '../src/app/lib/queries/getMatchDetail.ts';
 
@@ -96,6 +97,11 @@ for (const partner of Object.keys(partners.players)) {
     for (const locale of siteLanguages) {
       await savePartner(teammatePreviewUrl(locale, selection), teammatePoster(locale, selection));
     }
+  }
+}
+for (const selection of teammateSnapshots(partners)) {
+  for (const locale of siteLanguages) {
+    await savePartner(teammatePreviewUrl(locale, selection), teammatePoster(locale, selection));
   }
 }
 await writeFile('.open-next/posters.json', JSON.stringify(index));

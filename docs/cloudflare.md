@@ -2,7 +2,7 @@
 
 The normal Node/Vercel build remains supported. There are no configured production
 routes, DNS changes, paid bindings or Cloudflare schedules. Automatic deployment
-is opt-in and limited to the locked staging Worker described in Phases 7–9.
+is opt-in and limited to the locked staging Worker described in Phases 7–10.
 Do not move traffic based on a successful local build alone.
 
 ## Build and test locally
@@ -70,10 +70,11 @@ After gate checks, the first two document requests are the homepage. This
 measures the cost of verifying the archive before other reports can warm it.
 The report compares six canonical pages (one initial request and five more per
 host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
-social image links and prebuilt selection. The 40 **staging-only** probes include
+social image links and prebuilt selection. The 44 **staging-only** probes include
 the home pair, Studio, filtered Big Games, a chart redirect, a live match image,
 the two versioned social images and a match navigation request for React Server
 Components (RSC). They require both Teammates views, the England, Madrid and Pedri graphics,
+the 2024/25 La Liga split for Pedri and its PNG,
 separate browser and crawler checks for England, Real Madrid and a Ronaldo project, and two
 empty 404s from the staging gate for the workspace endpoint. No member
 credentials are sent. A mismatch or failed probe exits nonzero. If the archive
@@ -84,7 +85,7 @@ p95 is only the slowest of five repeats. Live runs query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
-credentials stay out of the report. The 36 staging page requests and 40 probes
+credentials stay out of the report. The 36 staging page requests and 44 probes
 must each have one matching invocation; missing data, failed responses or CPU
 overruns set a nonzero exit status. To review results or missing permissions, open
 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
@@ -533,6 +534,44 @@ fixtures, not production observations. Measure the archive, schedules and
 insight checks separately before deciding which work to move off the request.
 Retain the five-minute ceiling and the earlier kickoff and lineup deadlines.
 
+## Phase 10: compact archive checks and competition links
+
+The optional [archive revision migration](../supabase/migrations/202612280001_archive_revision.sql)
+adds a single UUID on a public read-only row. The private trigger rotates it
+inside the match writer's transaction, including corrections to older games,
+deletes and truncation. Rollbacks preserve the old value. It does not change
+match rows, require a service key in the Worker or add a scheduled job.
+
+1. Test the migration with `node scripts/check-archive-revision.mjs` if
+   `@electric-sql/pglite` is installed, or pass its absolute ESM entry as
+   the sole argument. It creates only an isolated in-memory test database.
+2. Apply the reviewed migration to the intended Supabase project, **then**
+   run `npm run cf:build`. A build made before migration keeps the old check.
+   The build reads the marker before and after full archive validation and
+   rendering. A changed marker aborts the build rather than certifying mixed
+   data. After a database restore, disabled triggers, changes to public row
+   visibility or schema changes, reinstall the migration and rebuild before
+   using the fast path. The trigger covers ordinary DML, not DDL or policies.
+3. Run `npm run cf:stage:local`. Expect `First home archive check: marker`
+   after migration, `full` beforehand. The staging-only header reports the
+   actual branch, not a build flag. A cache hit on the first request or a
+   missing expected marker fails the rehearsal. Confirm live CPU separately;
+   a smaller response does not prove the sub-7 ms goal.
+
+If the live marker is missing, different, malformed or unreadable, the Worker
+checks the complete ordered archive. This handles a no-op statement without
+blessing unverified data. A different digest still requires Next. To revert
+the optimization, restore a build without a marker. Keep the trigger in
+place until all marker-enabled builds have been retired.
+
+Season and competition now round-trip through Teammates navigation, share
+links, server-rendered tables and PNGs. The 208-match build adds 170 prepared
+documents and posters across five languages (1,035 partner pairs in total).
+For each view and up to nine recent periods, the build selects the leading
+partner overall and within the busiest competition. Other valid selections
+are rendered on demand. The smoke test verifies every registered URL against
+the Worker allowlist, source report and localized metadata.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -558,11 +597,11 @@ Retain the five-minute ceiling and the earlier kickoff and lineup deadlines.
   URL, social image and hydration payload.
   `/_yv-pages/*` must remain Worker-first so these internal assets are not indexed.
 - Before serving `X-YV-Page: prebuilt`, a revision check compares the public row
-  (one match across all locales) or the complete ordered public archive (all
-  match-based reports) with the build. The digest, not the underlying data,
+  (one match across all locales) or archive revision (all match-based reports)
+  with the build. The digest, not the underlying data,
   is cached for five minutes per location. The two reports with only checked-in
-  inputs need no database read. Monitor Supabase egress: a cold aggregate check
-  reads the archive even when only one report is requested.
+  inputs need no database read. Without a verified Phase 10 marker, a cold
+  aggregate check reads the archive even when only one report is requested.
 - A matching archive also verifies its individual matches across languages in
   that Worker instance, only until the original five-minute deadline. A new
   build, a mismatch, or expiry requires fresh validation. A match requested

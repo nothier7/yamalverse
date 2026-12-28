@@ -397,6 +397,32 @@ These are supporting records, not additional fouls, cards or penalties. Of 351 i
 
 For #288 (12 February 2026, Atlético 4–0 Barcelona), [RWE-Portal](https://rwe-portal.de/spiel/spanien-copa-del-rey/2025-2026/semi-finals/atletico-madrid-barcelona/), the [original source](../scripts/backfills/supplemental-010.json), and FútbolFantasy report five fouls suffered by [Yamal](https://www.futbolfantasy.com/jugadores/lamine-yamal/copa-del-rey-25-26), four committed by [Ruggeri](https://www.futbolfantasy.com/jugadores/matteo-ruggeri/copa-del-rey-25-26) and three by [Llorente](https://www.futbolfantasy.com/jugadores/marcos-llorente/copa-del-rey-25-26). [FotMob](https://www.fotmob.com/match/5173360?player=1467236) reports six, five and three respectively. [Sky Sports](https://www.skysports.com/football/atletico-madrid-vs-barcelona/553929) matches ESPN’s five Ruggeri challenges on Yamal (21′, 35′, 67′, 79′, 90+8′) and one by Llorente (51′). The discrepancy also appears in Ruggeri’s total, but the five-count tables do not identify the disputed play. Keep the match log at five. Publishers may share feeds, so matching reports are not independent votes.
 
+### Fouls map · Phase 10
+
+The [map join](../src/app/lib/foulMap.ts) checks the opponent, team, date,
+score, event identity and current total before displaying a fixture. It
+never adds to the match log. Of the 345 eligible fouls, 21 have no position
+and three in #311 and #338 contradict the commentary half. Keep these 24
+in the navigator but do not draw them. The other 321 positions are approximate:
+271 converted from the older half-pitch feed and 50 from the newer percentage
+feed. The direction of attack is always to the right. For new batches,
+verify the coordinate convention before including them.
+
+The older orientation was checked against [StatsBomb Open Data](https://github.com/hudl/open-data)
+for Spain's Euro 2024 matches, not populated from StatsBomb. See also the
+[SportsDataverse field reference](https://py.sportsdataverse.org/docs/soccer/reference/site/other).
+The default La Liga sample plots 188/191, all Barcelona competitions 272/293,
+and Spain 49/52. Team, season/year and competition control the pitch. The
+minimum sample and opponent selector belong to the separate scatter chart.
+
+### Opponent cards after fouls · Phase 10
+
+The [incident audit](../scripts/backfills/espn-foul-cards.json) covers the same 208 fixtures in ledger order. Leave Atlético #288 excluded. In the other 207 ESPN summaries, verify the fixture, starting XI, scoring IDs, offending opponent and winning play against [the foul ledger](../scripts/backfills/espn-fouls-drawn.json). Only 324 of 345 reconciled fouls have ESPN play IDs; the other 21 cannot be treated as unpunished. A card must match the offender's ID, team, period, key event, commentary and roster entry. The 68 immediate sequences include 62 explicitly attributed to a foul and six with no reason given by ESPN. Two more dismissals followed a VAR upgrade. Do not infer a rate of cards caused by Yamal, add to any existing totals or count the #302 handball caution.
+
+Match reports independently describe five straight reds and one second yellow after challenges on Yamal: [Cabrera](https://www.fcbarcelona.com/en/football/first-team/news/4266430/rcd-espanyol-0-2-fc-barcelona-derby-victory-clinches-the-title), [Morlanes (second yellow)](https://www.mundodeportivo.com/futbol/fc-barcelona/20250816/1002513395/mallorca-barcelona-laliga-ea-sports-drca1.html?facet=amp), [Veiga](https://www.fcbarcelona.com/en/football/first-team/news/4423235/villarreal-0-2-fc-barcelona-winning-end-to-2025), [Roca](https://www.fcbarcelona.com/en/football/first-team/news/4451671/girona-2-1-fc-barcelona-defeat-at-montilivi/featured), [González](https://www.fcbarcelona.com/en/football/first-team/news/4481673/atletico-madrid-12-fc-barcelona-seven-points-clear/featured) and [Anderson](https://www.englandfootball.com/england/mens-senior-team/fixtures-results/2026-27/Nations-League/spain-v-england-uefa-nations-league-sunday-15-november-2026-match-centre).
+
+For the [UEFA fixtures](../scripts/backfills/espn-lineups.json), page through the match events as described in the audit. All 62 per-match counts agree (109 fouls). Retain both opponent attributions for #234 (ESPN Van Dijk, UEFA Hato) and #254 (ESPN Neves, UEFA Vitinha). The 25 nearby UEFA card clocks are a separate check, not additional cards: #197's card precedes the foul on UEFA's clock and #266 has an intervening caution in ESPN's commentary. Run `node --test scripts/espn-foul-cards.test.mjs scripts/espn-fouls-drawn.test.mjs` to verify the joins and exclusions.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

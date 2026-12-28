@@ -4,10 +4,11 @@ import { statsText } from './bigGamesText.ts';
 import { shareUrl } from './engagement.ts';
 import { languageTag, localizedPath, type SiteLanguage } from './siteLanguages.ts';
 import { partnershipParams } from './partnership.ts';
-import type { Filters, TeammateReport } from './teammates.ts';
+import { teammateCompetitions, type Filters, type TeammateReport } from './teammates.ts';
+import { competitionName } from './footballNames.ts';
 
 type Sample = Pick<TeammateReport['withPlayer'], 'minutes' | 'count' | 'per90' | 'goals' | 'assists'>;
-export type TeammateSelection = Pick<Filters, 'team' | 'period'> & {
+export type TeammateSelection = Pick<Filters, 'team' | 'period' | 'competition'> & {
   name: string; mode: 'starts' | 'pitch'; query: string;
   withPlayer: Sample; withoutPlayer: Sample;
 };
@@ -41,19 +42,20 @@ const details = {
 };
 
 export function teammateUrl(locale: SiteLanguage, selection: TeammateSelection) {
-  const { mode, team, period, query } = selection;
+  const { mode, team, period, competition, query } = selection;
   const partner = new URLSearchParams(query).get('partner') ?? '';
-  const params = partnershipParams({ team, period, partner }, mode);
+  const params = partnershipParams({ team, period, competition, partner }, mode);
   return shareUrl(localizedPath('/teammates', locale) ?? '/teammates', params);
 }
 
 export function teammateCard(locale: SiteLanguage, selection: TeammateSelection) {
-  const { name, mode, team, period, withPlayer, withoutPlayer } = selection;
+  const { name, mode, team, period, competition, withPlayer, withoutPlayer } = selection;
   const t = copy[locale], stats = statsText[locale], l = labels[locale], d = details[locale];
   const pitch = mode === 'pitch';
   const scope = period ? (period.includes('/') ? l.Club : l.International)
-    : team === 'club' ? l.Club : team === 'international' ? l.International : l.all;
-  const context = [scope, period, stats.all].filter(Boolean).join(' · ');
+    : team === 'club' ? l.Club : team === 'international' ? l.International : competition ? '' : l.all;
+  const tournament = competition ? competitionName(teammateCompetitions[competition], locale) : stats.all;
+  const context = [scope, period, tournament].filter(Boolean).join(' · ');
   const title = 'Lamine Yamal × ' + name;
   const format = (n: number | null) => n === null ? '–' : n.toLocaleString(languageTag[locale]);
   const rate = (s: Sample) => s.per90 === null ? '–' : decimal(s.per90, locale);
@@ -75,7 +77,7 @@ export function teammateCard(locale: SiteLanguage, selection: TeammateSelection)
   const caption = [title + ' · ' + d[mode], context, stats.per90 + ' · ' +
     result(t.with, withPlayer) + ' / ' + result(t.without, withoutPlayer)].join('\n');
   const slug = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const filename = ['yamal', slug, mode, team, period.replace('/', '-'), locale].filter(Boolean).join('-') + '.png';
+  const filename = ['yamal', slug, mode, team, period.replace('/', '-'), competition, locale].filter(Boolean).join('-') + '.png';
   return {
     title, context, rows, filename, mode: d[mode], method: pitch ? d.byMinute : d.byStart, minimum: d.minimum,
     alt: [caption, ...rows.map(r => r.label + ': ' + r.left.value + ' / ' + r.right.value)].join(' · '),

@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { fingerprint, publicRows, rowFingerprint } from '../cloudflare/page-revisions.mjs';
+import { archiveMarker, fingerprint, publicRows, rowFingerprint } from '../cloudflare/page-revisions.mjs';
 import { localizedPath, siteLanguages, languageTag } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { withStandalone } from './precompute-charts.mjs';
@@ -49,7 +49,10 @@ export async function preparePages(settings, root = process.cwd()) {
   const routing = JSON.parse(await readFile(join(root, '.next/routes-manifest.json'), 'utf8'));
   const security = routing.headers.find(rule => rule.source === '/:path*');
   if (!security?.headers.length || !rows.length) throw new Error('Missing security headers or public snapshot');
+  const marker = await archiveMarker(settings);
+  if (!marker) console.warn('Archive revision unavailable; using full archive verification.');
   const manifest = {
+    archiveMarker: marker,
     shared: sharedInputs(rows),
     posters: {}, selections: {}, teammatePages: {},
     teammates: siteLanguages.map(locale => localizedPath('/teammates', locale)),
@@ -200,6 +203,9 @@ export async function preparePages(settings, root = process.cwd()) {
     return null;
   });
   await archiveVersion(settings, input);
+  if (marker && await archiveMarker(settings) !== marker) {
+    throw new Error('Match revision changed during generation. Rebuild from a fresh snapshot.');
+  }
   await writeFile(join(root, '.open-next/pages.json'), JSON.stringify(manifest));
   return manifest;
 }

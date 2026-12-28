@@ -76,7 +76,7 @@ test('team, club season, international year and player filters round-trip in all
   assert.ok(view.together.every(g => g.team === 'club' && g.period === '2025/26'));
   assert.equal(teammateParams(view.filters).toString(), q);
   assert.ok(report('period=2025').together.every(g => g.team === 'international' && g.date.startsWith('2025')));
-  assert.deepEqual(report('team=club&period=2025&partner=xxx').filters, { team: 'club', period: '', partner: '' });
+  assert.deepEqual(report('team=club&period=2025&partner=xxx').filters, { team: 'club', period: '', competition: '', partner: '' });
   for (const lang of siteLanguages) {
     const target = localizedPath('/teammates', lang);
     assert.ok(target);

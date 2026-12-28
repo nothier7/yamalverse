@@ -20,16 +20,25 @@ const browserMadrid = '/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=c
 const graphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
 const madridGraphic = '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
 const pedriGraphic = '/teammates-preview?locale=en&view=pitch&partner=250465';
-const graphics = [graphic, madridGraphic, pedriGraphic];
+const ligaQuery = 'team=club&period=2024%2F25&competition=laliga&partner=250465';
+const liga = '/teammates?' + ligaQuery;
+const ligaGraphic = '/teammates-preview?locale=en&' + ligaQuery;
+const graphics = [graphic, madridGraphic, pedriGraphic, ligaGraphic];
 const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 const pitchHtml = '<meta property="og:url" content="' + prod + '/teammates?view=pitch&amp;partner=250465">' +
   '<meta property="og:image" content="' + prod + pedriGraphic + '">' +
   '<meta name="twitter:image" content="' + prod + pedriGraphic + '">' +
   '<main><button aria-pressed="true">On the pitch</button><div data-yv-teammate="view=pitch&amp;partner=250465">' +
   '<h2>Yamal <span>×</span> Pedri</h2></div></main>';
+const ligaHtml = '<meta property="og:url" content="' + prod + liga + '">' +
+  '<meta property="og:image" content="' + prod + ligaGraphic + '">' +
+  '<meta name="twitter:image" content="' + prod + ligaGraphic + '">' +
+  '<main><button aria-pressed="true">Starts</button><div data-yv-teammate="' + ligaQuery.replaceAll('&', '&amp;') + '">' +
+  '<h2>Yamal <span>×</span> Pedri</h2><p>2024/25 · La Liga</p>' +
+  '<table><tr><td>28</td><th>Starts</th><td>3</td></tr></table></div></main>';
 const probes = ['/studio', '/big-games?view=ranked&top=15', '/movement/chart?locale=en',
   '/cards/match/158/en-preview.png', browserSearch, browserProject, browserMadrid,
-  search, project, madrid, ...graphics, '/teammates', pitch, workspace, chart, card, '/matches/158?_rsc'];
+  search, project, madrid, liga, ...graphics, '/teammates', pitch, workspace, chart, card, '/matches/158?_rsc'];
 
 function probeFixture(path) {
   const headers = new Headers({ 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' });
@@ -54,7 +63,7 @@ function probeFixture(path) {
   }
   headers.set('content-type', 'text/html');
   headers.set('x-yv-page', 'prebuilt');
-  if (path === pitch) headers.set('x-yv-result', 'prepared');
+  if (path === pitch || path === liga) headers.set('x-yv-result', 'prepared');
   if ([browserProject, project, browserSearch, search, browserMadrid, madrid].includes(path)) {
     const kind = [browserProject, project].includes(path) ? 'studio' : 'big-games';
     const england = [browserSearch, search].includes(path);
@@ -74,6 +83,7 @@ function probeFixture(path) {
     '/': '<main data-yv-home="' + 'a'.repeat(64) + '">Home</main>',
     '/studio': '<main data-yv-studio="public"><section id="race-preview"></section></main>',
     [pitch]: pitchHtml,
+    [liga]: ligaHtml,
   };
   return new Response(html[path] ?? '<main>stats</main>', { headers });
 }
@@ -90,6 +100,22 @@ test('dynamic samples keep only well formed Cloudflare placement values', async 
       if (['local-EWR', 'remote-SJC'].includes(value)) assert.equal(sample.placement, value);
       else assert.ok(!('placement' in sample));
     }
+  }
+});
+
+test('only homepage probes record allowlisted archive check markers', async () => {
+  for (const value of ['marker', 'cache', 'full', null, key]) {
+    const request = async url => {
+      const response = probeFixture(url.slice(stage.length));
+      if (value) response.headers.set('x-yv-archive-check', value);
+      return response;
+    };
+    const home = await probeDynamic(stage, { request, key, run: 'revision', cold: true });
+    for (const sample of home) {
+      assert.equal(sample.revision, value && value !== key ? value : undefined);
+    }
+    const others = await probeDynamic(stage, { request, key, run: 'revision' });
+    assert.ok(others.every(sample => !('revision' in sample)));
   }
 });
 
@@ -152,6 +178,7 @@ test('home runs first, then paired documents, then staging-only probes under one
     return new Response(html, { headers });
   };
   const { run, dynamic } = await rehearseHosts(stage, { request, key });
+  assert.equal(dynamic.length, 44);
   const twice = path => [path, path];
   const documents = routes.flatMap(path => Array(12).fill(path));
   assert.deepEqual(calls.map(c => c.path), [...twice('/'), ...documents, ...probes.flatMap(twice)]);
@@ -167,7 +194,7 @@ test('home runs first, then paired documents, then staging-only probes under one
     }
     assert.equal(call.origin, stage);
     assert.equal(call.headers['sec-fetch-dest'], [browserProject, browserSearch, browserMadrid].includes(call.path) ? 'document' : undefined);
-    assert.equal(call.headers['user-agent'], [project, search, madrid].includes(call.path) ? 'Twitterbot/1.0' : undefined);
+    assert.equal(call.headers['user-agent'], [project, search, madrid, liga].includes(call.path) ? 'Twitterbot/1.0' : undefined);
     assert.equal(call.headers.Authorization, 'Bearer ' + key);
     const benchmark = call.headers['X-YV-Benchmark'];
     const offset = i - 2;
@@ -296,6 +323,12 @@ test('probes detect wrong page selection, lost projects, irrelevant metadata and
     [pitch, r => { r.body = r.body.replace('og:image', 'invalid'); }],
     [pitch, r => { r.body = r.body.replace('twitter:image', 'invalid'); }],
     [pedriGraphic, r => r.headers.delete('x-yv-graphic')],
+    [liga, r => { r.body = r.body.replace('competition=laliga', 'competition=ucl'); }],
+    [liga, r => { r.body = r.body.replace('2024/25', '2023/24'); }],
+    [liga, r => { r.body = r.body.replace('>28<', '>31<'); }],
+    [liga, r => { r.body = r.body.replace('>Starts</button>', '>On the pitch</button>'); }],
+    [liga, r => { r.body = r.body.replace(ligaGraphic, pedriGraphic); }],
+    [ligaGraphic, r => r.headers.delete('x-yv-graphic')],
     [graphic, r => r.headers.delete('x-yv-graphic')],
     [workspace, r => { r.status = 200; }],
     [workspace, r => { r.body = key; }],

@@ -5,14 +5,14 @@ import { teammatesArchive } from './teammatesArchive.ts';
 import { readTeammatePreview } from './teammatePreview.ts';
 import { teammateSearch, teammateSelection, teammateSocial, teammateView } from './teammateSelection.ts';
 
-const fixture = { id: 1, date: '2025-09-02', match: 101, opponent: 'Madrid', minutes: 90, goals: 1, assists: 1 };
+const fixture = { id: 1, date: '2025-09-02', match: 101, opponent: 'Madrid', competition: 'La Liga', minutes: 90, goals: 1, assists: 1 };
 const archive = {
   ...teammatesArchive([]),
   players: { 1: 'Pau Cubarsí', 250465: 'Pedri' },
   starts: [{ ...fixture, rating: null, teammates: [1, 250465], team: 'club', period: '2025/26' }],
   pitch: [
     { ...fixture, end: 90, overlaps: [[1, 0, 90, 1, 1], [250465, 0, 45, 0, 1]], team: 'club', period: '2025/26' },
-    { ...fixture, id: 2, end: 90, overlaps: [[250465, 0, 90, 1, 1]], team: 'international', period: '2025' },
+    { ...fixture, id: 2, end: 90, overlaps: [[250465, 0, 90, 1, 1]], team: 'international', period: '2025', competition: 'WCQ' },
   ],
 } satisfies ReturnType<typeof teammatesArchive>;
 
@@ -51,6 +51,8 @@ test('ambiguous or unavailable filters never advertise a different player or sam
   for (const filter of [
     'partner=2', 'partner=', 'team=unknown', 'period=2020', 'view=other', 'view=pitch&team=club&period=2025',
     'view=pitch&team=international&partner=1', 'partner=1&partner=250465', 'view=pitch&view=pitch',
+    'view=pitch&competition=wcq&partner=1', 'view=pitch&competition=laliga&period=2025',
+    'competition=bad', 'competition=', 'competition=laliga&competition=laliga', 'team=club&competition=wcq',
     teammateSearch({ partner: ['250465', '1'] }), teammateSearch({ team: 'club', partner: 'a'.repeat(100) }),
   ]) {
     const params = new URLSearchParams(filter);

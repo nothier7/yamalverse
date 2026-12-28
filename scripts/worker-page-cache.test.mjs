@@ -187,6 +187,20 @@ test('no default partner substitution, including on stale, unregistered or signe
   assert.deepEqual(s.assets, ['/_yv-pages/teammates/pedri.html.gz', '/_yv-pages/posters/pedri.png']);
 });
 
+test('a registered club season and competition have their own share, never the broader partner sample', async () => {
+  const s = await setup();
+  const path = '/teammates?team=club&period=2024%2F25&competition=laliga&partner=250465';
+  s.manifest.paths['/teammates'] = 'archive';
+  s.manifest.teammates = ['/teammates'];
+  s.manifest.teammatePages = { [linkKey(new URL(path, origin))]: '/teammates/pedri-laliga' };
+  const response = await s.get(path + '&utm_source=statcard&utm_medium=share');
+  assert.equal(response.headers.get('x-yv-result'), 'prepared');
+  assert.deepEqual(s.assets, ['/_yv-pages/teammates/pedri-laliga.html.gz']);
+  for (const invalid of [path.replace('laliga', 'ucl'), path + '&competition=laliga', path.replace('club', 'international')]) {
+    assert.equal(await (await s.get(invalid)).text(), 'Next');
+  }
+});
+
 test('localized match pages share only a five-minute digest per release', async () => {
   const s = await setup();
   const response = await s.get(detail);
@@ -462,6 +476,71 @@ async function home({ news = null, now = kickoff - 8 * 3600 } = {}) {
   };
   return s;
 }
+
+const token = '67d8b63d-01c0-496f-8da8-50b3e51f0001';
+const revisionPath = '/rest/v1/yamal_archive_revision';
+
+test('only the staging home distinguishes cold archive validation from a repeat verdict', async () => {
+  const header = 'x-yv-archive-check';
+  for (const configured of [false, true]) {
+    const s = await home();
+    if (configured) {
+      const origin = s.originResponse;
+      s.manifest.archiveMarker = token;
+      s.originResponse = url => url.pathname === revisionPath ? Response.json([{ revision: token }]) : origin(url);
+    }
+    assert.equal((await s.get('/')).headers.get(header), null);
+    s.env.YV_ENVIRONMENT = 'staging';
+    assert.equal((await s.get('/', {}, 'stage')).headers.get(header), configured ? 'marker' : 'full');
+    assert.equal((await s.get('/', {}, 'stage')).headers.get(header), 'cache');
+    assert.equal((await s.get(report, {}, 'stage')).headers.get(header), null);
+  }
+});
+
+test('a verified marker covers cold home, all aggregate reports and match rows until the original deadline', async () => {
+  const s = await home();
+  const origin = s.originResponse;
+  s.manifest.archiveMarker = token;
+  let revision = token;
+  s.originResponse = url => url.pathname === revisionPath ? Response.json([{ revision }]) : origin(url);
+  assert.equal((await s.get('/')).headers.get('x-yv-page'), 'prebuilt');
+  const [check] = s.queries.filter(q => q.url.pathname === revisionPath);
+  assert.equal(check.url.search, '?select=revision');
+  assert.equal(check.options.redirect, 'manual');
+  assert.equal(check.options.cache, 'no-store');
+  assert.equal(check.options.headers.apikey, 'anon');
+  assert.ok(!s.queries.some(q => q.url.pathname === '/rest/v1/yamal_matches'));
+  assert.equal(s.queries.length, 4);
+  s.now += 299;
+  assert.equal((await s.get(report)).headers.get('x-yv-page'), 'prebuilt');
+  assert.equal((await s.get(detail)).headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(s.queries.length, 4);
+  revision = token.slice(0, -1) + '2';
+  s.rows = [{ ...row, tackles: 3 }];
+  s.now++;
+  assert.equal(await (await s.get('/')).text(), 'Next');
+  assert.equal(await (await s.get(report)).text(), 'Next');
+  assert.equal(s.queries.filter(q => q.url.pathname === '/rest/v1/yamal_matches').length, 1);
+});
+
+test('unreadable, ambiguous and rotated markers require the actual complete archive to match', async () => {
+  for (const reply of [
+    () => new Response(null, { status: 404 }), () => new Response(null, { status: 403 }),
+    () => Response.json([]), () => Response.json([{ revision: token }, { revision: token }]),
+    () => Response.json([{ revision: 'not-a-revision' }]), () => Response.json([{ revision: token.slice(0, -1) + '2' }]),
+    () => { throw new Error('timeout'); },
+  ]) {
+    const s = await setup();
+    s.manifest.archiveMarker = token;
+    s.originResponse = url => url.pathname === revisionPath ? reply() : Response.json(s.rows);
+    assert.equal((await s.get(report)).headers.get('x-yv-page'), 'prebuilt');
+    assert.deepEqual(s.queries.map(q => q.url.pathname), [revisionPath, '/rest/v1/yamal_matches']);
+    s.now += 300;
+    s.rows = [];
+    assert.equal(await (await s.get(report)).text(), 'Next');
+    assert.equal(s.queries.length, 4);
+  }
+});
 
 test('a rotated ESPN envelope time can reuse a fixture, never a changed event or different schema', async () => {
   const s = await home();

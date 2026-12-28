@@ -1,5 +1,29 @@
 import { Buffer } from 'node:buffer';
 
+// A marker is useful only when it brackets verification of this exact
+// build's full archive. Never learn a new one from the first visitor.
+export async function archiveMarker(settings, request = fetch) {
+  const url = new URL('/rest/v1/yamal_archive_revision?select=revision', settings.NEXT_PUBLIC_SUPABASE_URL);
+  const response = await request(url, {
+    redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(3000),
+    headers: { apikey: settings.NEXT_PUBLIC_SUPABASE_ANON_KEY, accept: 'application/json' },
+  });
+  // Builds against an unmigrated project retain the full archive check.
+  if (response.status === 404) {
+    await response.body?.cancel();
+    return null;
+  }
+  if (response.status !== 200 || !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('Cannot read public match revision');
+  }
+  const rows = await response.json();
+  const marker = Array.isArray(rows) && rows.length === 1 && rows[0]?.revision;
+  if (typeof marker !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(marker)) {
+    throw new Error('Invalid public match revision');
+  }
+  return marker;
+}
+
 // Both the build and the Worker read the same public PostgREST representation.
 // A row may be corrected without adding a game or changing the latest score.
 export async function publicRows(settings, id, request = fetch) {

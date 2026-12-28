@@ -36,6 +36,7 @@ export function teammatesArchive(rows: readonly Fixture[]) {
     const club = row.team === 'Barcelona';
     const game = {
       id, date, match, opponent: event.opponent, team: club ? 'club' : 'international',
+      competition: competitionKey(row.competition),
       period: club ? row.season : date.slice(0, 4), goals: row.goals, assists: row.assists,
     } satisfies Omit<Start, 'teammates' | 'minutes' | 'rating'>;
     const times = sharedIntervals({ id, match, xi: ids, yamal: lineups.playerId, goals: event.goals });

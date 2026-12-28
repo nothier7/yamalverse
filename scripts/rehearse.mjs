@@ -129,6 +129,13 @@ try {
   if (report.dynamic.some(result => !result.ok) || report.results.some(row => row.failed.length)) process.exitCode = 1;
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));
+  const cold = report.dynamic.find(row => row.path === '/' && row.round === 'first');
+  const marker = JSON.parse(readFileSync('.open-next/pages.json', 'utf8')).archiveMarker;
+  console.log('First home archive check:', cold?.revision ?? 'unknown');
+  if (cold?.revision !== (marker ? 'marker' : 'full')) {
+    process.exitCode = 1;
+    console.error('Cold archive check did not match the build. Exclude this timing; rebuild after verifying the revision.');
+  }
   if (europe) {
     const locations = [...new Set(report.dynamic.map(row => row.placement))];
     if (locations.some(value => !value?.startsWith('remote-'))) {
