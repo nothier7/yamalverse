@@ -1,0 +1,61 @@
+{
+  "through": "2026-12-02",
+  "scope": "Evidence only. Each match has one more FotMob chance created than named teammate shots. These no-shot sequences are possible explanations, not shot, assist, key-pass or big-chance credits. Keep all five unmatched.",
+  "method": "For each id, compare espn-shot-recipients.json gaps and reports to fotmob-shot-events.json. Verify the FotMob team shot map and playerStats. For ESPN, use espn-match-context.json reports and the paginated core plays described by espn-shot-recipients.json gapCheck. Sequence tuples give ESPN play ID and type. A null sequence means no corresponding pass ID was established. Shot IDs list every FotMob shot by that teammate in the match, not shots from the described pass.",
+  "definition": "https://www.statsperform.com/opta-event-definitions/",
+  "caution": "Opta's Chance Missed can occur without a shot. A player-level big-chance miss is not by itself evidence that a particular attempted shot was a big chance. No report here ties a FotMob aggregate to a particular unattempted shot.",
+  "reports": [
+    {
+      "id": 208,
+      "team": "Barcelona",
+      "recipient": "Robert Lewandowski",
+      "minute": 82,
+      "sequence": null,
+      "description": "Lewandowski did not make contact with Yamal’s far-post cross. AS reports 82′. His last recorded shot was in the preceding 80′ scramble.",
+      "source": "https://as.com/futbol/champions/barcelona-bayern-en-directo-champions-league-hoy-en-vivo-n/",
+      "fotmobShotIds": [2738011245, 2738017963, 2738049589]
+    },
+    {
+      "id": 264,
+      "team": "Barcelona",
+      "recipient": "Jules Koundé",
+      "minute": 89,
+      "sequence": null,
+      "description": "Koundé took a heavy chest touch on Yamal’s lofted pass. Courtois intervened before a shot. His only shot was the 71′ header from Rashford’s corner.",
+      "source": "https://es.besoccer.com/noticia/real-madrid-barcelona-clasico-directo-laliga-jornada-10-1378825",
+      "corroboration": "https://www.estadiodeportivo.com/futbol/primera-division/real-madrid-barcelona-directo-clasico-jornada-laliga-sports-vivo-online-20251026-517962.html",
+      "fotmobShotIds": [2864815235]
+    },
+    {
+      "id": 325,
+      "team": "Barcelona",
+      "recipient": "Pau Cubarsí",
+      "minute": 11,
+      "sequence": [[52640732, "cross"], [52640733, "out"], [52640734, "goal-kick"]],
+      "description": "Cubarsí could not reach Yamal’s cross after a corner. His 27′ blocked shot came from Pedri.",
+      "source": "https://www.elnacional.cat/es/deportes/sevilla-barca-laliga-ea-sports-directo-ultima-hora-partido-hoy_13264_126.html",
+      "fotmobShotIds": [2972384367]
+    },
+    {
+      "id": 329,
+      "team": "Spain",
+      "recipient": "Dani Olmo",
+      "minute": 55,
+      "sequence": [[53277050, "cross"], [53277053, "out"], [53277055, "goal-kick"]],
+      "description": "Olmo failed to reach a second-half Yamal cross. ESPN and El País show 55′, La Vanguardia 54′. There was also a first-half near connection. Neither is Olmo’s 42′ or 50′ shot.",
+      "source": "https://elpais.com/deportes/futbol/2026-10-06/croacia-espana-en-directo-el-partido-de-la-nations-league-en-vivo.html",
+      "corroboration": "https://www.lavanguardia.com/deportes/futbol/20261006/11652193/croacia-espana-nations-league-selecciones-partido-futbol-hoy-en-directo.html",
+      "fotmobShotIds": [2978155123, 2978178599]
+    },
+    {
+      "id": 332,
+      "team": "Barcelona",
+      "recipient": "Karim Adeyemi",
+      "minute": 34,
+      "sequence": [[53809920, "pass"], [53809921, "take-on"], [53809922, "tackle"], [53809923, "pass"]],
+      "description": "Yamal played Adeyemi through. The live account describes a stop by Valles, but ESPN records a tackle, not a shot. FotMob lists a big chance missed for Adeyemi and no Adeyemi shots on the team map. This is separate from the disallowed Jesus finish and his 51′ goal.",
+      "source": "https://www.libertaddigital.com/deportes/directo/2026-10-17-betis-barca-en-directo-7477679/",
+      "fotmobShotIds": []
+    }
+  ]
+}

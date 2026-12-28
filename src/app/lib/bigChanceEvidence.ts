@@ -1,12 +1,18 @@
 import evidence from '../../../scripts/backfills/recipient-big-chances.json' with { type: 'json' };
+import review from '../../../scripts/backfills/recipient-extra-review.json' with { type: 'json' };
 import { analyzeBigChances, type Classification } from './recipientBigChances.ts';
 
 const reports = new Map(evidence.reports.map(r => [r.id, r]));
+const supplements = new Map(review.reports.map(r => [r.id, r]));
 const flags = new Map<string, Classification>();
-for (const { id, shots } of evidence.reports) {
+for (const { id, shots, url } of evidence.reports) {
+  const supplement = supplements.get(id);
   for (const shot of shots) {
     if (shot.bigChance !== null && shot.evidence === 'reconciled' && shot.url && shot.source) {
       flags.set(id + ':' + shot.link, { bigChance: shot.bigChance, source: shot.source, url: shot.url });
+    } else if (shot.bigChance === null && url && supplement?.url === url) {
+      const extra = supplement.shots.find(s => s.link === shot.link && s.event === shot.event);
+      if (extra) flags.set(id + ':' + shot.link, { bigChance: extra.bigChance, source: 'FotMob', url });
     }
   }
 }

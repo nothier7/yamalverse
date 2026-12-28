@@ -70,11 +70,11 @@ test('forward and reversed lookups regenerate identical classifications without 
   assert.deepEqual([true, false, null].map(v => {
     const shots = all.filter(s => s.bigChance === v);
     return [shots.length, goals(shots).length];
-  }), [[60,14], [44,3], [276,56]]);
+  }), [[43,14], [18,2], [319,57]]);
   assert.deepEqual(Object.fromEntries(Object.entries(Object.groupBy(all, s => s.basis)).map(([k,v]) => [k,v.length])), {
-    'creator-all': 37, 'shooter-all': 23, 'creator-exhausted': 26, 'no-big-misses': 16, 'no-big-goals': 2, null: 276,
+    'creator-all': 43, 'no-big-misses': 16, 'no-big-goals': 2, null: 319,
   });
-  assert.equal(ledger.reports.filter(r => nong(known(r)).length).length, 37);
+  assert.equal(ledger.reports.filter(r => nong(known(r)).length).length, 22);
 });
 
 test('a nearby miss, aggregate discrepancy or missing creator or recipient field cannot force a positive', () => {
@@ -87,7 +87,10 @@ test('a nearby miss, aggregate discrepancy or missing creator or recipient field
   assert.deepEqual(repeated.shots.filter(s => s.player === 906937).map(s => [s.link, s.bigChance]),
     [['play:52654228', null]]);
   const disputed = byId.get(317);
-  assert.deepEqual([disputed.creator, known(disputed).length], [2, 2]);
+  assert.deepEqual([disputed.creator, known(disputed).length], [2, 0]);
+  // A big miss can happen without a shot (#332). Neither a player whose
+  // totals happen to match nor the remaining teammates get forced flags.
+  assert.deepEqual(byId.get(209).shots.map(s => s.bigChance), [null, null, null]);
   assert.equal(byId.get(318).shots.find(s => s.link === 'play:52019852').bigChance, null);
   assert.ok(byId.get(332).chances > byId.get(332).shots.length);
   assert.equal(known(byId.get(332)).length, 0);

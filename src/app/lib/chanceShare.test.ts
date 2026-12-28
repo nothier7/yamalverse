@@ -84,11 +84,11 @@ test('localized previews, downloads and tracked links reopen the exact filtered 
       }
       if (filters.view === 'big') {
         const expected = {
-          en: 'Big chances missed: 2–3 · Matches included: 5',
-          es: 'Ocasiones claras falladas: 2–3 · Partidos incluidos: 5',
-          fr: 'Grosses occasions ratées: 2–3 · Matchs retenus: 5',
-          pt: 'Grandes chances perdidas: 2–3 · Jogos incluídos: 5',
-          ca: 'Ocasions clares fallades: 2–3 · Partits inclosos: 5',
+          en: 'Big chances missed: 2 · Matches included: 5',
+          es: 'Ocasiones claras falladas: 2 · Partidos incluidos: 5',
+          fr: 'Grosses occasions ratées: 2 · Matchs retenus: 5',
+          pt: 'Grandes chances perdidas: 2 · Jogos incluídos: 5',
+          ca: 'Ocasions clares fallades: 2 · Partits inclosos: 5',
         };
         assert.ok(preview.alt.endsWith(expected[locale]), preview.alt);
       }
@@ -141,7 +141,7 @@ test('trend previews use complete appearances from one provider; big chances dis
   for (const [report, expected] of [
     [run('view=quality'), 'FotMob · Matches: 194 · Shots: 363 · Goals: 66 · xG: 64.89 · xG/shot: 0.18'],
     [run('view=quality&player=nacho'), '365Scores · Matches: 9 · Shots: 1 · Goals: 0 · xG: 0.04 · xG/shot: 0.04'],
-    [run('view=big'), 'Big chances missed: 85–116 · Matches included: 99'],
+    [run('view=big'), 'Big chances missed: 84–94 · Matches included: 99'],
     [buildChanceCreationReport(match, { view: 'big', player: 'robert-lewandowski' }), 'Big chances missed: 1 · Matches included: 1'],
     [buildChanceCreationReport(match, { view: 'big', player: 'raphinha' }), 'Big chances missed: 0 · Matches included: 1'],
   ] as const) {

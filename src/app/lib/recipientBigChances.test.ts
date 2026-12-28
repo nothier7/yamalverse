@@ -96,8 +96,11 @@ test('the public report reconciles player evidence only when the fixture total a
   assert.ok(report.big);
   assert.equal(report.shots.length, 3);
   const [game] = report.big.games;
-  assert.deepEqual(game.candidates.map(s => [s.key, s.classification?.bigChance, s.classification?.source]),
-    [['209:play:44072385', true, 'FotMob']]);
+  // The evidence rules out the other two shots; the match total alone
+  // forces the remaining candidate. It is not a provider-tagged event.
+  assert.ok(game.forced);
+  assert.deepEqual(game.candidates.map(s => [s.key, s.classification]),
+    [['209:play:44072385', null]]);
   for (const { slug } of report.players) {
     const selected: ChanceCreationReport['big'] = buildChanceCreationReport([fixture], { view: 'big', player: slug }).big;
     assert.ok(selected);
@@ -110,6 +113,19 @@ test('the public report reconciles player evidence only when the fixture total a
     assert.deepEqual([result.games, result.excluded.map(g => g.id)], [[], [209]]);
     assert.equal(result.excluded[0].conflict?.site, created ?? undefined);
     assert.equal(result.excluded[0].conflict?.other, created === null ? undefined : 1);
+  }
+});
+
+test('periods with no missed big chances cannot absorb a conflicting creator total', () => {
+  for (const id of [233, 257]) {
+    const fixture = fixtures.find(r => r.id === id);
+    assert.ok(fixture);
+    const report = scope([fixture]);
+    assert.deepEqual(report.big?.excluded.map(r => r.id), [id]);
+    assert.equal(report.big?.games.length, 0);
+    const zero = scope([{ ...fixture, big_chances_created: 0 }]);
+    assert.equal(zero.big?.games.length, 1);
+    assert.equal(zero.big?.high, 0);
   }
 });
 

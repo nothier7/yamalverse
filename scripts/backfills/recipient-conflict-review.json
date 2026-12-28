@@ -1,0 +1,60 @@
+{
+  "scope": "Review only. Do not merge provider counts, change any assist or promote commentary to an event classification.",
+  "method": "Compare Yamal's dated StatMuse BCC row and each Barcelona player's dated BCM row with the same completed FotMob game. For each league game all 16 StatMuse player rows were checked. Team misses are the StatMuse player sum and the FotMob team total. Player entries below compare selected finishers; the minutes and links identify only Yamal passes in the recipient ledgers, not necessarily big chances.",
+  "reports": [
+    {
+      "id": 158,
+      "date": "2024-01-11",
+      "opponent": "Osasuna",
+      "fotmob": "https://www.fotmob.com/match/4183718?player=1467236",
+      "commentary": "https://en.as.com/soccer/barcelona-osasuna-live-online-score-stats-updates-spanish-super-cup-semi-final-n/",
+      "link": "play:42190960",
+      "review": "AS describes the 45th-minute blocked Lewandowski shot as a big chance in live commentary. FotMob records one chance created but no shot map or explicit creator big-chance count. Editorial wording is not a statistical tag. Leave unknown."
+    },
+    {
+      "id": 282,
+      "date": "2026-01-18",
+      "opponent": "Real Sociedad",
+      "fotmob": "https://www.fotmob.com/match/4837308?player=1467236",
+      "statMuseCreator": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+big+chances+created+on+2026-01-18",
+      "statMuseFinishers": "https://www.statmuse.com/fc/ask?l=laliga&q=Barcelona+players+big+chances+missed+on+2026-01-18",
+      "creator": { "statMuse": 3, "fotmob": 4 },
+      "teamMissed": { "statMuse": 6, "fotmob": 7 },
+      "finishers": [
+        { "name": "Pedri", "fotmobId": 1083323, "shots": 2, "statMuseMissed": 1, "fotmobMissed": 2, "links": ["play:46793822"] }
+      ],
+      "review": "Both Pedri attempts came in minute 2. Only FotMob 2890876417, not 2890876421, has a Yamal pass. The single StatMuse miss cannot be assigned to either from its player total."
+    },
+    {
+      "id": 285,
+      "date": "2026-01-31",
+      "opponent": "Elche",
+      "fotmob": "https://www.fotmob.com/match/4837326?player=1467236",
+      "statMuseCreator": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+big+chances+created+on+2026-01-31",
+      "statMuseFinishers": "https://www.statmuse.com/fc/ask?l=laliga&q=Barcelona+players+big+chances+missed+on+2026-01-31",
+      "creator": { "statMuse": 1, "fotmob": 3 },
+      "teamMissed": { "statMuse": 7, "fotmob": 10 },
+      "finishers": [
+        { "name": "Ferrán Torres", "fotmobId": 881771, "shots": 8, "statMuseMissed": 3, "fotmobMissed": 5, "links": ["play:46882335", "play:46882412", "play:46883110"] }
+      ],
+      "review": "Only three of Torres's eight shots came from Yamal, at 29, 32 and 57 minutes. The difference of two in Torres's missed totals is not evidence for which of these shots differed. Eric García accounts for the remaining team difference (StatMuse zero, FotMob one); his 37th-minute attempt has no Yamal credit."
+    },
+    {
+      "id": 317,
+      "date": "2026-08-31",
+      "opponent": "Rayo Vallecano",
+      "fotmob": "https://www.fotmob.com/match/5868034?player=1467236",
+      "statMuseCreator": "https://www.statmuse.com/fc/ask?l=laliga&q=Lamine+Yamal+big+chances+created+on+2026-08-31",
+      "statMuseFinishers": "https://www.statmuse.com/fc/ask?l=laliga&q=Barcelona+players+big+chances+missed+on+2026-08-31",
+      "sofascore": "https://www.sofascore.com/news/barcelona-5-2-rayo-vallecano-yamal-leads-a-five-star-show",
+      "skySports": "https://www.skysports.com/football/barcelona-vs-rayo-vallecano/stats/5408672600725873232",
+      "creator": { "statMuse": 1, "fotmob": 2 },
+      "teamMissed": { "statMuse": 2, "fotmob": 5 },
+      "finishers": [
+        { "name": "Fermín López", "fotmobId": 1404415, "shots": 1, "statMuseMissed": 1, "fotmobMissed": 1, "links": ["play:51780267"] },
+        { "name": "Karim Adeyemi", "fotmobId": 959594, "shots": 1, "statMuseMissed": 0, "fotmobMissed": 1, "links": ["play:51780590"] }
+      ],
+      "review": "Each finisher had one attempt. Both missed-chance tables support Fermín at 69 minutes; they disagree on Adeyemi at 79. Sofascore reports one Yamal big chance created and two Barcelona big chances missed; Sky Sports reports five team misses. Keep the provider split, not an extra credited pass."
+    }
+  ]
+}

@@ -97,24 +97,14 @@ export function classify(id, row) {
       if (goal ? row.teamBig === row.teamMissed : row.teamMissed === 0) {
         return { ...event, bigChance: false, basis: goal ? 'no-big-goals' : 'no-big-misses' };
       }
-      if (complete && !goal && p.missed > 0 && p.missed === p.shots - p.goals) {
-        return { ...event, bigChance: true, basis: 'shooter-all' };
-      }
+      // A finisher can miss without shooting (#332). Their missed total
+      // cannot label a shot or exhaust the creator's other opportunities.
       if (complete && row.creator === row.chances && (goal ? s.assistPlayerId === yamal : p.missed > 0)) {
         return { ...event, bigChance: true, basis: 'creator-all' };
       }
     }
     return { ...event, bigChance: null, basis: null };
   });
-  // Do not distribute unassigned counts across multiple possible attempts.
-  // The only further conclusion permitted is that no credits remain.
-  if (complete && events.filter(s => s.bigChance).length === row.creator) {
-    for (const event of events) {
-      if (event.bigChance !== null) continue;
-      event.bigChance = false;
-      event.basis = 'creator-exhausted';
-    }
-  }
   return events.map(event => {
     const known = event.bigChance !== null;
     const url = known ? row.url.replace('?player=' + yamal, '?player=' + event.player) : null;
