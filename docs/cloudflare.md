@@ -968,6 +968,13 @@ before treating a run as a release gate.
 
 ### Production handoff
 
+Two independent checks precede a traffic change. The [production release
+workflow](cloudflare-auto-release.md) verifies the build and can promote a
+version **only on the existing Worker**. The [DNS preflight](dns-handoff.md)
+checks a pending, DNS-only copy of the Vercel zone. Neither check authorizes a
+nameserver change, creates a custom domain or substitutes for regional CPU
+and cache-expiry tests.
+
 1. Keep the existing Vercel project, domains, production alias, TLS and
    working schedules intact. Before changing anything, export the current
    zone (including mail and verification records), record TTLs, DNSSEC state,
@@ -1134,6 +1141,34 @@ The existing worker test is a private HTTP/CPU rehearsal, not proof of the
 production Storage binding. No migration, public route or Worker deployment
 is performed by a readiness check. Keep Vercel available throughout.
 
+### Isolated release rehearsal — 28 December 2026
+
+**Hold on Vercel.** The live data matched the public archive and pitch
+revision. Both protected staging suites measured all 108 requests each,
+including a real five-minute expiry and a separate paid dynamic control.
+All HTTP checks passed. These were **different builds**, not repeat samples
+of a single release. Times below are per-invocation Worker CPU, not latency.
+
+| Staging version | Homepage first / repeat / expired / repeat | Outside target | Above ceiling |
+| --- | --- | --- | --- |
+| Frankfurt, `17653bed-54a5-46a6-aba0-4cfb778a61cd` | 15 / 13 / 13 / 4 ms | 8 | 3 |
+| Default placement (EWR ingress), `4b289895-7576-4f91-af14-168a99b7e980` | 6 / 1 / 14 / 1 ms | 2 | 1 |
+
+Frankfurt decompressed the page when inserting live news. The next build
+split the public HTML and Flight shells at build time instead. Its first
+upload was rejected for startup CPU (10021); the identical retry reported
+285 ms startup. The local diagnostic did not reproduce the rejection.
+After expiry the homepage correctly used live news and archive verification,
+but exceeded the 10 ms ceiling. The 2025 La Liga radar also missed the
+strict under-7 ms target at 9 ms. Do not discard either sample.
+
+The separate analytics-enabled dry run incorporated three further assist
+location corrections. Only the ten Chance Creation chart URLs changed.
+Before any cutover, qualify the same final revision in both placements,
+including startup, expiry and a missed refresh. Test the gated release
+using a dedicated environment credential and keep the DNS-only copy
+separate from the first traffic switch.
+
 ### DNS-only transition and recovery
 
 Recheck the Vercel project domain settings and zone at the time of the move.
@@ -1205,6 +1240,13 @@ Use the delegation fallback in Phase 19 if the authoritative zone fails.
   and any current English insight. Checks are good for at most five minutes,
   shortened at lineup time, kickoff or insight expiry. The server prints the
   kickoff time and the browser starts the countdown from the current time.
+  The English Cloudflare build starts with an archive form guide. The Worker
+  inserts current news into the rendered HTML, embedded React payload and
+  full navigation response from the same verified record. A new insight
+  doesn't require a release. If the insight is missing, expired or predates
+  the latest match, the form guide stays visible. Changes to the fixture or
+  archive still require fresh rendering. Run `npm run cf:smoke` against the
+  local preview to check HTML and navigation together after a Next upgrade.
 - Big Games offers eight prebuilt query combinations per language. Selecting
   filters, comparing seasons and moving between results uses browser history.
   Supported links give browsers and crawlers the same filter-specific metadata

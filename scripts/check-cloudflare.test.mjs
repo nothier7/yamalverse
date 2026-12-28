@@ -1,6 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkAssets } from './check-cloudflare.mjs';
+import { checkAssets, checkHomeNavigation } from './check-cloudflare.mjs';
+
+test('home smoke rejects stale news on either the initial visit or navigation', async () => {
+  const card = '<h2>AI insight</h2><p>New story</p>';
+  const wire = JSON.stringify({ __html: card });
+  const probe = (body, next) => checkHomeNavigation(async (url, { headers, redirect }) => {
+    assert.equal(redirect, 'error');
+    if (headers?.rsc) {
+      assert.equal(url, 'http://127.0.0.1:8787/?_rsc=home');
+      return new Response(next, { headers: { 'x-yv-navigation': 'prebuilt' } });
+    }
+    assert.equal(url, 'http://127.0.0.1:8787/');
+    const inline = [wire.slice(0, 8), wire.slice(8)]
+      .map(piece => '<script>self.__next_f.push(' + JSON.stringify([1, piece]) + ')</script>').join('');
+    return new Response('<aside aria-labelledby="home-insight-title">' + body + '</aside>' + inline,
+      { headers: { 'x-yv-page': 'prebuilt' } });
+  });
+  await probe(card, wire);
+  await assert.rejects(probe(card, 'old'), /hydration and navigation differ/);
+  await assert.rejects(probe(card.replace('New', 'Old'), wire), /markup differs/);
+});
 
 const origin = 'https://www.yamalverse.com';
 const version = '0123456789abcdef';

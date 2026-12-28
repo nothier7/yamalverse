@@ -48,6 +48,10 @@ export function pitchPresets(pitch, manifest) {
               if (!key || index.pages[key]) throw Error('Ambiguous Top Right preset: ' + key);
               if (bare) manifest.paths[path] = 'build';
               index.pages[key] = stem;
+              // Fast path for full links emitted by the public report and editor.
+              const full = path + url.search;
+              if (index.pages[full] && index.pages[full] !== stem) throw Error('Conflicting Top Right link: ' + full);
+              index.pages[full] = stem;
               jobs.push({ path, url: bare ? path : key, locale: studio ? 'en' : locale, stem,
                 marker: [chart, season, snapshot.cutoff].join(':'), link: studio ? report : editor });
             }

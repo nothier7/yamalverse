@@ -38,12 +38,12 @@ test('every verified shot belongs to exactly one heatmap cell, facing goal, inde
 
 test('documented delivery and first contact are independent, cited and limited to credited assists', () => {
   const { delivery, reception, origins, receipts } = chanceZones(shots);
-  assert.deepEqual([origins, receipts], [67, 63]);
-  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 56]);
-  assert.deepEqual(reception.map(g => g.events.length), [23, 22, 18]);
+  assert.deepEqual([origins, receipts], [68, 67]);
+  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 57]);
+  assert.deepEqual(reception.map(g => g.events.length), [23, 26, 18]);
   const from = new Set(delivery.flatMap(g => g.events.map(e => e.key)));
   const to = new Set(reception.flatMap(g => g.events.map(e => e.key)));
-  assert.equal([...from].filter(key => to.has(key)).length, 58);
+  assert.equal([...from].filter(key => to.has(key)).length, 63);
   assert.deepEqual(new Set([...from, ...to]), new Set(laneReports.keys()));
   for (const group of [...delivery, ...reception]) {
     for (const event of group.events) {
@@ -88,15 +88,15 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['238:goal:44977791', 'right', 'right'],
     ['245:goal:45148244', 'right', 'middle'],
     ['245:goal:45149427', null, 'right'],
-    ['250:goal:45267551', 'right', null],
+    ['250:goal:45267551', 'right', 'middle'],
     ['258:goal:45826185', 'right', 'middle'],
     ['259:goal:45843401', 'middle', 'right'],
-    ['259:goal:45843458', null, 'middle'],
+    ['259:goal:45843458', 'right', 'middle'],
     ['260:goal:46012990', 'right', 'left'],
     ['262:goal:46163289', 'right', 'middle'],
     ['268:goal:46436843', 'right', 'left'],
     ['268:goal:46439131', 'middle', 'middle'],
-    ['270:goal:46490461', 'right', null],
+    ['270:goal:46490461', 'right', 'middle'],
     ['274:goal:46569811', 'left', 'right'],
     ['276:goal:46612861', 'middle', null],
     ['284:goal:46859720', 'right', 'middle'],
@@ -104,6 +104,7 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['297:goal:47246186', 'left', 'middle'],
     ['304:goal:47426039', 'right', 'left'],
     ['304:goal:47426184', 'right', 'right'],
+    ['319:goal:52125195', 'right', 'middle'],
     ['325:goal:52649813', 'right', 'right'],
     ['325:goal:52652823', null, 'middle'],
     ['327:goal:53022403', 'left', 'middle'],
@@ -111,7 +112,7 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['332:goal:53812247', 'right', 'middle'],
     ['335:goal:54593225', 'right', 'right'],
     ['337:goal:55129628', 'right', 'right'],
-    ['338:goal:55539809', 'right', null],
+    ['338:goal:55539809', 'right', 'middle'],
   ] as const;
   for (const [key, origin, receipt] of expected) {
     const { delivery, reception } = chanceZones(shots.filter(s => s.key === key));

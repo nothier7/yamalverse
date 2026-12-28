@@ -8,6 +8,7 @@ import { withStandalone } from './precompute-charts.mjs';
 import { chartViews } from './chance-views.mjs';
 import { preparePitchAssets, preparePitchPages } from './pitch-pages.mjs';
 import { verifySchedule } from '../cloudflare/home.mjs';
+import { homeCardTemplate } from '../cloudflare/home-card.mjs';
 import { sharedInputs } from './shared-inputs.mjs';
 import { linkKey, supportedLink } from '../cloudflare/pages.mjs';
 import { previewDocument } from '../cloudflare/shared.mjs';
@@ -150,6 +151,7 @@ export async function preparePages(settings, root = process.cwd()) {
       const revision = html.match(/data-yv-home="([a-f0-9]{64})"/)?.[1];
       if (!revision) throw new Error('Incomplete home snapshot: ' + path);
       manifest.homes[path] = revision;
+      if (path === '/') manifest.homeCard = homeCardTemplate(html, payload.toString());
     }
     await save(path, locale, html, scope);
     manifest.flight[path] = { 'x-nextjs-prerender': '1', 'x-nextjs-stale-time': '300' };

@@ -155,8 +155,30 @@ export async function checkAssets(request = fetch, read = readFile) {
   return Object.keys(charts).length;
 }
 
+// A form-guide template can be valid even when its live card is not. Check
+// the Worker responses together, including Next's inline hydration payload.
+export async function checkHomeNavigation(request = fetch) {
+  const page = await request(origin + '/', { redirect: 'error' });
+  const route = await request(origin + '/?_rsc=home', { redirect: 'error', headers: { rsc: '1' } });
+  assert.equal(page.headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(route.headers.get('x-yv-navigation'), 'prebuilt');
+  const html = await page.text();
+  const flight = await route.text();
+  const inline = [...html.matchAll(/self\.__next_f\.push\((\[1,.*?\])\)<\/script>/gs)]
+    .map(match => JSON.parse(match[1])[1]).join('');
+  assert.ok(flight.length && inline === flight, 'Homepage hydration and navigation differ');
+  const aside = html.match(/<aside aria-labelledby="home-insight-title"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
+  assert.ok(aside, 'Missing homepage card');
+  if (aside.includes('>AI insight<')) {
+    assert.ok(flight.includes(JSON.stringify(aside)), 'Insight markup differs from navigation');
+  } else {
+    assert.ok(aside.includes('Form guide') && flight.includes('Form guide'), 'Missing form guide');
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const count = await checkAssets();
+  await checkHomeNavigation();
   await checkStaticPages();
   const links = await checkPreparedLinks();
   console.log('Local Worker: five prebuilt homepages, Big Games, Top Right reports and Studio charts, teammate season and competition, archive, match previews,',

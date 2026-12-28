@@ -40,11 +40,15 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
+  // The Worker overlays verified news on the archive form guide. Keep a
+  // real, non-expiring baseline for both HTML and client navigations.
+  const archiveOnly = process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare'
+    && process.env.NEXT_PHASE === 'phase-production-build';
   const [matches, barcelona, spain, homeInsight, matchday] = await Promise.all([
     getMatchLog(),
     getAllTimeTeamStats({ label: 'Barcelona', type: 'Club' }),
     getAllTimeTeamStats({ label: 'Spain', type: 'International' }),
-    getLatestHomeInsight(),
+    archiveOnly ? null : getLatestHomeInsight(),
     getMatchday(),
   ]);
 

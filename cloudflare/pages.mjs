@@ -1,5 +1,6 @@
 import { archiveMarker, liveRevision } from './page-revisions.mjs';
 import { currentHome, homeChecks } from './home.mjs';
+import { insertHomeCard } from './home-card.mjs';
 import { pitchDeadline } from './pitch-revision.mjs';
 
 // Only anonymous document navigations can take this path. Flight has a
@@ -178,7 +179,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     url.searchParams.delete('utm_medium');
   }
   const variant = !flight && url.search ? manifest.variants?.[path + url.search] ??
-    (pitch && pitch.pages[pitchKey(url, pitch.defaults)]) : null;
+    (pitch && (pitch.pages[path + url.search] ?? pitch.pages[pitchKey(url, pitch.defaults)])) : null;
   const custom = !flight && url.search && !variant;
   // Prepared Big Games searches have already passed supportedLink at build
   // time. Only unregistered searches need field validation and a live index.
@@ -228,12 +229,13 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     }
     const stem = shared ? prepared || path + '/shared' : teammates || variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
-    const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
+    const asset = options.homeCard ? null : await env.ASSETS.fetch(new Request(file, { method: client.method }));
+    deadline = options.homeUntil ?? deadline;
     if (deadline !== Infinity && now() >= deadline) {
-      await asset.body?.cancel();
+      await asset?.body?.cancel();
       return null;
     }
-    if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
+    if (asset && (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type')))) return null;
     const headers = new Headers(manifest.headers);
     if (pitchCheck) headers.set('x-yv-pitch-check', pitchCheck);
     if (measure) headers.set('x-yv-archive-check', check);
@@ -252,8 +254,15 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
       headers.set('x-yv-navigation', 'prebuilt');
       for (const [key, value] of Object.entries(manifest.flight[path])) headers.set(key, value);
     } else headers.set('x-yv-page', 'prebuilt');
+    if (options.homeCard) {
+      const document = client.method === 'HEAD' ? null : insertHomeCard(manifest.homeCard, options.homeCard, flight);
+      return now() < deadline ? new Response(document, { headers }) : null;
+    }
     if (shared && !prepared && client.method !== 'HEAD') {
-      const { indexedDocument } = await import('./shared.mjs');
+      // Studio does not need the Big Games report or its localized copy.
+      const { indexedDocument } = kind === 'studio'
+        ? await import('./preview-document.mjs')
+        : await import('./shared.mjs');
       const result = indexedDocument(await asset.arrayBuffer(), kind, url, manifest.shared);
       return result ? new Response(result, { headers }) : null;
     }

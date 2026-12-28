@@ -1,5 +1,6 @@
 import { getMatchday } from '../src/app/lib/queries/getMatchday.ts';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
+import { insightMarkup } from '../src/app/lib/ai-insights/insightMarkup.ts';
 import { readLineup, teams } from '../src/app/lib/matchday.ts';
 import { createHash } from 'node:crypto';
 
@@ -89,20 +90,26 @@ export async function currentHome(path, options, archive) {
   const hit = await cache.match(key);
   const until = Number(hit?.headers.get('x-yv-until'));
   if (until > now() && until <= now() + 300000) {
-    if (await hit.text() !== expected) return false;
+    const value = await hit.text();
+    if (value !== expected) {
+      if (!english || !manifest.homeCard || !value.startsWith(expected + '\n')) return false;
+      options.homeCard = insightMarkup(JSON.parse(value.slice(expected.length + 1)));
+    }
     // A detached refresh has no archive timestamp. Use the shared archive
     // entry so a second isolate can reuse a foreground check without
     // rewriting the refresh or extending either freshness deadline.
     const background = hit.headers.get('x-yv-background') === '1';
     if (archive && !await archive(background ? undefined : { timestamp: hit.headers.get('x-yv-archive-checked') })) return false;
     recordHome?.(background ? 'background' : 'cache');
+    options.homeUntil = until;
     return now() < until;
   }
   recordHome?.('live');
   return verifyHome(path, key, options, archive);
 }
 
-async function verifyHome(path, key, { manifest, settings, cache, ctx, request = fetch, now, requireLiveSchedule }, archive) {
+async function verifyHome(path, key, options, archive) {
+  const { manifest, settings, cache, ctx, request = fetch, now, requireLiveSchedule } = options;
   const start = now();
   const proof = archive ? {} : undefined;
   const [{ day, until: scheduleDeadline }, insight, matches] = await Promise.all([
@@ -111,12 +118,22 @@ async function verifyHome(path, key, { manifest, settings, cache, ctx, request =
     archive ? archive(proof) : true,
   ]);
   if (!matches) return false;
-  const actual = await homeRevision(day, manifest.latest, insight);
+  // Only the English archive template can vary independently of the
+  // verified shell. Older deployments keep their original digest contract.
+  const slot = path === '/' && manifest.homeCard;
+  const actual = await homeRevision(day, manifest.latest, slot ? null : insight);
+  let value = actual;
+  if (slot && actual === manifest.homes[path] && insight && Date.parse(insight.expires_at) > start &&
+      Date.parse(insight.generated_at) >= Date.parse(manifest.latest)) {
+    options.homeCard = insightMarkup(insight);
+    value += '\n' + JSON.stringify(insight);
+  }
   const kickoff = Date.parse(day.fixture?.kickoff);
   const deadlines = [start + 300000, scheduleDeadline, kickoff - 4 * 3600000, kickoff, Date.parse(insight?.expires_at)];
   const expiry = Math.min(...deadlines.filter(time => time > start));
   if (expiry <= now() || (archive && now() >= proof.verified + 300000)) return false;
-  const write = cache.put(key, new Response(actual, { headers: {
+  options.homeUntil = expiry;
+  const write = cache.put(key, new Response(value, { headers: {
     'Cache-Control': 'public, max-age=300', 'X-YV-Until': String(expiry),
     ...(!ctx && { 'X-YV-Background': '1' }),
     ...(archive && { 'X-YV-Archive-Checked': String(proof.verified) }),

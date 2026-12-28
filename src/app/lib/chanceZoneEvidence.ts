@@ -159,6 +159,8 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['250:goal:45267551', { // The return to Fermín comes from the right half-space.
     from: report('right', 'Championat', 'https://www.championat.com/football/_spain/tournament/6014/match/1177642/'),
+    // Championat confirms a first-time finish; LaLiga locates that contact for the 0–2.
+    to: report('middle', 'LaLiga', 'https://www.laliga.com/es-GB/partido/temporada-2024-2025-laliga-ea-sports-rcd-espanyol-fc-barcelona-36'),
   }],
   ['255:goal:45669287', {
     from: report('right', 'beIN SPORTS', 'https://www.beinsports.com/es-us/football/la-liga/articles/-video-el-espectacular-gol-de-lamine-yamal-para-sellar-la-victoria-del-barcelona-contra-el-mallorca-2025-08-16'),
@@ -177,6 +179,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('right', 'A Haber', 'https://www.ahaber.com.tr/spor/2025/09/07/bizim-cocuklarda-hedef-ispanya-galibiyeti'),
   }],
   ['259:goal:45843458', { // Merino receives centrally for 0–5, not the preceding pass to Torres.
+    from: report('right', 'Championat', 'https://www.championat.com/football/_worldcup/tournament/6308/match/1220298/'),
     to: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/82889446661514670-turquie-vs-espagne'),
   }],
   ['260:goal:46012990', { // Lewandowski meets the cross at the back post.
@@ -197,6 +200,8 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['270:goal:46490461', { // Olmo finds Yamal on the right for the return pass in added time.
     from: report('right', 'Foot Direct', 'https://www.foot-direct.com/live/3064571804984133211-barcelone-vs-alaves'),
+    // Olmo receives centrally before entering the box: https://www.ttplus.cn/publish/app/data/2025/11/29/574546/os_news.html
+    to: report('middle', 'Championat', 'https://www.championat.com/football/_spain/tournament/6636/match/1257220/'),
   }],
   ['274:goal:46569811', { // Short corner at 53′, not Rashford's 50′ cross. Koundé meets Yamal's ball at the back post.
     from: report('left', 'FC Barcelona', 'https://www.fcbarcelona.com/en/news/4417064/fc-barcelona-2-1-eintracht-frankfurt-kounde-crowns-comeback/amp'),
@@ -232,7 +237,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'La Razón', 'https://www.larazon.es/deportes/futbol/barca-espanyol-directo-hoy-jornada-31-laliga-sport_2026041169d8d59db7e0a27eb992aa54.html'),
     to: report('right', 'BeSoccer', 'https://fr.besoccer.com/info/compositions-officielles-fc-barcelone-espanyol-suivez-direct-sur-besoccer-1403894'),
   }],
-  ['319:goal:52125195', { from: existing('319:goal:52125195', 'right') }],
+  ['319:goal:52125195', { // Raphinha gets to the central return before beating two defenders for the opener.
+    from: existing('319:goal:52125195', 'right'),
+    to: report('middle', 'Euro-Football', 'https://www.euro-football.ru/article/45/1006307125_barselona_tretiy_raz_podryad_svodila_sopernika_v_pyaterochku_na_starte_ligi_chempionov_dostalos_feyenoordu'),
+  }],
   ['319:goal:52129177', { // Jesus meets the cross at the near post.
     from: report('right', 'AS', 'https://as.com/futbol/champions/barcelona-feyenoord-hoy-en-directo-fase-liga-de-la-champions-en-vivo-f202609-d/'),
     to: report('right', 'El País', 'https://elpais.com/deportes/futbol/2026-09-09/barcelona-feyenoord-en-directo-el-partido-de-la-champions-league-en-vivo.html'),
@@ -282,6 +290,8 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['338:goal:55539809', { // The equaliser for 2–2.
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20261122/1004254116/gerard-martin-fermin-igualan-partido-dos-golazos-tres-minutos.html'),
+    // First-time left-foot finish, not the earlier right-foot save: https://es.besoccer.com/partido/barcelona/villarreal/202724655/livescore
+    to: report('middle', 'LaLiga', 'https://www.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-fc-barcelona-villarreal-cf-13'),
   }],
   ['320:goal:55308651', { // Williams meets the cross at the far post; it goes in off the near post.
     from: report('left', 'The Guardian', 'https://www.theguardian.com/football/live/2026/nov/15/spain-v-england-nations-league-live'),

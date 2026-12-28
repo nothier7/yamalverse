@@ -1,0 +1,147 @@
+name: Release verified Cloudflare data
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Refresh Top Right Lamine, Reconcile post-match reports]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-production-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: >-
+      github.repository == 'nothier7/yamalverse' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && vars.CF_AUTO_RELEASE == 'true' &&
+      vars.RUN_REFRESH_JOBS_IN_ACTIONS == 'true' && vars.PUBLISH_PITCH_REVISION == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      digest: ${{ steps.plan.outputs.digest }}
+      pitch: ${{ steps.plan.outputs.pitch }}
+    steps:
+      # The upstream run may have pushed new evidence. Never check out its
+      # head or run downloaded code from its artifacts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: prior
+        with:
+          path: .yv-cloudflare-check
+          key: yv-cf-production-v1-latest
+          restore-keys: yv-cf-production-v1-
+          lookup-only: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: pitch
+        with:
+          path: .yv-pitch.json
+          key: yv-pitch-v1-latest
+          restore-keys: yv-pitch-v1-
+          fail-on-cache-miss: true
+      - name: Check refresh, archive evidence and published chart revision
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          PUBLISH_PITCH_REVISION: ${{ vars.PUBLISH_PITCH_REVISION }}
+          YV_PREVIOUS_MARKER: ${{ steps.prior.outputs.cache-matched-key }}
+          YV_PITCH_KEY: ${{ steps.pitch.outputs.cache-matched-key }}
+        run: node --experimental-strip-types scripts/auto-release.mjs
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.digest != '' && github.ref_protected && github.ref == 'refs/heads/main'
+    environment: cloudflare-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require production approval before executing repository code
+        env:
+          ENABLED: ${{ vars.CF_AUTO_PRODUCTION }}
+          APPROVED: ${{ vars.CF_APPROVED_SHA }}
+          GIT_NO_REPLACE_OBJECTS: '1'
+        shell: bash
+        run: |
+          [[ "$ENABLED" == true && "$APPROVED" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          git merge-base --is-ancestor "$APPROVED" HEAD
+          git diff --quiet --no-ext-diff --ignore-submodules=none "$APPROVED" HEAD -- . ':(exclude)scripts/backfills/post-match.json'
+          [[ "$(git ls-tree HEAD -- scripts/backfills/post-match.json)" == "100644 blob "* ]]
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: export
+        with:
+          path: .yv-pitch.json
+          key: ${{ needs.plan.outputs.pitch }}
+          fail-on-cache-miss: true
+      - name: Reject a partial cache match
+        if: steps.export.outputs.cache-hit != 'true'
+        run: exit 1
+      - name: Confirm append-only history and replay new ESPN and FotMob evidence
+        env:
+          CF_APPROVED_SHA: ${{ vars.CF_APPROVED_SHA }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          PUBLISH_PITCH_REVISION: ${{ vars.PUBLISH_PITCH_REVISION }}
+          YV_EXPECTED_DIGEST: ${{ needs.plan.outputs.digest }}
+        run: node --experimental-strip-types scripts/auto-release.mjs evidence
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Build with public inputs only
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN }}
+        run: npm run cf:build
+      - name: Recheck public data and main against the exact build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          PUBLISH_PITCH_REVISION: ${{ vars.PUBLISH_PITCH_REVISION }}
+          YV_EXPECTED_DIGEST: ${{ needs.plan.outputs.digest }}
+        run: node --experimental-strip-types scripts/refresh-cloudflare.mjs verify
+      - name: Audit and upload the verified production Worker
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CF_AUTO_PRODUCTION: ${{ vars.CF_AUTO_PRODUCTION }}
+          CF_APPROVED_SHA: ${{ vars.CF_APPROVED_SHA }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN }}
+          PUBLISH_PITCH_REVISION: ${{ vars.PUBLISH_PITCH_REVISION }}
+          YV_EXPECTED_DIGEST: ${{ needs.plan.outputs.digest }}
+        run: node --experimental-strip-types scripts/cloudflare.mjs production-deploy
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .yv-cloudflare-check
+          key: yv-cf-production-v1-${{ github.sha }}-${{ needs.plan.outputs.digest }}-${{ github.run_id }}-${{ github.run_attempt }}
