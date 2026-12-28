@@ -6,6 +6,9 @@ import { localizedPath, siteLanguages, languageTag } from '../src/app/lib/siteLa
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { withStandalone } from './precompute-charts.mjs';
 import { verifySchedule } from '../cloudflare/home.mjs';
+import { sharedInputs } from './shared-inputs.mjs';
+import { linkKey } from '../cloudflare/pages.mjs';
+import { previewDocument } from '../cloudflare/shared.mjs';
 
 // The home pages below have an additional check for fixtures and news.
 const reports = [
@@ -47,6 +50,9 @@ export async function preparePages(settings, root = process.cwd()) {
   const security = routing.headers.find(rule => rule.source === '/:path*');
   if (!security?.headers.length || !rows.length) throw new Error('Missing security headers or public snapshot');
   const manifest = {
+    shared: sharedInputs(rows),
+    posters: {}, selections: {},
+    teammates: siteLanguages.map(locale => localizedPath('/teammates', locale)),
     paths: {}, flight: {}, variants: {}, homes: {}, shells: {},
     latest: rows.map(row => row.date).sort().at(-1),
     cards: JSON.parse(await readFile(join(root, '.next/cache/card-archive.json'), 'utf8')),
@@ -54,6 +60,10 @@ export async function preparePages(settings, root = process.cwd()) {
     headers: Object.fromEntries(security.headers.map(({ key, value }) => [key, value])),
   };
 
+  const posters = JSON.parse(await readFile(join(root, '.open-next/posters.json'), 'utf8'));
+  for (const [path, name] of Object.entries(posters)) {
+    manifest.posters[linkKey(new URL(path, SITE_ORIGIN))] = name;
+  }
   async function save(path, locale, html, scope, filter) {
     validatePage(path, html, locale);
     let stem = path === '/' ? '/index' : path;
@@ -64,6 +74,21 @@ export async function preparePages(settings, root = process.cwd()) {
       }
       stem += '/shared';
       manifest.shells[path] = kind;
+      if (kind === 'big-games') {
+        for (const image of Object.keys(posters)) {
+          const params = new URL(image, SITE_ORIGIN).searchParams;
+          if (params.get('locale') !== locale || !params.has('q')) continue;
+          params.delete('locale');
+          const url = new URL(path + '?' + params, SITE_ORIGIN);
+          const document = previewDocument(html, kind, url, manifest.shared);
+          if (!document?.includes('property="og:image" content="' + SITE_ORIGIN + image.replaceAll('&', '&amp;') + '"')) {
+            throw Error('Incorrect shared report metadata: ' + image);
+          }
+          const target = path + '/search-' + await fingerprint(new TextEncoder().encode(image));
+          manifest.selections[linkKey(url)] = target;
+          await writeFile(join(root, '.open-next/assets/_yv-pages', target + '.html.gz'), gzipSync(document));
+        }
+      }
     } else if (filter) {
       stem += '/variant-' + filters.indexOf(filter);
       for (const query of [filter, filter.split('&').reverse().join('&')]) {

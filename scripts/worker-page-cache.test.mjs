@@ -5,6 +5,7 @@ import { fingerprint, rowFingerprint } from '../cloudflare/page-revisions.mjs';
 import { handle } from '../cloudflare/public-cache.mjs';
 import { homeRevision } from '../src/app/lib/homeRevision.ts';
 import { verifySchedule } from '../cloudflare/home.mjs';
+import { linkKey } from '../cloudflare/pages.mjs';
 
 const row = { id: 158, goals: 1, tackles: 2 };
 const detail = '/matches/158';
@@ -94,26 +95,34 @@ test('Studio fast path serves only the fresh, anonymous free editor', async () =
   assert.equal(s.queries.length, 2);
 });
 
-test('shared links select fixed files only for public browser documents', async () => {
+test('shared links serve the same fresh selection to anonymous browsers and crawlers', async () => {
   const s = await setup();
+  s.manifest.shared = {};
+  s.manifest.selections = {};
   s.manifest.shells = { '/studio': 'studio', [report]: 'big-games', '/es/grandes-partidos': 'big-games' };
   Object.assign(s.manifest.paths, { '/studio': 'archive', '/es/grandes-partidos': 'archive' });
   const headers = { 'sec-fetch-dest': 'document', accept: 'text/html' };
   const project = '/studio?locale=fr&mode=games&stat=goals&team=club&at=100&rival=ronaldo';
   const search = '/big-games?q=England&view=ranked&top=20';
+  const attribution = '&utm_source=statcard&utm_medium=share';
   for (const url of [project, search, '/es/grandes-partidos?q=Par%C3%ADs&team=club',
     '/big-games?season=2025%2F26&against=2024%2F25&sample=equal&round=quarter-finals-onward&page=2']) {
-    const res = await s.get(url, { headers });
-    assert.equal(res.headers.get('x-yv-shell'), s.manifest.shells[url.split('?')[0]]);
-    assert.equal(res.headers.get('cache-control'), 'private, no-store');
-    assert.equal(await res.text(), '<main>/_yv-pages' + url.split('?')[0] + '/shared.html.gz</main>');
-    for (const extra of [{ cookie: 'member=1' }, { 'user-agent': 'Twitterbot' }, { rsc: '1' },
-      { authorization: 'Bearer example' }, { 'sec-fetch-dest': 'empty' }, { accept: 'application/json' }]) {
+    const path = url.split('?')[0];
+    s.manifest.selections[linkKey(new URL(url, origin))] = path + '/prepared';
+    assert.equal((await s.get(url + attribution)).headers.get('x-yv-result'), 'prepared');
+    for (const client of [headers, { 'user-agent': 'Twitterbot' }, {}, { 'sec-fetch-dest': 'empty' }]) {
+      const res = await s.get(url, { headers: client });
+      assert.equal(res.headers.get('x-yv-shell'), s.manifest.shells[path]);
+      assert.equal(res.headers.get('x-yv-result'), 'prepared');
+      assert.equal(res.headers.get('cache-control'), 'private, no-store');
+      assert.equal(await res.text(), '<main>/_yv-pages' + path + '/prepared.html.gz</main>');
+    }
+    for (const extra of [{ cookie: 'member=1' }, { rsc: '1' }, { authorization: 'Bearer example' }]) {
       assert.equal(await (await s.get(url, { headers: { ...headers, ...extra } })).text(), 'Next');
     }
-    assert.equal(await (await s.get(url)).text(), 'Next');
   }
   for (const url of [project + '&code=x', project + '&at=2', '/studio?at=0', '/studio?token=x',
+    search + attribution + '&utm_source=statcard', search + '&utm_source=statcard', project + attribution + '&code=1',
     '/studio?mode=other', search + '&q=other', search + '&_rsc', '/big-games?top=11',
     '/big-games?q=' + 'a'.repeat(81), '/big-games?__yv_shell=1', '/passing?q=England']) {
     assert.equal(await (await s.get(url, { headers })).text(), 'Next');
@@ -123,11 +132,34 @@ test('shared links select fixed files only for public browser documents', async 
     assert.equal(await (await s.get(project, { headers })).text(), 'Next');
     delete s.env[flag];
   }
-  assert.equal((await s.get(report + '?view=ranked', { headers })).headers.get('x-yv-shell'), 'big-games');
+  assert.equal((await s.get(report + '?top=20&view=ranked&q=England', { headers })).headers.get('x-yv-shell'), 'big-games');
   assert.equal((await s.get(report + '?view=ranked&top=15', { headers })).headers.get('x-yv-shell'), null);
   s.now += 300;
   s.rows[0] = { ...row, goals: 2 };
   for (const url of [project, search]) assert.equal(await (await s.get(url, { headers })).text(), 'Next');
+});
+
+test('only validated, fresh teammate links and registered Big Games posters can use assets', async () => {
+  const s = await setup();
+  const pitch = '/teammates?view=pitch&partner=250465';
+  const card = '/big-games-preview?locale=en&view=ranked&top=20&q=England';
+  s.manifest.paths['/teammates'] = 'archive';
+  s.manifest.teammates = ['/teammates'];
+  s.manifest.posters = { '/big-games-preview?locale=en&q=England&top=20&view=ranked': 'verified.png' };
+  assert.equal((await s.get(pitch)).headers.get('x-yv-page'), 'prebuilt');
+  s.assetResponse = () => new Response('image', { headers: { 'content-type': 'image/png' } });
+  assert.equal((await s.get(card)).headers.get('x-yv-graphic'), 'prebuilt');
+  assert.deepEqual(s.assets, ['/_yv-pages/teammates.html.gz', '/_yv-pages/posters/verified.png']);
+  for (const path of [pitch + '&partner=1', pitch + '&unknown=1', card + '&q=France', card + '&code=1']) {
+    assert.equal(await (await s.get(path)).text(), 'Next');
+  }
+  for (const path of [pitch, card]) {
+    assert.equal(await (await s.get(path, { headers: { cookie: 'session=one' } })).text(), 'Next');
+  }
+  s.rows = [];
+  s.now = 300;
+  for (const path of [pitch, card]) assert.equal(await (await s.get(path)).text(), 'Next');
+  assert.equal(s.assets.length, 2);
 });
 
 test('localized match pages share only a five-minute digest per release', async () => {
@@ -406,7 +438,32 @@ async function home({ news = null, now = kickoff - 8 * 3600 } = {}) {
   return s;
 }
 
-test('only byte-identical live schedules can reuse the parsed fixture outside the lineup window', async () => {
+test('a rotated ESPN envelope time can reuse a fixture, never a changed event or different schema', async () => {
+  const s = await home();
+  let timestamp = '2026-12-27T23:30:00Z';
+  let nested = timestamp;
+  const read = async url => {
+    const data = await s.originResponse(new URL(url)).json();
+    return Response.json({ timestamp, ...data, metadata: { timestamp: nested } });
+  };
+  const clock = () => s.now * 1000;
+  const { snapshot } = await verifySchedule(null, read, clock);
+  s.now += 301;
+  timestamp = '2026-12-27T23:35:01Z';
+  assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
+  nested = timestamp;
+  assert.notEqual((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
+  nested = '2026-12-27T23:30:00Z';
+  timestamp = 'different format';
+  assert.notEqual((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
+  timestamp = '2026-12-27T23:35:01Z';
+  s.events[0].competitions[0].date = '2027-02-04T20:00Z';
+  const result = await verifySchedule(snapshot, read, clock);
+  assert.notEqual(result.snapshot, snapshot);
+  assert.equal(result.day.fixture.kickoff, '2027-02-04T20:00Z');
+});
+
+test('only matching live schedules can reuse the parsed fixture outside the lineup window', async () => {
   const s = await home();
   const calls = [];
   const read = url => { calls.push(url); return s.originResponse(new URL(url)); };
@@ -427,6 +484,18 @@ test('only byte-identical live schedules can reuse the parsed fixture outside th
   assert.equal(s.queries.length, 4);
   s.spain = null;
   assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, null);
+});
+
+test('build-time fixture reuse never extends the original five-minute deadline', async () => {
+  const s = await home();
+  s.manifest.schedule = (await verifySchedule(null, url => s.originResponse(new URL(url)), () => s.now * 1000)).snapshot;
+  s.events = [];
+  s.now += 299;
+  assert.equal((await s.get('/')).headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(s.queries.length, 2);
+  s.now++;
+  assert.equal(await (await s.get('/')).text(), 'Next');
+  assert.equal(s.queries.filter(({ url }) => new URL(url).host === 'site.api.espn.com').length, 2);
 });
 
 test('active English insight expires on the dot, independently of the shared localized schedule', async () => {

@@ -85,7 +85,7 @@ const viewKeys = new Map([
   ['/movement', ['fixture']],
   ['/availability', ['team', 'season', 'view']],
   ['/chemistry', ['competition', 'period', 'fixture', 'partner']],
-  ['/teammates', ['team', 'period', 'partner']],
+  ['/teammates', ['view', 'team', 'period', 'partner']],
   ['/attacking-threat', ['team', 'season', 'metric', 'window']],
   ['/finishing', ['team', 'season', 'window']],
   ['/defense', ['team', 'period', 'competition', 'stat', 'mode']],

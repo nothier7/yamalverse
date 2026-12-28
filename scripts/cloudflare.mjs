@@ -48,6 +48,7 @@ if (command === 'build') {
   writeFileSync('.open-next/graphic-files.json', JSON.stringify(Object.fromEntries(
     files.map(file => [file, readFileSync(file, 'base64')]))));
   const { preparePages } = await import('./prepare-pages.mjs');
+  run('tsx', 'scripts/prepare-social.mts');
   const pages = await preparePages(env);
   console.log(Object.keys(pages.paths).length, 'public documents prepared');
   const charts = await precomputeCharts(env);

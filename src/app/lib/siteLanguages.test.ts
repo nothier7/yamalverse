@@ -35,7 +35,7 @@ test('all report links round trip across languages without leaking tracking para
         ['/pitch-maps', 'fixture=246&metric=losses'],
         ['/movement', 'fixture=314'],
         ['/chemistry', 'partner=250096309'],
-        ['/teammates', 'team=club&period=2025%2F26&partner=250465'],
+        ['/teammates', 'view=pitch&team=club&period=2025%2F26&partner=250465'],
         ['/attacking-threat', 'team=club&season=2026-27&metric=shots&window=5'],
         ['/finishing', 'team=club&season=2025-26&window=5'],
         ['/availability', 'team=club&season=2025-26&view=missed'],

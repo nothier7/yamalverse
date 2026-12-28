@@ -15,9 +15,13 @@ const project = '/studio?rival=ronaldo&mode=games&stat=goals&at=100';
 const workspace = '/api/studio/workspace';
 const browserSearch = '/big-games?q=England&view=ranked&top=20';
 const browserProject = '/studio?at=100&mode=games&stat=goals&rival=ronaldo';
+const madrid = '/big-games?team=club&view=ranked&period=season%3A2024%2F25&q=Real+Madrid';
+const browserMadrid = '/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=club&view=ranked';
+const graphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
+const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 const probes = ['/studio', '/big-games?view=ranked&top=15', '/movement/chart?locale=en',
-  '/cards/match/158/en-preview.png', browserSearch, browserProject, '/teammates',
-  search, project, workspace, chart, card, '/matches/158?_rsc'];
+  '/cards/match/158/en-preview.png', browserSearch, browserProject, browserMadrid,
+  search, project, madrid, graphic, '/teammates', pitch, workspace, chart, card, '/matches/158?_rsc'];
 
 function probeFixture(path) {
   const headers = new Headers({ 'x-robots-tag': 'noindex', 'cache-control': 'private, no-store' });
@@ -27,7 +31,7 @@ function probeFixture(path) {
     headers.set('content-type', 'text/x-component');
     return new Response('0:[]', { headers });
   }
-  if (path.startsWith('/movement/') || path.endsWith('.png')) {
+  if (path.startsWith('/movement/') || path.endsWith('.png') || path === graphic) {
     if (path !== card) headers.set('x-yv-graphic', 'prebuilt');
     if (path === '/movement/chart?locale=en') {
       headers.set('location', chart);
@@ -41,18 +45,27 @@ function probeFixture(path) {
     return new Response(png, { headers });
   }
   headers.set('content-type', 'text/html');
-  if (path !== project && path !== search) headers.set('x-yv-page', 'prebuilt');
-  if (path === browserProject || path === browserSearch) {
-    const kind = path === browserProject ? 'studio' : 'big-games';
+  headers.set('x-yv-page', 'prebuilt');
+  if ([browserProject, project, browserSearch, search, browserMadrid, madrid].includes(path)) {
+    const kind = [browserProject, project].includes(path) ? 'studio' : 'big-games';
+    const england = [browserSearch, search].includes(path);
     headers.set('x-yv-shell', kind);
-    return new Response('<main data-yv-shell="' + kind + '"></main>', { headers });
+    headers.set('x-yv-result', england ? 'prepared' : 'indexed');
+    const image = kind === 'studio' ? '/og-image.jpeg' : england ? graphic :
+      '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
+    const text = kind === 'studio' ? '<p lang="en">First 100 games · Club &amp; country · Goals · Yamal 21 / Ronaldo 17' :
+      (england ? '<p>All competitions · vs England · Top 20 opponents' :
+        '<p>Barcelona · 2024/25 · vs Real Madrid · Top 10 opponents') + ' · Games: 5 · Goals: 2 · Assists: 3';
+    return new Response('<meta property="og:image" content="' + prod + image.replaceAll('&', '&amp;') +
+      '"><main ' + (kind === 'studio' ? 'data-yv-studio="public" ' : '') +
+      'data-yv-shell="' + kind + '"><noscript><section data-yv-result="' + kind + '">' +
+      text + '</p></section></noscript></main>', { headers });
   }
   const html = {
     '/teammates': '<main>Cubarsí · Pedri</main><link rel="canonical" href="' + prod + '/teammates">',
     '/': '<main data-yv-home="' + 'a'.repeat(64) + '">Home</main>',
     '/studio': '<main data-yv-studio="public"><section id="race-preview"></section></main>',
-    [project]: '<main><section id="race-preview"><canvas aria-label="Yamal vs Ronaldo"></canvas></section></main>',
-    [search]: '<main>England</main><meta property="og:image" content="' + prod + '/big-games-preview?locale=en&amp;q=England">',
+    [pitch]: '<main><button>On the pitch</button></main>',
   };
   return new Response(html[path] ?? '<main>stats</main>', { headers });
 }
@@ -130,7 +143,8 @@ test('home runs first, then paired documents, then staging-only probes under one
       continue;
     }
     assert.equal(call.origin, stage);
-    assert.equal(call.headers['sec-fetch-dest'], [browserProject, browserSearch].includes(call.path) ? 'document' : undefined);
+    assert.equal(call.headers['sec-fetch-dest'], [browserProject, browserSearch, browserMadrid].includes(call.path) ? 'document' : undefined);
+    assert.equal(call.headers['user-agent'], [project, search, madrid].includes(call.path) ? 'Twitterbot/1.0' : undefined);
     assert.equal(call.headers.Authorization, 'Bearer ' + key);
     const benchmark = call.headers['X-YV-Benchmark'];
     const offset = i - 2;
@@ -237,11 +251,21 @@ test('probes detect wrong page selection, lost projects, irrelevant metadata and
     [browserProject, r => { r.body = r.body.replace('studio', 'big-games'); }],
     ['/teammates', r => { r.body = r.body.replace('Pedri', ''); }],
     [project, r => { r.body = r.body.replace('Ronaldo', 'Messi'); }],
-    [project, r => { r.body = r.body.replace('<main>', '<main data-yv-studio="public">'); }],
-    [project, r => r.headers.set('x-yv-page', 'prebuilt')],
+    [project, r => { r.body += '<canvas></canvas>'; }],
+    [project, r => { r.body = r.body.replace('data-yv-studio="public"', 'data-yv-studio="private"'); }],
+    [project, r => r.headers.delete('x-yv-page')],
+    [browserProject, r => { r.body = r.body.replace('100 games', '10 games'); }],
+    [project, r => r.headers.set('x-yv-result', 'prepared')],
     [search, r => { r.body = r.body.replace('q=England', 'q=France'); }],
     [search, r => { r.body = r.body.replace(prod, stage); }],
-    [search, r => r.headers.set('x-yv-page', 'prebuilt')],
+    [search, r => r.headers.delete('x-yv-page')],
+    [search, r => r.headers.set('x-yv-result', 'indexed')],
+    [browserSearch, r => { r.body = r.body.replace('Assists: 3', 'Assists: –'); }],
+    [search, r => { r.body = r.body.replace('vs England', 'vs France'); }],
+    [madrid, r => { r.body = r.body.replace('2024/25', '2023/24'); }],
+    [browserMadrid, r => { r.body = r.body.replace('team=club', 'team=all'); }],
+    [pitch, r => { r.body = '<main><script><button>On the pitch</button></script></main>'; }],
+    [graphic, r => r.headers.delete('x-yv-graphic')],
     [workspace, r => { r.status = 200; }],
     [workspace, r => { r.body = key; }],
     [workspace, r => r.headers.set('set-cookie', key)],

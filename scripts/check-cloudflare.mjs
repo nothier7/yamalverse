@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { matchPreviewPath } from './verify-seo-images.mjs';
-import { checkStaticPages } from './check-static-pages.mjs';
+import { checkPreparedLinks, checkStaticPages } from './check-static-pages.mjs';
+import { englandGraphic, pitch, selectedResult, sharedHeaders, sharedLinks } from './compare-hosts.mjs';
 
 // Exercise the actual Worker on loopback only. Do not send credentials or
 // follow canonical redirects out to production.
@@ -53,11 +54,14 @@ export async function checkAssets(request = fetch, read = readFile) {
     assert.ok(!res.headers.has('x-yv-page'), 'Session request received the public snapshot');
     await res.body?.cancel();
   }
-  const project = await get('/studio?rival=ronaldo&mode=games&stat=goals&at=100');
-  assert.ok(!project.headers.has('x-yv-page'));
-  const html = await project.text();
-  assert.ok(!html.includes('data-yv-studio='));
-  assert.match(html, /<canvas [^>]*aria-label="[^"]*Ronaldo/i);
+  for (const path of [...sharedLinks, pitch]) {
+    const res = await get(path, 200, path === pitch ? undefined : sharedHeaders(path));
+    assert.match(res.headers.get('content-type') ?? '', /^text\/html\b/);
+    assert.ok(selectedResult(path, res.headers, await res.text()), 'Wrong shared selection: ' + path);
+  }
+  const preview = await get(englandGraphic);
+  assert.equal(preview.headers.get('x-yv-graphic'), 'prebuilt', 'England graphic selection');
+  await png(preview, 630);
   const archived = JSON.parse(await read('.next/cache/card-archive.json', 'utf8'));
   const ids = Object.keys(archived);
   assert.ok(ids.length);
@@ -103,6 +107,7 @@ export async function checkAssets(request = fetch, read = readFile) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const count = await checkAssets();
   await checkStaticPages();
+  const links = await checkPreparedLinks();
   console.log('Local Worker: five prebuilt homepages, Big Games, Studio, archive, match previews,',
-    count, 'prebuilt charts, legacy redirects, Flight parity and private route guards passed.');
+    count, 'prebuilt charts,', links, 'search previews, legacy redirects, Flight parity and private route guards passed.');
 }

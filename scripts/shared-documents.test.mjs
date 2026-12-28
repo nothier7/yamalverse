@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { previewDocument } from '../cloudflare/shared.mjs';
+import { sharedInputs } from './shared-inputs.mjs';
+import { bigGameReport } from '../src/app/lib/bigGameReport.ts';
+import { bigGameSocial } from '../src/app/lib/bigGameSocial.ts';
+import { cutoff, labels, names, teams } from '../src/app/lib/careerRaceLabels.ts';
+import { readProject, studioView } from '../src/app/lib/creatorStudio.ts';
+import { messiArchive } from '../src/app/lib/messiArchive.ts';
+import { ronaldoArchive } from '../src/app/lib/ronaldoArchive.ts';
+
+const origin = 'https://www.yamalverse.com';
+const club = { team: 'Barcelona', type: 'Club', opponent: 'Real Madrid', competition: 'La Liga',
+  year: '2024', season: '2024/25', minutes: 90, rating: 8, result_score: '3-1', round: null };
+const rows = [
+  { ...club, id: 3, date: '2024-10-26', goals: 2, assists: 1, internal_notes: 'never publish' },
+  { ...club, id: 1, date: '2023-10-28', year: '2023', season: '2023/24', goals: 0, assists: 1 },
+  { ...club, id: 2, date: '2024-07-14', team: 'Spain', type: 'International', opponent: 'England',
+    competition: 'UEFA Euro', round: 'Final', goals: 0, assists: 1, result_score: '2-1' },
+];
+const inputs = JSON.parse(JSON.stringify(sharedInputs(rows)));
+const studio = { yamal: rows, archive: { messi: messiArchive, ronaldo: ronaldoArchive } };
+const script = '<script>self.__next_f.push([1,"unchanged"])</script>';
+const fallback = '<a href="/">Full report</a></noscript>';
+const escape = text => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+function shell(kind) {
+  const tags = ['og:url', 'og:description', 'og:image', 'og:image:alt', 'og:image:type', 'twitter:image:type',
+    'twitter:description', 'twitter:image', 'twitter:image:alt'].map(key =>
+    '<meta ' + (key.startsWith('og:') ? 'property' : 'name') + '="' + key + '" content="old"/>');
+  return '<html><head>' + tags.join('') + '</head><body><main data-yv-shell="' + kind +
+    '"><noscript>' + fallback + '</main>' + script + '</body></html>';
+}
+
+function checkMetadata(html, summary, image, path) {
+  const head = html.split('</head>')[0];
+  for (const prefix of ['og', 'twitter']) {
+    for (const [tag, value] of [['description', summary], ['image:alt', summary], ['image', origin + image]]) {
+      assert.ok(head.includes('="' + prefix + ':' + tag + '" content="' + escape(value) + '"'), tag);
+    }
+  }
+  assert.ok(head.includes('property="og:url" content="' + escape(origin + path) + '"'));
+  assert.ok(html.includes('</section>' + fallback + '</main>' + script));
+}
+
+test('shared inputs order games, keep only public columns and reject invalid tracks', () => {
+  assert.deepEqual(inputs.entries.map(entry => entry.match.id), [3, 2, 1]);
+  assert.deepEqual(inputs.tracks.yamal.all.map(point => point.ga), [1, 2, 5]);
+  assert.equal(JSON.stringify(inputs).includes('never publish'), false);
+  for (const change of [{ date: 'not a date' }, { type: null }]) {
+    assert.throws(() => sharedInputs([{ ...rows[0], ...change }]), /Invalid career track/);
+  }
+});
+
+test('Studio documents match editor scores, team horizons and clamped positions', () => {
+  for (const query of [
+    'rival=ronaldo&mode=games&stat=goals&at=999999',
+    'locale=es&mode=games&team=club&rival=messi&stat=assists&at=1',
+    'locale=fr&mode=games&team=international&rival=both&stat=ga',
+    'locale=en&mode=age&team=all&stat=ga&at=1',
+    'locale=es&mode=age&team=international&rival=ronaldo&stat=assists&at=999999',
+    'locale=fr&mode=age&team=club&rival=messi&stat=ga&at=6230',
+  ]) {
+    const url = new URL('/studio?' + query, origin);
+    const project = readProject(Object.fromEntries(url.searchParams));
+    const { score, selected: { mode, team, locale, rival, stat } } = studioView(studio, project);
+    const scores = score.entries.map(({ player, line }) => labels[player].name + ' ' + (line[stat] ?? '—'));
+    const summary = [cutoff(mode, score.at, locale), teams(locale, rival)[team], names[locale][stat],
+      scores.join(' / ')].join(' · ');
+    const html = previewDocument(shell('studio'), 'studio', url, inputs);
+    checkMetadata(html, summary, '/og-image.jpeg', '/studio?' + query);
+    assert.ok(html.includes('<section data-yv-result="studio"><p lang="' + locale + '">' + escape(summary) + '</p>'), query);
+  }
+});
+
+test('an empty Studio archive has no result in either mode', () => {
+  const empty = sharedInputs([]);
+  for (const mode of ['games', 'age']) {
+    const url = new URL('/studio?mode=' + mode, origin);
+    assert.equal(studioView({ ...studio, yamal: [] }, readProject({ mode })), null);
+    assert.equal(previewDocument(shell('studio'), 'studio', url, empty), null);
+  }
+});
+
+test('localized Big Games records use the filtered social summary, image and match links', () => {
+  for (const [locale, path, link] of [
+    ['en', '/big-games?view=ranked&top=20&q=England', '/matches/2'],
+    ['es', '/es/grandes-partidos?view=knockout&round=finals&q=Inglaterra', '/es/partidos/2'],
+    ['fr', '/fr/grands-matchs?team=club&view=ranked&period=season%3A2024%2F25&q=Real+Madrid', '/fr/matchs/3'],
+  ]) {
+    const url = new URL(path, origin);
+    const social = bigGameSocial(bigGameReport(inputs.entries, url.searchParams, locale), locale);
+    const html = previewDocument(shell('big-games'), 'big-games', url, inputs);
+    checkMetadata(html, social.summary, social.image.url, social.url);
+    assert.ok(html.includes('<section data-yv-result="big-games"><p>' + escape(social.summary) + '</p>'));
+    assert.deepEqual([...html.matchAll(/<li><a href="([^"]+)"/g)].map(match => match[1]), [link]);
+  }
+});
+
+test('unmatched hostile query cannot change metadata hosts, scripts or links', () => {
+  const url = new URL('/big-games?view=ranked', origin);
+  url.searchParams.set('q', '"><script>untrusted()</script>&$&');
+  const html = previewDocument(shell('big-games'), 'big-games', url, inputs);
+  assert.doesNotMatch(html, /untrusted|<li>/);
+  assert.ok(html.includes('property="og:image" content="' + origin + '/og-image.jpeg"'));
+  for (const name of ['og', 'twitter']) assert.ok(html.includes('="' + name + ':image:type" content="image/jpeg"'));
+  assert.deepEqual(html.match(/<script>.*?<\/script>/g), [script]);
+});
+
+test('a matching query and archive name remain data in URLs, attributes and match text', () => {
+  const opponent = 'Example "A" & <B> $&';
+  const url = new URL('/big-games?view=knockout', origin);
+  url.searchParams.set('q', opponent);
+  const data = sharedInputs([{ ...rows[2], opponent }]);
+  const html = previewDocument(shell('big-games'), 'big-games', url, data);
+  const social = bigGameSocial(bigGameReport(data.entries, url.searchParams, 'en'), 'en');
+  checkMetadata(html, social.summary, social.image.url, social.url);
+  assert.ok(html.includes('q=Example+%22A%22+%26+%3CB%3E+%24%26'));
+  assert.ok(html.includes('2-1 · Example &quot;A&quot; &amp; &lt;B&gt; $&amp; · Goals: 0'));
+  assert.doesNotMatch(html, /<B>|"A"/);
+});
+
+test('out-of-range match pages keep the full selection summary and last page of links', () => {
+  const entries = sharedInputs(Array.from({ length: 22 }, (_, i) => ({ ...rows[0], id: i + 1 })));
+  const url = new URL('/big-games?view=ranked&page=99', origin);
+  const html = previewDocument(shell('big-games'), 'big-games', url, entries);
+  assert.match(html, /Games: 22 · Goals: 44 · Assists: 22/);
+  assert.deepEqual([...html.matchAll(/<li><a href="([^"]+)"/g)].map(match => match[1]), ['/matches/2', '/matches/1']);
+  assert.doesNotMatch(html, /page=99/);
+});
+
+test('malformed or mismatched shells cannot masquerade as selected documents', () => {
+  const url = new URL('/studio?mode=games', origin);
+  for (const marker of ['</head>', 'data-yv-shell="studio"', 'property="og:image"', 'name="twitter:description"', '<noscript><a']) {
+    assert.equal(previewDocument(shell('studio').replace(marker, ''), 'studio', url, inputs), null, marker);
+  }
+});

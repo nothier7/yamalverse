@@ -35,7 +35,7 @@ function tags(html, name) {
 function facts(html, path, label) {
   // Next can stream metadata after the head. Exclude hydration data and
   // compare visible text rather than deployment-specific script and CSS IDs.
-  const doc = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  const doc = markup(html);
   const canonicals = tags(doc, 'link').filter(tag => tag.rel === 'canonical');
   check(canonicals.length === 1 && canonicals[0].href === production + path, label + ': wrong canonical');
   const title = doc.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
@@ -59,12 +59,51 @@ function rayId(headers) {
 // limit error does not hide the other routes in this measurement.
 const search = '/big-games?view=ranked&top=20&q=England';
 const project = '/studio?rival=ronaldo&mode=games&stat=goals&at=100';
+const madrid = '/big-games?team=club&view=ranked&period=season%3A2024%2F25&q=Real+Madrid';
+export const englandGraphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
+export const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 // Different query order separates browser visits from crawler reads in logs.
 const browser = new Map([
-  ['/big-games?q=England&view=ranked&top=20', 'big-games'],
-  ['/studio?at=100&mode=games&stat=goals&rival=ronaldo', 'studio'],
+  ['/big-games?q=England&view=ranked&top=20', search],
+  ['/studio?at=100&mode=games&stat=goals&rival=ronaldo', project],
+  ['/big-games?q=Real+Madrid&period=season%3A2024%2F25&team=club&view=ranked', madrid],
 ]);
 const workspace = '/api/studio/workspace';
+export const sharedLinks = [...browser.keys(), search, project, madrid];
+
+export function sharedHeaders(path) {
+  return browser.has(path) ? { 'sec-fetch-dest': 'document', accept: 'text/html' }
+    : { 'user-agent': 'Twitterbot/1.0', accept: 'text/html' };
+}
+
+function markup(html) {
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+}
+
+export function selectedResult(path, headers, html) {
+  const selection = browser.get(path) ?? path;
+  const doc = markup(html);
+  if (headers.get('x-yv-page') !== 'prebuilt' || headers.has('set-cookie')) return false;
+  if (selection === pitch) return /[>]\s*On the pitch\s*</.test(doc);
+  const kind = selection === project ? 'studio' : 'big-games';
+  if (headers.get('x-yv-shell') !== kind ||
+      headers.get('x-yv-result') !== (selection === search ? 'prepared' : 'indexed') ||
+      !doc.includes('data-yv-shell="' + kind + '"') || /<canvas\b|id="race-preview"/i.test(doc)) return false;
+  if (kind === 'studio' ? !/<main\b[^>]* data-yv-studio="public"/.test(doc) : doc.includes('data-yv-studio=')) return false;
+  const summary = doc.match(/<section data-yv-result="(studio|big-games)"><p( lang="en")?>([^<]+)<\/p>/);
+  if (summary?.[1] !== kind) return false;
+  const images = tags(doc, 'meta').filter(tag => tag.property === 'og:image');
+  if (images.length !== 1) return false;
+  const image = images[0].content;
+  if (selection === project) return image === production + '/og-image.jpeg' && !!summary[2] &&
+    summary[3] === 'First 100 games · Club &amp; country · Goals · Yamal 21 / Ronaldo 17';
+  const england = selection === search;
+  const graphic = england ? englandGraphic :
+    '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
+  const context = england ? 'vs England · Top 20 opponents' : '2024/25 · vs Real Madrid · Top 10 opponents';
+  return image === production + graphic && summary[3].includes(context) &&
+    / · Games: [1-9]\d* · Goals: \d+ · Assists: \d+(?: · |$)/.test(summary[3]);
+}
 
 export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false }) {
   check(origin === local || rehearsal.test(origin), 'Invalid rehearsal origin');
@@ -78,7 +117,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
   }
   const probes = cold ? ['/'] : ['/studio', '/big-games?view=ranked&top=15',
     '/movement/chart?locale=en', '/cards/match/158/en-preview.png',
-    ...browser.keys(), '/teammates', search, project, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
+    ...sharedLinks, englandGraphic, '/teammates', pitch, workspace, ...(pages ? [chart, card, '/matches/158?_rsc'] : [])];
   for (const path of probes) {
     for (const round of ['first', 'repeat']) {
       const start = performance.now();
@@ -87,7 +126,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         const rsc = path.endsWith('?_rsc');
         const res = await request(origin + path, {
           headers: { Authorization: 'Bearer ' + key, 'X-YV-Benchmark': run + (cold ? '-home-' : '-probe-') + results.length,
-            ...(browser.has(path) ? { 'sec-fetch-dest': 'document', accept: 'text/html' } : {}),
+            ...(sharedLinks.includes(path) ? sharedHeaders(path) : {}),
             ...(rsc ? { rsc: '1', accept: 'text/x-component' } : {}) },
           redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(20000),
         });
@@ -97,9 +136,9 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         result.total = Math.round(performance.now() - start);
         const type = res.headers.get('content-type') ?? '';
         const marker = rsc ? 'x-yv-navigation' :
-          path.endsWith('.png') || path.startsWith('/movement/') ? 'x-yv-graphic' : 'x-yv-page';
+          path.endsWith('.png') || path.startsWith('/movement/') || path === englandGraphic ? 'x-yv-graphic' : 'x-yv-page';
         result.prebuilt = res.headers.get(marker) === 'prebuilt';
-        if ([search, project, workspace].includes(path)) check(!res.headers.has(marker), 'Expected bypass');
+        if (path === workspace) check(!res.headers.has(marker), 'Expected bypass');
         else if (path !== card) check(result.prebuilt, 'Expected prebuilt response');
         check(res.headers.get('x-robots-tag')?.includes('noindex') &&
           res.headers.get('cache-control')?.includes('no-store'), 'Missing staging guards');
@@ -109,7 +148,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
         } else if (rsc) {
           result.ok = res.status === 200 && type.startsWith('text/x-component') &&
             body.length > 0 && !/<!doctype html>/i.test(body.toString()) && !res.headers.has('x-yv-page');
-        } else if (path.endsWith('.png') || path === chart) {
+        } else if (path.endsWith('.png') || path === chart || path === englandGraphic) {
           result.ok = res.status === 200 && type === 'image/png' && body.readUInt32BE(0) === 0x89504e47 &&
             body.readUInt32BE(16) === 1200 && body.readUInt32BE(20) === 630;
         } else if (path.startsWith('/movement/')) {
@@ -122,15 +161,10 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
           result.ok = res.status === 200 && type.startsWith('text/html') && html.includes('<main') &&
             !html.includes('role="alert"') && !html.includes('NEXT_HTTP_ERROR_FALLBACK');
           if (path === '/') result.ok &&= /data-yv-home="[a-f0-9]{64}"/.test(html);
-          if (browser.has(path)) result.ok &&= res.headers.get('x-yv-shell') === browser.get(path) &&
-            html.includes('data-yv-shell="' + browser.get(path) + '"') && !html.includes('id="race-preview"');
+          if (sharedLinks.includes(path) || path === pitch) result.ok &&= selectedResult(path, res.headers, html);
           if (path === '/teammates') result.ok &&= html.includes('Cubarsí') && html.includes('Pedri') &&
             html.includes('rel="canonical" href="' + production + path + '"');
           if (path === '/studio') result.ok &&= html.includes('data-yv-studio="public"') && html.includes('id="race-preview"');
-          if (path === project) result.ok &&= !html.includes('data-yv-studio=') && html.includes('id="race-preview"') &&
-            /<canvas [^>]*aria-label="[^"]*Ronaldo/i.test(html);
-          if (path === search) result.ok &&= tags(html, 'meta').some(tag => tag.property === 'og:image' &&
-            tag.content?.startsWith(production + '/big-games-preview?') && new URL(tag.content).searchParams.get('q') === 'England');
         }
       } catch {
         result.ok = false;

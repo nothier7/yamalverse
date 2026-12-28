@@ -1,5 +1,6 @@
 import { liveRevision } from './page-revisions.mjs';
 import { currentHome } from './home.mjs';
+import { previewDocument } from './shared.mjs';
 
 // Only anonymous document navigations can take this path. Flight has a
 // separate allowlist, with its own files, MIME type and cache policy.
@@ -16,6 +17,7 @@ const lifetime = 300_000;
 const season = /^\d{4}\/\d{2}$/;
 const team = /^(?:all|club|international)$/;
 const fields = {
+  teammates: { team, partner: /^[1-9]\d{0,9}$/, view: /^pitch$/, period: /^\d{4}(?:\/\d{2})?$/ },
   studio: {
     team, rival: /^(?:messi|ronaldo|both)$/, mode: /^(?:age|games)$/, stat: /^(?:ga|goals|assists)$/,
     at: /^[1-9]\d{0,5}$/, locale: /^(?:en|es|ca|fr|pt)$/,
@@ -28,17 +30,20 @@ const fields = {
   },
 };
 
-function browserShell(client, url, kind) {
-  if (!kind || client.method !== 'GET' || url.search.length > 1024 ||
-      client.headers.get('sec-fetch-dest') !== 'document' ||
-      !client.headers.get('accept')?.includes('text/html') ||
-      /bot|crawler|spider|facebookexternalhit|preview/i.test(client.headers.get('user-agent') ?? '')) return false;
+export function supportedLink(url, kind) {
+  if (!Object.hasOwn(fields, kind) || url.search.length > 1024) return false;
   const params = url.searchParams;
   for (const [key, value] of params) {
     if (!Object.hasOwn(fields[kind], key) || !fields[kind][key].test(value) ||
         value.trim() !== value || params.getAll(key).length !== 1) return false;
   }
   return params.size > 0;
+}
+
+export function linkKey(url) {
+  const params = new URLSearchParams(url.search);
+  params.sort();
+  return url.pathname + '?' + params;
 }
 // The build verifies every match against the same ordered archive. Keep one
 // verdict per loaded manifest, never a Request, Promise or database response.
@@ -95,10 +100,23 @@ export function navigation(client, url) {
 export async function builtPage({ url, manifest, settings, env, cache, cacheKey, ctx, client, request, now = Date.now }) {
   const flight = navigation(client, url);
   const path = url.pathname;
-  const variant = !flight && url.search ? manifest.variants?.[path + url.search] : null;
   const kind = manifest.shells?.[path];
-  const shared = !flight && url.search && !variant && browserShell(client, url, kind);
-  if (flight ? !Object.hasOwn(manifest.flight ?? {}, path) : url.search && !variant && !shared) return null;
+  const teammatePage = manifest.teammates?.includes(path);
+  const attributed = url.search && (kind || teammatePage) && url.search.length <= 1024 &&
+    url.searchParams.get('utm_source') === 'statcard' && url.searchParams.getAll('utm_source').length === 1 &&
+    url.searchParams.get('utm_medium') === 'share' && url.searchParams.getAll('utm_medium').length === 1;
+  if (attributed) {
+    // Ignore only the pair emitted by shareUrl, without redirecting or
+    // stripping attribution from the address seen by browser analytics.
+    url = new URL(url);
+    url.searchParams.delete('utm_source');
+    url.searchParams.delete('utm_medium');
+  }
+  const variant = !flight && url.search ? manifest.variants?.[path + url.search] : null;
+  const custom = !flight && url.search && !variant;
+  const shared = custom && manifest.shared && supportedLink(url, kind);
+  const teammates = custom && teammatePage && supportedLink(url, 'teammates');
+  if (flight ? !Object.hasOwn(manifest.flight ?? {}, path) : custom && !shared && !teammates) return null;
   const scope = manifest.paths[path];
   if (!scope) return null;
   try {
@@ -107,22 +125,28 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     const [fresh, home] = await Promise.all([archive,
       manifest.homes?.[path] ? currentHome(path, options) : true]);
     if (!fresh || !home) return null;
-    const stem = shared ? path + '/shared' : variant || (path === '/' ? '/index' : path);
+    const prepared = shared && manifest.selections?.[linkKey(url)];
+    const stem = shared ? prepared || path + '/shared' : variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
     const asset = await env.ASSETS.fetch(new Request(file, { method: client.method }));
     if (asset.status !== 200 || !/^application\/(?:x-)?gzip\b/.test(asset.headers.get('content-type'))) return null;
     const headers = new Headers(manifest.headers);
     headers.set('content-type', flight ? 'text/x-component' : 'text/html; charset=utf-8');
-    headers.set('cache-control', flight || shared ? 'private, no-store' : 'public, max-age=0, must-revalidate');
+    headers.set('cache-control', flight || custom || attributed ? 'private, no-store' : 'public, max-age=0, must-revalidate');
     headers.set('vary', 'Accept-Encoding, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, Cookie, Authorization');
     if (shared) {
       headers.set('x-yv-shell', kind);
-      headers.append('vary', 'Accept, Sec-Fetch-Dest, User-Agent');
+      headers.set('x-yv-result', prepared ? 'prepared' : 'indexed');
     }
     if (flight) {
       headers.set('x-yv-navigation', 'prebuilt');
       for (const [key, value] of Object.entries(manifest.flight[path])) headers.set(key, value);
     } else headers.set('x-yv-page', 'prebuilt');
+    if (shared && !prepared && client.method !== 'HEAD') {
+      const html = await new Response(asset.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      const result = previewDocument(html, kind, url, manifest.shared);
+      return result ? new Response(result, { headers }) : null;
+    }
     const encoding = client.headers.get('accept-encoding') ?? '';
     if (encoding.split(',').some(value => /^gzip(?:\s*;\s*q=(?:1(?:\.0+)?|0\.\d*[1-9]\d*))?$/i.test(value.trim()))) {
       headers.set('content-encoding', 'gzip');

@@ -13,13 +13,23 @@ async function checked(request, url, headers) {
 
 const espn = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/';
 
+// ESPN regenerates the envelope clock even for unchanged fixtures. Match
+// only its exact leading ASCII field; keep the original bytes for parsing.
+function scheduleDigest(bytes) {
+  const head = new TextDecoder('utf-8', { ignoreBOM: true }).decode(new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 48)));
+  const clock = /^\{"timestamp":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ",/.exec(head);
+  if (!clock) return fingerprint(bytes);
+  return fingerprint(new Uint8Array(bytes, clock[0].length)).then(hash => 'schedule:' + hash);
+}
+
 // ESPN doesn't issue validators. Keep the public fixture and two digests, not
 // entire schedules. If anything changes, reuse the exact bytes we just read.
 export async function verifySchedule(snapshot, request = fetch, clock = Date.now) {
+  const started = clock();
   const feeds = await Promise.all(Object.values(teams).map(async id => {
     const route = 'teams/' + id + '/schedule?fixture=true';
     const bytes = await (await checked(request, espn + route)).arrayBuffer();
-    return { route, bytes, digest: await fingerprint(bytes) };
+    return { route, bytes, digest: await scheduleDigest(bytes) };
   }));
   const now = clock();
   if (snapshot && now >= snapshot.checked && now < Date.parse(snapshot.fixture.kickoff) - 4 * 3600000 &&
@@ -32,7 +42,7 @@ export async function verifySchedule(snapshot, request = fetch, clock = Date.now
     return (await checked(request, espn + route)).json();
   }, clock);
   return { day, snapshot: day.partial || !day.fixture ? null : {
-    checked: day.now, fixture: day.fixture,
+    checked: started, fixture: day.fixture,
     digests: Object.fromEntries(feeds.map(({ route, digest }) => [route, digest])),
   } };
 }
@@ -50,6 +60,16 @@ async function latestInsight(settings, request) {
 
 export const homeChecks = ['/revision/home-en', '/revision/home-localized'];
 
+// The build has already done one full check. Share only its remaining
+// five-minute lifetime, never a new window from deployment or first hit.
+// Still verify the archive, availability and current English news separately.
+function recentFixture(snapshot, now) {
+  if (!snapshot || now < snapshot.checked) return null;
+  const until = Math.min(snapshot.checked + 300000, Date.parse(snapshot.fixture.kickoff) - 4 * 3600000);
+  if (!(now < until)) return null;
+  return { day: { fixture: snapshot.fixture, selection: 'unknown', now, partial: false }, until };
+}
+
 export async function currentHome(path, { manifest, settings, cache, cacheKey, ctx, request = fetch, now }) {
   const english = path === '/';
   const key = cacheKey(homeChecks[english ? 0 : 1]);
@@ -58,13 +78,13 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
   const until = Number(hit?.headers.get('x-yv-until'));
   if (until > now() && until <= now() + 300000) return await hit.text() === expected;
   const start = now();
-  const [{ day }, insight] = await Promise.all([
-    verifySchedule(manifest.schedule, request, now),
+  const [{ day, until: scheduleDeadline }, insight] = await Promise.all([
+    recentFixture(manifest.schedule, start) ?? verifySchedule(manifest.schedule, request, now),
     english ? latestInsight(settings, request) : null,
   ]);
   const actual = await homeRevision(day, manifest.latest, insight);
   const kickoff = Date.parse(day.fixture?.kickoff);
-  const deadlines = [start + 300000, kickoff - 4 * 3600000, kickoff, Date.parse(insight?.expires_at)];
+  const deadlines = [start + 300000, scheduleDeadline, kickoff - 4 * 3600000, kickoff, Date.parse(insight?.expires_at)];
   const expiry = Math.min(...deadlines.filter(time => time > start));
   if (expiry <= now()) return false;
   ctx.waitUntil(cache.put(key, new Response(actual, { headers: {

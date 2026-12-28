@@ -1,4 +1,4 @@
-import { anonymousPage, current } from './pages.mjs';
+import { anonymousPage, current, linkKey } from './pages.mjs';
 
 // Only exact shorthand URLs emitted by this build may redirect. Never strip
 // query parameters from an arbitrary request (especially a Studio design).
@@ -42,6 +42,11 @@ export async function builtGraphic(options) {
     // A URL containing its own exact build fingerprint is already immutable.
     if (Object.hasOwn(charts, path)) return await png(options, charts[path], false);
     if (!manifest || !anonymousPage(client)) return null;
+    if (url.pathname === '/big-games-preview' && url.search.length <= 1024) {
+      const image = manifest.posters?.[linkKey(url)];
+      if (!image || !await current({ ...options, scope: 'archive' })) return null;
+      return await png(options, '/_yv-pages/posters/' + image, true);
+    }
 
     const card = /^\/cards\/match\/([1-9]\d{0,9})\/((?:en|es|fr|pt|ca)-preview\.png)$/.exec(path);
     if (card) {

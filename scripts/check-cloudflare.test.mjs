@@ -8,13 +8,16 @@ const chart = '/movement/chart?locale=en';
 const canonical = chart + '&v=' + version;
 const file = '/chart-archive/sample.png';
 const homes = ['/', '/es', '/ca', '/pt', '/fr'];
+const graphic = '/big-games-preview?locale=en&q=England&top=20&view=ranked';
+const pitch = '/teammates?view=pitch&partner=250465&utm_source=statcard&utm_medium=share';
 const png = Buffer.alloc(24);
 png.writeUInt32BE(0x89504e47);
 png.writeUInt32BE(1200, 16);
 png.writeUInt32BE(630, 20);
 
-async function run({ skip, stale, redirectTo = canonical, wrongCanonical } = {}) {
+async function run({ skip, stale, redirectTo = canonical, wrongCanonical, wrongHeight } = {}) {
   const reads = new Set();
+  const agents = [];
   const count = await checkAssets(async (url, { redirect, headers: sent }) => {
     assert.equal(url.origin, 'http://127.0.0.1:8787');
     assert.equal(redirect, 'manual');
@@ -26,19 +29,42 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical } = {})
     }
     if (path.endsWith('&v=bad')) return new Response(null, { status: 400 });
     const headers = new Headers();
+    if (path === pitch) {
+      if (skip !== path) headers.set('x-yv-page', 'prebuilt');
+      headers.set('content-type', 'text/html');
+      return new Response('<main><button>On the pitch</button></main>', { headers });
+    }
+    if (url.search && ['/studio', '/big-games'].includes(url.pathname)) {
+      const kind = url.pathname.slice(1);
+      const england = url.searchParams.get('q') === 'England';
+      agents.push(sent['user-agent'] ?? sent['sec-fetch-dest']);
+      headers.set('content-type', 'text/html');
+      headers.set('x-yv-page', 'prebuilt');
+      headers.set('x-yv-shell', kind);
+      if (skip !== kind) headers.set('x-yv-result', england ? 'prepared' : 'indexed');
+      const image = kind === 'studio' ? '/og-image.jpeg' : england ? graphic :
+        '/big-games-preview?locale=en&team=club&period=season%3A2024%2F25&q=Real+Madrid&view=ranked';
+      const summary = kind === 'studio' ? '<p lang="en">First 100 games · Club &amp; country · Goals · Yamal 21 / Ronaldo 17' :
+        (england ? '<p>All competitions · vs England · Top 20 opponents' :
+          '<p>Barcelona · 2024/25 · vs Real Madrid · Top 10 opponents') + ' · Games: 3 · Goals: 1 · Assists: 2';
+      return new Response('<meta property="og:image" content="' + origin + image +
+        '"><main ' + (kind === 'studio' ? 'data-yv-studio="public" ' : '') +
+        'data-yv-shell="' + kind + '"><section data-yv-result="' + kind + '">' +
+        summary + '</p></section></main>', { headers });
+    }
     if (url.pathname === '/studio') {
-      if (url.search) return new Response('<canvas aria-label="Yamal vs Ronaldo"></canvas>');
       if (!sent && skip !== path) headers.set('x-yv-page', 'prebuilt');
       return new Response('<link rel="canonical" href="' + origin + '/studio"/>' +
         '<main data-yv-studio="public"><section id="race-preview"></section></main>', { headers });
     }
-    if (path === chart || path === canonical || path.endsWith('.png')) {
+    if (path === chart || path === canonical || path.endsWith('.png') || path === graphic) {
       if (path !== skip && !path.startsWith('/card-archive/')) headers.set('x-yv-graphic', 'prebuilt');
       if (path === chart) {
         headers.set('location', redirectTo);
         return new Response(null, { status: 307, headers });
       }
       headers.set('content-type', 'image/png');
+      if (wrongHeight && path === graphic) return new Response(Buffer.from(png).fill(0, 20), { headers });
       return new Response(path === stale ? Buffer.concat([png, png]) : png, { headers });
     }
     if (homes.includes(path) && path !== skip) headers.set('x-yv-page', 'prebuilt');
@@ -52,11 +78,19 @@ async function run({ skip, stale, redirectTo = canonical, wrongCanonical } = {})
     return png;
   });
   assert.equal(count, 1);
+  assert.deepEqual(agents.sort(), [...Array(3).fill('Twitterbot/1.0'), ...Array(3).fill('document')]);
+  assert.ok(reads.has(graphic) && reads.has(pitch));
   for (const path of homes) assert.ok(reads.has(path), path);
   for (const lang of ['en', 'es', 'ca', 'pt', 'fr']) {
     assert.ok(reads.has('/cards/match/158/' + lang + '-preview.png'), lang);
   }
 }
+
+test('crawler and browser results, pitch navigation and England image require prebuilt assets', async () => {
+  for (const skip of ['studio', 'big-games', pitch]) await assert.rejects(run({ skip }), /Wrong shared selection/);
+  await assert.rejects(run({ skip: graphic }), /England graphic selection/);
+  await assert.rejects(run({ wrongHeight: true }), /630/);
+});
 
 test('all five homepages require the Worker path and production canonical', async () => {
   await run();

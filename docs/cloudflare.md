@@ -2,7 +2,7 @@
 
 The normal Node/Vercel build remains supported. There are no configured production
 routes, DNS changes, paid bindings or Cloudflare schedules. Automatic deployment
-is opt-in and limited to the locked staging Worker described in Phase 7.
+is opt-in and limited to the locked staging Worker described in Phases 7–8.
 Do not move traffic based on a successful local build alone.
 
 ## Build and test locally
@@ -65,11 +65,11 @@ After gate checks, the first two document requests are the homepage. This
 measures the cost of verifying the archive before other reports can warm it.
 The report compares six canonical pages (one initial request and five more per
 host; 72 GETs in alternating pairs). It checks the main text, title, canonical,
-social image links and prebuilt selection. The 28 **staging-only** probes include
+social image links and prebuilt selection. The 36 **staging-only** probes include
 the home pair, Studio, filtered Big Games, a chart redirect, a live match image,
 the two versioned social images and a match navigation request for React Server
-Components (RSC). They require a Teammates report, separate browser-shell and
-server-rendered checks for an England filter and a Ronaldo project, and two
+Components (RSC). They require both Teammates views, the England graphic,
+separate browser and crawler checks for England, Real Madrid and a Ronaldo project, and two
 empty 404s from the staging gate for the workspace endpoint. No member
 credentials are sent. A mismatch or failed probe exits nonzero. If the archive
 changed after build, refresh the build before interpreting a fast-path failure.
@@ -79,7 +79,7 @@ p95 is only the slowest of five repeats. Live runs query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
-credentials stay out of the report. The 36 staging page requests and 28 probes
+credentials stay out of the report. The 36 staging page requests and 36 probes
 must each have one matching invocation; missing data, failed responses or CPU
 overruns set a nonzero exit status. To review results or missing permissions, open
 [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
@@ -352,6 +352,120 @@ request was at the limit. Keep testing previews and non-browser requests
 separately from browser shells. Check other regions, expired revisions, new
 fixtures and signed-in flows before considering a move.
 
+## Phase 8: selection-aware previews and shared minutes
+
+- Anonymous Big Games and Studio links now serve the same document to
+  browsers and crawlers. Each includes a filter-specific description, Open
+  Graph image URL and non-script result. Big Games includes up to 20 localized
+  match links. Studio uses cumulative public career totals and the generic
+  site image; the interactive editor still renders the project in the browser.
+  Credentialed requests, unknown keys, duplicate filters and Flight bypass
+  this path. Never inject query text into script or hydration data.
+- `X-YV-Result: prepared` selects one of 595 opponent reports from the
+  208-match build. `indexed` means the Worker prepared the selection using
+  the public index and a localized shell. Only the build's 645 registered
+  Big Games poster links use pre-rendered 1200 × 630 PNGs. A working page
+  does not imply a fast PNG for every combination of filters. For instance,
+  the season-filtered Madrid URL tests the indexed document, not its image.
+  Restore `.next/cache/ranking-cards` between builds and bump the seed in
+  `prepare-social.mts` when changing the renderer.
+- Home can use the time **remaining** from the build's five-minute schedule
+  check, never beyond lineup time. A hit cannot restart the clock. A fresh
+  archive verdict and a separate English insight check are still required.
+- After expiry fetch both schedules. Unlike Phase 7, skip only ESPN's exact
+  leading UTC envelope timestamp in the digest. The observed payloads were
+  220,565 and 15,890 bytes. Across rotations the first timestamps changed
+  while the rest of each response matched. An unfamiliar prefix hashes the
+  entire feed in a different namespace. Fixture changes, nested timestamps,
+  availability and lineup windows still trigger normal checks.
+- Keep the exact `utm_source=statcard&utm_medium=share` pair in the address
+  bar, but remove it when looking up the selection. The tagged response is
+  private. Additional unsupported keys and duplicate tags bypass this path.
+  The smoke check verifies the metadata of every prepared search against the
+  ordinary explorer without its Worker index.
+- For Teammates, test `/teammates?view=pitch&partner=250465` after hydration.
+  The shared document is the public explorer, not a per-partner social card.
+  In the 208-match build Pedri has 9,922 shared minutes. Check both modes,
+  locale changes, and Share graphic → Save PNG. See [the evidence and minute
+  convention](production-readiness.md#teammates-and-on-pitch-partnerships--phase-8).
+
+### Live rehearsal — 27 December 2026, Workers Free
+
+Run `f0801503-a7f2-42fb-bbf0-1fa789e94c6e`, version
+`afcf942e-eb3f-4677-9ec9-32b606b485c1` against Vercel `89cbac2`,
+23:23:01–23:23:14 UTC at EWR. Startup 318 ms. All 36 paired checks and 36
+extra probes passed. The log query returned HTTP 403, so the command exited
+nonzero. Dashboard: 79 invocations for that version, seven access checks and
+72 timed requests, all outcomes `ok`. Matched by version, path, status and
+serial order, **not** by Ray ID. A displayed zero means below 1 ms.
+
+| Page | First byte Vercel / CF (initial ms) | First byte Vercel / CF (repeat median ms) | CF CPU (all 6, ms) |
+| --- | ---: | ---: | --- |
+| /matches/158 | 217 / 145.7 | 45.4 / 56.6 | 1, 0, 0, 0, 0, 1 |
+| /big-games | 427.9 / 126.5 | 418.9 / 57.5 | 1, 1, 0, 1, 0, 0 |
+| /matches | 127.6 / 171.1 | 94.8 / 47.7 | 0, 0, 0, 0, 0, 0 |
+| /movement | 91.6 / 190.7 | 77.3 / 45.4 | 0, 0, 0, 1, 0, 0 |
+| /passing | 211.2 / 156.9 | 395.7 / 45.2 | 0, 0, 0, 0, 0, 0 |
+| /es/partidos/158 | 77.3 / 191 | 56.7 / 48.7 | 0, 0, 1, 0, 0, 0 |
+
+| Staging probe | CF CPU first / repeat (ms) |
+| --- | ---: |
+| Home before other documents | 5 / 2 |
+| Default Studio, ranked Top 15, browser England, versioned chart, match RSC (each) | 1 / 0 |
+| Browser: Ronaldo at 100 games | 2 / 2 |
+| Browser: Real Madrid, 2024/25 | 5 / 2 |
+| Crawler: Top 20 England | 0 / 0 |
+| Crawler: Ronaldo at 100 games | 4 / 2 |
+| Crawler: Real Madrid, 2024/25 | 3 / 1 |
+| England social PNG | 0 / 1 |
+| Both Teammates views, archived match PNG, workspace 404 (each) | 0 / 0 |
+| Legacy chart redirect | 1 / 1 |
+| Unversioned match PNG | 2 / 3 |
+
+The first homepage request made an archive and news check, but was only
+232 seconds after fixture verification at build time (23:19:09 UTC). The
+schedule verdict had 68 seconds remaining. The two home downloads took
+562 and 673 ms end to end, not 5 and 2 ms. CPU isn't delivery time.
+
+### Expired checks — 27 December 2026, 23:29:45–23:29:57 UTC
+
+Run `cf8a8ec8-a58a-4876-b7b2-8357437f7bc1`, version
+`0dc27af4-b66d-4542-9bbd-4573f6b32be6` (302 ms startup) repeated the
+same EWR comparison, including a tagged teammate URL. All HTTP checks
+passed. Same log API 403 and dashboard matching method. Of the 79 successful
+invocations, the first homepage used **14 ms CPU**, then 1 ms (397 / 158 ms
+end to end). All other measured requests used at most 5 ms. Both fixture
+and archive verdicts had expired. This preceded envelope normalization.
+
+### Expired checks after timestamp fix — 23:35:32–23:35:44 UTC
+
+Run `c8724579-b79b-413c-806b-51eac0a05bf0`, version
+`193fbd64-a7a2-46cb-946e-b6c824401b7f`, startup 418 ms. Only the two
+schedule fingerprints were regenerated after checking that the full parsed
+fixture still matched. The original 23:19:09 check time was retained.
+Both schedule and archive checks had expired before the first document.
+All 36 paired comparisons and 36 extra probes passed at EWR. The automatic
+log query still exited nonzero with HTTP 403. Dashboard lookup by version,
+path, status and serial order found all 79 invocations with outcome `ok`.
+
+| Probe | First / repeat CPU (ms) |
+| --- | ---: |
+| Home, 311 / 156 ms end to end | 9 / 1 |
+| Browser: England, Ronaldo, Real Madrid | 1 / 0, 3 / 1, 5 / 2 |
+| Crawler: England, Ronaldo, Real Madrid | 1 / 1, 4 / 1, 2 / 1 |
+| England PNG, tagged teammate share (each) | 0 / 1 |
+| Unversioned match PNG | 1 / 3 |
+| Legacy chart redirect | 1 / 1 |
+| Other probes | 0 / 0 |
+
+All 36 paired staging page reads were at most 1 ms CPU. Repeat median
+time to first byte favored Cloudflare on five pages (Big Games 50.8 vs
+442.9 ms); English match detail was slower (60.8 vs 49.7 ms).
+
+**No cutover.** The observed 9 ms is a narrow margin, not a guarantee.
+Repeat across locations, with actual schedule edits and during the lineup
+window. Test unprepared posters and signed-in flows before moving traffic.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -396,8 +510,8 @@ fixtures and signed-in flows before considering a move.
   kickoff time and the browser starts the countdown from the current time.
 - Big Games offers eight prebuilt query combinations per language. Selecting
   filters, comparing seasons and moving between results uses browser history.
-  Crawlers outside the allowlist still get server-rendered results and
-  filter-specific social metadata. See Phase 7 for browser shared links.
+  Supported links give browsers and crawlers the same filter-specific metadata
+  and non-script summary. Other combinations use Next. See Phase 8.
 - For home and match pages, anonymous full navigations with `RSC: 1` and
   only the `_rsc` parameter can get Next's own Flight data after the same
   revision checks. These are private, no-store responses marked

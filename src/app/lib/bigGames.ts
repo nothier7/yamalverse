@@ -24,7 +24,10 @@ export type RankingSnapshot = SnapshotBase & (
   | { kind: 'fifa'; published: string; through: string }
 );
 type RankEvidence = { rank: number; source: string; edition: string; system: 'UEFA' | 'FIFA' };
-export type BigGameEntry = { match: BigGameMatch; knockout: string | null; rank: RankEvidence | null };
+export type BigGameEntry = {
+  match: BigGameMatch; knockout: string | null; rank: RankEvidence | null;
+  searchTerms?: ReturnType<typeof bigGameTerms>;
+};
 export const RANK_THRESHOLDS = [10, 15, 20] as const;
 export type RankThreshold = (typeof RANK_THRESHOLDS)[number];
 export type BigGameView = 'all' | 'knockout' | 'ranked';
@@ -120,12 +123,12 @@ export type BigGameFilters = {
 
 const searchLanguages = ['es', ...extraLanguages] as const;
 
-function matchesOpponent(match: BigGameMatch, search: string, key: string) {
+export function bigGameTerms(match: BigGameMatch) {
   const { opponent, type } = match;
-  if (!opponent) return false;
-  if (rankingTeamKey(opponent) === key || opponentSearchNames(opponent, type).some(name => name.includes(search))) return true;
+  if (!opponent) return null;
   const name = profileForOpponent(opponent, type)?.name ?? opponent;
-  return searchLanguages.some(lang => normalizeOpponentName(teamName(name, lang)).includes(search));
+  return { key: rankingTeamKey(opponent), names: [...new Set([...opponentSearchNames(opponent, type),
+    ...searchLanguages.map(lang => normalizeOpponentName(teamName(name, lang)))])] };
 }
 
 export function getBigGameSelection(entries: readonly BigGameEntry[], params: URLSearchParams) {
@@ -143,11 +146,13 @@ export function getBigGameSelection(entries: readonly BigGameEntry[], params: UR
   const query = params.get('q')?.slice(0, 80).trim() ?? '';
   const search = normalizeOpponentName(query);
   const searchKey = rankingTeamKey(query);
-  const filtered = entries.filter(({ match }) => {
+  const filtered = entries.filter(({ match, searchTerms }) => {
     if (scope !== 'all' && match.type !== scope) return false;
     if (active.kind === 'season' && (match.type !== 'Club' || active.value !== match.season)) return false;
     if (active.kind === 'year' && (match.type !== 'International' || active.value !== match.year)) return false;
-    return !search || matchesOpponent(match, search, searchKey);
+    if (!search) return true;
+    const terms = searchTerms ?? bigGameTerms(match);
+    return terms && (terms.key === searchKey || terms.names.some(name => name.includes(search)));
   });
   const filters: BigGameFilters = { scope, active, query, round, cutoff, view };
   return {
