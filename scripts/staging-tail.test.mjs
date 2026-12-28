@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
 import test from 'node:test';
 import { joinInvocations, readMetrics } from './staging-metrics.mjs';
-import { deployedVersion, tailCollector } from './staging-tail.mjs';
+import { deployedVersion, startStagingTail, tailCollector, waitForRound } from './staging-tail.mjs';
 
 const version = 'a7776b00-d20a-421c-8daf-1fdd3f669240';
 const previous = '2532189e-3d35-4117-820f-4140a6515100';
@@ -134,4 +136,80 @@ test('stored-only fallback requires a verified version and can span ingestion po
   const result = await readMetrics(account, pair, 5500, { version }, noWait);
   assert.equal(result.missing, 0);
   assert.equal(count, 2);
+});
+
+test('the expiry wait detects sleep and clock changes before the next round', async () => {
+  let time = 0, checks = 0;
+  const check = () => { checks++; };
+  const until = wait => waitForRound(305000, check, () => time, wait);
+  await until(ms => { time += ms; });
+  assert.equal(time, 305000);
+  for (time of [0, 304999, 26 * 60000]) {
+    await assert.rejects(until(ms => { time += ms + 26 * 60000; }), /clock jumped/);
+  }
+  time = 30000;
+  await assert.rejects(until(() => { time -= 10000; }), /clock jumped/);
+  time = 305000;
+  await assert.rejects(waitForRound(time, () => { time += 60000; }, () => time), /clock jumped/);
+  assert.equal(checks, 1);
+});
+
+const gate = 'c7120f8adff5c3eb';
+const otherGate = 'd7120f8adff5c3eb';
+async function isolatedTail(t) {
+  const children = [];
+  const tail = startStagingTail('wrangler', {}, () => {
+    const proc = Object.assign(new EventEmitter(), {
+      exitCode: null, stdout: new PassThrough(), kill() { this.killed = true; },
+    });
+    children.push(proc);
+    return proc;
+  }, noWait);
+  t.after(tail.stop);
+  function send(id, revision = version) {
+    children.at(-1).stdout.write(line({ scriptVersion: { id: revision },
+      event: { request: { headers: { 'cf-ray': id } } } }));
+    return id;
+  }
+  const live = await tail.reader(send(gate), version);
+  send(rayId);
+  return { live, children, send };
+}
+
+test('a closed tail can reconnect only on a fresh gate for the same Worker version', async t => {
+  const { live, children, send } = await isolatedTail(t);
+  await live.confirm(() => send(otherGate));
+  assert.equal(children.length, 1);
+  children[0].emit('close');
+  assert.equal(live.diagnostics().closed, true);
+  await live.confirm(() => send('e7120f8adff5c3eb'));
+  assert.equal(live.diagnostics().restarts, 1);
+  assert.equal(live.diagnostics().closed, false);
+  send(second);
+  const result = await readMetrics(null, pair, 0, { live, version }, noWait);
+  assert.equal(result.missing, 0);
+  send(rayId);
+  assert.equal(joinInvocations(pair, live.events()).missing, 1, 'conflicting streams must never hide a duplicate');
+});
+
+test('a different version after disconnect aborts the run', async t => {
+  const { live, children, send } = await isolatedTail(t);
+  children[0].emit('error', Error('private-token'));
+  await assert.rejects(live.confirm(() => send(otherGate, previous)), /versions disagree/);
+  assert.equal(children.length, 2);
+  assert.equal(JSON.stringify(live.diagnostics()).includes('private-token'), false);
+});
+
+test('a silent tail keeps prior measurements and falls back to REST, excluding unverified sessions', async t => {
+  const { live, children, send } = await isolatedTail(t);
+  await live.confirm(() => {
+    if (children.length === 2) send(second);
+    return otherGate;
+  });
+  assert.equal(children.length, 2);
+  assert.ok(children.every(c => c.killed));
+  assert.equal(joinInvocations(pair, live.events()).missing, 1);
+  const result = await readMetrics({ events: () => [event(second)] }, pair, 5500, { version, live }, noWait);
+  assert.equal(result.missing, 0);
+  assert.equal(result.sources.storedRays, 1);
 });

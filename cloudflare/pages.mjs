@@ -81,6 +81,11 @@ export function pitchKey(url, defaults) {
 // verdict per loaded manifest, never a Request, Promise or database response.
 const archiveChecks = new WeakMap();
 
+function checkedAt(timestamp, now) {
+  const at = timestamp ? Number(timestamp) : NaN;
+  return Number.isSafeInteger(at) && at >= 0 && at <= now && now < at + lifetime ? at : -1;
+}
+
 async function checkRevision(scope, manifest, settings, request, recordCheck) {
   if (scope !== 'archive') return liveRevision(settings, Number(scope), request);
   if (manifest.archiveMarker) {
@@ -98,6 +103,7 @@ async function checkRevision(scope, manifest, settings, request, recordCheck) {
 
 export async function current({ scope, manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now = Date.now, recordCheck, homeProof }) {
   if (scope === 'build') return true;
+  if (!manifest.revisions[scope]) return false;
   const release = cachePrefix ? cachePrefix + '/revision' : cacheKey('/revision').url;
   const started = now();
   const previous = archiveChecks.get(manifest);
@@ -115,14 +121,20 @@ export async function current({ scope, manifest, settings, cache, cacheKey, cach
   // The matching home digest can carry its original archive check. Do not
   // read or write a second cache entry just to verify a 53-byte marker.
   const key = homeProof ? null : cacheKey('/revision/' + scope);
-  const cached = key && await cache.match(key);
-  const timestamp = homeProof ? homeProof.timestamp : cached?.headers.get('x-yv-checked');
-  const checked = timestamp ? Number(timestamp) : NaN;
-  const fresh = checked <= started && started < checked + lifetime &&
-    (!archive || checked > archive.checked || (scope === 'archive' && checked === archive.checked));
-  const actual = fresh ? (homeProof ? manifest.revisions.archive : await cached.text())
-    : await checkRevision(scope, manifest, settings, request, recordCheck);
-  const verified = fresh ? checked : started;
+  const [cached, shared] = key && scope !== 'archive'
+    ? await Promise.all([cache.match(key), cache.match(cacheKey('/revision/archive'))])
+    : [key && await cache.match(key), null];
+  const checked = checkedAt(homeProof ? homeProof.timestamp : cached?.headers.get('x-yv-checked'), started);
+  const sharedAt = checkedAt(shared?.headers.get('x-yv-checked'), started);
+  const localAt = archive?.checked ?? -1;
+  // Another isolate's archive can prove an older row, never a newer one.
+  // On a mismatch or a tie, recheck the row instead of renewing either proof.
+  const covered = sharedAt > localAt && sharedAt > checked && await shared.text() === manifest.revisions.archive;
+  const fresh = covered || (checked >= 0 && (checked > Math.max(localAt, sharedAt) ||
+    (scope === 'archive' && checked === localAt)));
+  const actual = !fresh ? await checkRevision(scope, manifest, settings, request, recordCheck)
+    : covered || homeProof ? manifest.revisions[scope] : await cached.text();
+  const verified = covered ? sharedAt : fresh ? checked : started;
   // An older fetch completing late must not undo a newer archive verdict.
   const latest = archiveChecks.get(manifest);
   const finished = now();
@@ -229,7 +241,8 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     }
     const stem = shared ? prepared || path + '/shared' : teammates || variant || (path === '/' ? '/index' : path);
     const file = new URL('/_yv-pages' + stem + (flight ? '.rsc.gz' : '.html.gz'), url);
-    const asset = options.homeCard ? null : await env.ASSETS.fetch(new Request(file, { method: client.method }));
+    const studio = shared && kind === 'studio' && manifest.studio;
+    const asset = options.homeCard || studio ? null : await env.ASSETS.fetch(new Request(file, { method: client.method }));
     deadline = options.homeUntil ?? deadline;
     if (deadline !== Infinity && now() >= deadline) {
       await asset?.body?.cancel();
@@ -257,6 +270,12 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
     if (options.homeCard) {
       const document = client.method === 'HEAD' ? null : insertHomeCard(manifest.homeCard, options.homeCard, flight);
       return now() < deadline ? new Response(document, { headers }) : null;
+    }
+    if (studio) {
+      if (client.method === 'HEAD') return new Response(null, { headers });
+      const { previewDocument } = await import('./preview-document.mjs');
+      const prefix = previewDocument(studio.prefix, kind, url, manifest.shared);
+      return prefix ? new Response(prefix + studio.suffix, { headers }) : null;
     }
     if (shared && !prepared && client.method !== 'HEAD') {
       // Studio does not need the Big Games report or its localized copy.

@@ -38,12 +38,12 @@ test('every verified shot belongs to exactly one heatmap cell, facing goal, inde
 
 test('documented delivery and first contact are independent, cited and limited to credited assists', () => {
   const { delivery, reception, origins, receipts } = chanceZones(shots);
-  assert.deepEqual([origins, receipts], [68, 69]);
-  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 57]);
-  assert.deepEqual(reception.map(g => g.events.length), [23, 26, 20]);
+  assert.deepEqual([origins, receipts], [69, 71]);
+  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 58]);
+  assert.deepEqual(reception.map(g => g.events.length), [23, 27, 21]);
   const from = new Set(delivery.flatMap(g => g.events.map(e => e.key)));
   const to = new Set(reception.flatMap(g => g.events.map(e => e.key)));
-  assert.equal([...from].filter(key => to.has(key)).length, 65);
+  assert.equal([...from].filter(key => to.has(key)).length, 68);
   assert.deepEqual(new Set([...from, ...to]), new Set(laneReports.keys()));
   for (const group of [...delivery, ...reception]) {
     for (const event of group.events) {
@@ -69,12 +69,13 @@ test('documented delivery and first contact are independent, cited and limited t
 test('reported lanes follow the particular delivery and reception, not the starting wing or the shot', () => {
   const expected = [
     ['154:goal:42070889', 'middle', 'middle'],
-    ['160:goal:42257507', null, 'middle'],
+    ['160:goal:42257507', 'right', 'middle'],
     ['166:goal:42454093', 'right', 'middle'],
     ['173:goal:42751066', null, 'right'],
     ['180:goal:43066176', 'right', 'right'],
     ['185:goal:43279977', 'right', 'left'],
     ['185:goal:43280373', 'right', 'right'],
+    ['195:goal:43639712', 'right', 'right'],
     ['196:goal:43656143', 'right', 'middle'],
     ['196:goal:43657927', 'middle', 'middle'],
     ['207:goal:44026234', 'right', 'middle'],
@@ -134,7 +135,7 @@ test('two assists to the same recipient can come from opposite flanks without sh
     ['321:goal:55885527'], [], ['321:goal:55882439'],
   ]);
   assert.deepEqual(reception.map(group => group.events.map(e => e.key)), [
-    ['321:goal:55882439'], [], [],
+    ['321:goal:55882439'], ['321:goal:55885527'], [],
   ]);
 });
 

@@ -12,6 +12,7 @@ import { homeCardTemplate } from '../cloudflare/home-card.mjs';
 import { sharedInputs } from './shared-inputs.mjs';
 import { linkKey, supportedLink } from '../cloudflare/pages.mjs';
 import { previewDocument } from '../cloudflare/shared.mjs';
+import { studioTemplate } from '../cloudflare/preview-document.mjs';
 
 // The home pages below have an additional check for fixtures and news.
 const reports = [
@@ -111,6 +112,10 @@ export async function preparePages(settings, root = process.cwd()) {
       }
       stem += '/shared';
       manifest.shells[path] = kind;
+      if (kind === 'studio') {
+        manifest.studio = studioTemplate(html);
+        return;
+      }
       if (kind === 'big-games') {
         for (const image of Object.keys(posters)) {
           if (!image.startsWith('/big-games-preview?')) continue;

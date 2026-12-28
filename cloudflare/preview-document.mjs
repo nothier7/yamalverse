@@ -28,6 +28,18 @@ function projectPreview(tracks, params) {
     body: '<p lang="' + locale + '">' + escape(summary) + '</p>' };
 }
 
+// Only the head and the no-script preview vary between shared Studio links.
+// Split before bundling so the Worker never scans the React payload.
+export function studioTemplate(html) {
+  const slot = '<noscript><a';
+  const offset = html.indexOf(slot);
+  if (offset < 0 || !html.slice(0, offset).includes('data-yv-shell="studio"')) {
+    throw Error('Missing Studio preview slot');
+  }
+  const end = offset + slot.length;
+  return { prefix: html.slice(0, end), suffix: html.slice(end) };
+}
+
 // The shell already contains the complete React payload. Validate the
 // compressed asset before responding, but decode only the editable prefix.
 export function indexedDocument(bytes, kind, url, data, reportPreview) {

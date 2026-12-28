@@ -3,6 +3,7 @@ import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { handle } from '../cloudflare/public-cache.mjs';
 import { previewDocument } from '../cloudflare/shared.mjs';
+import { studioTemplate } from '../cloudflare/preview-document.mjs';
 import { sharedInputs } from './shared-inputs.mjs';
 import { bigGameReport } from '../src/app/lib/bigGameReport.ts';
 import { bigGameSocial } from '../src/app/lib/bigGameSocial.ts';
@@ -74,6 +75,28 @@ test('Studio documents match editor scores, team horizons and clamped positions'
     checkMetadata(html, summary, '/og-image.jpeg', '/studio?' + query);
     assert.ok(html.includes('<section data-yv-result="studio"><p lang="' + locale + '">' + escape(summary) + '</p>'), query);
   }
+});
+
+test('Studio links reuse the build shell without fetching or inflating a per-request asset', async () => {
+  const html = shell('studio').replace('unchanged', '⚽ Yamal · '.repeat(12000));
+  const manifest = { shared: inputs, paths: { '/studio': 'build' }, shells: { '/studio': 'studio' },
+    studio: studioTemplate(html) };
+  let reads = 0;
+  const env = { ASSETS: { fetch: () => { reads++; return new Response('unexpected'); } } };
+  const app = { fetch: () => new Response('Next') };
+  for (const query of ['rival=ronaldo&mode=games&at=100', 'at=100&mode=games&rival=ronaldo',
+    'locale=es&team=club&mode=age&stat=ga&rival=messi']) {
+    const url = new URL('/studio?' + query, origin);
+    for (const method of ['GET', 'HEAD']) {
+      const response = await handle(new Request(url, { method }), env, {}, app, {}, 'build', {}, { manifest });
+      assert.equal(response.headers.get('x-yv-result'), 'indexed');
+      assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      assert.equal(response.headers.get('content-encoding'), null);
+      assert.equal(await response.text(), method === 'HEAD' ? '' : previewDocument(html, 'studio', url, inputs));
+    }
+  }
+  assert.equal(reads, 0);
+  assert.throws(() => studioTemplate(html.replace('<noscript><a', '')), /Studio/);
 });
 
 test('indexed Studio and Big Games shells preserve every byte after the preview, including hydration', async () => {

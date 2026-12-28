@@ -1169,6 +1169,39 @@ including startup, expiry and a missed refresh. Test the gated release
 using a dedicated environment credential and keep the DNS-only copy
 separate from the first traffic switch.
 
+### Same-build rehearsal — 28 December 2026, `7ceebc20`
+
+**Keep traffic on Vercel.** Both staging uploads used the same minified
+build. All 217 HTTP checks passed. The separate analytics-enabled dry run
+matched the public archive and pitch digests, page routes, home revisions,
+Flight paths and chart URLs. This is not a production deployment.
+
+| Placement and Worker version | Startup | Home first / repeat / expired / repeat | Uncached chart | Missed target / over ceiling |
+| --- | ---: | --- | --- | ---: |
+| Frankfurt `212d6374-5c91-410e-9933-beba9b45fc25` | 358 ms | 10 / 3 / 7 / 3 ms | 345 / 304 ms | 6 / 0 |
+| Default `06270d4d-7c76-4f01-8371-fb0eeb28c3de` | 296 ms | 20 / 4 / 18 / 2 ms | 404 / 73 ms | 3 / 3 |
+
+Times after startup are measured CPU, not HTTP latency. Frankfurt tested
+a background refresh (9 ms), then a missed refresh. The tail lost the last
+18 samples; the logs API denied access. Matched those 18 individually in
+the dashboard by Ray ID and version, all outcomes OK. Do not treat the
+interrupted stream as a clean automated pass. Both match #158 requests
+took 7 ms and the repeat Studio comparison 10 ms. In default placement
+all 108 samples came from the tail. The initial suite entered via EWR;
+the expiry and custom suites entered via BOS. Besides the two live home
+checks, the first Ronaldo Studio comparison took 11 ms.
+
+Vercel reported about 259k CDN requests for the preceding 30 days. Using
+that many Worker invocations and a hypothetical 1–5% uncached render
+share, both observed mixes project to the $5 Workers base. CDN requests
+are not a measure of billable Worker traffic. The render sample is only
+two calls per placement. This excludes other services and account usage
+and is not a spending cap. See [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/).
+
+Requalify the subsequent cache, Studio, telemetry and evidence changes
+before updating the protected release pin. Verify the owner-reviewed
+release separately; approval of an isolated version is not a traffic switch.
+
 ### DNS-only transition and recovery
 
 Recheck the Vercel project domain settings and zone at the time of the move.
@@ -1179,6 +1212,9 @@ CNAME and explicitly map www to the project's recommended CNAME. Reconcile
 new TXT, MX, DKIM, verification or other records, if any, before importing.
 Use DNS-only targets during the nameserver handoff. Verify the pending
 nameservers directly before changing registrar delegation, including DNSSEC.
+Compare configured CAA records separately from the effective policy:
+[Universal SSL adds issuers](https://developers.cloudflare.com/ssl/edge-certificates/caa-records/)
+to authoritative answers, including wildcard issuers not shown in the dashboard.
 Confirm HTTPS on both hosts: the apex must return 308 and keep path and
 query, e.g. `/chance-creation?view=zones`, and www must return the report.
 
@@ -1228,9 +1264,10 @@ Use the delegation fallback in Phase 19 if the authoritative zone fails.
   is cached for five minutes per location. The two reports with only checked-in
   inputs need no database read. Without a verified Phase 10 marker, a cold
   aggregate check reads the archive even when only one report is requested.
-- A matching archive also verifies its individual matches across languages in
-  that Worker instance, only until the original five-minute deadline. A new
-  build, a mismatch, or expiry requires fresh validation. A match requested
+- A matching archive also verifies its individual matches across languages
+  until the original five-minute deadline. A cold instance compares shared
+  archive and row timestamps; a newer archive mismatch requires a row check.
+  A newer row correction wins over an older shared archive. A match requested
   before any archive check still uses the single-row query.
 - A changed or unverifiable revision, a new game, or a missing asset falls back
   to Next. The next build restores the fast path for changed documents. A new
@@ -1251,6 +1288,10 @@ Use the delegation fallback in Phase 19 if the authoritative zone fails.
   filters, comparing seasons and moving between results uses browser history.
   Supported links give browsers and crawlers the same filter-specific metadata
   and non-script summary. Other combinations use Next. See Phase 8.
+- Shared Studio race links use a public template split at build time.
+  Only the prefix containing metadata and the no-script preview is edited.
+  The React payload is appended unchanged; responses stay private and
+  no-store. The editor and Top Right chart selections have separate paths.
 - For home and match pages, anonymous full navigations with `RSC: 1` and
   only the `_rsc` parameter can get Next's own Flight data after the same
   revision checks. These are private, no-store responses marked

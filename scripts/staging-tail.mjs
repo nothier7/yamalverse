@@ -74,31 +74,93 @@ export function tailCollector() {
   };
 }
 
-export function startStagingTail(wrangler, env) {
-  const stream = tailCollector();
-  const child = spawn(wrangler, ['tail', worker, '--format', 'json'], {
-    env, stdio: ['ignore', 'pipe', 'ignore'], timeout: 15 * 60_000,
-  });
-  child.on('error', () => {}); // No matching gate will select the REST reader.
-  child.stdout.setEncoding('utf8').on('data', stream.push);
+// A suspended host or a clock change can skip a refresh and both deadlines.
+// Never count the resulting late requests as a normal cache expiry.
+export async function waitForRound(deadline, check, now = Date.now, wait = delay) {
+  const tolerance = 15_000;
+  const invalid = () => { throw Error('Staging clock jumped or host slept. Discard this run and repeat with the host awake.'); };
+  let time = now();
+  while (time < deadline) {
+    const duration = Math.min(30_000, deadline - time);
+    await wait(duration);
+    const next = now();
+    if (next < time || Math.abs(next - time - duration) > tolerance) invalid();
+    time = next;
+  }
+  if (time > deadline + tolerance) invalid();
+  await check();
+  if (now() < deadline || now() > deadline + tolerance) invalid();
+}
+
+export function startStagingTail(wrangler, env, start = spawn, wait = delay) {
+  let child, stream, closed, restarts = 0;
+  function connect() {
+    stream = tailCollector();
+    const proc = start(wrangler, ['tail', worker, '--format', 'json'], {
+      env, stdio: ['ignore', 'pipe', 'ignore'], timeout: 15 * 60_000,
+    });
+    child = proc;
+    closed = false;
+    const ended = () => { if (proc === child) closed = true; };
+    proc.on('error', ended);
+    proc.on('close', ended);
+    proc.stdout.setEncoding('utf8').on('data', stream.push).on('end', ended);
+  }
+  connect();
+  function disconnect() {
+    child.stdout.off('data', stream.push);
+    if (child.exitCode === null && !child.killed) child.kill('SIGTERM');
+  }
   const stop = () => {
     process.off('exit', stop);
-    if (child.exitCode === null && !child.killed) child.kill('SIGTERM');
+    disconnect();
   };
   process.once('exit', stop);
+  async function gateVersion(ray, expected) {
+    if (!ray) return;
+    for (let i = 0; i < 20 && !closed; i++) {
+      const version = stream.version(ray);
+      if (version) {
+        if (expected && expected !== version) throw Error('Gate and deployed Worker versions disagree.');
+        return version;
+      }
+      await wait(250);
+    }
+  }
   return {
     stop,
     async reader(ray, deployed) {
-      if (!ray) return;
-      for (let i = 0; i < 20; i++) {
-        const version = stream.version(ray);
-        if (version) {
-          if (deployed && deployed !== version) throw new Error('Gate and deployed Worker versions disagree.');
-          console.log('Staging CPU source: live tail, version', version);
-          return { version, events: () => stream.events(version), diagnostics: stream.diagnostics };
-        }
-        await delay(250);
-      }
+      const version = await gateVersion(ray, deployed);
+      if (!version) return;
+      const confirmed = [stream];
+      console.log('Staging CPU source: live tail, version', version);
+      return {
+        version, events: () => confirmed.flatMap(session => session.events(version)),
+        diagnostics() {
+          const totals = { overloads: 0, malformed: 0, rejected: 0, received: 0 };
+          for (const session of confirmed) {
+            for (const [name, count] of Object.entries(session.diagnostics())) totals[name] += count;
+          }
+          return { ...totals, closed, restarts };
+        },
+        async confirm(probe) {
+          if (!closed && await gateVersion(await probe(), version)) return;
+          console.warn('Staging tail lost between rounds. Reconnecting before timed probes.');
+          disconnect();
+          restarts++;
+          connect();
+          await wait(2000);
+          if (await gateVersion(await probe(), version)) {
+            confirmed.push(stream);
+            return;
+          }
+          // Retain earlier verified rays for REST reconciliation. Never accept
+          // output from a new session which did not confirm the same version.
+          disconnect();
+          closed = true;
+          console.warn('Unable to confirm live tail. Missing CPU evidence requires Workers Logs.');
+        },
+      };
     },
   };
 }

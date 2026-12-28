@@ -29,7 +29,8 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/209544158086370394-antwerp-vs-barcelone'),
     to: report('middle', 'Sporting News', 'https://www.sportingnews.com/us/soccer/news/royal-antwerp-barcelona-score-result-champions-league/9c74e263b5a7eedfa5e590d0'),
   }],
-  ['160:goal:42257507', { // 90+2′: Torres receives centrally, then drifts right. The pass starts in Yamal's own half, flank unspecified.
+  ['160:goal:42257507', { // 91:20: Yamal releases from the right in his own half. Torres receives centrally, then drifts right.
+    from: report('right', 'LaLiga', 'https://www.youtube.com/watch?v=JCbHKQCkRpU&t=167s'),
     to: report('middle', 'ФНК', 'https://www.football.kulichki.net/trans/2024/21312.htm'),
   }],
   ['166:goal:42454093', { // Lewandowski receives at the penalty arc before shooting.
@@ -79,8 +80,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'Barça Blaugranes', 'https://www.barcablaugranes.com/2024/8/17/24222063/valencia-barcelona-live-stream-lineups-kickoff-time-tv-channel-how-to-watch-la-liga-online'),
     to: report('left', 'FC Barcelona', 'https://www.fcbarcelona.com/en/news/4086720/lewandowski-scores-first-goal-of-league-season/amp'),
   }],
-  ['195:goal:43639712', {
+  ['195:goal:43639712', { // 81:32: Olmo's first touch is in the attacking right channel.
     from: report('right', 'El Diario', 'https://eldiariony.com/2024/08/27/fc-barcelona-mantiene-arranque-perfecto-gracias-a-su-fichaje-estrella-dani-olmo/'),
+    to: report('right', 'LaLiga', 'https://www.youtube.com/watch?v=O9OtMU4xQAQ&t=140s'),
   }],
   ['196:goal:43656143', { // 2–0, 23:29: #19 carries in from the touchline and releases from the right.
     from: report('right', 'Opta via AS', 'https://asmedia.epimg.net/les/20240901/95cc4d17b31832ae858d6b8d3522755e/f2172fb5cb4b0ceeec027726beedb1f2_720.jpeg'),
@@ -303,5 +305,8 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'beIN SPORTS', 'https://www.beinsports.com/en-au/football/laliga/articles-video/raphinha-hat-trick-completes-barcelona-rout-2026-11-29'),
     to: report('left', 'La Voz de Galicia', 'https://www.lavozdegalicia.es/noticia/torremarathon/2026/11/29/lamine-yamal-sofoca-rebeldia-depor-ante-barcelona-1-5/00031795972404505103498.htm'),
   }],
-  ['321:goal:55885527', { from: existing('321:goal:55885527', 'left') }],
+  ['321:goal:55885527', { // 90:37: Raphinha meets the low ball first time between the posts inside the six-yard box.
+    from: existing('321:goal:55885527', 'left'),
+    to: report('middle', 'LaLiga', 'https://www.youtube.com/watch?v=vs2MdiqjJkM&t=168s'),
+  }],
 ]);

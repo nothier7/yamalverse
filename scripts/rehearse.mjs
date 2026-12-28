@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
-import { deployedVersion, startStagingTail } from './staging-tail.mjs';
+import { deployedVersion, startStagingTail, waitForRound } from './staging-tail.mjs';
 import { afterExpiry, deployedOrigin, frankfurtVerified, homePairVerified, pitchChecksVerified,
   profileCustom, profileHome, rehearseHosts, refreshProbe } from './compare-hosts.mjs';
 import { ciStagingOrigin, ciWranglerEnv, customProbesValid, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
@@ -128,6 +128,20 @@ async function checkGate() {
 }
 
 let server, account, tail, pace, version, live;
+// Anonymous rejection exercises the gate only. It cannot warm the cache or
+// write a proof, and its Ray ID is never included in a measured round.
+async function checkTail() {
+  await live?.confirm(async () => {
+    const response = await fetch(origin + '/spain.png', {
+      method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(5000), headers: { connection: 'close' },
+    });
+    if (response.status !== 401 || !response.headers.get('x-robots-tag')?.includes('noindex')) {
+      throw Error('Staging access changed between rounds.');
+    }
+    return response.headers.get('cf-ray')?.split('-')[0].toLowerCase();
+  });
+}
+
 try {
   if (remote) {
     if (!ci) account = stagingAccount(env, process.env.YV_CF_OBSERVABILITY_TOKEN);
@@ -172,6 +186,7 @@ try {
   }
   if (!custom) await standardRehearsal(Date.now());
   if (custom || paid) {
+    if (!custom) await checkTail();
     const start = Date.now();
     const checks = await profileCustom(origin, { key, pace });
     console.log(JSON.stringify(checks));
@@ -249,10 +264,10 @@ async function standardRehearsal(start) {
         // One scheduled refresh after four minutes; do not touch the
         // archive or homepage document before its original deadline.
         const nextCheck = start + 240000;
-        while (Date.now() < nextCheck) await delay(Math.min(30000, nextCheck - Date.now()));
+        await waitForRound(nextCheck, checkTail);
         refreshes.push(await refreshProof('expiry'));
       }
-      while (Date.now() < deadline) await delay(Math.min(30000, deadline - Date.now()));
+      await waitForRound(deadline, checkTail);
       const next = await afterExpiry(origin, { key, pace });
       console.log(JSON.stringify(next));
       if (!homePairVerified(next.dynamic, { marker, background: background && !missed }) ||

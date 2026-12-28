@@ -396,6 +396,65 @@ test('a release boundary or an old edge hit cannot extend an archive check', asy
   assert.equal(s.queries.length, 3);
 });
 
+test('a cross-isolate archive mismatch invalidates older rows but still permits unchanged matches', async () => {
+  for (const changed of [true, false]) {
+    const s = await setup();
+    await s.get(detail);
+    s.now = 1;
+    const updated = changed ? { ...row, goals: 2 } : row;
+    s.originResponse = url => Response.json(url.searchParams.has('id') ? [updated] : [{ ...row, id: 159 }, updated]);
+    assert.equal(await (await s.get(report)).text(), 'Next');
+    s.now = 2;
+    s.pages.manifest = structuredClone(s.manifest);
+    const response = await s.get(translated);
+    if (changed) assert.equal(await response.text(), 'Next');
+    else assert.equal(response.headers.get('x-yv-page'), 'prebuilt');
+    assert.equal(s.queries.length, 3);
+    assert.equal(s.queries.at(-1).url.searchParams.get('id'), 'eq.158');
+  }
+});
+
+test('a cross-isolate archive check covers match navigation only until its original deadline', async () => {
+  const s = await setup();
+  await s.get(report);
+  s.now = 299;
+  s.pages.manifest = structuredClone(s.manifest);
+  const response = await s.get(detail + '?_rsc=probe', { headers: { rsc: '1' } });
+  assert.equal(response.headers.get('x-yv-navigation'), 'prebuilt');
+  assert.equal(s.queries.length, 1);
+  assert.equal(s.cache.size, 1);
+  // Even if edge eviction lags, the recorded check time must win.
+  s.cache.values().next().value.expires = 600;
+  s.rows = [{ ...row, tackles: 3 }];
+  s.now = 300;
+  assert.equal(await (await s.get(translated)).text(), 'Next');
+  assert.equal(s.queries.length, 2);
+});
+
+test('a cross-isolate archive check cannot cover a missing build digest', async () => {
+  const s = await setup();
+  await s.get(report);
+  s.pages.manifest = structuredClone(s.manifest);
+  delete s.pages.manifest.revisions[158];
+  assert.equal(await (await s.get(detail)).text(), 'Next');
+});
+
+test('a cross-isolate archive check cannot mask a newer row mismatch', async () => {
+  const s = await setup();
+  await s.get(report);
+  const [[key, proof]] = s.cache;
+  s.cache.delete(key);
+  s.now = 1;
+  s.rows = [{ ...row, goals: 2 }];
+  s.pages.manifest = structuredClone(s.manifest);
+  assert.equal(await (await s.get(detail)).text(), 'Next');
+  s.cache.set(key, proof);
+  s.now = 2;
+  s.pages.manifest = structuredClone(s.manifest);
+  assert.equal(await (await s.get(translated)).text(), 'Next');
+  assert.equal(s.queries.length, 2);
+});
+
 test('a changed archive bypasses stale individual digests even if their edge TTL is active', async () => {
   const s = await setup();
   await s.get(detail);
