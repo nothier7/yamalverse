@@ -38,12 +38,12 @@ test('every verified shot belongs to exactly one heatmap cell, facing goal, inde
 
 test('documented delivery and first contact are independent, cited and limited to credited assists', () => {
   const { delivery, reception, origins, receipts } = chanceZones(shots);
-  assert.deepEqual([origins, receipts], [69, 71]);
-  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 58]);
+  assert.deepEqual([origins, receipts], [71, 71]);
+  assert.deepEqual(delivery.map(g => g.events.length), [5, 6, 60]);
   assert.deepEqual(reception.map(g => g.events.length), [23, 27, 21]);
   const from = new Set(delivery.flatMap(g => g.events.map(e => e.key)));
   const to = new Set(reception.flatMap(g => g.events.map(e => e.key)));
-  assert.equal([...from].filter(key => to.has(key)).length, 68);
+  assert.equal([...from].filter(key => to.has(key)).length, 70);
   assert.deepEqual(new Set([...from, ...to]), new Set(laneReports.keys()));
   for (const group of [...delivery, ...reception]) {
     for (const event of group.events) {
@@ -88,7 +88,7 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['228:goal:44749759', 'right', 'middle'],
     ['238:goal:44977791', 'right', 'right'],
     ['245:goal:45148244', 'right', 'middle'],
-    ['245:goal:45149427', null, 'right'],
+    ['245:goal:45149427', 'right', 'right'],
     ['250:goal:45267551', 'right', 'middle'],
     ['258:goal:45826185', 'right', 'middle'],
     ['259:goal:45843401', 'middle', 'right'],
@@ -107,7 +107,7 @@ test('reported lanes follow the particular delivery and reception, not the start
     ['304:goal:47426184', 'right', 'right'],
     ['319:goal:52125195', 'right', 'middle'],
     ['325:goal:52649813', 'right', 'right'],
-    ['325:goal:52652823', null, 'middle'],
+    ['325:goal:52652823', 'right', 'middle'],
     ['327:goal:53022403', 'left', 'middle'],
     ['331:goal:53604846', 'right', 'middle'],
     ['332:goal:53812247', 'right', 'middle'],

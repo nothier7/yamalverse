@@ -1,5 +1,19 @@
 # DNS-only handoff preflight
 
+On 28 December 2026 the registrar delegation changed to
+`adaline.ns.cloudflare.com` and `felipe.ns.cloudflare.com`. The .com parent
+returned the new pair with a 172800-second TTL. Cloudflare reported the zone
+active and zero Worker routes. Both 1.1.1.1 and 8.8.8.8 confirmed the pair.
+All seven records are DNS-only. HTTPS still reaches Vercel: the apex
+redirects to www with 308, preserving path and query. Retain the Vercel
+project, both domain assignments and the original DNS zone for rollback.
+If delegation itself fails, the original nameservers are
+`ns1.vercel-dns.com` and `ns2.vercel-dns.com`; verify DNSSEC compatibility
+at the time of rollback. A Worker rollback alone should not change delegation.
+
+The check below is for **before** a delegation change. Do not substitute
+old registrar evidence to make it pass on an active Cloudflare zone.
+
 Run `node scripts/dns-handoff.mjs < evidence.json` with a fresh local,
 credential-free snapshot. This command makes **no network calls or changes**.
 It exits nonzero on missing, incomplete or mismatched evidence. A passing

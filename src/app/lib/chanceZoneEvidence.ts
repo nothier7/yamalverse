@@ -158,6 +158,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('middle', 'TNT Sports', 'https://www.tntsports.co.uk/football/copa-del-rey/2024-2025/live-fc-barcelona-real-madrid_mtc1563564/live-commentary.shtml?page=3'), // Pedri meets the return on the penalty arc.
   }],
   ['245:goal:45149427', { // Torres runs onto the pass down the right before rounding Courtois.
+    from: report('right', 'RFEF', 'https://www.youtube.com/watch?v=XaqTIMmxc64&t=279s'),
     to: report('right', 'The Guardian', 'https://www.theguardian.com/football/live/2025/apr/26/barcelona-v-real-madrid-copa-del-rey-final-live?filterKeyEvents=false&page=with%3Ablock-680d57378f08e65b05d1fe89'),
   }],
   ['250:goal:45267551', { // The return to Fermín comes from the right half-space.
@@ -262,6 +263,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20260919/1004227321/sevilla-barcelona-directo-hoy-laliga-ea-sports-futbol.html'),
   }],
   ['325:goal:52652823', { // Raphinha's central run for 1–3, not the earlier header.
+    from: report('right', 'LaLiga', 'https://www.youtube.com/watch?v=ZJom79fRhv0&t=135s'),
     to: report('middle', 'Championat', 'https://www.championat.com/football/_spain/tournament/7144/match/1323032/'),
   }],
   ['327:goal:53022403', {

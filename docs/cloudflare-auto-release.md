@@ -64,6 +64,28 @@ move a domain, change DNS, add a trigger, or enable a paid service.
   version and confirms activation. Replays of an already active version skip
   the upload even if GitHub evicts the cache. Releases are serialized.
 
+## Confirm the isolated release
+
+Keep the approved branch head fixed until the job has finished. Outside CI,
+sign in to Wrangler for the deployment account and run:
+
+```sh
+node scripts/production-status.mjs <full-commit-sha> <public-data-digest>
+```
+
+Replace both placeholders. Use the workflow's commit and the 64-character
+digest from its successful `yv-cf-production-v1-<sha>-<digest>-…` cache key
+or the independently verified build plan. Do not derive the expected
+values from the deployed Worker's annotation. A failed job can leave a
+new version active before the cache marker is saved.
+
+This read-only check requires one active version at 100%, the expected
+release annotation, approved bindings and CPU limit, private endpoints,
+no schedules or custom domains, redacted 1% invocation logs and no traces.
+It checks the active version again at the end. When the API omits routes,
+check **Domains & Routes** in the dashboard separately. Once a domain is
+attached, this *isolation* check should fail; use public host checks instead.
+
 ## Recovery
 
 If data changes during a run, wait for the next verified refresh or dispatch

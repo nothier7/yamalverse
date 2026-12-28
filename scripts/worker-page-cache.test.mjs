@@ -761,6 +761,33 @@ test('a rotated ESPN envelope time can reuse a fixture, never a changed event or
   assert.equal(result.day.fixture.kickoff, '2027-02-04T20:00Z');
 });
 
+test('recheck both live feeds but reuse a post-build fixture only while their digests still agree', async () => {
+  const s = await home();
+  const calls = [];
+  const read = url => { calls.push(url); return s.originResponse(new URL(url)); };
+  const clock = () => s.now * 1000;
+  const { snapshot } = await verifySchedule(null, read, clock);
+  s.events[0].competitions[0].date = '2027-02-02T19:00Z';
+  s.now += 300;
+  const changed = await verifySchedule(snapshot, read, clock);
+  assert.equal(changed.day.fixture.kickoff, '2027-02-02T19:00Z');
+  s.now += 300;
+  const verified = await verifySchedule(snapshot, read, clock);
+  assert.equal(verified.snapshot, changed.snapshot);
+  assert.equal(verified.day.now, clock());
+  assert.equal(calls.length, 6);
+  s.now = kickoff - 4 * 3600;
+  await verifySchedule(snapshot, read, clock);
+  assert.match(calls.at(-1), /summary[?]event=771$/);
+  s.spain = null;
+  assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, null);
+  s.spain = { team: { id: '164' }, events: [] };
+  s.now = kickoff - 3600;
+  assert.equal((await verifySchedule(snapshot, read, clock)).day.fixture, undefined);
+  s.events[0].competitions[0].date = fixture.kickoff;
+  assert.equal((await verifySchedule(snapshot, read, clock)).snapshot, snapshot);
+});
+
 test('a matching schedule reuses the fixture but always rechecks the lineup through kickoff', async () => {
   const s = await home();
   const calls = [];

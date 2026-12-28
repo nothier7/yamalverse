@@ -32,8 +32,11 @@ function scheduleDigest(bytes) {
   return clock ? 'schedule:' + digest : digest;
 }
 
-// ESPN doesn't issue validators. Keep the public fixture and two digests, not
-// entire schedules. If anything changes, reuse the exact bytes we just read.
+// A provider edit can invalidate the build digests for the rest of a release.
+// Keep one alternate parse per build, never response bytes, a lineup or a
+// freshness verdict. Both feeds must still be fetched and hashed each time.
+const parsedSchedules = new WeakMap();
+
 export async function verifySchedule(snapshot, request = fetch, clock = Date.now) {
   const started = clock();
   const feeds = await Promise.all(schedules.map(async route => {
@@ -41,26 +44,30 @@ export async function verifySchedule(snapshot, request = fetch, clock = Date.now
     return { route, bytes, digest: scheduleDigest(bytes) };
   }));
   const now = clock();
-  if (snapshot && now >= snapshot.checked && now < Date.parse(snapshot.fixture.kickoff) &&
-      feeds.every(({ route, digest }) => snapshot.digests[route] === digest)) {
-    const { fixture } = snapshot;
+  const matched = [snapshot, parsedSchedules.get(snapshot)].find(candidate =>
+    candidate && now >= candidate.checked && now < Date.parse(candidate.fixture.kickoff) &&
+    feeds.every(({ route, digest }) => candidate.digests[route] === digest));
+  if (matched) {
+    const { fixture } = matched;
     if (fixture.timed && now >= Date.parse(fixture.kickoff) - 4 * 3600000) {
       // Unchanged schedules still require a fresh roster within four hours.
       const event = await (await checked(request, espn + 'summary?event=' + fixture.id)).json();
       const selection = readLineup(event, fixture);
-      return { day: { fixture, now, selection, partial: false }, snapshot };
+      return { day: { fixture, now, selection, partial: false }, snapshot: matched };
     }
-    return { day: { fixture, now, selection: 'unknown', partial: false }, snapshot };
+    return { day: { fixture, now, selection: 'unknown', partial: false }, snapshot: matched };
   }
   const day = await getMatchday(async route => {
     const feed = feeds.find(f => f.route === route);
     if (feed) return JSON.parse(new TextDecoder().decode(feed.bytes));
     return (await checked(request, espn + route)).json();
   }, clock);
-  return { day, snapshot: day.partial || !day.fixture ? null : {
+  const parsed = day.partial || !day.fixture ? null : {
     checked: started, fixture: day.fixture,
     digests: Object.fromEntries(feeds.map(({ route, digest }) => [route, digest])),
-  } };
+  };
+  if (snapshot && parsed) parsedSchedules.set(snapshot, parsed);
+  return { day, snapshot: parsed };
 }
 
 export async function latestInsight(settings, request = fetch) {
