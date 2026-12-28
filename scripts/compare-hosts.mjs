@@ -140,7 +140,7 @@ export function selectedResult(path, headers, html) {
     / · Games: [1-9]\d* · Goals: \d+ · Assists: \d+(?: · |$)/.test(summary[3]);
 }
 
-export async function probeDynamic(origin, { key, run, request = fetch, pages, cold = false, expired = false, mapImage }) {
+export async function probeDynamic(origin, { key, run, request = fetch, pace, pages, cold = false, expired = false, mapImage }) {
   check(origin === local || rehearsal.test(origin), 'Invalid rehearsal origin');
   check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
   const results = [];
@@ -158,6 +158,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
     ...pitchCharts.keys(), ...(mapImage ? [sharedMap, mapImage] : [])];
   for (const path of probes) {
     for (const round of ['first', 'repeat']) {
+      await pace?.();
       const start = performance.now();
       const result = { path, round, ok: false };
       try {
@@ -236,7 +237,7 @@ export async function probeDynamic(origin, { key, run, request = fetch, pages, c
 
 // Keep a non-preset control as the archive grows. Never count a default
 // document or an HTTP 200 containing an empty chart as support for a filter.
-export async function profileCustom(origin, { key, request = fetch }) {
+export async function profileCustom(origin, { key, request = fetch, pace }) {
   check(origin === local || rehearsal.test(origin), 'Invalid rehearsal origin');
   check(/^[a-f0-9]{64}$/.test(key), 'Invalid staging credential');
   const run = randomUUID(), dynamic = [];
@@ -247,6 +248,7 @@ export async function profileCustom(origin, { key, request = fetch }) {
   let poster;
   for (const path of paths) {
     for (const round of ['first', 'repeat']) {
+      await pace?.();
       const start = performance.now();
       const row = { path, round, ok: false };
       try {
@@ -317,7 +319,7 @@ export async function refreshProbe(origin, { key, request = fetch }) {
   return { path, ray, ok: true, status: response.status };
 }
 
-export async function profileHome(origin, { key, request = fetch }) {
+export async function profileHome(origin, { key, request = fetch, pace }) {
   check(typeof origin === 'string' && rehearsal.test(origin), 'Invalid rehearsal origin');
   check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
   const run = randomUUID(), dynamic = [];
@@ -325,6 +327,7 @@ export async function profileHome(origin, { key, request = fetch }) {
   // Rotate the starting point so each dependency goes first once.
   for (let round = 0; round < tasks.length; round++) {
     for (const name of tasks) {
+      await pace?.();
       const path = '/_yv-profile/' + name;
       const row = { path, round, ok: false };
       try {
@@ -406,7 +409,7 @@ function times([first, ...warm]) {
 }
 
 export async function compareHosts(origin, {
-  key = process.env.YV_REHEARSAL_KEY, request = fetch, now = () => performance.now(), collectFailures = false, run = randomUUID(),
+  key = process.env.YV_REHEARSAL_KEY, request = fetch, now = () => performance.now(), collectFailures = false, run = randomUUID(), pace,
 } = {}) {
   check(typeof origin === 'string' && (origin === local || rehearsal.test(origin)), 'Invalid rehearsal origin');
   check(typeof key === 'string' && /^[\x21-\x7e]+$/.test(key), 'Missing or invalid YV_REHEARSAL_KEY');
@@ -419,6 +422,7 @@ export async function compareHosts(origin, {
       const order = (index + round) % 2 ? [origin, production] : [production, origin];
       for (const host of order) {
         const samples = host === production ? vercel : cloudflare;
+        if (host === origin) await pace?.();
         samples.push(await sample({ origin: host, path, key, id, request, now, collectFailures }));
       }
       if (cloudflare[round].status) continue;

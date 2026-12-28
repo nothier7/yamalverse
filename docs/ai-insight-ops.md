@@ -33,6 +33,22 @@ return 200 with `revalidated: false`. It reads the published cohorts and public 
 rows but never seeds the release cache or calls an AI or sports provider. It cannot
 confirm provider balances, quotas or authorization for a subsequent write.
 
+Run `node scripts/refresh-readiness.mjs` from the checkout with an owner-authorized
+`gh` session. This is a read-only check of `nothier7/yamalverse`; it uses Actions
+secret names and modification dates, never secret values, logs, or local .env files.
+It does not dispatch workflows, switch modes or change DNS.
+
+- `blocked`: fix the listed issues in order. Protect workflow changes without
+  accidentally breaking the separate post-match reconciliation push to main.
+  After any credential rotation, start a new preflight rather than rerunning
+  an old attempt. A missing permission is not evidence of readiness.
+- `ready-to-enable`: the latest manual preflight on the current protected main
+  succeeded. The switch is still absent. Complete step 3 below.
+- `runners-verified`: the latest run of **each** workflow on the same main SHA
+  succeeded within 24 hours and after the switch and last secret change, with
+  `refresh` successful and `legacy-vercel` skipped. Only this state exits zero.
+  Still verify the published content, staging handoff and host tests separately.
+
 1. Deploy the cache endpoint on production **before** switching runners. With the repository variable `RUN_REFRESH_JOBS_IN_ACTIONS` unset, the workflows continue calling the legacy Vercel endpoints. Those endpoints reject execution on Cloudflare.
 2. Configure Actions repository secrets for both jobs: `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Add `OPENAI_API_KEY` for insights and `PITCHAPI_KEY` plus `NEXT_PUBLIC_SUPABASE_ANON_KEY` for Top Right. Match the production project and bearer secret. Set the optional Actions variable `OPENAI_MODEL` to preserve a model override. Never put provider or service keys in variables or public configuration.
 3. Set the repository variable `RUN_REFRESH_JOBS_IN_ACTIONS` to exactly `true` before routing traffic to Cloudflare. Other nonempty values fail closed. Both jobs run only on `main`, with separate concurrency locks and no automatic HTTP fallback. Confirm that the existing workflows are enabled. Verify their next runs, or use **Run workflow** once on `main` if production writes and API spend are approved.

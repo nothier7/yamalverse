@@ -111,7 +111,26 @@ function invocationRay(meta, w) {
   return edge && (meta?.rayId == null || metadata === edge) ? edge : null;
 }
 
-export function joinInvocations(report, events) {
+// Keep this allowlist independent of the cache marker: a missing marker on a
+// preset is a regression, not permission to use the dynamic budget.
+const control = '/top-right-lamine?season=2025&league=La+Liga&chart=radar&minutes=900&pair=progression';
+const fastBudget = { targetMs: 7, limitMs: 10 };
+const renderBudget = { targetMs: 1000, limitMs: 2000 };
+
+export function customProbesValid({ custom, dynamic, results }) {
+  if (custom !== true || results.length || dynamic.length !== 10) return false;
+  const seen = new Set();
+  for (let i = 0; i < dynamic.length; i += 2) {
+    const first = dynamic[i], repeat = dynamic[i + 1];
+    if (first.round !== 'first' || repeat.round !== 'repeat' ||
+        first.path !== repeat.path || seen.has(first.path)) return false;
+    seen.add(first.path);
+  }
+  return seen.has(control) && dynamic.every(row =>
+    row.ok === true && row.status === 200 && row.prebuilt === (row.path !== control));
+}
+
+export function joinInvocations(report, events, { paid = false } = {}) {
   const rays = new Map();
   for (const { $metadata: meta, $workers: w } of events) {
     if (w?.scriptName !== worker || w.eventType !== 'fetch' ||
@@ -127,27 +146,29 @@ export function joinInvocations(report, events) {
     ...report.results.flatMap(row => row.rays.map((ray, i) => ({ path: row.path, round: i, ray }))),
     ...report.dynamic,
   ];
+  const allowRender = paid === true && customProbesValid(report);
   const rows = expected.map(({ path, round, ray }) => {
     const metric = rays.get(ray?.id.toLowerCase());
     rays.delete(ray?.id.toLowerCase());
-    return { path, round, ...metric };
+    const budget = allowRender && path === control ? renderBudget : fastBudget;
+    return { path, round, ...budget, ...metric };
   });
   const missing = rows.filter(row => row.cpuMs === undefined).length;
-  const failures = rows.filter(row => row.cpuMs !== undefined && (row.cpuMs > 10 || row.outcome !== 'ok')).length;
+  const failures = rows.filter(row => row.cpuMs !== undefined && (row.cpuMs > row.limitMs || row.outcome !== 'ok')).length;
   // Workers Logs truncates fractional milliseconds. A 10 could be 10.9.
-  const atBudget = rows.filter(row => row.cpuMs === 10 && row.outcome === 'ok').length;
-  // Keep the release margin separate from provider limit failures.
-  const outsideTarget = rows.filter(row => row.cpuMs >= 7).length;
+  const atBudget = rows.filter(row => row.cpuMs === row.limitMs && row.outcome === 'ok').length;
+  // Keep the release margin separate from the per-request CPU ceiling.
+  const outsideTarget = rows.filter(row => row.cpuMs >= row.targetMs).length;
   return { missing, failures, atBudget, outsideTarget, rows };
 }
 
-export async function readMetrics(account, report, start) {
+export async function readMetrics(account, report, start, options) {
   const end = Date.now() + 5000;
-  let metrics = joinInvocations(report, []);
+  let metrics = joinInvocations(report, [], options);
   for (const ms of [15000, 20000, 30000]) {
     await delay(ms);
     try {
-      metrics = joinInvocations(report, await account.events(start - 5000, end));
+      metrics = joinInvocations(report, await account.events(start - 5000, end), options);
     } catch (error) {
       const status = error.message.match(/HTTP \d{3}/)?.[0] ?? 'unavailable';
       console.warn('Workers Logs query: ' + status + '. Check invocation metrics by Ray ID in the dashboard.');

@@ -3,8 +3,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { auditWorker, verifyWorkerEnv } from './audit-worker.mjs';
+import { startStagingTail } from './staging-tail.mjs';
 import { afterExpiry, deployedOrigin, profileCustom, profileHome, rehearseHosts, refreshProbe } from './compare-hosts.mjs';
-import { ciStagingOrigin, ciWranglerEnv, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
+import { ciStagingOrigin, ciWranglerEnv, customProbesValid, readMetrics, stagingAccount, verifyStagingConfig } from './staging-metrics.mjs';
 
 const [mode, ...extra] = process.argv.slice(2);
 const ci = mode === 'ci';
@@ -14,11 +15,15 @@ const expiry = extra.includes('--expiry');
 const profile = extra.includes('--profile');
 const background = extra.includes('--background');
 const missed = extra.includes('--missed-refresh');
-const custom = extra.length === 1 && extra[0] === '--custom' && (mode === 'local' || (remote && !ci));
+const paid = extra.includes('--paid');
+const custom = extra.includes('--custom');
+const standardFlags = [expiry, profile, background, missed].filter(Boolean).length;
 if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) ||
-    (missed && !(background && expiry)) ||
-    (!custom && extra.length && (!remote || ci || extra.length !== Number(expiry) + Number(profile) + Number(background) + Number(missed)))) {
-  throw new Error('Use --custom alone for manual staging or local. --missed-refresh requires --expiry --background on a manual deploy.');
+    extra.length !== standardFlags + Number(paid) + Number(custom) ||
+    ((paid || standardFlags) && (!remote || ci)) ||
+    (custom && (standardFlags || ci || mode === 'check')) ||
+    (missed && !(background && expiry))) {
+  throw new Error('Use --paid only on manual deploys. --custom excludes standard probes. --missed-refresh requires --expiry --background.');
 }
 const config = 'wrangler.staging.jsonc';
 const staging = JSON.parse(readFileSync(config, 'utf8'));
@@ -92,7 +97,7 @@ async function checkGate() {
     });
     if (asset.status === 200 && asset.headers.get('content-type') === 'image/png' &&
         asset.headers.get('x-robots-tag')?.includes('noindex')) {
-      if (!remote || ++consecutive === 3) return;
+      if (!remote || ++consecutive === 3) return asset.headers.get('cf-ray')?.split('-')[0].toLowerCase();
     } else if (asset.status === 401) {
       consecutive = 0;
     } else break;
@@ -101,7 +106,7 @@ async function checkGate() {
   throw new Error('New staging access digest or public image not available');
 }
 
-let server, account;
+let server, account, tail, pace;
 try {
   if (remote) {
     if (!ci) account = stagingAccount(env);
@@ -123,6 +128,7 @@ try {
     console.log('Worker startup:', startup ? startup[1] + ' ms' : 'not reported');
     origin = deployedOrigin(deployed);
     if (expected !== origin) throw new Error('Deployment account changed; no staging credentials sent');
+    if (!ci) tail = startStagingTail(wrangler, env);
     // During key rotation requests can alternate between the previous and
     // new versions. Keep propagation outside the timed run; never retry a
     // timed request or include an authorization failure as a fast response.
@@ -131,26 +137,39 @@ try {
     server = spawn(wrangler, ['dev', ...flags, ...vars, '--local', '--ip', '127.0.0.1',
       '--port', '8788', '--show-interactive-dev-session=false'], { env, stdio: 'inherit' });
   }
-  await checkGate();
-  const start = Date.now();
-  if (custom) {
-    const checks = await profileCustom(origin, { key });
+  const gateRay = await checkGate();
+  if (tail) {
+    const reader = await tail.reader(gateRay);
+    if (reader) {
+      account = reader;
+      // Live tail can sample bursts. Space requests outside the measured
+      // intervals. Never retry a timed probe or substitute a later result.
+      pace = () => delay(1250);
+    }
+    else console.warn('No version-matched live stream; querying Workers Logs instead.');
+  }
+  if (!custom) await standardRehearsal(Date.now());
+  if (custom || paid) {
+    const start = Date.now();
+    const checks = await profileCustom(origin, { key, pace });
     console.log(JSON.stringify(checks));
-    if (checks.dynamic.length !== 10 || checks.dynamic.some(row => !row.ok)) process.exitCode = 1;
+    if (!customProbesValid(checks)) {
+      console.error('Expected four prebuilt selections and one dynamic control, each first and repeat.');
+      process.exitCode = 1;
+    }
     if (remote) {
-      const metrics = await readMetrics(account, checks, start);
+      const metrics = await readMetrics(account, checks, start, { paid });
       console.log(JSON.stringify({ metrics }));
       if (metrics.failures || metrics.missing || metrics.outsideTarget) process.exitCode = 1;
     }
-    console.log('Custom paths only. Run the standard rehearsal separately.');
-  } else {
-    await standardRehearsal(start);
+    if (custom) console.log('Custom paths only. Run the standard rehearsal separately.');
   }
 } catch (error) {
   if (!ci) throw error;
   console.error('Staging publish or verification failed. Check account, target isolation, archive and main; retry after correction.');
   process.exitCode = 1;
 } finally {
+  tail?.stop();
   server?.kill('SIGTERM');
 }
 
@@ -164,7 +183,7 @@ async function standardRehearsal(start) {
   const charts = JSON.parse(readFileSync('.open-next/charts.json', 'utf8'));
   const maps = Object.keys(charts).filter(path => path.startsWith('/fouls-drawn/map/chart?locale=en&card=red&v='));
   if (maps.length !== 1) throw Error('Missing or ambiguous red-card preview. Rebuild with npm run cf:build.');
-  const report = await rehearseHosts(origin, { key, collectFailures: remote, mapImage: maps[0] });
+  const report = await rehearseHosts(origin, { key, pace, collectFailures: remote, mapImage: maps[0] });
   if (report.dynamic.some(result => !result.ok) || report.results.some(row => row.failed.length)) process.exitCode = 1;
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));
@@ -207,7 +226,7 @@ async function standardRehearsal(start) {
         refreshes.push(await refreshProof('expiry'));
       }
       while (Date.now() < deadline) await delay(Math.min(30000, deadline - Date.now()));
-      const next = await afterExpiry(origin, { key });
+      const next = await afterExpiry(origin, { key, pace });
       console.log(JSON.stringify(next));
       if ((background && (next.dynamic[0].home !== (missed ? 'live' : 'background') ||
           next.dynamic[1].home !== (missed ? 'cache' : 'background'))) ||
@@ -219,14 +238,14 @@ async function standardRehearsal(start) {
       report.dynamic.push(...next.dynamic);
     }
     if (profile) {
-      const probe = await profileHome(origin, { key });
+      const probe = await profileHome(origin, { key, pace });
       console.log(JSON.stringify(probe));
       if (probe.dynamic.some(row => !row.ok)) process.exitCode = 1;
       report.dynamic.push(...probe.dynamic);
     }
     report.dynamic.push(...refreshes);
     console.log('Waiting for staging invocation logs (up to 65s for ingestion)...');
-    const metrics = await readMetrics(account, report, start);
+    const metrics = await readMetrics(account, report, start, { paid });
     console.log(JSON.stringify({ metrics }));
     if (metrics.failures || metrics.missing || metrics.outsideTarget) process.exitCode = 1;
   }

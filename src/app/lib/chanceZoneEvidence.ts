@@ -44,7 +44,11 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: existing('183:goal:43188142', 'right'),
     to: report('left', 'Relevo', 'https://www.relevo.com/futbol/liga-primera/historia-lewandowski-lamine-fotografias-explican-20240523100924-nt.html'), // Lewandowski at the far post.
   }],
+  ['185:goal:43279977', {
+    to: report('left', 'Between The Posts', 'https://betweentheposts.net/luis-de-la-fuente-and-the-final-furlong/'),
+  }],
   ['185:goal:43280373', {
+    to: report('right', 'AS', 'https://as.com/futbol/seleccion/espana-irlanda-del-norte-en-directo-amistoso-internacional-hoy-en-vivo-n/'),
     from: report('right', 'AS', 'https://as.com/resultados/futbol/amistosos/2023/directo/amistosos_a_1_475642/'),
   }],
   ['186:goal:43303567', {
@@ -70,6 +74,9 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   ['195:goal:43639712', {
     from: report('right', 'El Diario', 'https://eldiariony.com/2024/08/27/fc-barcelona-mantiene-arranque-perfecto-gracias-a-su-fichaje-estrella-dani-olmo/'),
   }],
+  ['196:goal:43656143', {
+    to: report('middle', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20240831/1002304653/barcelona-real-valladolid-directo-laliga-ea-sports-jornada-4.html'),
+  }],
   ['196:goal:43657927', { // Counter through the middle for Raphinha's third, not the earlier assist to Lewandowski.
     from: report('middle', 'L’Équipe', 'https://www.lequipe.fr/Football/match-direct/championnat-d-espagne/2024-2025/fc-barcelone-valladolid-live/657314'),
   }],
@@ -85,9 +92,11 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'El País', 'https://elpais.com/deportes/futbol/2024-10-20/barcelona-sevilla-en-directo-el-partido-de-laliga-en-vivo.html'),
   }],
   ['208:goal:44044435', {
+    from: report('right', 'FC Bayern', 'https://fcbayern.com/es/noticias/matchreports/2024/10/cronica-champions-league-fc-barcelona-fc-bayern'),
     to: report('left', 'La Hinchada', 'https://www.lahinchada.com.pe/el-reto-de-raphinha-en-el-barca-tiene-una-cifra-de-otro-tiempo-los-50-goles-de-messi/'), // Chest control before the run.
   }],
   ['210:goal:44133135', {
+    to: report('right', 'BeSoccer', 'https://es.besoccer.com/noticia/cronica-barcelona-espanyol-primera-division-24-25-1336472'),
     from: report('right', 'Cadena SER', 'https://cadenaser.com/nacional/2024/11/03/el-barca-resuelve-el-derbi-catalan-en-media-hora-cadena-ser/'),
   }],
   ['213:goal:44332699', {
@@ -151,6 +160,10 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: report('left', 'Sports Mole', 'https://www.sportsmole.co.uk/football/barcelona/race-for-the-la-liga-title/result/yamals-lewandowski-linkup-teenager-provides-winning-assist-against-sociedad_582509.html'),
   }],
   ['262:goal:46163289', { from: existing('262:goal:46163289', 'right') }],
+  ['268:goal:46436843', {
+    from: report('right', 'Sports Illustrated', 'https://www.si.com/soccer/barcelona-player-ratings-vs-athletic-club-camp-nou-return-turns-out-special/app/'),
+    to: report('left', 'Sports Illustrated', 'https://www.si.com/soccer/barcelona-player-ratings-vs-athletic-club-camp-nou-return-turns-out-special/app/'),
+  }],
   ['268:goal:46439131', { // Break through the centre circle to Torres up the middle for 4–0.
     from: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/5146133611633477773-barcelone-vs-athletic-bilbao'),
     to: report('middle', 'Foot Direct', 'https://www.foot-direct.com/live/5146133611633477773-barcelone-vs-athletic-bilbao'),
@@ -204,6 +217,7 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     to: existing('324:goal:52521100', 'left'),
   }],
   ['325:goal:52649813', {
+    to: report('right', 'Sofascore', 'https://www.sofascore.com/es/news/hat-trick-de-raphinha-impulsa-al-barcelona-frente-al-sevilla-en-laliga'),
     from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20260919/1004227321/sevilla-barcelona-directo-hoy-laliga-ea-sports-futbol.html'),
   }],
   ['327:goal:53022403', {

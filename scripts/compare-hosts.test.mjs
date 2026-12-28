@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { afterExpiry, compareHosts, deployedOrigin, probeDynamic, profileCustom, rehearseHosts } from './compare-hosts.mjs';
-import { joinInvocations } from './staging-metrics.mjs';
+import { customProbesValid, joinInvocations } from './staging-metrics.mjs';
 
 const prod = 'https://www.yamalverse.com';
 const stage = 'https://yamalverse-staging.demo-account.workers.dev';
@@ -207,6 +207,67 @@ test('count only unique invocation metrics for the staging Worker, never request
   assert.equal(JSON.stringify(fallback).includes(key), false);
 });
 
+function customProfile() {
+  const filters = 'season=2025&league=La+Liga&chart=radar&minutes=900';
+  const path = '/top-right-lamine?' + filters;
+  const control = path + '&pair=progression';
+  const map = '/shooting/shot-map?part=left&goals=1';
+  const poster = '/shooting/shot-map/chart?part=left&goals=1&locale=en&v=0123456789abcdef';
+  const paths = [path, '/studio?graphic=top-right&' + filters, map, control, poster];
+  const dynamic = paths.flatMap((path, index) => ['first', 'repeat'].map((round, i) => ({
+    path, round, ok: true, status: 200, ray: { id: String(index * 2 + i) }, prebuilt: path !== control,
+  })));
+  const events = dynamic.map(({ ray, prebuilt }) => ({ $metadata: { rayId: ray.id }, $workers: {
+    eventType: 'fetch', scriptName: 'yamalverse-staging', cpuTimeMs: prebuilt ? 6 : 319,
+    wallTimeMs: 4000, outcome: 'ok',
+  } }));
+  return { report: { custom: true, dynamic, results: [] }, events };
+}
+
+test('paid budget applies only to the verified dynamic pair and never hides a missing invocation', () => {
+  const { report, events } = customProfile();
+  const score = () => joinInvocations(report, events, { paid: true });
+  assert.ok(customProbesValid(report));
+  assert.equal(joinInvocations(report, events).failures, 2);
+  assert.equal(joinInvocations(report, events, { paid: 'false' }).failures, 2);
+  assert.equal(score().outsideTarget, 0);
+  assert.equal(score().failures, 0);
+  events[0].$workers.cpuTimeMs = 7;
+  events[6].$workers.cpuTimeMs = 1000;
+  assert.equal(score().outsideTarget, 2);
+  assert.equal(score().failures, 0);
+  events[0].$workers.cpuTimeMs = 10;
+  events[6].$workers.cpuTimeMs = 2000;
+  assert.equal(score().atBudget, 2);
+  events[0].$workers.cpuTimeMs++;
+  events[6].$workers.cpuTimeMs++;
+  assert.equal(score().failures, 2);
+  events[7].$workers.outcome = 'exceededCpu';
+  assert.equal(score().failures, 3);
+  events.splice(6, 1);
+  assert.equal(score().missing, 1);
+});
+
+test('a cache bypass or missing dynamic control invalidates the custom run even if fast', () => {
+  for (const edit of [
+    r => { r.custom = false; },
+    r => { r.dynamic[0].prebuilt = false; },
+    r => { r.dynamic[6].prebuilt = true; },
+    r => { delete r.dynamic[6].prebuilt; },
+    r => { r.dynamic[6].ok = false; },
+    r => { r.dynamic[6].status = 500; },
+    r => { r.dynamic[6].path += '&pin=x'; },
+    r => { r.dynamic[6].round = 'repeat'; },
+    r => { r.dynamic.splice(0, 2, ...r.dynamic.slice(6, 8)); },
+    r => { r.dynamic.pop(); },
+  ]) {
+    const { report, events } = customProfile();
+    edit(report);
+    assert.equal(customProbesValid(report), false);
+    assert.equal(joinInvocations(report, events, { paid: true }).failures, 2);
+  }
+});
+
 test('use only the staging workers.dev target printed by this deploy', () => {
   const deployment = 'Deployed yamalverse-staging triggers (1.40 sec)\n  ' + stage;
   assert.equal(deployedOrigin(deployment + '\nCurrent Version ID: example'), stage);
@@ -226,7 +287,9 @@ test('home runs first, then paired documents, then staging-only probes under one
     const { html, headers } = fixture(path, origin === stage);
     return new Response(html, { headers });
   };
-  const { run, dynamic } = await rehearseHosts(stage, { request, key });
+  const paced = [];
+  const { run, dynamic } = await rehearseHosts(stage, { request, key, pace: () => paced.push(calls.length) });
+  assert.deepEqual(paced, calls.flatMap((call, index) => call.origin === stage ? [index] : []));
   assert.equal(dynamic.length, 50);
   const twice = path => [path, path];
   const documents = routes.flatMap(path => Array(12).fill(path));

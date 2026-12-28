@@ -48,7 +48,7 @@ Use the wrapper commands below, not a raw deploy from the production config.
    for the terminal to confirm login; a browser prompt alone is not sufficient.
    A callback blocked on localhost can use `npx wrangler login --device` instead.
    The runner expects a single account in the active Wrangler OAuth profile. Confirm
-   the intended free account has a workers.dev subdomain and that
+   the intended account has a workers.dev subdomain and that
    `yamalverse-staging` is unused or belongs to this rehearsal. Stop if the
    account or ownership is unclear. No custom domain or plan upgrade is needed.
 4. `npm run cf:stage:deploy` publishes **only the staging Worker**, then tests
@@ -93,7 +93,8 @@ credentials are sent. A mismatch or failed probe exits nonzero. If the archive
 changed after build, refresh the build before interpreting a fast-path failure.
 
 Client times are milliseconds; the first request is not necessarily cold and
-p95 is only the slowest of five repeats. Live runs query the
+p95 is only the slowest of five repeats. Manual deployments first use a
+version-matched live tail (Phase 20). If the stream is unavailable they query the
 [Workers Observability API](https://developers.cloudflare.com/workers/observability/query-builder/)
 with the same Wrangler login, allowing up to 65 seconds for log ingestion.
 Only the staging script and test window are queried. Raw headers, bodies and
@@ -988,6 +989,88 @@ before treating a run as a release gate.
    For delegation failure restore the recorded delegation and compatible
    DNSSEC configuration at the registrar. Keep both origins available through
    propagation. Do not detach the Vercel project or start a second scheduler.
+
+## Phase 20: Workers Paid and release checks
+
+Use the following on the reviewed revision, with a clean terminal, authenticated
+Wrangler and a fresh build. The paid flag selects **test budgets**, not a
+subscription or a production deployment. Do not run deployments concurrently.
+
+```sh
+npm run cf:build
+npm run cf:check
+npm run cf:stage:deploy -- --paid --background --expiry
+node scripts/refresh-readiness.mjs
+```
+
+- Run the local preview and smoke checks from the first section too. The paid
+  rehearsal runs the standard comparisons, cold and repeated checks, two
+  background refreshes and the expiry probes, then the ten custom checks on
+  that same gated version. To isolate only the custom suite during diagnosis,
+  use `npm run cf:stage:deploy -- --paid --custom`. That is not a release pass.
+- The fast-path target is **below 7 ms**, with a 10 ms ceiling. On Paid
+  **only** the intentionally uncached progression chart control has a
+  separate application target below 1,000 ms and a 2,000 ms ceiling. Both
+  requests must render the expected chart and skip the archive; the other
+  eight custom requests must use the archive. A cache miss is not permission
+  to use a larger budget. These are project thresholds, not provider quotas.
+- Match live CPU, wall time and outcome using the Wrangler tail on
+  `yamalverse-staging`, the script version of the final successful gate
+  request, and the Ray ID of each unique probe. Never pipe raw tail output
+  into a log or CI artifact. If there is no gate match, the existing
+  read-only Workers Logs query is attempted. The deployed account can use
+  `workers_tail:read` without direct REST query permission. No broad API
+  key is necessary. A missing, duplicate or failed sample blocks the release.
+- Require `runners-verified` from the [readiness check](ai-insight-ops.md#switch-both-scheduled-jobs-to-github-actions-runners),
+  and verify the resulting public archive and a subsequent corrected build.
+  A local cache check cannot establish that GitHub has published data.
+  The default job still calls Vercel. Keep it running until preflight is green.
+- Configure the live Worker separately. A Workers Paid subscription is not
+  a DNS zone, a deploy, a refresh scheduler, or an authorization to publish
+  a staging Worker on a public hostname. Never promote the staging access
+  digest, disabled API routes or preview settings.
+
+### Paid rehearsal, 28 December 2026 (blocked)
+
+The EWR rehearsal on `66069cb` with the new test harness used Worker version
+`3d9af6b1-6d65-4862-bf83-567d7f4a8167` (457 ms startup). All 110 HTTP
+checks passed: 36 comparisons, 54 route probes including expected denials,
+eight probes after 305 seconds, two refreshes and ten custom checks.
+
+Stored dashboard logs matched all 110 requests by version and Ray ID, with
+no failed outcomes. The 106 fast requests excluding the refreshes used
+0–5 ms CPU. The two uncached chart controls used 420 and 66 ms. The two
+background refreshes returned 204 but used 7 and 10 ms: both missed the
+strict fast target. Profile those writes before retrying.
+
+The automated run failed closed. Live tail supplied 38/100 standard and
+10/10 custom samples. Direct stored-log queries returned 403; an account
+token with [Workers Observability Read](https://developers.cloudflare.com/api/observability/telemetry/methods/query/)
+is needed for that path. In a separate diagnostic, 13/18 rapid and 17/18
+spaced requests appeared in the tail. The harness now waits 1.25 s outside
+timed samples to reduce bursts. This adjustment still needs a live rerun.
+Manual dashboard reconciliation does not override the automated checks.
+
+### DNS-only transition and recovery
+
+Recheck the Vercel project domain settings and zone at the time of the move.
+On 28 December the apex was an ALIAS and the wildcard had its own ALIAS.
+Use Vercel's project-specific recommended A records at the apex, keeping
+all CAA entries there. Use the wildcard's original target as a wildcard
+CNAME and explicitly map www to the project's recommended CNAME. Reconcile
+new TXT, MX, DKIM, verification or other records, if any, before importing.
+Use DNS-only targets during the nameserver handoff. Verify the pending
+nameservers directly before changing registrar delegation, including DNSSEC.
+Confirm HTTPS on both hosts: the apex must return 308 and keep path and
+query, e.g. `/chance-creation?view=zones`, and www must return the report.
+
+After the zone is active, keep the apex redirect functioning independently.
+A [Workers custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+cannot share an existing www CNAME. Capture that exact record immediately
+before replacing it. Revert by removing only the new Worker binding and
+restoring the original explicit www CNAME as DNS-only. Keep the Vercel
+domains attached. Re-run TLS, redirect, sitemap, reports and chart checks.
+Use the delegation fallback in Phase 19 if the authoritative zone fails.
 
 ## Cache behavior
 
