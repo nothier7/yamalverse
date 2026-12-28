@@ -168,6 +168,11 @@ test('count only unique invocation metrics for the staging Worker, never request
   assert.equal(metrics.rows.at(-1).cpuMs, 4);
   assert.equal(metrics.failures, 2);
   assert.equal(metrics.atBudget, 1);
+  assert.equal(metrics.outsideTarget, 2);
+  const margin = joinInvocations(report, [event('7', { cpuTimeMs: 7 }), event('8', { cpuTimeMs: 6 })]);
+  assert.equal(margin.outsideTarget, 1);
+  assert.equal(margin.failures, 0);
+  assert.equal(margin.atBudget, 0);
   assert.equal(metrics.missing, 3);
   assert.equal(JSON.stringify(metrics).includes(key), false);
   const requestRay = value => ({ event: { request: { headers: { 'cf-ray': value, authorization: key } } } });

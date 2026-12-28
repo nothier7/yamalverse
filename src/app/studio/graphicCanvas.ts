@@ -2,8 +2,8 @@ import type { RacePreview } from '../comparison/raceCanvas';
 
 export type GraphicFormat = 'wide' | 'square';
 
-// Only the shared AnalysisPoster masthead is replaced. Leave the chart,
-// scale, source credits and as-of date intact at their original resolution.
+// Only the masthead is replaced. Leave the chart, scale, source credits
+// and as-of date intact at their original resolution.
 export function drawGraphic(canvas: HTMLCanvasElement, image: HTMLImageElement, format: GraphicFormat,
   title: string, skin?: RacePreview) {
   const square = format === 'square';

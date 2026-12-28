@@ -45,7 +45,7 @@ export function topRightMetadata(lang: SiteLanguage): Metadata {
   };
 }
 
-const cachedSnapshot = unstable_cache(readSnapshot, ['top-right-v1'], {
+export const cachedSnapshot = unstable_cache(readSnapshot, ['top-right-v1'], {
   revalidate: 300, tags: ['top-right'],
 });
 

@@ -8,11 +8,18 @@ import type { SocialPost } from '../lib/socialPost';
 import Timeline, { type ChartProps } from './Timeline';
 
 export default function Share({race,score,stat,locale,close,post}:ChartProps & {close:()=>void; post: SocialPost}) {
+  const title=race.series.map(({player})=>labels[player].first+' '+labels[player].name).join(' vs ');
+  const filename=racePath(race.rival,'en').slice(1)+'-'+[race.mode,score.at,race.team,stat].join('-')+(locale==='en'?'':'-'+locale)+'.png';
+  return <ShareChartDialog locale={locale} title={title} text={post.caption+'\n'+post.url} post={post} filename={filename} close={close}>
+    <RaceArtwork race={race} score={score} stat={stat} locale={locale}/>
+  </ShareChartDialog>;
+}
+
+export function RaceArtwork({race,score,stat,locale}:ChartProps) {
   const trio=race.rival==='both';
   const title=race.series.map(({player})=>labels[player].first+' '+labels[player].name).join(' vs ');
   const t = copy[locale];
   const subtitle=cutoff(race.mode,score.at,locale)+' · '+teams(locale,race.rival)[race.team];
-  const filename=racePath(race.rival,'en').slice(1)+'-'+[race.mode,score.at,race.team,stat].join('-')+(locale==='en'?'':'-'+locale)+'.png';
   const columns=[t.games,names[locale].goals,locale==='fr'?'Passes déc.':names[locale].assists,t.ga,t.ga+' / 90'];
   const selected={goals:1,assists:2,ga:3}[stat];
   const center=229+101*selected;
@@ -20,7 +27,7 @@ export default function Share({race,score,stat,locale,close,post}:ChartProps & {
   if(race.rival!=='ronaldo') sources.push(locale==='en'?'Raul Coelho’s messi-stats':'messi-stats de Raul Coelho');
   if(race.rival!=='messi') sources.push('Messi vs Ronaldo');
   sources.push('RSSSF');
-  return <ShareChartDialog locale={locale} title={title} text={post.caption+'\n'+post.url} post={post} filename={filename} close={close}>
+  return <>
     <rect width="720" height="720" fill={c.sheet} />
     <rect width="720" height="118" fill={c.header}/>
     <path d="M32 36l15-15h10L42 36z" fill={c.gold}/>
@@ -59,5 +66,5 @@ export default function Share({race,score,stat,locale,close,post}:ChartProps & {
     })}
     <text x="32" y="675" fontSize={trio?14:15} fill={c.muted}>{t.sources} {sources.join(' · ')}</text>
     <text x="32" y="698" fontSize="15" fill={c.muted}>{t.opta}.</text>
-  </ShareChartDialog>;
+  </>;
 }

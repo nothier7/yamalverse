@@ -86,7 +86,7 @@ const viewKeys = new Map([
   ['/pitch-maps', ['competition', 'period', 'fixture', 'metric']],
   ['/movement', ['fixture']],
   ['/availability', ['team', 'season', 'view']],
-  ['/chemistry', ['competition', 'period', 'fixture', 'partner']],
+  ['/chemistry', ['competition', 'period', 'fixture', 'partner', 'direction']],
   ['/teammates', ['view', 'team', 'period', 'competition', 'partner']],
   ['/attacking-threat', ['team', 'season', 'metric', 'window']],
   ['/finishing', ['team', 'season', 'window']],

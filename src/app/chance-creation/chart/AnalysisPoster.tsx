@@ -15,6 +15,7 @@ import KeeperGraphic from './KeeperGraphic';
 import ScatterGraphic from './ScatterGraphic';
 import AssistGraphic from './AssistGraphic';
 import NetworkGraphic from './NetworkGraphic';
+import ExpectationGraphic from './ExpectationGraphic';
 import ZonesGraphic from './ZonesGraphic';
 
 type Props = { report: ChanceCreationReport; locale: SiteLanguage; square: boolean };
@@ -64,8 +65,9 @@ export default function AnalysisPoster(props: Props) {
   const { selected, filters } = report;
   const t = chanceLabels[locale], copy = chanceViewsCopy[locale];
   const subject = selected ? 'Lamine Yamal → ' + selected.name : t.title;
-  const sources = new Set(['ESPN']);
-  if (filters.view !== 'assists' && filters.view !== 'network') sources.add('LaLiga');
+  const sources = new Set(report.expected?.kind === 'xa' ? ['Yamalverse'] : ['ESPN']);
+  if (report.expected) sources.add(report.expected.model);
+  if (report.expected?.kind !== 'xa' && filters.view !== 'assists' && filters.view !== 'network') sources.add('LaLiga');
   if (filters.view === 'big' || filters.view === 'keepers') sources.add('FotMob');
   if (['keepers', 'assists', 'map', 'zones'].includes(filters.view)) {
     for (const shot of report.shots) {
@@ -93,6 +95,7 @@ export default function AnalysisPoster(props: Props) {
     {filters.view === 'scatter' && <ScatterGraphic {...props} />}
     {filters.view === 'assists' && <AssistGraphic {...props} />}
     {filters.view === 'network' && <NetworkGraphic {...props} />}
+    {filters.view === 'expected' && <ExpectationGraphic {...props} />}
     {filters.view === 'zones' && <ZonesGraphic {...props} />}
     {filters.view === 'finishing' && <FinishingGraphic {...props} />}
     <div style={{ ...row, paddingTop: 14, borderTop: rule, fontSize: square ? 23 : 20, color: muted }}>

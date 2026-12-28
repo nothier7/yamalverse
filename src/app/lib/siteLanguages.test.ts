@@ -34,7 +34,7 @@ test('all report links round trip across languages without leaking tracking para
         ['/speed', 'competition=ucl&metric=sprints&period=2024-25'],
         ['/pitch-maps', 'fixture=246&metric=losses'],
         ['/movement', 'fixture=314'],
-        ['/chemistry', 'partner=250096309'],
+        ['/chemistry', 'competition=wc&partner=150562676&direction=sent'],
         ['/teammates', 'view=pitch&team=club&period=2025%2F26&partner=250465'],
         ['/chance-creation', 'team=club&period=2025-26&competition=La+Liga&sort=goals&player=raphinha'],
         ['/attacking-threat', 'team=club&season=2026-27&metric=shots&window=5'],

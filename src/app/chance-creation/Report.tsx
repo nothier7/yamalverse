@@ -8,7 +8,7 @@ import { analysis } from '../lib/reportLinks';
 import { languageTag, localizedPath, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { gameDate, gameHref } from '../localizedGames/matchText';
 import { readMatches, type MatchIndexProps } from '../matches/readView';
-import { getPerformanceLog } from '../lib/queries/getMatchLog';
+import { getPerformanceLog, getShootingLog } from '../lib/queries/getMatchLog';
 import { chanceLabels, chanceViewsCopy } from './labels';
 import ChanceShare from './ChanceShare';
 import RecipientMap from './RecipientMap';
@@ -19,14 +19,16 @@ import RecipientKeepers from './RecipientKeepers';
 import RecipientScatter from './RecipientScatter';
 import AssistAnatomy from './AssistAnatomy';
 import AssistNetwork from './AssistNetwork';
+import AssistExpectation from './AssistExpectation';
 import ChanceZones from './ChanceZones';
 import Partnerships from './Partnerships';
 
 export type ChancePageProps = MatchIndexProps;
 type Panel = { locale: SiteLanguage; report: ChanceCreationReport };
 const readReport = cache(async (search: ChancePageProps['searchParams']) => {
-  const query = await search;
-  const rows = await (query.view === 'big' ? getPerformanceLog() : readMatches());
+  const params = await search;
+  const query = params.player === '' ? { ...params, player: undefined } : params;
+  const rows = await (query.view === 'big' ? getPerformanceLog() : query.view === 'expected' ? getShootingLog() : readMatches());
   if (!rows?.length) throw new Error('Match log unavailable');
   return buildChanceCreationReport(rows, query);
 });
@@ -43,7 +45,7 @@ export async function metadataFor(locale: SiteLanguage, search: ChancePageProps[
   const url = report.valid ? chanceCreationPath(locale, report.filters) : alternates.canonical;
   return {
     title, description, alternates,
-    robots: report.valid && report.players.length ? undefined : { index: false, follow: true },
+    robots: report.valid && (report.players.length || report.expected) ? undefined : { index: false, follow: true },
     openGraph: { ...preview.openGraph, title, description, url, siteName: 'Yamalverse', type: 'website',
       locale: ogLocale[locale], alternateLocale: ogAlternates(locale) },
     twitter: { ...preview.twitter, title, description },
@@ -114,7 +116,7 @@ function viewDescription(locale: SiteLanguage, view: ChanceCreationReport['filte
   const t = chanceViewsCopy[locale];
   return { partners: chanceLabels[locale].intro, map: t.origins, finishing: t.finishingIntro,
     quality: t.qualityIntro, big: t.bigIntro, keepers: t.keepersIntro,
-    scatter: t.scatterIntro, assists: t.assistsIntro, network: t.networkIntro, zones: t.zonesIntro }[view];
+    scatter: t.scatterIntro, assists: t.assistsIntro, network: t.networkIntro, zones: t.zonesIntro, expected: t.expectedIntro }[view];
 }
 
 function ShotAnalysis({ report, locale }: Panel) {
@@ -154,6 +156,7 @@ function ShotAnalysis({ report, locale }: Panel) {
     {filters.view === 'scatter' && <RecipientScatter locale={locale} report={report} />}
     {filters.view === 'assists' && <AssistAnatomy locale={locale} report={report} />}
     {filters.view === 'network' && <AssistNetwork locale={locale} report={report} />}
+    {filters.view === 'expected' && <AssistExpectation locale={locale} report={report} />}
     {filters.view === 'zones' && <ChanceZones locale={locale} report={report} />}
   </section>;
 }
@@ -169,16 +172,16 @@ export default async function Report({ locale, searchParams }: ChancePageProps &
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">{t.intro}</p>
       <p className="mt-2 text-xs text-slate-300">{t.through} <time dateTime={report.through}>{gameDate(report.through, locale, true)}</time></p>
     </header>
-    <nav aria-label={t.title} className="mt-4 grid grid-cols-6 border-b border-white/15 text-xs font-medium min-[520px]:grid-cols-5 sm:text-sm lg:grid-cols-10">
+    <nav aria-label={t.title} className="mt-4 flex flex-wrap border-b border-white/15 text-xs font-medium sm:text-sm">
       {chanceViews.map(view => <Link key={view} prefetch={false}
         aria-current={filters.view === view ? 'page' : undefined}
-        className={'grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center max-[520px]:col-span-2 max-[520px]:nth-[n+7]:col-span-3 ' +
+        className={'grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center min-w-0 flex-[1_0_31%] sm:basis-[16%] lg:basis-[9%] ' +
           (filters.view === view ? 'border-teal-300 text-teal-200' : 'border-transparent text-slate-300 hover:text-white')}
         href={chanceCreationPath(locale, { ...filters, view })}>{copy[view]}</Link>)}
     </nav>
     <Filters report={report} locale={locale} />
     {report.valid && <Coverage report={report} locale={locale} />}
-    {report.valid && report.chances > 0 ? (filters.view === 'partners'
+    {report.valid && (report.chances > 0 || report.expected) ? (filters.view === 'partners'
       ? <Partnerships report={report} locale={locale} />
       : <ShotAnalysis key={chanceCreationPath(locale, filters)} report={report} locale={locale} />) :
       <p role="status" className="my-6 rounded-lg bg-[#0b1330] p-5">{report.valid ? t.empty : t.invalid}</p>}

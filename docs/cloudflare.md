@@ -825,6 +825,65 @@ a single scheduled refresh cannot warm every region. Repeat with
 another location and a missed refresh before proposing a cutover.
 No production triggers, storage bindings or DNS were changed.
 
+## Phase 17: placement and a missed background refresh
+
+Rehearsals used the Phase 16 public archive (`5ec790b`), a separate
+ephemeral authentication gate per run, and no public DNS changes. The
+Workers Logs API was unavailable. Do not count a successful HTTP status
+as an automated CPU pass.
+
+### Frankfurt, 28 December 2026 UTC
+
+`npm run cf:stage:europe -- --expiry --background`. EWR ingress;
+all reported dynamic placements were `remote-FRA`. Version
+`45c660b6-fe70-4ad6-8dea-d447a5eeb1f5`, startup 335 ms. Cold and expired
+runs `efc830ce-a472-4d73-8310-2c96ec3db801` and
+`2178dea4-714c-4934-9778-75789465226e`. Matched 94 ordered Ray IDs
+against the dashboard. All outcomes ok, but **failed** the rollout gate:
+
+- Both refreshes succeeded; CPU 6 / 7 ms. Both visitor pairs used the
+  background proof, but each repeat read the archive marker again. CPU
+  was 3 / 4 ms cold and 2 / 3 ms after expiry. These repeats are **not**
+  cache-hit timings. The expired England Big Games page used 13 ms.
+- A detached proof has no archive timestamp. Previously its positive
+  archive verdict lived only in the isolate. Reuse the ordinary archive
+  cache entry for this case. Keep schedule, insight and archive deadlines
+  independent. The cross-isolate test in `scripts/home-proof.test.mjs`
+  covers the first request, a new background proof and exact expiry.
+  Repeat the Frankfurt measurement before approving this placement.
+
+### Default placement, 28 December 2026 UTC
+
+`npm run cf:stage:deploy -- --expiry --background --missed-refresh`
+on the same archive with the shared archive-cache fix. EWR ingress,
+Worker `a141e909-ea2e-4a3b-b481-54fa314bc720`, startup 426 ms. Runs
+`dcd9f6cf-15ff-44ee-83f4-381eebd5d8da` and
+`32d6f9dd-dc25-449d-9305-a922375bbaa9`. The logs API returned 403;
+the CLI failed closed. The dashboard matched all 93 ordered Ray IDs
+(one refresh, 84 cold and eight after expiry), all outcomes ok and
+maximum CPU 4 ms.
+
+| Run | First visit UTC | Home proof first / repeat | CPU first / repeat | HTTP total first / repeat |
+| --- | --- | --- | --- | --- |
+| Cold | 06:08:39 | background / background | 4 / 1 ms | 331 / 53 ms |
+| Missed refresh | 06:13:56 | live / cache | 4 / 1 ms | 312 / 66 ms |
+
+The first refresh returned 204 in 4 ms CPU. We deliberately skipped the
+second. Both pairs served the prebuilt document, checking the archive
+marker once and hitting cache on repeat. The first visitor after expiry
+rechecked freshness; no expired proof was reused.
+
+Treat a repeated marker read or any CPU reading at or above 7 ms as a
+failed rehearsal. Default placement passed manual review for this run
+only. Keep production on Vercel pending the Frankfurt retest and a
+repeatable metrics check. EWR ingress with remote execution is not
+evidence of browser latency from Europe.
+
+Run `npm run cf:smoke` against the same `npm run cf:build` that
+produced the running preview. A separate local `npm run build` replaces
+`.next` without the Cloudflare match archive, invalidating the Flight
+comparison even if the Worker still serves the original assets.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs
@@ -836,7 +895,9 @@ No production triggers, storage bindings or DNS were changed.
   cache headers. Public legacy URLs lead to the current version. Bump the
   revision in `chartCache.ts` after visual-only changes.
 - The Worker maps 20 default charts to built assets in five languages (14 in
-  both shapes and six landscape-only). Exact versioned URLs select the image.
+  both shapes and six landscape-only). With 11 landscape foul-map presets
+  and ten Chance Creation views in both shapes, this totals 325 images.
+  Exact versioned URLs select the image.
   Legacy chart shortcuts and unversioned match previews require a matching
   archive or row before redirecting or serving the PNG. A changed report,
   filter or new match still works through OpenNext. Studio designs stay private.
@@ -883,6 +944,15 @@ No production triggers, storage bindings or DNS were changed.
   other locations can still take up to five minutes. No persistent ISR store is provisioned.
 
 ## Before any cutover
+
+- Verify `/studio?graphic=top-right` and `/studio?graphic=top-right&chart=radar`
+  render a populated chart. The public-only local Worker returned HTTP 200
+  with the unavailable state for Top Right in Phase 17, even though the
+  standard smoke test passed. Next with the configured server-side reader
+  rendered all four editors. `pitchStore.readSnapshot` downloads a private
+  published snapshot; provide a scoped read path for those published
+  aggregates before switching. Do not bundle a service key or the raw
+  match archive in public assets.
 
 - Keep production on Vercel until a non-production rehearsal measures cold and
   warm CPU, startup time, memory, request volumes, and the cost of dynamic

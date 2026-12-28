@@ -18,9 +18,11 @@ import { recipientScatterCard } from './recipientScatter.ts';
 import { keeperLabels } from '../chance-creation/keeperLabels.ts';
 import { assistLabels } from '../chance-creation/assistLabels.ts';
 import { assistNetwork } from './assistNetwork.ts';
+import { expectationAlt } from '../chance-creation/expectationLabels.ts';
 import { networkLabels } from '../chance-creation/networkLabels.ts';
 
 export function canShareChances(report: ChanceCreationReport) {
+  if (report.filters.view === 'expected') return report.valid && !!report.expected;
   return report.valid && report.chances > 0 && report.players.length > 0 &&
     (!report.filters.player || report.selected?.slug === report.filters.player) &&
     (report.filters.view !== 'map' || recipientPitch(report.shots).marks.length > 0) &&
@@ -68,7 +70,8 @@ export function chanceChartQuery(params: URLSearchParams) {
 export function chanceScope(locale: SiteLanguage, report: ChanceCreationReport) {
   const { team, period, competition, view } = report.filters;
   const t = labels[locale];
-  const covered = view === 'big' ? report.big?.games.length :
+  const covered = view === 'expected' ? report.expected?.matches :
+    view === 'big' ? report.big?.games.length :
     view === 'keepers' ? report.keepers?.games :
     view === 'assists' ? report.anatomy?.matches :
     view === 'zones' ? report.zones?.matches :
@@ -88,6 +91,7 @@ function chanceAlt(locale: SiteLanguage, report: ChanceCreationReport) {
   const view = report.filters.view;
   const heading = ['Lamine Yamal', report.selected?.name,
     view !== 'partners' && chanceViewsCopy[locale][view], chanceScope(locale, report)].filter(Boolean);
+  if (view === 'expected' && report.expected) return [...heading, expectationAlt(report.expected, locale)].join(' · ');
   if (view === 'network') {
     const group = assistNetwork(report), n = networkLabels[locale];
     return [...heading, n.assists + ': ' + group.goals.length,

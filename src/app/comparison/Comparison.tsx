@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { track } from '../lib/engagement';
 import { comparisonFinding, comparisonPost } from '../lib/comparisonFinding';
 import { useFindingShare } from './FindingShare';
+import { graphicAction } from '../lib/graphicAction';
 import dynamic from 'next/dynamic';
 import { Check, ChevronLeft, ChevronRight, Share2, Link2, Pause, Play, ChartBarDecreasing, ChartNoAxesCombined } from 'lucide-react';
 import { ageLabel, birthday, buildMatchup, compareAt, per90, selectionQuery,
@@ -295,6 +296,8 @@ export default function Comparison(props:ComparisonProps) {
                 onClick={()=>{setRunFrom(null); recordOpen(); setShow(true);}}>
                 <Share2 size={16} aria-hidden/>{finding?.action ?? t.share}
               </button>
+              <a href={'/studio?graphic=comparison&'+studioQuery} hrefLang="en" rel="nofollow"
+                className="inline-flex min-h-9 items-center text-sm text-teal-200 hover:underline">{graphicAction[locale]} ↗</a>
               <a href={'/studio?'+studioQuery} hrefLang="en"
                 className="inline-flex min-h-8 items-center rounded-sm text-sm text-[#bcdcff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
                 {t.studio}

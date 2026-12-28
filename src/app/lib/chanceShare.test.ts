@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import ledger from '../../../scripts/backfills/score-sequences.json' with { type: 'json' };
+import reviewed from '../../../docs/backfills/expected-review.json' with { type: 'json' };
 import evidence from '../../../scripts/backfills/recipient-big-chances.json' with { type: 'json' };
 import { buildChanceCreationReport, chanceCreationPath, chanceSorts } from './chanceCreation.ts';
 import { canShareChances, chanceChartQuery, chanceImage, chanceLeaders, chanceShareMetadata, chanceShareUrl } from './chanceShare.ts';
@@ -83,6 +84,27 @@ test('report and Studio links preserve scoped filters in every language and PNG 
     'view=map&pass=cross', 'view=scatter&minimum=05', 'view=scatter&minimum=10&player=marc-pubill',
     'view=assists&finish=unmapped', 'view=assists&minimum=10', 'view=scatter&keeper=389050']) {
     assert.equal(canShareChances(run(invalid)), false, invalid);
+  }
+});
+
+test('Studio uses matched xA for Yamal, shot xG for the selected teammate, and no invented values', () => {
+  const evidence = new Map(reviewed.map(r => [r.id, r]));
+  const rows = games.map(g => {
+    const r = evidence.get(g.id);
+    return { ...g, fotmob_xa: r?.fotmob?.xa, expected_source_url: r?.url };
+  });
+  assert.equal(studioGraphic(games, { graphic: 'expected' }), null);
+  for (const player of ['', 'raphinha']) {
+    const report = buildChanceCreationReport(rows, { view: 'expected', player: player || undefined });
+    assert.equal(report.expected?.kind, player ? 'xg' : 'xa');
+    for (const locale of siteLanguages) {
+      const project = studioGraphic(rows, { graphic:'expected', locale, ...(player && {player}) });
+      assert.ok(project);
+      assert.equal(project.wide, chanceShareMetadata(locale, report).openGraph.images[0].url);
+      assert.equal(project.report, chanceCreationPath(locale, report.filters));
+      assert.equal(project.square, versionedChart(chanceImage(locale, report.filters, true),report));
+      assert.ok(project.alt.includes(player ? 'xG' : 'xA'));
+    }
   }
 });
 

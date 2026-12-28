@@ -4,8 +4,8 @@ import Image from 'next/image';
 import { analysis } from '../lib/reportLinks';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useRef } from 'react';
-import { partnerHref, partnerImage, partnerParams, partnerReport, type ChemistryFilters, type Partner } from '../lib/chemistry';
+import { useRef, useState } from 'react';
+import { partnerHref, partnerImage, partnerParams, readPartnerSelection, type ChemistryFilters, type Partner, type PartnerReport } from '../lib/chemistry';
 import type { ChemistryArchive } from '../lib/chemistryData';
 import { competitionName, teamName } from '../lib/footballNames';
 import { shareUrl, track } from '../lib/engagement';
@@ -14,7 +14,7 @@ import { cardText, gameDate, gameHref } from '../localizedGames/matchText';
 import { labels } from '../pitch-maps/labels';
 import PlayActions from '../playmaking/PlayActions';
 import TeamCrest from '../components/TeamCrest';
-import { copy, scope } from './labels';
+import { copy, scope, sources } from './labels';
 import { blue, canvas, connections, gold, height, layout } from './Network';
 
 const field = 'min-h-11 min-w-0 w-full truncate cursor-pointer rounded-lg border border-white/15 bg-[#171e40] px-2 text-sm scheme-dark hover:border-sky-300/70';
@@ -43,13 +43,56 @@ function Numbers({ sent, received, total }: Pick<Partner, 'sent' | 'received' | 
   </>;
 }
 
+function RecentExchanges({ recent, locale, choose }: {
+  recent: PartnerReport['recent']; locale: SiteLanguage; choose: (id: number) => void;
+}) {
+  const [focus, setFocus] = useState<number>();
+  const current = recent.find(r => r.game.id === focus) ?? recent.at(-1);
+  if (!current || recent.length < 2) return null;
+  const t = copy[locale];
+  const peak = Math.max(...recent.map(r => Math.max(r.sent, r.received)));
+  const caption = (game: typeof current.game) => teamName(game.opponent, locale) + ' · ' + gameDate(game.date, locale, true);
+  return <div className="mt-3 text-xs">
+    <div className="mb-1 flex items-center justify-between gap-2 text-slate-300">
+      <span>{t.recent} · {recent.length}</span>
+      <span className="flex gap-3">
+        <span style={{ color: blue }}>↑ {t.sent}</span>
+        <span style={{ color: gold }}>↓ {t.received}</span>
+      </span>
+    </div>
+    <div className="relative flex before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-white/20"
+      onMouseLeave={() => setFocus(undefined)}>
+      {recent.map(({ game, sent, received }) => <button key={game.id} type="button"
+        className={'relative flex h-20 flex-1 cursor-pointer flex-col items-center rounded-md hover:bg-white/10 focus-visible:outline-2 ' +
+          (current.game.id === game.id ? 'bg-white/5' : '')}
+        aria-label={caption(game) + ' · ' + t.sent + ': ' + sent + ' · ' + t.received + ': ' + received}
+        onMouseEnter={() => setFocus(game.id)} onFocus={() => setFocus(game.id)} onClick={() => choose(game.id)}>
+        <span className="absolute bottom-1/2 mb-px w-1/2 max-w-5 rounded-t-sm"
+          style={{ height: sent / peak * 46 + '%', background: blue }} />
+        <span className="absolute top-1/2 mt-px w-1/2 max-w-5 rounded-b-sm"
+          style={{ height: received / peak * 46 + '%', background: gold }} />
+      </button>)}
+    </div>
+    <div className="mt-1 flex justify-between gap-3 text-slate-200">
+      <span>{caption(current.game)}</span>
+      <span className="flex shrink-0 gap-3 font-semibold">
+        <span style={{ color: blue }}>↑ {current.sent}</span>
+        <span style={{ color: gold }}>↓ {current.received}</span>
+      </span>
+    </div>
+  </div>;
+}
+
 export default function Explorer({ archive, locale, version }: { archive: ChemistryArchive; locale: SiteLanguage; version: string }) {
-  const report = partnerReport(archive, useSearchParams());
+  const report = readPartnerSelection(archive, useSearchParams());
   const chart = useRef<HTMLDivElement>(null);
   const t = copy[locale];
   const c = labels[locale];
-  if (!report) return <p>{t.empty}</p>;
-  const { sample, match, selected, filters, periods, available, ranking, games } = report;
+  if (!report) return <p role="status">{t.empty}{' '}
+    <Link className={link} href={localizedPath('/chemistry', locale) ?? '/chemistry'}>{c.allGames} →</Link>
+  </p>;
+  const { sample, match, selected, filters, periods, available, ranking, games, totals, metric, coverage, peak } = report;
+  const evidence = match ?? coverage.missing;
   const period = report.seasons ? c.seasons : c.years;
   const url = shareUrl(localizedPath('/chemistry', locale) ?? '/chemistry', partnerParams(filters));
   function change(update: Partial<ChemistryFilters>, showChart = false) {
@@ -67,7 +110,14 @@ export default function Explorer({ archive, locale, version }: { archive: Chemis
     return <li key={pair.id}>
       <button type="button" className={interactive} aria-pressed={pair.id === selected.id}
         onClick={() => change({ partner: pair.id }, true)}>
-        <span className="flex items-center text-left"><span className="w-7 shrink-0 text-xs text-slate-400">{index + 1}</span>{pair.name}</span>
+        <span className="flex items-center text-left"><span className="w-6 shrink-0 pl-1 text-xs text-slate-400">{index + 1}</span>
+          <span className="flex-1 py-2 pr-1">{pair.name}
+            <span aria-hidden className="mt-1.5 flex h-1 overflow-hidden rounded-full bg-white/10">
+              <span style={{ background: blue, width: pair.sent / peak * 100 + '%' }} />
+              <span style={{ background: gold, width: pair.received / peak * 100 + '%' }} />
+            </span>
+          </span>
+        </span>
         <Numbers {...pair} />
       </button>
     </li>;
@@ -103,7 +153,7 @@ export default function Explorer({ archive, locale, version }: { archive: Chemis
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_0.8fr_1.45fr]">
       <select className={field} aria-label={c.competition} value={filters.competition}
         onChange={e => change({ competition: e.target.value, period: '', fixture: '', partner: '' })}>
-        <option value="">{c.all}</option>
+        <option value="">{t.all}</option>
         {available.map(([key, name]) => <option key={key} value={key}>{competitionName(name, locale)}</option>)}
       </select>
       <select className={field} aria-label={period} value={filters.period}
@@ -119,9 +169,27 @@ export default function Explorer({ archive, locale, version }: { archive: Chemis
     </div>
     <div ref={chart} tabIndex={-1} className="mt-4 scroll-mt-20 rounded-2xl border border-white/10 bg-[#0b1330] focus:outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-3 py-3 sm:px-6">
-        <h2 className="font-semibold tracking-tight">{scope(report, locale)}</h2>
+        <div>
+          <h2 className="font-semibold tracking-tight">{scope(report, locale)}</h2>
+          <p className="mt-1 text-xs text-slate-300">{t.coverage}: {sources(report)}</p>
+        </div>
         <PlayActions key={url} locale={locale} image={partnerImage(locale, filters, true) + '&v=' + version} url={url}
-          filename={'yamal-passes-' + selected.id + '-' + (filters.fixture || filters.period || filters.competition || 'uefa') + '.png'} />
+          filename={'yamal-passes-' + selected.id + '-' + (filters.fixture || filters.period || filters.competition || 'all') + '-' + metric + '.png'} />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-white/10 px-3 pt-3 sm:px-6">
+        <span className="text-xs font-medium text-slate-300">{t.sort}</span>
+        <div className="grid min-w-0 flex-1 basis-64 grid-cols-3 gap-1" role="group" aria-label={t.sort}>
+          {(['total', 'sent', 'received'] as const).map(key => {
+            const color = key === 'sent' ? blue : key === 'received' ? gold : 'white';
+            return <button type="button" key={key} aria-pressed={key === metric}
+              className="cursor-pointer rounded-t-md border-b-2 border-transparent px-0.5 pt-1 pb-2 text-xs leading-snug hover:bg-white/5 aria-pressed:bg-white/[0.07] sm:text-sm"
+              style={{ color, borderColor: key === metric ? color : undefined }}
+              onClick={() => change({ direction: key === 'total' ? '' : key })}>
+              {t[key]}
+              <strong className="mt-0.5 block text-xl font-semibold sm:text-2xl">{totals[key]}</strong>
+            </button>;
+          })}
+        </div>
       </div>
       <div className="items-center md:grid md:grid-cols-[55%_1fr]">
         <div className="p-2 sm:p-4">
@@ -138,7 +206,7 @@ export default function Explorer({ archive, locale, version }: { archive: Chemis
                 {portraits.has(pair.id) ? <Portrait id={pair.id} /> : <span className="text-[4cqw] font-bold motion-safe:transition-transform group-hover:scale-110 group-aria-pressed:text-[#0b1330]">{initials}</span>}
                 <span className={'absolute flex w-[31cqw] flex-col items-center leading-[4.8cqw] ' + (top ? 'bottom-full' : 'top-full')}>
                   <span className="text-[3.7cqw] font-medium tracking-tight text-slate-200 group-hover:text-white">{label}</span>
-                  <span className="text-[4.1cqw] font-bold group-aria-pressed:text-sky-200">{pair.total}</span>
+                  <span className="text-[4.1cqw] font-bold" style={{ color: metric === 'received' ? gold : metric === 'sent' ? blue : undefined }}>{pair[metric]}</span>
                 </span>
               </button>)}
           </div>
@@ -161,6 +229,8 @@ export default function Explorer({ archive, locale, version }: { archive: Chemis
             </div>
             <p className="mt-4 border-t border-white/10 pt-3 text-sm text-slate-300">{t.linked}: <strong className="text-white">{selected.games}</strong></p>
           </div>
+          <RecentExchanges key={url} recent={report.recent} locale={locale}
+            choose={id => change({ fixture: String(id), partner: selected.id }, true)} />
           {match && <div className="mt-4 flex flex-wrap justify-between gap-3">
             <button type="button" className={link + ' cursor-pointer'} onClick={() => change({ fixture: '', partner: selected.id })}>← {c.allGames}</button>
             <Link className={link} prefetch={false} href={gameHref(match.id, locale)}>{cardText[locale].details} →</Link>
@@ -169,6 +239,8 @@ export default function Explorer({ archive, locale, version }: { archive: Chemis
       </div>
     </div>
     <p className="mt-3 text-sm leading-6 text-slate-300">{t.note}{' '}
+      {coverage.missing && <>{t.gap}{' '}</>}
+      {evidence && <a href={evidence.source} className={link} target="_blank" rel="noreferrer">{evidence.provider} ↗</a>}{' '}
       <a href="/partners/credits.txt" className={link}>{credits[locale]}</a>{' · '}
       <Link href={localizedPath(analysis.pairs.path, locale) ?? analysis.pairs.path} className={link}>{analysis.pairs[locale]} →</Link>
       <Link href={localizedPath(analysis.teammates.path, locale) ?? analysis.teammates.path} className={link}>{analysis.teammates[locale]} →</Link>

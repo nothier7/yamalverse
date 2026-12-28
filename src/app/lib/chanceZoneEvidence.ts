@@ -94,12 +94,20 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: report('right', 'RTVE', 'https://www.rtve.es/play/videos/copa-del-rey/barcelona-atletico-copa-del-rey-gol-lewandowski-pase-lamine-yamal/16466111/'),
     to: report('left', 'AS', 'https://mexico.as.com/resultados/futbol/copa_del_rey/2024_2025/directo/semifinal_a_1_520640/'), // Far-post tap-in.
   }],
+  ['232:goal:44854712', { // Raphinha meets the attempted shot at the far post.
+    from: report('right', 'Europa Press', 'https://www.europapress.es/deportes/futbol-00162/noticia-barca-cuartos-exhibicion-mirando-cielo-20250311204607.html'),
+    to: report('left', 'Onda Cero', 'https://www.ondacero.es/deportes/futbol/directo-barca-benfica-vivo-octavos-final-champions-league_2025031167d06d67bd6bf000014f2915.html'),
+  }],
+  ['238:goal:44977791', {
+    from: report('right', 'AS', 'https://as.com/futbol/copa_del_rey/polemica-analisis-y-reacciones-en-directo-atletico-barcelona-de-copa-del-rey-en-vivo-n/'),
+  }],
   ['243:goal:45097429', {
     from: report('right', 'Sports Mole', 'https://www.sportsmole.co.uk/football/barcelona/race-for-the-la-liga-title/result/raphinha-remontada-barca-comeback-to-beat-celta-as-la-liga-title-in-sight_570687.html'),
     to: report('left', 'Sports Mole', 'https://www.sportsmole.co.uk/football/barcelona/race-for-the-la-liga-title/result/raphinha-remontada-barca-comeback-to-beat-celta-as-la-liga-title-in-sight_570687.html'),
   }],
   ['245:goal:45148244', {
     from: report('right', '20minutos', 'https://www.20minutos.es/deportes/noticia/5704109/0/barcelona-real-madrid-final-copa-rey-directo-marcador-goleadores-ultima-hora-partido/'),
+    to: report('middle', 'TNT Sports', 'https://www.tntsports.co.uk/football/copa-del-rey/2024-2025/live-fc-barcelona-real-madrid_mtc1563564/live-commentary.shtml?page=3'), // Pedri meets the return on the penalty arc.
   }],
   ['255:goal:45669287', {
     from: report('right', 'beIN SPORTS', 'https://www.beinsports.com/es-us/football/la-liga/articles/-video-el-espectacular-gol-de-lamine-yamal-para-sellar-la-victoria-del-barcelona-contra-el-mallorca-2025-08-16'),
@@ -114,11 +122,26 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
   }],
   ['260:goal:46012990', { from: existing('260:goal:46012990', 'right') }],
   ['262:goal:46163289', { from: existing('262:goal:46163289', 'right') }],
+  ['274:goal:46569811', { // Second Koundé goal. Reports disagree on where he met the cross.
+    from: report('left', 'FC Barcelona', 'https://www.fcbarcelona.com/en/news/4417064/fc-barcelona-2-1-eintracht-frankfurt-kounde-crowns-comeback/amp'),
+  }],
+  ['282:goal:46795090', {
+    from: report('right', 'Sports Illustrated', 'https://www.si.com/es-us/futbol/la-real-sociedad-derrota-al-barcelona-y-le-corta-racha-de-11-triunfos-consecutivos'),
+    to: report('left', 'Estadio Deportivo', 'https://www.estadiodeportivo.com/futbol/primera-division/remiro-real-var-frenan-racha-del-barcelona-anoeta-20260118-527011.html'),
+  }],
   ['292:goal:47127941', {
     from: report('right', 'Coaches’ Voice', 'https://es.coachesvoice.com/cv/analisis-tactico-el-atletico-de-madrid-sobrevive-al-intento-de-remontada-del-barcelona-3-0/'),
     to: report('left', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20260303/1004137297/barcelona-atletico-madrid-directo-copa-rey-futbol.html'), // Second post.
   }],
+  ['304:goal:47426039', { // Opening corner, not the second goal in transition.
+    from: report('right', 'Reuters · CNA', 'https://www.channelnewsasia.com/sport/barca-beat-espanyol-4-1-move-nine-points-clear-in-laliga-6051051'),
+    to: report('left', 'AS', 'https://as.com/futbol/primera/barcelona-espanyol-en-directo-laliga-ea-sports-hoy-en-vivo-f202604-d/'),
+  }],
   ['319:goal:52125195', { from: existing('319:goal:52125195', 'right') }],
+  ['319:goal:52129177', { // Jesus meets the cross at the near post.
+    from: report('right', 'AS', 'https://as.com/futbol/champions/barcelona-feyenoord-hoy-en-directo-fase-liga-de-la-champions-en-vivo-f202609-d/'),
+    to: report('right', 'El País', 'https://elpais.com/deportes/futbol/2026-09-09/barcelona-feyenoord-en-directo-el-partido-de-la-champions-league-en-vivo.html'),
+  }],
   ['324:goal:52510309', {
     from: report('right', 'Eurosport', 'https://www.eurosport.fr/football/la-liga/2026-2027/live-fc-barcelone-real-racing-club_mtc21891327/live-commentary.shtml?page=4'),
     to: existing('324:goal:52510309', 'left'),
@@ -127,10 +150,31 @@ export const laneReports: ReadonlyMap<string, Evidence> = new Map<string, Eviden
     from: existing('324:goal:52521100', 'middle'),
     to: existing('324:goal:52521100', 'left'),
   }],
+  ['325:goal:52649813', {
+    from: report('right', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20260919/1004227321/sevilla-barcelona-directo-hoy-laliga-ea-sports-futbol.html'),
+  }],
+  ['327:goal:53022403', {
+    to: report('middle', 'El Nacional', 'https://www.elnacional.cat/es/deportes/lamine-yamal-estelar-lidera-victoria-espana-croacia-nations-league_1702612_102.html'), // Header at the heart of the box, not a known delivery flank.
+  }],
+  ['330:goal:53406813', {
+    from: report('right', 'GOAL', 'https://www.goal.com/en-za/lists/camp-nou-without-mercy-barcelona-s-train-crushes-getafe-with-minimal-effort/blt324e4766e5d3921c'),
+    to: report('left', 'Mundo Deportivo', 'https://www.mundodeportivo.com/futbol/fc-barcelona/20261010/1004235785/barcelona-getafe-directo-laliga-ea-sports-futbol-partido-barca-primera-division.html'),
+  }],
+  ['331:goal:53604846', { // Fermín meets the cross at the penalty spot.
+    to: report('middle', 'El País', 'https://elpais.com/deportes/futbol/2026-10-13/galatasaray-barcelona-en-directo-el-partido-de-la-champions-league-en-vivo.html'),
+  }],
   ['331:goal:53605549', {
     from: existing('331:goal:53605549', 'right'),
     to: existing('331:goal:53605549', 'right'),
   }],
   ['335:goal:54593225', { to: existing('335:goal:54593225', 'right') }],
+  ['320:goal:55308651', { // Williams meets the cross at the far post; it goes in off the near post.
+    from: report('left', 'The Guardian', 'https://www.theguardian.com/football/live/2026/nov/15/spain-v-england-nations-league-live'),
+    to: report('right', '20minutos', 'https://www.20minutos.es/deportes/futbol/espana-inglaterra-nations-league-directo-marcador-goles-ultima-hora-jornada-6_7061362_6.html'),
+  }],
+  ['321:goal:55882439', { // 50th minute header, not the stoppage-time finish.
+    from: report('right', 'beIN SPORTS', 'https://www.beinsports.com/en-au/football/laliga/articles-video/raphinha-hat-trick-completes-barcelona-rout-2026-11-29'),
+    to: report('left', 'La Voz de Galicia', 'https://www.lavozdegalicia.es/noticia/torremarathon/2026/11/29/lamine-yamal-sofoca-rebeldia-depor-ante-barcelona-1-5/00031795972404505103498.htm'),
+  }],
   ['321:goal:55885527', { from: existing('321:goal:55885527', 'left') }],
 ]);

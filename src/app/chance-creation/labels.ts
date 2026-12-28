@@ -4,7 +4,8 @@ export const chanceViewsCopy = {
   en: {
     partners: 'Partners', map: 'Shot map', finishing: 'Goals vs xG',
     keepers: 'Goalkeepers', scatter: 'Finishing', assists: 'Assists',
-    network: 'Assist network', zones: 'Heatmaps',
+    network: 'Assist network', zones: 'Heatmaps', expected: 'Actual vs expected',
+    expectedIntro: 'Compare assists with xA in the same matches. Pick a teammate to compare their goals with the xG of their shots.',
     networkIntro: 'Choose a scorer to see each goal Yamal set up for them. Thicker lines mean more assists.',
     zonesIntro: 'See where Yamal passed from, where teammates received the ball and where they shot. Each map shows its own coverage.',
     keepersIntro: 'Which keepers stopped shots from Yamal’s passes? Pick a goalkeeper to see each save and goal.',
@@ -19,7 +20,8 @@ export const chanceViewsCopy = {
   es: {
     partners: 'Socios', map: 'Mapa de tiros', finishing: 'Goles vs. xG',
     keepers: 'Porteros', scatter: 'Definición', assists: 'Asistencias',
-    network: 'Red de asistencias', zones: 'Zonas',
+    network: 'Red de asistencias', zones: 'Zonas', expected: 'Real vs. esperado',
+    expectedIntro: 'Compara las asistencias con las xA en los mismos partidos. Elige a un compañero para comparar sus goles con el xG de sus remates.',
     networkIntro: 'Elige un goleador para ver los goles que le sirvió Yamal. Cuanto más gruesa es la línea, más asistencias.',
     zonesIntro: 'De dónde salieron los pases de Yamal, dónde los recibieron sus compañeros y desde dónde remataron. Cada mapa indica su cobertura.',
     keepersIntro: '¿Qué porteros pararon los remates tras pases de Yamal? Elige uno para ver cada parada y gol.',
@@ -34,7 +36,8 @@ export const chanceViewsCopy = {
   fr: {
     partners: 'Partenaires', map: 'Carte des tirs', finishing: 'Buts et xG',
     keepers: 'Gardiens', scatter: 'Finition', assists: 'Passes décisives',
-    network: 'Réseau de passes', zones: 'Zones',
+    network: 'Réseau de passes', zones: 'Zones', expected: 'Réel et attendu',
+    expectedIntro: 'Comparez les passes décisives aux xA sur les mêmes matchs. Choisissez un coéquipier pour comparer ses buts aux xG de ses tirs.',
     networkIntro: 'Choisissez un buteur pour voir les buts servis par Yamal. Un trait plus épais indique davantage de passes décisives.',
     zonesIntro: 'Repérez les zones de départ des passes de Yamal, de réception et de tir. Chaque carte précise le nombre d’actions documentées.',
     keepersIntro: 'Quels gardiens ont arrêté les tirs sur des passes de Yamal ? Choisissez un gardien pour voir chaque arrêt et chaque but.',
@@ -49,7 +52,8 @@ export const chanceViewsCopy = {
   pt: {
     partners: 'Parcerias', map: 'Mapa de chutes', finishing: 'Gols e xG',
     keepers: 'Goleiros', scatter: 'Finalização', assists: 'Assistências',
-    network: 'Rede de assistências', zones: 'Zonas',
+    network: 'Rede de assistências', zones: 'Zonas', expected: 'Real x esperado',
+    expectedIntro: 'Compare as assistências com as xA nos mesmos jogos. Escolha um companheiro para comparar os gols com o xG das finalizações dele.',
     networkIntro: 'Escolha um artilheiro para ver os gols que Yamal preparou para ele. Linhas mais grossas indicam mais assistências.',
     zonesIntro: 'Veja de onde saíram os passes de Yamal, onde os companheiros receberam a bola e de onde chutaram. Cada mapa indica sua cobertura.',
     keepersIntro: 'Quem defendeu os chutes após passes de Yamal? Escolha um goleiro para ver cada defesa e gol.',
@@ -64,7 +68,8 @@ export const chanceViewsCopy = {
   ca: {
     partners: 'Socis', map: 'Mapa de xuts', finishing: 'Gols i xG',
     keepers: 'Porters', scatter: 'Definició', assists: 'Assistències',
-    network: 'Xarxa de passades', zones: 'Zones',
+    network: 'Xarxa de passades', zones: 'Zones', expected: 'Real i esperat',
+    expectedIntro: 'Compara les assistències amb les xA dels mateixos partits. Tria un company per comparar els seus gols amb els xG dels seus xuts.',
     networkIntro: 'Tria un golejador per veure els gols que li ha servit Yamal. Com més gruixuda és la línia, més assistències.',
     zonesIntro: 'Des d’on ha passat la pilota Yamal, on l’han rebuda els companys i des d’on han xutat. Cada mapa indica la seva cobertura.',
     keepersIntro: 'Quins porters han aturat els xuts després de passades de Yamal? Tria’n un per veure cada aturada i gol.',

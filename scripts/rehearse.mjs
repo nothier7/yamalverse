@@ -13,9 +13,11 @@ const remote = mode === 'deploy' || europe || ci;
 const expiry = extra.includes('--expiry');
 const profile = extra.includes('--profile');
 const background = extra.includes('--background');
+const missed = extra.includes('--missed-refresh');
 if (!['local', 'check', 'deploy', 'deploy-eu', 'ci'].includes(mode) ||
-    (extra.length && (!remote || ci || extra.length !== Number(expiry) + Number(profile) + Number(background)))) {
-  throw new Error('Expected check, local, deploy, deploy-eu or ci. Only manual deploys accept --expiry, --profile and --background.');
+    (missed && !(background && expiry)) ||
+    (extra.length && (!remote || ci || extra.length !== Number(expiry) + Number(profile) + Number(background) + Number(missed)))) {
+  throw new Error('Only manual deploys accept --expiry, --profile and --background. --missed-refresh requires --expiry --background.');
 }
 const config = 'wrangler.staging.jsonc';
 const staging = JSON.parse(readFileSync(config, 'utf8'));
@@ -143,8 +145,9 @@ try {
   console.log('HTTP timings (ms), not Worker CPU. Staging:', origin);
   console.log(JSON.stringify(report));
   const cold = report.dynamic.find(row => row.path === '/' && row.round === 'first');
-  if (background && cold?.home !== 'background') {
-    console.error('Background proof not used on first visit. Exclude this timing.');
+  const repeat = report.dynamic.find(row => row.path === '/' && row.round === 'repeat');
+  if (background && (cold?.home !== 'background' || repeat?.home !== 'background' || repeat?.revision !== 'cache')) {
+    console.error('Missing background proof or repeat archive cache hit. Exclude this timing.');
     process.exitCode = 1;
   }
   const marker = JSON.parse(readFileSync('.open-next/pages.json', 'utf8')).archiveMarker;
@@ -170,7 +173,9 @@ try {
       // the real caches untouched, including any still-warm isolate.
       console.log('Waiting for the five-minute cache lifetime to elapse...');
       const deadline = Date.now() + 305000;
-      if (background) {
+      if (missed) {
+        console.log('Skipping the second background refresh. Require a live check at expiry, then cache.');
+      } else if (background) {
         // One scheduled refresh after four minutes; do not touch the
         // archive or homepage document before its original deadline.
         const nextCheck = start + 240000;
@@ -180,7 +185,8 @@ try {
       while (Date.now() < deadline) await delay(Math.min(30000, deadline - Date.now()));
       const next = await afterExpiry(origin, { key });
       console.log(JSON.stringify(next));
-      if ((background && next.dynamic[0].home !== 'background') ||
+      if ((background && (next.dynamic[0].home !== (missed ? 'live' : 'background') ||
+          next.dynamic[1].home !== (missed ? 'cache' : 'background'))) ||
           next.dynamic.some(row => !row.ok || (europe && !row.placement?.startsWith('remote-'))) ||
           next.dynamic[0].revision !== (marker ? 'marker' : 'full') || next.dynamic[1].revision !== 'cache') {
         process.exitCode = 1;
@@ -198,7 +204,7 @@ try {
     console.log('Waiting for staging invocation logs (up to 65s for ingestion)...');
     const metrics = await readMetrics(account, report, start);
     console.log(JSON.stringify({ metrics }));
-    if (metrics.failures || metrics.missing || metrics.atBudget) process.exitCode = 1;
+    if (metrics.failures || metrics.missing || metrics.outsideTarget) process.exitCode = 1;
   }
 } catch (error) {
   if (!ci) throw error;

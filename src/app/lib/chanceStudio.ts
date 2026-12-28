@@ -4,11 +4,11 @@ import { versionedChart } from './chartCache.ts';
 import { chanceViewsCopy } from '../chance-creation/labels.ts';
 import { isSiteLanguage, siteLanguages, type SiteLanguage } from './siteLanguages.ts';
 
-export const studioGraphics = ['network', 'zones', 'assists', 'keepers', 'scatter'] as const;
+export const studioGraphics = ['network', 'zones', 'assists', 'keepers', 'scatter', 'expected'] as const;
 type Graphic = typeof studioGraphics[number];
 const titles: Record<Graphic, string> = {
   network: 'Assist network', zones: 'Heatmaps', assists: 'Assist breakdown',
-  keepers: 'Goalkeepers', scatter: 'Teammate finishing',
+  keepers: 'Goalkeepers', scatter: 'Teammate finishing', expected: 'Actual vs expected',
 };
 
 export function graphicPath(locale: SiteLanguage, filters: ChanceCreationFilters) {
@@ -35,7 +35,7 @@ export function studioGraphic(rows: Parameters<typeof buildChanceCreationReport>
   if (!('alt' in preview)) return null;
   const path = (next: Graphic, lang: SiteLanguage) => graphicPath(lang, { ...filters, view: next });
   return {
-    view, locale, title: chanceViewsCopy[locale][view], alt: preview.alt,
+    kind: 'chance' as const, view, locale, title: chanceViewsCopy[locale][view], alt: preview.alt,
     wide: preview.url, square: versionedChart(chanceImage(locale, filters, true), report),
     report: chanceCreationPath(locale, filters), share: chanceShareUrl(locale, filters),
     filename: 'yamal-' + [view, filters.player, locale].filter(Boolean).join('-'),

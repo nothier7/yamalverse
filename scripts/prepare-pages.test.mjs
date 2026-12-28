@@ -16,7 +16,7 @@ test('all chance presets serve their own localized document for direct and track
   const get = url => handle(new Request(url), env, {}, { fetch: () => new Response('Next') }, {}, 'test', {}, { manifest });
   for (const locale of siteLanguages) {
     const path = localizedPath('/chance-creation', locale);
-    for (const view of ['map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists', 'network', 'zones']) {
+    for (const view of ['map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists', 'network', 'zones', 'expected']) {
       const filters = { view, team: 'all', period: 'all', competition: 'all', sort: 'chances', player: '', keeper: '', minimum: 5 };
       const query = 'view=' + view;
       const direct = SITE_ORIGIN + path + '?' + query;
@@ -42,6 +42,6 @@ test('all chance presets serve their own localized document for direct and track
       }
     }
   }
-  assert.equal(assets.size, 45);
-  assert.equal(Object.keys(manifest.variants).length, 45);
+  assert.equal(assets.size, 50);
+  assert.equal(Object.keys(manifest.variants).length, 50);
 });

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { PartnerReport } from '../../lib/chemistry';
 import type { SiteLanguage } from '../../lib/siteLanguages';
 import { blue, canvas, connections, gold, height, layout } from '../Network';
-import { scope, copy } from '../labels';
+import { scope, copy, sources } from '../labels';
 
 const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between' };
 const col: CSSProperties = { display: 'flex', flexDirection: 'column' };
@@ -21,7 +21,8 @@ function graphic(report: PartnerReport, scale: number) {
     {layout(report).flatMap(({ pair, x, y, label, initials, active, top }) => [
       text(x, y, initials, active ? '#0b1330' : 'white', 14),
       text(x, top ? y - 50 : y + 32, label.normalize('NFC'), muted, 13),
-      text(x, top ? y - 33 : y + 49, String(pair.total), active ? blue : 'white', 15),
+      text(x, top ? y - 33 : y + 49, String(pair[report.metric]),
+        report.metric === 'received' ? gold : active || report.metric === 'sent' ? blue : 'white', 15),
     ])}
   </div>;
 }
@@ -39,7 +40,7 @@ export function poster(report: PartnerReport, locale: SiteLanguage, square: bool
     fontFamily: 'Geist, GeistExt', fontWeight: 500, color: 'white', justifyContent: 'space-between',
   }}>
     <div style={{ ...row, fontSize: square ? 33 : 26, fontWeight: 800 }}>
-      <span style={{ color: blue }}>Lamine Yamal · {t.report}</span>
+      <span style={{ color: blue }}>Lamine Yamal · {t.report} · {t[report.metric]}</span>
       <span>yamalverse.com</span>
     </div>
     <div style={{ ...row, flexDirection: square ? 'column' : 'row' }}>
@@ -60,7 +61,7 @@ export function poster(report: PartnerReport, locale: SiteLanguage, square: bool
       </div>
     </div>
     <div style={{ ...row, color: muted, fontSize: square ? 27 : 23, paddingTop: 14, borderTop: '1px solid #314163' }}>
-      <span>UEFA</span><span>{scope(report, locale)}</span>
+      <span>{sources(report)}</span><span>{scope(report, locale)}</span>
     </div>
   </div>;
 }

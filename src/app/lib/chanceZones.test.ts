@@ -38,12 +38,12 @@ test('every verified shot belongs to exactly one heatmap cell, facing goal, inde
 
 test('documented delivery and first contact are independent, cited and limited to credited assists', () => {
   const { delivery, reception, origins, receipts } = chanceZones(shots);
-  assert.deepEqual([origins, receipts], [33, 21]);
-  assert.deepEqual(delivery.map(g => g.events.length), [1, 1, 31]);
-  assert.deepEqual(reception.map(g => g.events.length), [15, 2, 4]);
+  assert.deepEqual([origins, receipts], [43, 31]);
+  assert.deepEqual(delivery.map(g => g.events.length), [3, 1, 39]);
+  assert.deepEqual(reception.map(g => g.events.length), [20, 5, 6]);
   const from = new Set(delivery.flatMap(g => g.events.map(e => e.key)));
   const to = new Set(reception.flatMap(g => g.events.map(e => e.key)));
-  assert.equal([...from].filter(key => to.has(key)).length, 19);
+  assert.equal([...from].filter(key => to.has(key)).length, 27);
   assert.deepEqual(new Set([...from, ...to]), new Set(laneReports.keys()));
   for (const group of [...delivery, ...reception]) {
     for (const event of group.events) {
@@ -64,6 +64,18 @@ test('documented delivery and first contact are independent, cited and limited t
     assert.equal(mismatch.origins + mismatch.receipts, 0);
   }
   assert.deepEqual(chanceZones([shot, shot]), chanceZones([]));
+});
+
+test('two assists to the same recipient can come from opposite flanks without sharing first-touch evidence', () => {
+  const pair = shots.filter(s => s.match === 321 && s.outcome === 'goals' && s.slug === 'raphinha');
+  assert.equal(pair.length, 2);
+  const { delivery, reception } = chanceZones(pair);
+  assert.deepEqual(delivery.map(group => group.events.map(e => e.key)), [
+    ['321:goal:55885527'], [], ['321:goal:55882439'],
+  ]);
+  assert.deepEqual(reception.map(group => group.events.map(e => e.key)), [
+    ['321:goal:55882439'], [], [],
+  ]);
 });
 
 test('boundaries are closed at touchlines, and missing or unverified positions do not become zeroes', () => {

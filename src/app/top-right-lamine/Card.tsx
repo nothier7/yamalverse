@@ -11,12 +11,18 @@ export default function Card({lang, t, data, pinned, view, date, chartUrl, close
   lang: SiteLanguage; t: TopRightCopy; chartUrl: string;
   data: Comparison; pinned?: Point; view: View; date: string; close: () => void;
 }) {
-  const {focus, x, y, fmt} = data;
-
   const radar = view.chart === 'radar';
   const filename = 'top-right-lamine-' + view.season + '-' + (radar ? 'radar' : view.pair) + '.png';
   return <ShareChartDialog filename={filename} title={t.heading} locale={lang}
     text={t.heading+' · Lamine Yamal · '+seasons[view.season]+' · '+chartUrl} close={close}>
+      <TopRightArtwork lang={lang} t={t} data={data} pinned={pinned} view={view} date={date}/>
+  </ShareChartDialog>;
+}
+
+export function TopRightArtwork({lang, t, data, pinned, view, date}: Omit<Parameters<typeof Card>[0], 'close'|'chartUrl'>) {
+  const {focus, x, y, fmt} = data;
+  const radar = view.chart === 'radar';
+  return <>
       <rect width="720" height="720" fill={c.sheet}/>
       <rect width="720" height="118" fill={c.header}/>
       <path d="M32 36l15-15h10L42 36z" fill={c.gold}/>
@@ -64,5 +70,5 @@ export default function Card({lang, t, data, pinned, view, date, chartUrl, close
         <text x="32" y="695">{t.through} {date}</text>
         <text x="688" y="695" textAnchor="end">{t.data}</text>
       </g>
-  </ShareChartDialog>;
+  </>;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { graphicAction } from '../lib/graphicAction';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { shareUrl, track } from '../lib/engagement';
@@ -116,6 +117,7 @@ export default function Explorer({snapshot, initialView, lang, t}: {
         <p className="mt-1.5 text-sm text-slate-300">{view.league === 'La Liga' ? 'La Liga' : t.leagues} · {date}</p>
       </div>
       <div className="flex flex-wrap gap-2">
+        {!pending && focus && <a className={action} rel="nofollow" href={'/studio?graphic=top-right&locale='+lang+'&'+viewQuery(view)}>{graphicAction[lang]} ↗</a>}
         <button type="button" className={action} onClick={copyLink}>
           {copy === 'ok' ? <Check size={16}/> : <Link2 size={16}/>}
           {copy === 'ok' ? t.copied : copy === 'failed' ? t.manual : t.copy}

@@ -4,12 +4,14 @@ import { recipientModel, recipientShots } from './recipientShots.ts';
 import { buildBigChances } from './bigChanceEvidence.ts';
 import { analyzeAssists, deliveries, finishes } from './assistAnatomy.ts';
 import { recipientKeepers } from './recipientKeepers.ts';
+import type { FotmobFields } from './expectedStats.ts';
+import { assistExpectation } from './assistExpectation.ts';
 import { chanceZones } from './chanceZones.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export const chanceSorts = ['chances', 'goals', 'conversion', 'missed', 'unconverted'] as const;
 export const chanceTeams = ['all', 'club', 'spain'] as const;
-export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists', 'network', 'zones'] as const;
+export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists', 'network', 'zones', 'expected'] as const;
 export const shotMinimums = [1, 5, 10, 20] as const;
 export const chanceConversionMinimum = 5;
 export type ChanceCreationFilters = {
@@ -76,7 +78,7 @@ function rank(events: ChanceEvent[], sort: ChanceCreationFilters['sort']) {
 }
 
 type Query = Record<string, string | string[] | undefined>;
-type ReportRow = ChanceFixture & { season: string | null; big_chances_created?: number | null };
+type ReportRow = ChanceFixture & FotmobFields & { season: string | null; big_chances_created?: number | null };
 export type ChanceCreationReport = ReturnType<typeof buildChanceCreationReport>;
 
 export function buildChanceCreationReport(rows: readonly ReportRow[], query: Query = {}) {
@@ -143,6 +145,7 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
   const keepers = valid && view === 'keepers' ? recipientKeepers({ shots, filters }) : null;
   return {
     timeline, shots, keepers,
+    expected: valid && view === 'expected' ? assistExpectation(scope.map(f => f.row), shots, selected?.id) : null,
     zones: valid && view === 'zones' ? chanceZones(shots) : null,
     anatomy: valid && view === 'assists' ? analyzeAssists(shots, filters) : null,
     big: valid && view === 'big' ? buildBigChances({ shots, counts, filters }) : null,

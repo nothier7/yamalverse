@@ -85,8 +85,12 @@ export async function currentHome(path, { manifest, settings, cache, cacheKey, c
   const until = Number(hit?.headers.get('x-yv-until'));
   if (until > now() && until <= now() + 300000) {
     if (await hit.text() !== expected) return false;
-    if (archive && !await archive({ timestamp: hit.headers.get('x-yv-archive-checked') })) return false;
-    recordHome?.(hit.headers.get('x-yv-background') === '1' ? 'background' : 'cache');
+    // A detached refresh has no archive timestamp. Use the shared archive
+    // entry so a second isolate can reuse a foreground check without
+    // rewriting the refresh or extending either freshness deadline.
+    const background = hit.headers.get('x-yv-background') === '1';
+    if (archive && !await archive(background ? undefined : { timestamp: hit.headers.get('x-yv-archive-checked') })) return false;
+    recordHome?.(background ? 'background' : 'cache');
     return now() < until;
   }
   recordHome?.('live');

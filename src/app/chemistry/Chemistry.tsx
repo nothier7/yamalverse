@@ -1,23 +1,25 @@
 import type { Metadata } from 'next';
 import { chartVersion, versionedChart } from '../lib/chartCache';
 import { chemistryArchive } from '../lib/chemistryData';
-import { partnerHref, partnerImage, partnerReport } from '../lib/chemistry';
+import { partnerHref, partnerImage, readPartnerSelection } from '../lib/chemistry';
 import { languageTag, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
-import { copy, scope } from './labels';
+import { copy, scope, sources } from './labels';
 import Explorer from './Explorer';
 
 export type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function metadataFor({ searchParams }: Props, locale: SiteLanguage): Promise<Metadata> {
   const raw = await searchParams;
-  const report = partnerReport(chemistryArchive, { get: key => {
-    const value = raw[key];
-    return (Array.isArray(value) ? value[0] : value) ?? null;
-  } });
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === 'string') query.append(key, value);
+    else value?.forEach(item => query.append(key, item));
+  }
+  const report = readPartnerSelection(chemistryArchive, query);
   const t = copy[locale];
-  const title = t.title + ' · UEFA';
+  const title = t.title + (report?.filters.partner ? ' · ' + report.selected.name : ' · UEFA & FIFA');
   const alternates = siteAlternates('/chemistry', locale);
-  const description = report ? [scope(report, locale), 'Lamine Yamal × ' + report.selected.name,
+  const description = report ? [scope(report, locale), sources(report), t.sort + ': ' + t[report.metric], 'Lamine Yamal × ' + report.selected.name,
     t.total + ': ' + report.selected.total, t.sent + ': ' + report.selected.sent, t.received + ': ' + report.selected.received,
   ].join(' · ') : t.note;
   const images = report

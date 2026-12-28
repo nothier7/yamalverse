@@ -136,7 +136,9 @@ export function joinInvocations(report, events) {
   const failures = rows.filter(row => row.cpuMs !== undefined && (row.cpuMs > 10 || row.outcome !== 'ok')).length;
   // Workers Logs truncates fractional milliseconds. A 10 could be 10.9.
   const atBudget = rows.filter(row => row.cpuMs === 10 && row.outcome === 'ok').length;
-  return { missing, failures, atBudget, rows };
+  // Keep the release margin separate from provider limit failures.
+  const outsideTarget = rows.filter(row => row.cpuMs >= 7).length;
+  return { missing, failures, atBudget, outsideTarget, rows };
 }
 
 export async function readMetrics(account, report, start) {

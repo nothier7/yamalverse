@@ -52,8 +52,8 @@ export function connections(report: PartnerReport, width: string | number, h: st
     <circle cx={cx} cy={cy} r="80" fill="none" stroke="#1c3050" />
     {layout(report).map(({ x, y, pair, active }) => <g key={pair.id}>
       <g opacity={active ? 1 : 0.58}>
-        {arc(x, y, true, pair.sent, report.peak)}
-        {arc(x, y, false, pair.received, report.peak)}
+        <g opacity={report.metric === 'received' ? 0.2 : 1}>{arc(x, y, true, pair.sent, report.peak)}</g>
+        <g opacity={report.metric === 'sent' ? 0.2 : 1}>{arc(x, y, false, pair.received, report.peak)}</g>
       </g>
       {active && <circle cx={x} cy={y} r="22" fill="none" stroke={blue} />}
       <circle cx={x} cy={y} r="19" fill={active ? blue : '#203350'} stroke={active ? blue : '#52678c'} />

@@ -5,19 +5,22 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Download, ImageIcon, Palette, SlidersHorizontal } from 'lucide-react';
 import { track } from '../lib/engagement';
+import type { Artwork } from '../lib/studioArtwork';
+import ArtworkContent from './Artwork';
 import type { StudioGraphic } from '../lib/chanceStudio';
 import { defaultBrand } from '../lib/studioBrand';
 import { authorizeExport, useAccount } from './member';
 import Design, { useBrandSkin } from './Design';
 import { drawGraphic, type GraphicFormat } from './graphicCanvas';
 
+type Graphic = StudioGraphic | Artwork;
 const Account = dynamic(() => import('./Account'));
 const Waitlist = dynamic(() => import('./Waitlist'));
 const language = { en: 'English', es: 'Español', fr: 'Français', ca: 'Català', pt: 'Português' };
-const button = 'flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-medium text-slate-200 hover:border-white/40 aria-current:border-teal-200 aria-current:bg-teal-200/10 aria-current:text-teal-100';
+const button = 'flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-medium text-slate-200 hover:border-white/40 aria-[current=page]:border-teal-200 aria-[current=page]:bg-teal-200/10 aria-[current=page]:text-teal-100';
 const tab = 'flex min-h-12 flex-1 items-center justify-center gap-2 border-b-2 border-transparent text-sm font-semibold text-slate-400 hover:text-white aria-pressed:border-teal-200 aria-pressed:text-white';
 
-export default function GraphicEditor({ chart, enabled }: { chart: StudioGraphic; enabled: boolean }) {
+export default function GraphicEditor({ chart, enabled }: { chart: Graphic; enabled: boolean }) {
   const { account, refresh } = useAccount(enabled);
   const [panel, show] = useState<'account' | 'waitlist' | null>(null);
   const join = () => { track('waitlist_open'); show('waitlist'); };
@@ -32,7 +35,7 @@ export default function GraphicEditor({ chart, enabled }: { chart: StudioGraphic
 }
 
 function Workspace({ chart, member, open, enabled }: {
-  chart: StudioGraphic; member: string | null; open: () => void; enabled: boolean;
+  chart: Graphic; member: string | null; open: () => void; enabled: boolean;
 }) {
   const [format, setFormat] = useState<GraphicFormat>('square');
   const [branding, setBranding] = useState(false);
@@ -44,7 +47,10 @@ function Workspace({ chart, member, open, enabled }: {
   const [retry, setRetry] = useState(0);
   const [copy, setCopy] = useState<{ url: string; ok: boolean }>();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const src = chart[format];
+  const svg = useRef<SVGSVGElement>(null);
+  const selected = chart.kind === 'chance' ? chart.view : chart.kind === 'comparison' ? chart.race.rival : chart.view.chart;
+  const bitmap = chart.kind === 'chance' ? chart[format] : null;
+  const src = bitmap ?? chart.report + ':' + format;
   const task = useRef<AbortController | null>(null);
   const current = image?.src === src;
   const photo = current && image.photo;
@@ -53,13 +59,18 @@ function Workspace({ chart, member, open, enabled }: {
   useEffect(() => {
     const img = new Image();
     let active = true;
-    img.src = src;
+    const art = svg.current;
+    if (!bitmap && !art) return;
+    const blobUrl = !bitmap && art ? URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(art)], {
+      type:'image/svg+xml;charset=utf-8',
+    })) : null;
+    img.src = blobUrl ?? src;
     void Promise.all([img.decode(), document.fonts.ready]).then(() => {
       if (active) setImage({ src, photo: img.naturalWidth === 1200 &&
         img.naturalHeight === (format === 'wide' ? 630 : 1200) ? img : null });
     }, () => { if (active) setImage({ src, photo: null }); });
-    return () => { active = false; };
-  }, [format, retry, src]);
+    return () => { active = false; if (blobUrl) URL.revokeObjectURL(blobUrl); };
+  }, [format, retry, src, bitmap]);
 
   useEffect(() => {
     if (photo && canvas.current) drawGraphic(canvas.current, photo, format, chart.title, skin);
@@ -107,6 +118,12 @@ function Workspace({ chart, member, open, enabled }: {
       <div className="grid grow place-items-center">
         <div className="relative w-full max-w-[580px] overflow-hidden rounded-md ring-1 ring-white/15"
           style={{aspectRatio:format === 'wide' ? '1200 / 630' : '1'}}>
+          {chart.kind !== 'chance' && <div hidden aria-hidden="true">
+            <svg ref={svg} width="1200" height={format === 'wide' ? 630 : 1200}
+              viewBox={format === 'wide' ? '0 0 1200 630' : '0 0 720 720'} fontFamily="system-ui, sans-serif" fill="#fff">
+              <ArtworkContent chart={chart} square={format === 'square'}/>
+            </svg>
+          </div>}
           <canvas ref={canvas} role="img" lang={chart.locale} aria-label={chart.alt} hidden={blocked} className="w-full"/>
           {blocked && <div role="status" className="absolute inset-0 grid place-content-center gap-3 p-5 text-center text-sm text-slate-300">
             {error ? 'Couldn’t load this logo. Reset the design to continue.' : current && !photo ? <>
@@ -128,11 +145,11 @@ function Workspace({ chart, member, open, enabled }: {
       <div className="grow p-4 sm:p-5">
         {branding ? <Design graphic brand={brand} pro={!!member} onChange={setBrand}/> : <div className="grid gap-5">
           <div>
-            <h2 className="mb-2 text-sm font-semibold">Chance creation</h2>
+            <h2 className="mb-2 text-sm font-semibold">{chart.kind === 'chance' ? 'Chance creation' : chart.kind === 'comparison' ? 'Compare with Yamal' : 'Top Right Lamine'}</h2>
             <nav className="grid grid-cols-2 gap-2" aria-label="Chart">
               {chart.choices.map(({ key, href, label }) => href ? <Link key={key} href={href} scroll={false} prefetch={false}
-                aria-current={key === chart.view ? 'page' : undefined} className={button + ' text-center last:col-span-2'}>{label}</Link>
-                : <button key={key} type="button" disabled className={button + ' opacity-50 last:col-span-2'}>{label}</button>)}
+                aria-current={key === selected ? 'page' : undefined} className={button + ' text-center odd:last:col-span-2'} >{label}</Link>
+                : <button key={key} type="button" disabled className={button + ' opacity-50 odd:last:col-span-2'}>{label}</button>)}
             </nav>
             {chart.choices.some(c => !c.href) && <p className="mt-2 text-xs text-slate-300">Dimmed charts have too little data for these filters.</p>}
           </div>

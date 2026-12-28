@@ -77,6 +77,40 @@ test('background work never grants or prolongs an archive check', async () => {
   assert.deepEqual([s.home, s.checks, s.feeds], ['live', 2, 6]);
 });
 
+test('background refreshes reuse verified archive markers across isolates, never past the original deadline', async () => {
+  const s = await scenario();
+  assert.equal(await s.refresh(), true);
+  for (const [elapsed, checks] of [[0, 1], [1, 1], [239999, 1], [59999, 1], [1, 2], [1, 2]]) {
+    s.now += elapsed;
+    if (elapsed === 239999) assert.equal(await s.refresh(), true);
+    s.resetIsolate();
+    assert.equal(await s.visit('/'), '/_yv-pages/index.html.gz');
+    assert.deepEqual([s.home, s.checks], ['background', checks]);
+  }
+});
+
+test('a missed refresh checks a new insight and the archive before serving the next visitor', async () => {
+  for (const mode of ['unchanged', 'corrected', 'insight']) {
+    const s = await scenario();
+    assert.equal(await s.refresh(), true);
+    assert.equal(await s.visit('/'), '/_yv-pages/index.html.gz');
+    s.now += 300000;
+    s.resetIsolate();
+    if (mode === 'corrected') {
+      s.marker = marker.slice(0, -1) + '3';
+      s.changed = true;
+    }
+    if (mode === 'insight') {
+      s.insight = { generated_at: new Date(s.now).toISOString(), expires_at: new Date(s.now + 3600000).toISOString(), sources: [] };
+    }
+    const expected = mode === 'unchanged' ? '/_yv-pages/index.html.gz' : 'Next';
+    assert.equal(await s.visit('/'), expected);
+    assert.deepEqual([s.checks, s.feeds], [2, 4]);
+    assert.equal(await s.visit('/'), expected);
+    if (mode === 'unchanged') assert.equal(s.home, 'cache');
+  }
+});
+
 test('a new insight, or archive correction after a refresh, disqualifies a stale homepage', async () => {
   const s = await scenario();
   s.insight = { generated_at: new Date(s.now).toISOString(), expires_at: new Date(s.now + 3600000).toISOString(), sources: [] };
