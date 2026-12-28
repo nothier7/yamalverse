@@ -3,6 +3,10 @@ import type { SiteLanguage } from '../lib/siteLanguages';
 export const chanceViewsCopy = {
   en: {
     partners: 'Partners', map: 'Shot map', finishing: 'Goals vs xG',
+    keepers: 'Goalkeepers', scatter: 'Finishing', assists: 'Assists',
+    keepersIntro: 'Which keepers stopped shots from Yamal’s passes? Pick a goalkeeper to see each save and goal.',
+    scatterIntro: 'Compare how often teammates shoot from Yamal’s passes and how many goals they score above or below expected.',
+    assistsIntro: 'Trace each Yamal assist from the final pass to the finish. Explore deliveries, set pieces and how his teammates scored.',
     origins: 'Each mark is where a teammate shot after a Yamal pass. FotMob supplies pitch coordinates. Locations from 365Scores are approximate. Shots without verified positions stay off the map.',
     finishingIntro: 'Compare how often teammates scored with the goals expected from their shots after Yamal’s passes.',
     quality: 'Trends', big: 'Big chances',
@@ -11,6 +15,10 @@ export const chanceViewsCopy = {
   },
   es: {
     partners: 'Socios', map: 'Mapa de tiros', finishing: 'Goles vs. xG',
+    keepers: 'Porteros', scatter: 'Definición', assists: 'Asistencias',
+    keepersIntro: '¿Qué porteros pararon los remates tras pases de Yamal? Elige uno para ver cada parada y gol.',
+    scatterIntro: 'Compara los remates tras pases de Yamal y la diferencia entre los goles marcados y los esperados.',
+    assistsIntro: 'Sigue cada asistencia de Yamal desde el último pase hasta el remate. Explora los tipos de pase, las jugadas a balón parado y la definición.',
     origins: 'Cada marca indica desde dónde remató un compañero tras un pase de Yamal. FotMob aporta las coordenadas. Las posiciones de 365Scores son aproximadas. Los tiros sin ubicación verificada no se dibujan.',
     finishingIntro: 'Compara los goles de sus compañeros con los goles esperados de sus remates tras pases de Yamal.',
     quality: 'Evolución', big: 'Ocasiones claras',
@@ -19,6 +27,10 @@ export const chanceViewsCopy = {
   },
   fr: {
     partners: 'Partenaires', map: 'Carte des tirs', finishing: 'Buts et xG',
+    keepers: 'Gardiens', scatter: 'Finition', assists: 'Passes décisives',
+    keepersIntro: 'Quels gardiens ont arrêté les tirs sur des passes de Yamal ? Choisissez un gardien pour voir chaque arrêt et chaque but.',
+    scatterIntro: 'Comparez le nombre de tirs après une passe de Yamal et l’écart entre les buts marqués et les buts attendus.',
+    assistsIntro: 'Retrouvez chaque passe décisive de Yamal jusqu’à la finition : types de passes, coups de pied arrêtés et gestes des buteurs.',
     origins: 'Chaque point situe le tir d’un coéquipier après une passe de Yamal. FotMob fournit les coordonnées. Les positions de 365Scores sont approximatives. Les tirs non localisés sont absents de la carte.',
     finishingIntro: 'Comparez les buts de ses coéquipiers aux buts attendus sur leurs tirs après une passe de Yamal.',
     quality: 'Évolution', big: 'Grosses occasions',
@@ -27,6 +39,10 @@ export const chanceViewsCopy = {
   },
   pt: {
     partners: 'Parcerias', map: 'Mapa de chutes', finishing: 'Gols e xG',
+    keepers: 'Goleiros', scatter: 'Finalização', assists: 'Assistências',
+    keepersIntro: 'Quem defendeu os chutes após passes de Yamal? Escolha um goleiro para ver cada defesa e gol.',
+    scatterIntro: 'Compare o volume de chutes após passes de Yamal e a diferença entre os gols marcados e os esperados.',
+    assistsIntro: 'Acompanhe cada assistência de Yamal do último passe à finalização. Veja os tipos de passe, as bolas paradas e como os companheiros marcaram.',
     origins: 'Cada marca mostra de onde um companheiro chutou após um passe de Yamal. O FotMob fornece as coordenadas. As posições do 365Scores são aproximadas. Chutes sem posição confirmada ficam fora do mapa.',
     finishingIntro: 'Compare os gols dos companheiros com os gols esperados dos chutes após passes de Yamal.',
     quality: 'Evolução', big: 'Grandes chances',
@@ -35,6 +51,10 @@ export const chanceViewsCopy = {
   },
   ca: {
     partners: 'Socis', map: 'Mapa de xuts', finishing: 'Gols i xG',
+    keepers: 'Porters', scatter: 'Definició', assists: 'Assistències',
+    keepersIntro: 'Quins porters han aturat els xuts després de passades de Yamal? Tria’n un per veure cada aturada i gol.',
+    scatterIntro: 'Compara els xuts després de passades de Yamal i la diferència entre els gols marcats i els esperats.',
+    assistsIntro: 'Segueix cada assistència de Yamal des de l’última passada fins a la rematada. Consulta els tipus de passada, les jugades a pilota aturada i les finalitzacions.',
     origins: 'Cada marca indica des d’on ha xutat un company després d’una passada de Yamal. FotMob aporta les coordenades. Les posicions de 365Scores són aproximades. No es mostren els xuts sense ubicació verificada.',
     finishingIntro: 'Compara els gols dels companys amb els gols esperats dels seus xuts després de passades de Yamal.',
     quality: 'Evolució', big: 'Ocasions clares',

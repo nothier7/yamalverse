@@ -11,6 +11,9 @@ import { shotPaths, symbols } from '../shotSymbols';
 import FinishingGraphic from './FinishingGraphic';
 import QualityGraphic from './QualityGraphic';
 import BigGraphic from './BigGraphic';
+import KeeperGraphic from './KeeperGraphic';
+import ScatterGraphic from './ScatterGraphic';
+import AssistGraphic from './AssistGraphic';
 
 type Props = { report: ChanceCreationReport; locale: SiteLanguage; square: boolean };
 const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between' };
@@ -59,7 +62,14 @@ export default function AnalysisPoster(props: Props) {
   const { selected, filters } = report;
   const t = chanceLabels[locale], copy = chanceViewsCopy[locale];
   const subject = selected ? 'Lamine Yamal → ' + selected.name : t.title;
-  const sources = [...new Set(report.shots.flatMap(s => s.model ? [s.model] : []))];
+  const sources = new Set(['ESPN']);
+  if (filters.view !== 'assists') sources.add('LaLiga');
+  if (filters.view === 'big' || filters.view === 'keepers') sources.add('FotMob');
+  if (['keepers', 'assists', 'map'].includes(filters.view)) {
+    for (const shot of report.shots) {
+      if (shot.model && (filters.view !== 'assists' || shot.outcome === 'goals')) sources.add(shot.model);
+    }
+  }
   return <div style={{
     ...col, width: '100%', height: '100%', padding: square ? '34px 60px' : '25px 60px',
     backgroundColor: '#09142d', color: '#f8fbff', fontFamily: 'Geist, GeistExt', fontWeight: 500,
@@ -77,9 +87,12 @@ export default function AnalysisPoster(props: Props) {
     {filters.view === 'map' && <PitchGraphic {...props} />}
     {filters.view === 'quality' && <QualityGraphic {...props} />}
     {filters.view === 'big' && <BigGraphic {...props} />}
+    {filters.view === 'keepers' && <KeeperGraphic {...props} />}
+    {filters.view === 'scatter' && <ScatterGraphic {...props} />}
+    {filters.view === 'assists' && <AssistGraphic {...props} />}
     {filters.view === 'finishing' && <FinishingGraphic {...props} />}
     <div style={{ ...row, paddingTop: 14, borderTop: rule, fontSize: square ? 23 : 20, color: muted }}>
-      <span>{['ESPN', 'LaLiga', ...(filters.view === 'map' ? sources : filters.view === 'big' ? ['FotMob'] : [])].join(' · ')}</span>
+      <span>{[...sources].join(' · ')}</span>
       <span>{t.through} {gameDate(report.through, locale, true)}</span>
     </div>
   </div>;

@@ -483,6 +483,16 @@ The [keeper ledger](../scripts/backfills/recipient-keepers.json) links 73 existi
 
 Run `node --experimental-strip-types --test scripts/recipient-*.test.mjs src/app/lib/recipientBigChances.test.ts src/app/lib/recipientQuality.test.ts src/app/lib/chanceShare.test.ts` after any change. Replay selected public match IDs with `node scripts/collect-recipient-big-chances.mjs 209` and `node scripts/collect-recipient-extra-review.mjs 209`. Both collectors are read-only.
 
+### Chance Creation · Phase 15
+
+These three views use the same 208-appearance snapshot and 380 linked teammate attempts as the other Chance Creation reports. They do not add new assists or revise the match log. In all five languages the unfiltered views have prebuilt documents and both social image sizes. Team, period, competition, recipient and view-specific filters are carried into share links and image URLs. An unavailable selection must never fall back to a different player's chart.
+
+- `/chance-creation?view=keepers&keeper=389050` shows Juan Musso's 10 saves and three goals conceded from Yamal-created attempts. Select a name to filter, then a shot for the fixture, pass, shot placement and keeper evidence. A save isn't a guaranteed lost assist. Four 365Scores placements are approximate.
+- `/chance-creation?view=scatter` plots attempts against goals minus xG. Use `minimum=1`, `5` (default), `10` or `20` **per provider**. At five shots, 20 FotMob teammates have 327 attempts, 65 goals and 60.42 xG. None qualify in 365Scores. The card names its provider. Don't combine models or interpret a short run as finishing skill.
+- `/chance-creation?view=assists&pass=cross&finish=header` selects a delivery and a finish. Band widths show the full cohort, with selected paths highlighted. [Delivery evidence](../scripts/backfills/assist-anatomy.json) documents 26 crosses, 21 through balls, seven cutbacks and 11 other passes. Eight are unknown. ESPN explicitly describes 31 deliveries; 34 more have named reports. Separately the shot maps identify 33 right-footed finishes, 25 left-footed finishes and 15 headers. Phase counts are 44 open play, 16 counters, 12 following corners and one other set piece. Following a corner doesn't require a direct corner assist.
+
+Recheck a public commentary with `node scripts/collect-assist-anatomy.mjs 321`. Review the auxiliary sources separately: a runner must be played beyond the defence for a through ball, and shot placement alone never establishes delivery. Run `node --experimental-strip-types --test scripts/assist-anatomy.test.mjs src/app/lib/recipientKeepers.test.ts src/app/lib/recipientScatter.test.ts src/app/lib/chanceShare.test.ts` to check the joins, filters, language switches and image URLs.
+
 ## Search and funding experiment
 
 Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressions. Big Games 18/811, opponents 15/1,935, honours 5/1,712, Real Madrid 2/1,450, Atlético 0/391. The December 20 indexing report listed 39 URLs, including four matches. The last inspected crawls for honours, Real Madrid and Atlético preceded the December 19 title release. This is a baseline, not a result.

@@ -15,6 +15,9 @@ import RecipientMap from './RecipientMap';
 import RecipientFinishing from './RecipientFinishing';
 import RecipientQuality from './RecipientQuality';
 import BigChances from './BigChances';
+import RecipientKeepers from './RecipientKeepers';
+import RecipientScatter from './RecipientScatter';
+import AssistAnatomy from './AssistAnatomy';
 import Partnerships from './Partnerships';
 
 export type ChancePageProps = MatchIndexProps;
@@ -77,6 +80,7 @@ function Filters({ report, locale }: Panel) {
     </label>
     {filters.view !== 'partners' && <input type="hidden" name="view" value={filters.view} />}
     {filters.sort !== 'chances' && <input type="hidden" name="sort" value={filters.sort} />}
+    {filters.view === 'scatter' && <input type="hidden" name="minimum" value={filters.minimum} />}
     <button className="min-h-11 cursor-pointer rounded-lg bg-teal-200 px-3 text-sm font-semibold text-slate-950 hover:bg-teal-100">{t.apply}</button>
     <Link href={filters.view === 'partners' ? path : path + '?view=' + filters.view}
       className={link + ' grid min-h-11 place-items-center text-sm'}>{t.reset}</Link>
@@ -107,13 +111,14 @@ function Coverage({ report, locale }: Panel) {
 function viewDescription(locale: SiteLanguage, view: ChanceCreationReport['filters']['view']) {
   const t = chanceViewsCopy[locale];
   return { partners: chanceLabels[locale].intro, map: t.origins, finishing: t.finishingIntro,
-    quality: t.qualityIntro, big: t.bigIntro }[view];
+    quality: t.qualityIntro, big: t.bigIntro, keepers: t.keepersIntro,
+    scatter: t.scatterIntro, assists: t.assistsIntro }[view];
 }
 
 function ShotAnalysis({ report, locale }: Panel) {
   const { filters, players, shots } = report;
   const t = chanceLabels[locale], copy = chanceViewsCopy[locale];
-  const hidden = chanceCreationParams({ ...filters, player: '' });
+  const hidden = chanceCreationParams({ ...filters, player: '', keeper: '' });
   return <section className="mt-5 rounded-2xl border border-white/10 bg-[#0b1330] p-4 sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{copy[filters.view]}</h2>
@@ -129,7 +134,10 @@ function ShotAnalysis({ report, locale }: Panel) {
         <label className="min-w-0 flex-1 text-xs text-slate-300">{t.player}
           <select className={field} name="player" defaultValue={filters.player}>
             <option value="">{t.back}</option>
-            {players.map(p => <option key={p.id} value={p.slug}>{p.name} ({p.chances})</option>)}
+            {players.map(p => {
+              const n = filters.view === 'assists' ? p.goals : filters.view === 'keepers' ? p.goals + p.saved : p.chances;
+              return n || p.slug === filters.player ? <option key={p.id} value={p.slug}>{p.name} ({n})</option> : null;
+            })}
           </select>
         </label>
         <button className="min-h-11 cursor-pointer rounded-lg border border-white/20 px-3 font-medium hover:bg-white/10">{t.apply}</button>
@@ -139,6 +147,9 @@ function ShotAnalysis({ report, locale }: Panel) {
     {filters.view === 'quality' && <RecipientQuality locale={locale} report={report} />}
     {filters.view === 'finishing' && <RecipientFinishing locale={locale} shots={shots} filters={filters} />}
     {filters.view === 'big' && <BigChances locale={locale} report={report} />}
+    {filters.view === 'keepers' && <RecipientKeepers locale={locale} report={report} />}
+    {filters.view === 'scatter' && <RecipientScatter locale={locale} report={report} />}
+    {filters.view === 'assists' && <AssistAnatomy locale={locale} report={report} />}
   </section>;
 }
 
@@ -153,10 +164,10 @@ export default async function Report({ locale, searchParams }: ChancePageProps &
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">{t.intro}</p>
       <p className="mt-2 text-xs text-slate-300">{t.through} <time dateTime={report.through}>{gameDate(report.through, locale, true)}</time></p>
     </header>
-    <nav aria-label={t.title} className="mt-4 grid grid-cols-6 border-b border-white/15 text-sm font-medium sm:flex sm:flex-wrap sm:gap-x-3">
+    <nav aria-label={t.title} className="mt-4 grid grid-cols-6 border-b border-white/15 text-xs font-medium min-[400px]:grid-cols-4 min-[520px]:text-sm lg:flex lg:flex-wrap lg:gap-x-3">
       {chanceViews.map(view => <Link key={view} prefetch={false}
         aria-current={filters.view === view ? 'page' : undefined}
-        className={'col-span-2 grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center nth-[n+4]:col-span-3 sm:px-2 ' +
+        className={'grid min-h-12 place-items-center border-b-2 px-1 py-2 text-center max-[400px]:col-span-2 max-[400px]:nth-[n+7]:col-span-3 sm:px-2 ' +
           (filters.view === view ? 'border-teal-300 text-teal-200' : 'border-transparent text-slate-300 hover:text-white')}
         href={chanceCreationPath(locale, { ...filters, view })}>{copy[view]}</Link>)}
     </nav>

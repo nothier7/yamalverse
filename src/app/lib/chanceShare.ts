@@ -14,6 +14,9 @@ import { recipientQualityCard } from './recipientQuality.ts';
 import { qualityLabels } from '../chance-creation/recipientQualityLabels.ts';
 import { bigLabels } from '../chance-creation/bigLabels.ts';
 import { intervalLabel } from './recipientBigChances.ts';
+import { recipientScatterCard } from './recipientScatter.ts';
+import { keeperLabels } from '../chance-creation/keeperLabels.ts';
+import { assistLabels } from '../chance-creation/assistLabels.ts';
 
 export function canShareChances(report: ChanceCreationReport) {
   return report.valid && report.chances > 0 && report.players.length > 0 &&
@@ -21,6 +24,9 @@ export function canShareChances(report: ChanceCreationReport) {
     (report.filters.view !== 'map' || recipientPitch(report.shots).marks.length > 0) &&
     (report.filters.view !== 'quality' || !!recipientQualityCard(report)) &&
     (report.filters.view !== 'big' || !!report.big?.games.length) &&
+    (report.filters.view !== 'keepers' || !!report.keepers?.total) &&
+    (report.filters.view !== 'scatter' || !!recipientScatterCard(report)) &&
+    (report.filters.view !== 'assists' || !!report.anatomy?.selected.length) &&
     (report.filters.view !== 'finishing' || !!recipientFinishingCard(report));
 }
 
@@ -44,7 +50,7 @@ export function chanceImage(locale: SiteLanguage, filters: ChanceCreationFilters
 }
 
 export function chanceChartQuery(params: URLSearchParams) {
-  const keys = ['locale', 'view', 'team', 'period', 'competition', 'sort', 'player', 'format'];
+  const keys = ['locale', 'view', 'team', 'period', 'competition', 'sort', 'player', 'keeper', 'minimum', 'pass', 'finish', 'format'];
   for (const [key, value] of params) {
     if (!keys.includes(key) || !value || params.getAll(key).length !== 1) return null;
   }
@@ -59,12 +65,14 @@ export function chanceScope(locale: SiteLanguage, report: ChanceCreationReport) 
   const { team, period, competition, view } = report.filters;
   const t = labels[locale];
   const covered = view === 'big' ? report.big?.games.length :
+    view === 'keepers' ? report.keepers?.games :
+    view === 'assists' ? report.anatomy?.matches :
     view === 'quality' ? recipientQualityCard(report)?.group.games : report.covered;
   return [
     team === 'club' ? t.Club : team === 'spain' ? t.International : t.both,
     period === 'all' ? chanceLabels[locale].allPeriods : period.replace('-', '/'),
     competition === 'all' ? t.competition : competitionName(competition, locale),
-    (covered ?? 0) + '/' + report.matches + ' ' + (report.matches === 1 ? t.game : t.games),
+    ...(view === 'scatter' ? [] : [(covered ?? 0) + '/' + report.matches + ' ' + (report.matches === 1 ? t.game : t.games)]),
   ].join(' · ');
 }
 
@@ -74,6 +82,23 @@ function chanceAlt(locale: SiteLanguage, report: ChanceCreationReport) {
   const view = report.filters.view;
   const heading = ['Lamine Yamal', report.selected?.name,
     view !== 'partners' && chanceViewsCopy[locale][view], chanceScope(locale, report)].filter(Boolean);
+  if (view === 'keepers' && report.keepers) {
+    const group = report.keepers, k = keeperLabels[locale];
+    return [...heading, group.selected?.name ?? k.keepers + ': ' + group.rows.length,
+      k.saves + ': ' + group.saves, k.goals + ': ' + group.goals].join(' · ');
+  }
+  if (view === 'scatter') {
+    const chart = recipientScatterCard(report);
+    if (!chart) return '';
+    const sample = chart.focus ?? chart;
+    return [...heading, chart.model, chart.minimum + '+ ' + labels[locale].shots,
+      labels[locale].shots + ': ' + sample.shots, t.goals + ': ' + sample.goals, 'xG: ' + metric(sample.xg, locale)].join(' · ');
+  }
+  if (view === 'assists' && report.anatomy) {
+    const a = assistLabels[locale], { pass, finish } = report.filters;
+    return [...heading, pass && a[pass], finish && a[finish], a.assists + ': ' + report.anatomy.selected.length,
+      a.documented + ': ' + report.anatomy.classified].filter(Boolean).join(' · ');
+  }
   if (view === 'big' && report.big) {
     const b = bigLabels[locale];
     return [...heading, b.missed + ': ' + intervalLabel(report.big),

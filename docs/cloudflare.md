@@ -744,6 +744,53 @@ samples before considering a cutover. Production remains on Vercel.
 The local Phase 14 build adds `?view=quality` and `?view=big` to the
 prebuilt Chance Creation pages and both chart formats in all five languages.
 
+## Phase 15: repeated cold and expired homepage measurements
+
+Two private staging deployments of the same Phase 14 build (`374b886`),
+default placement, EWR, 28 December 2026 UTC. Each upload got a new gate.
+Startup was 281 ms and 471 ms respectively. No DNS or production changes.
+These are measurements of the deployed cache implementation, not the
+three new local Chance Creation views.
+
+| Run | First request (UTC) | Homepage CPU first / repeat (ms) | HTTP total first / repeat (ms) |
+| --- | --- | --- | --- |
+| A cold | 04:22:50 | 7 / 2 | 369 / 617 |
+| A expired | 04:28:09 | 12 / 1 | 467 / 84 |
+| B cold | 04:30:01 | 10 / 2 | 265 / 642 |
+| B expired | 04:35:20 | 7 / 0 | 835 / 64 |
+
+All four pairs served the prebuilt homepage with a marker check followed
+by a cache hit. The Workers Logs API returned 403, so neither CLI run
+passed its automated metrics gate. Matched the ordered Ray IDs manually
+in the dashboard (84 cold + eight expired per version, excluding seven
+gate probes each). All 184 outcomes were `ok`; page comparisons passed.
+
+- A: Worker `e9082675-f883-4f5b-92bc-d28f87e37675`, runs
+  `31d51ab4-a22e-436d-a6e1-4f7ff64ea4b3` and `63301417-ca79-460b-9215-7c00a121e932`.
+- B: Worker `9f4262f9-7b94-4701-9dfc-6a5b5a8dcd8c`, runs
+  `9295f62c-eda8-40ba-bb6e-afde91319160` and `513a5732-cbac-4a94-9d43-b67b7e7b6ff3`.
+
+Other initial paths peaked at 3 ms in A and 4 ms in B. The expired
+England Big Games preview also hit 7 ms in B. All four homepage first
+requests missed the strict below-7-ms target. The repeats used 0–2 ms.
+Keep production on Vercel. Profile the marker/revalidation work and
+retest the preview separately before a cutover. A fast HTTP response
+does not imply a pass on CPU.
+
+The local Phase 15 build adds `?view=keepers`, `?view=scatter` and
+`?view=assists`: 15 new localized preset documents and 30 new chart PNGs.
+
+**If only the English homepage misses the smoke check:** compare its
+`data-yv-home` revision with `.open-next/pages.json` and the current
+public insight. At 04:39:27 UTC a new insight arrived while local assets
+were rendering. The Worker returned HTTP 200 through Next with the new
+revision instead of serving the stale English preset. The other locales
+still matched. This is the intended fallback, but it is not a prebuilt
+pass. Run `npm run cf:build` again, then restart the preview and run
+`npm run cf:smoke`. Preparing just the HTML archive reuses the older
+Next prerender, including its Flight payload. Never edit the revision
+in the manifest to force a match.
+
 ## Cache behavior
 
 - Vercel production and Cloudflare builds create localized match preview PNGs

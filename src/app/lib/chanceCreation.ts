@@ -2,11 +2,14 @@ import { chanceGame, chanceThrough, recipientName, type ChanceEvent, type Chance
 import { competitionKey } from './competitionKey.ts';
 import { recipientModel, recipientShots } from './recipientShots.ts';
 import { buildBigChances } from './bigChanceEvidence.ts';
+import { analyzeAssists, deliveries, finishes } from './assistAnatomy.ts';
+import { recipientKeepers } from './recipientKeepers.ts';
 import { localizedPath, type SiteLanguage } from './siteLanguages.ts';
 
 export const chanceSorts = ['chances', 'goals', 'conversion', 'missed', 'unconverted'] as const;
 export const chanceTeams = ['all', 'club', 'spain'] as const;
-export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big'] as const;
+export const chanceViews = ['partners', 'map', 'finishing', 'quality', 'big', 'keepers', 'scatter', 'assists'] as const;
+export const shotMinimums = [1, 5, 10, 20] as const;
 export const chanceConversionMinimum = 5;
 export type ChanceCreationFilters = {
   view: typeof chanceViews[number];
@@ -15,6 +18,10 @@ export type ChanceCreationFilters = {
   competition: string;
   sort: typeof chanceSorts[number];
   player: string;
+  keeper: string;
+  minimum: typeof shotMinimums[number];
+  pass?: typeof deliveries[number];
+  finish?: typeof finishes[number];
 };
 
 export function chanceCreationParams(filters: ChanceCreationFilters) {
@@ -25,6 +32,10 @@ export function chanceCreationParams(filters: ChanceCreationFilters) {
   if (filters.competition !== 'all') params.set('competition', filters.competition);
   if (filters.sort !== 'chances') params.set('sort', filters.sort);
   if (filters.player) params.set('player', filters.player);
+  if (filters.view === 'keepers' && filters.keeper) params.set('keeper', filters.keeper);
+  if (filters.view === 'scatter' && filters.minimum !== 5) params.set('minimum', String(filters.minimum));
+  if (filters.view === 'assists' && filters.pass) params.set('pass', filters.pass);
+  if (filters.view === 'assists' && filters.finish) params.set('finish', filters.finish);
   return params;
 }
 
@@ -85,6 +96,10 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
   const competitions = [...tournaments].sort();
   const team = chanceTeams.find(t => t === (query.team ?? 'all'));
   const view = chanceViews.find(v => v === (query.view ?? 'partners'));
+  const minimum = shotMinimums.find(n => String(n) === (query.minimum ?? '5'));
+  const pass = deliveries.find(key => key === query.pass);
+  const finish = finishes.find(key => key === query.finish);
+  const keeper = typeof query.keeper === 'string' && /^[1-9]\d{0,9}$/.test(query.keeper) ? query.keeper : '';
   const sort = chanceSorts.find(s => s === (query.sort ?? 'chances'));
   const period = ['all', ...periods].find(p => p === (query.period ?? 'all'));
   const competition = ['all', ...competitions].find(c => c === (query.competition ?? 'all'));
@@ -96,11 +111,17 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
   const players = rank(events, sort ?? 'chances');
   const selected = players.find(p => p.slug === query.player) ?? null;
   const valid = !!(view && team && sort && period && competition &&
+    (query.minimum === undefined || (view === 'scatter' && minimum)) &&
+    (query.pass === undefined || (view === 'assists' && pass)) &&
+    (query.finish === undefined || (view === 'assists' && finish)) &&
+    (query.keeper === undefined || (view === 'keepers' && keeper)) &&
     (query.player === undefined || (view !== 'partners' && query.player === '') || selected));
   const filters: ChanceCreationFilters = {
     view: view ?? 'partners',
     team: team ?? 'all', period: period ?? 'all', competition: competition ?? 'all',
     sort: sort ?? 'chances', player: selected?.slug ?? '',
+    keeper: view === 'keepers' ? keeper : '', minimum: view === 'scatter' && minimum ? minimum : 5,
+    ...(view === 'assists' && { pass, finish }),
   };
   const evidence = selected && view === 'partners' ? games.flatMap(game => {
     const attempts = game.events.filter(event => event.player === selected.id);
@@ -112,15 +133,19 @@ export function buildChanceCreationReport(rows: readonly ReportRow[], query: Que
     return { id, date, team: team ?? '', opponent: opponent ?? '', season,
       model: game ? recipientModel(id) : null, gap: game?.gap ?? false };
   }).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id) : [];
+  const compare = view === 'big' || view === 'finishing' || view === 'scatter';
   const shots = valid && view !== 'partners'
-    ? recipientShots(games, players, view === 'map' || view === 'quality' ? selected?.id : undefined) : [];
+    ? recipientShots(games, players, compare ? undefined : selected?.id) : [];
   const counts = valid && view === 'big' ? games.map(({ id, date, team, opponent, gap }) => ({
     id, date, team, opponent, gap, created: unique.get(id)?.big_chances_created ?? null,
   })) : [];
+  const keepers = valid && view === 'keepers' ? recipientKeepers({ shots, filters }) : null;
   return {
-    timeline, shots,
+    timeline, shots, keepers,
+    anatomy: valid && view === 'assists' ? analyzeAssists(shots, filters) : null,
     big: valid && view === 'big' ? buildBigChances({ shots, counts, filters }) : null,
-    valid, filters, periods, competitions, players, selected, evidence, ...tally(events),
+    valid: valid && (!filters.keeper || !!keepers?.selected),
+    filters, periods, competitions, players, selected, evidence, ...tally(events),
     matches: scope.length, covered: games.length, gaps: games.filter(game => game.gap), through: chanceThrough,
   };
 }

@@ -9,6 +9,8 @@ import { arrivalAction } from './engagement.ts';
 import { languageHref } from './locale.ts';
 import { localizedPath, siteLanguages } from './siteLanguages.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { analyzeAssists } from './assistAnatomy.ts';
+import { assistFlow } from '../chance-creation/assistFlow.ts';
 
 // Exercise matching logged totals using only published creator counts; missing counts stay unknown.
 const counts = new Map(evidence.reports.map(r => [r.id, r.creator]));
@@ -22,6 +24,55 @@ const games = ledger.reports.map(r => {
   };
 });
 const run = (query = '') => buildChanceCreationReport(games, Object.fromEntries(new URLSearchParams(query)));
+
+test('assist ribbons conserve each recorded goal and narrow the evidence at both ends', () => {
+  const { shots, anatomy } = run('view=assists');
+  assert.ok(anatomy);
+  const { events } = anatomy;
+  assert.equal(new Set(events.map(e => e.key)).size, 73);
+  assert.equal(events.length, 73);
+  assert.ok(events.every(e => e.outcome === 'goals'));
+  assert.deepEqual(analyzeAssists([...shots].reverse(), {}).events.reverse(), events);
+  assert.deepEqual(anatomy.counts.map(row => row.count), [44, 16, 12, 1, 0]);
+  const { pass, finish } = { pass: 'cross', finish: 'header' } as const;
+  const { left, right, ribbons } = assistFlow(anatomy, { pass, finish });
+  assert.deepEqual(left.map(r => r.count), [26, 21, 7, 11, 8]);
+  assert.deepEqual(right.map(r => r.count), [33, 25, 15]);
+  for (const row of left) assert.equal(row.count, ribbons.reduce((n, r) => n + (r.from === row.key ? r.count : 0), 0));
+  for (const row of right) assert.equal(row.count, ribbons.reduce((n, r) => n + (r.to === row.key ? r.count : 0), 0));
+  const filtered = run('view=assists&pass=cross&finish=header').anatomy;
+  assert.ok(filtered?.selected.length);
+  assert.deepEqual(filtered.selected, events.filter(e => e.pass === pass && e.finish === finish));
+  assert.deepEqual(ribbons.filter(r => r.active).map(r => r.count), [filtered.selected.length]);
+  const [absent, noMap] = analyzeAssists([{ ...events[0], key: 'unknown' }, { ...filtered.selected[0], model: null }], {}).events;
+  assert.deepEqual([absent.pass, absent.finish, absent.phase], ['unknown', 'unmapped', 'unclassified']);
+  assert.deepEqual([noMap.pass, noMap.finish], ['cross', 'unmapped']);
+});
+
+test('keeper, scatter and assist links preserve scoped filters in every language and PNG format', () => {
+  for (const query of ['view=keepers&keeper=389050', 'view=scatter&player=raphinha&minimum=10', 'view=assists&pass=cross&finish=header']) {
+    const report = run(query);
+    assert.ok(canShareChances(report), query);
+    for (const locale of siteLanguages) {
+      const path = localizedPath('/chance-creation', locale);
+      assert.ok(path);
+      assert.equal(languageHref(path, new URL(chanceShareUrl('en', report.filters)).searchParams), path + '?' + query);
+      const meta = chanceShareMetadata(locale, report);
+      assert.deepEqual(meta.twitter.images, meta.openGraph.images);
+      for (const square of [false, true]) {
+        const png = chanceImage(locale, report.filters, square);
+        const url = new URL(png, SITE_ORIGIN);
+        assert.equal(chanceChartQuery(url.searchParams)?.toString(), query);
+        if (!square) assert.equal(versionedChart(png, report), meta.openGraph.images[0].url);
+      }
+    }
+  }
+  for (const invalid of ['view=keepers&keeper=0001', 'view=keepers&keeper=999999999', 'view=assists&pass=long',
+    'view=map&pass=cross', 'view=scatter&minimum=05', 'view=scatter&minimum=10&player=marc-pubill',
+    'view=assists&finish=unmapped', 'view=assists&minimum=10', 'view=scatter&keeper=389050']) {
+    assert.equal(canShareChances(run(invalid)), false, invalid);
+  }
+});
 
 test('share cards count documented shots, not provider differences, and preserve rank outside the crop', () => {
   const report = run('player=marc-pubill');
