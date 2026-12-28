@@ -68,7 +68,6 @@ export default function FoulMap({ data, locale, filters, initialZone, initialCar
   const booking = foul?.card;
   const opponent = foul && teamName(foul.match.opponent, locale);
   const date = foul && gameDate(foul.match.date, locale, true);
-  const source = foul && (foul.match.source.includes('espn.com/') ? 'ESPN' : 'LaLiga');
   return (
     <section id="foul-map" className="mb-5 scroll-mt-20 rounded-xl border border-white/10 bg-[#0b1330] p-4 tabular-nums sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
@@ -142,8 +141,12 @@ export default function FoulMap({ data, locale, filters, initialZone, initialCar
                 <span style={{ color: foulColors[foul.zone] }}>{t[foul.zone]}</span>
               </p>
               {!point && <p className="mb-3 text-xs text-amber-200">{t.unavailable}</p>}
-              <p className="border-t border-white/10 pt-3 text-xs text-slate-300">{t.by} · <a className="text-sky-200 hover:underline" href={foul.match.source}>
-                {source} <ArrowUpRight size={13} className="inline" aria-hidden /></a></p>
+              <p className="flex flex-wrap items-center gap-x-2 border-t border-white/10 pt-3 text-xs text-slate-300">
+                {t.by} · {foul.match.sources.map(({ name, url }) =>
+                  <a key={url} className="inline-flex min-h-6 items-center gap-1 text-sky-200 hover:underline" href={url}>
+                    {name} <ArrowUpRight size={13} aria-hidden />
+                  </a>)}
+              </p>
               {foul.uefaPlayer ? <div className="mt-1 text-sm">
                 <p>ESPN · {foul.player}</p>
                 <p>UEFA · {foul.uefaPlayer}</p>

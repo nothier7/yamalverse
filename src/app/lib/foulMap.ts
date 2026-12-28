@@ -65,7 +65,17 @@ export function foulPosition(format: 'half' | 'full', zone: Zone, x: unknown, y:
 function parseEvents(review: typeof archive.reports[number]) {
   const events: Event[] = [];
   const format = review.id <= 306 ? 'half' : 'full';
-  for (const line of review.events ?? review.laliga ?? []) {
+  let lines = review.events ?? review.laliga ?? [];
+  const { id, confirmed, disputed, incidents, logged } = archive.conflict;
+  if (review.id === id) {
+    // Only use the reviewed subset if the raw ESPN plays still match exactly.
+    if (!review.events || lines.length !== incidents || incidents !== logged + 1) return null;
+    const plays = new Set(lines.map(line => line[1]));
+    if (plays.size !== incidents || !plays.delete(disputed) || confirmed.length !== logged ||
+        !confirmed.every(play => plays.delete(play))) return null;
+    lines = review.events.filter(line => typeof line[1] === 'number' && confirmed.includes(line[1]));
+  }
+  for (const line of lines) {
     const [clock, area, who] = review.events ? [line[3], line[6], line[7]] : [line[2], line[3], line[4]];
     const zone = zones.find(key => key === area);
     const player = typeof who === 'number' ? names[who] : who;
@@ -85,14 +95,16 @@ function verify(row: Fixture) {
   const game = games.get(id);
   const review = reviews.get(id);
   const score = readMatchScore(row.result_score);
-  if (!game || !review || !opponent || !score || id === archive.conflict.id ||
+  if (!game || !review || !opponent || !score ||
       game.team !== row.team || game.date !== date || game.opponent !== opponent ||
       game.score !== score.teamScore + '-' + score.opponentScore ||
       !game.url.endsWith('?event=' + review.match)) return null;
   const events = parseEvents(review);
   const source = review.events ? 'https://www.espn.com/soccer/commentary/_/gameId/' + review.match : cups.get(id);
   if (!events || events.length !== row.fouls_drawn || !source) return null;
-  return { id, date, opponent, source, events };
+  const sources = [{ name: review.events ? 'ESPN' : 'LaLiga', url: source }];
+  if (id === archive.conflict.id) sources.push({ name: 'LaLiga', url: archive.conflict.source });
+  return { id, date, opponent, sources, events };
 }
 
 // The scatter's opponent and minimum-minute controls are not map filters.

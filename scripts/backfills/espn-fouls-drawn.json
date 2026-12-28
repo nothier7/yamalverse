@@ -12,7 +12,10 @@
     "id": 288,
     "logged": 5,
     "incidents": 6,
-    "policy": "Keep the six distinct commentary plays for review, exclude from reconciled aggregates. The ESPN player total is unavailable."
+    "source": "https://www.laliga.com/partido/temporada-2025-2026-copa-del-rey-atletico-de-madrid-fc-barcelona-8",
+    "confirmed": [46979374, 46979397, 46979433, 46979455, 46979492],
+    "disputed": 46988330,
+    "policy": "Preserve all six ESPN plays. LaLiga comments 105, 85, 58, 40 and 5 (zero-based) match the five listed wins by period, opponent and minute, with 90′ for added time. The extra 79′ Ruggeri incident is not corroborated there. ESPN has no player total."
   },
   "players": {
     "16340": "Javi Guerra",

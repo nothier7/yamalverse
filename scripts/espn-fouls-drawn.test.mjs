@@ -30,6 +30,9 @@ test('foul reports join the reviewed appearances in date order without manufactu
   assert.equal(dispute.suffered, null);
   assert.equal(dispute.events.length, archive.conflict.incidents);
   assert.equal(archive.conflict.logged, 5);
+  assert.equal(archive.conflict.disputed, 46988330);
+  assert.deepEqual(archive.conflict.confirmed, [46979374, 46979397, 46979433, 46979455, 46979492]);
+  assert.equal(new URL(archive.conflict.source).hostname, 'www.laliga.com');
   assert.deepEqual(dispute.events.map(e => e[1]), [46979374, 46979397, 46979433, 46979455, 46988330, 46979492]);
 });
 

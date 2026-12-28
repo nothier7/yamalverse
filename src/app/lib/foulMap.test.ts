@@ -35,26 +35,55 @@ const rows = context.reports.map(({ id, date, opponent, team, score }, index) =>
   return {
     id, date, opponent, team, result_score: score, competition: 'test', season: '2025/26', year: Number(date.slice(0, 4)),
     type: team === 'Barcelona' ? 'Club' as const : 'International' as const,
-    fouls_drawn: (item.events ?? item.laliga ?? []).length,
+    fouls_drawn: id === archive.conflict.id ? archive.conflict.logged : (item.events ?? item.laliga ?? []).length,
   };
 });
 
 test('reconciled events retain their commentary clock, team and source; no guessed or disputed points', () => {
   const barca = foulMap(rows, club);
   const national = foulMap(rows, spain);
-  assert.deepEqual([barca.verified, barca.games, national.verified, national.games], [169, 170, 38, 38]);
+  assert.deepEqual([barca.verified, barca.games, national.verified, national.games], [170, 170, 38, 38]);
   const matches = [...barca.matches, ...national.matches];
   const fouls = matches.flatMap(m => m.events);
-  assert.ok(!matches.some(m => m.id === 288));
-  assert.equal(fouls.length, 345);
-  assert.equal(fouls.filter(f => f.position).length, 321);
-  assert.equal(fouls.filter(f => f.zone === 'right').length, 142);
+  assert.equal(fouls.length, 350);
+  assert.equal(fouls.filter(f => f.position).length, 326);
+  assert.equal(fouls.filter(f => f.zone === 'right').length, 146);
   assert.equal(fouls.filter(f => f.zone === 'penalty').length, 14);
   assert.equal(matches.find(m => m.id === 189)?.events[1].minute, '90+2′');
   assert.equal(matches.find(m => m.id === 217)?.events[0].player, 'Mikel Jauregizar');
-  assert.equal(matches.filter(m => m.source.includes('laliga.com')).length, 4);
+  assert.equal(matches.filter(m => m.sources[0].name === 'LaLiga').length, 4);
   assert.deepEqual(matches.filter(m => m.events.some(f => !f.position)).map(m => m.id).sort(),
     [138, 217, 218, 276, 279, 280, 281, 311, 327, 338]);
+});
+
+test('Atlético includes only the five corroborated fouls and subsequent bookings, even if the log changes', () => {
+  const row = rows.find(r => r.id === 288);
+  assert.ok(row);
+  const match = foulMap([row], club).matches[0];
+  assert.deepEqual(match.sources, [
+    { name: 'ESPN', url: 'https://www.espn.com/soccer/commentary/_/gameId/401859849' },
+    { name: 'LaLiga', url: archive.conflict.source },
+  ]);
+  assert.deepEqual(match.events.map(f => f.minute), ['21′', '35′', '51′', '67′', '90+8′']);
+  assert.deepEqual(match.events.filter(f => f.card).map(f => [f.player, f.card?.minute, f.card?.kind]), [
+    ['Marcos Llorente', '51′', 'yellow'], ['Matteo Ruggeri', '90+8′', 'yellow'],
+  ]);
+  assert.equal(foulMap([{ ...row, fouls_drawn: 6 }], club).verified, 0);
+});
+
+test('a duplicated or disputed play in the review cannot qualify the fixture', () => {
+  const row = rows.find(r => r.id === archive.conflict.id);
+  assert.ok(row);
+  const { confirmed, disputed } = archive.conflict;
+  const first = confirmed[0];
+  try {
+    for (const replacement of [confirmed[1], disputed]) {
+      confirmed[0] = replacement;
+      assert.equal(foulMap([row], club).verified, 0);
+    }
+  } finally {
+    confirmed[0] = first;
+  }
 });
 
 test('half-pitch orientation matches Euro 2024 right flank, own half and attacking locations', () => {
@@ -113,13 +142,13 @@ test('card filters count each incident once, including unplotted events and miss
     }
   }
   const all = maps.flatMap(data => selectFouls(data, 'all', 'all'));
-  assert.equal(all.length, 345);
+  assert.equal(all.length, 350);
   const cards = all.filter(f => f.card);
-  assert.equal(cards.length, 70);
-  assert.equal(cards.filter(f => f.card?.reason === 'foul').length, 62);
+  assert.equal(cards.length, 72);
+  assert.equal(cards.filter(f => f.card?.reason === 'foul').length, 64);
   assert.deepEqual(cards.filter(f => !f.position).map(f => f.match.id), [338]);
   const cautions = cards.filter(f => f.card?.kind === 'yellow');
-  assert.equal(cautions.length, 64);
+  assert.equal(cautions.length, 66);
   assert.deepEqual(cautions.filter(f => f.card?.reason === null).map(f => f.match.id).sort(), [198, 238, 257]);
   assert.deepEqual(cards.filter(f => f.card?.kind === 'red').map(f => f.match.id), [250, 277, 289, 302, 320]);
   assert.deepEqual(cards.filter(f => f.card?.kind === 'second-yellow').map(f => f.match.id), [255]);

@@ -10,18 +10,19 @@ const links = archive.reports.flatMap(row => (row.cards ?? []).map(card => ({ id
 test('card links require a tracked opponent foul in the same reported period and sequence', () => {
   assert.equal(archive.through, fouls.through);
   assert.deepEqual(archive.reports.map(r => r.id), [...matches.keys()]);
-  assert.deepEqual(archive.reports.filter(r => r.skip).map(r => r.id), [217, 218, 279, 280, 288]);
+  assert.deepEqual(archive.reports.filter(r => r.skip).map(r => r.id), [217, 218, 279, 280]);
   const checked = new Set(), cards = new Set(), linked = new Set();
   for (const row of archive.reports) {
     const source = matches.get(row.id);
     if (row.skip) {
-      assert.equal(row.skip, row.id === fouls.conflict.id ? 'conflict' : 'no ESPN fouls');
-      assert.ok(source.laliga || row.id === fouls.conflict.id);
+      assert.equal(row.skip, 'no ESPN fouls');
+      assert.ok(source.laliga);
       assert.equal(row.checked, undefined);
       assert.equal(row.cards, undefined);
       continue;
     }
-    const tracked = source.events.filter(e => e[1] !== null);
+    const tracked = source.events.filter(([, play]) => play !== null &&
+      (row.id !== fouls.conflict.id || fouls.conflict.confirmed.includes(play)));
     assert.equal(row.checked, tracked.length);
     for (const [, play] of tracked) checked.add(play);
     for (const link of row.cards) {
@@ -46,11 +47,11 @@ test('card links require a tracked opponent foul in the same reported period and
       cards.add(link.card);
     }
   }
-  assert.equal(checked.size, 324);
-  assert.equal(cards.size, 70);
-  assert.equal(new Set(links.map(e => e.id)).size, 57);
-  assert.equal(links.filter(e => !e.upgrade).length, 68);
-  assert.equal(links.filter(e => e.reason === 'foul').length, 62);
+  assert.equal(checked.size, 329);
+  assert.equal(cards.size, 72);
+  assert.equal(new Set(links.map(e => e.id)).size, 58);
+  assert.equal(links.filter(e => !e.upgrade).length, 70);
+  assert.equal(links.filter(e => e.reason === 'foul').length, 64);
   assert.equal(links.filter(e => e.reason === null).length, 7);
   assert.equal(links.filter(e => e.reason === 'violent conduct').length, 1);
   assert.deepEqual(links.filter(e => e.upgrade).map(e => e.id), [250, 302]);

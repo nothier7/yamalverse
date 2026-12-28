@@ -39,7 +39,8 @@ test('all five share destinations, language switches and PNGs restore the same S
 const map: FoulMapData = {
   games: 3, verified: 2,
   matches: [{
-    id: 1, opponent: 'Test', date: '2024-05-12', source: 'https://www.espn.com/example',
+    id: 1, opponent: 'Test', date: '2024-05-12',
+    sources: [{ name: 'ESPN', url: 'https://www.espn.com/example' }, { name: 'LaLiga', url: 'https://www.laliga.com/example' }],
     events: [
       { minute: '9′', zone: 'right', player: 'Player', position: { x: 72, y: 84 }, card: null },
       { minute: '10′', zone: 'right', player: 'Player', position: null, card: { kind: 'yellow', reason: null, minute: '10′' } },
@@ -62,6 +63,7 @@ test('the image query disallows unsupported, duplicate and unrelated inputs inst
 test('the shared figures keep missing locations, partial game coverage and excluded zones distinct', () => {
   const full = foulMapSummary(map, all, 'en');
   assert.equal(full.plotted, '1/2');
+  assert.equal(full.sources, 'ESPN / LaLiga');
   assert.equal(full.coverage, '2/3 games');
   assert.equal(full.zones.find(z => z.key === 'left')?.count, 0);
   assert.equal(full.cards.find(c => c.key === 'yellow')?.count, 1);

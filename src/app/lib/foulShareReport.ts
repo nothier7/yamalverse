@@ -20,7 +20,7 @@ export function foulMapSummary(map: FoulMapData, { zone, card, filters }: FoulSe
   const title = 'Lamine Yamal · ' + text[locale].fouls;
   const scope = context(filters, locale);
   const coverage = map.verified + '/' + map.games + ' ' + games(map.games, locale);
-  const sources = new Set(fouls.map(f => f.match.source.includes('espn.com/') ? 'ESPN' : 'LaLiga'));
+  const sources = new Set(fouls.flatMap(f => f.match.sources.map(source => source.name)));
   const selected = [t[zone], card === 'all' ? t.allFouls : t[card]].join(' · ');
   const plotted = points.length + '/' + total;
   const summary = total

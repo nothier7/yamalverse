@@ -11,7 +11,7 @@ const en = {
   prev: 'Previous foul', next: 'Next foul', unavailable: 'No reliable position',
   empty: 'No verified fouls to show for this selection.',
   note: 'Tap a dot or use the arrows to explore. Positions are approximate. The arrows also include fouls with no reliable position.',
-  source: 'Zones from match commentary. Only games with matching foul totals are included.',
+  source: 'Zones come from match commentary. Only verified fouls that match the game log are shown.',
 };
 
 export const mapText = {
@@ -27,7 +27,7 @@ export const mapText = {
     prev: 'Falta anterior', next: 'Falta siguiente', unavailable: 'Ubicación sin confirmar',
     empty: 'No hay faltas verificadas para esta selección.',
     note: 'Toca un punto o usa las flechas. Las posiciones son aproximadas. Con las flechas también puedes ver faltas sin ubicación fiable.',
-    source: 'Zonas según la narración del partido. Solo se incluyen partidos con totales de faltas coincidentes.',
+    source: 'Zonas según la narración del partido. Solo se muestran las faltas verificadas que coinciden con el registro del partido.',
   },
   fr: {
     cards: 'Cartons adverses', allFouls: 'Toutes les fautes', yellow: 'Jaune', 'second-yellow': 'Deuxième jaune', red: 'Rouge direct',
@@ -40,7 +40,7 @@ export const mapText = {
     prev: 'Faute précédente', next: 'Faute suivante', unavailable: 'Position incertaine',
     empty: 'Aucune faute vérifiée pour cette sélection.',
     note: 'Touchez un point ou utilisez les flèches. Les positions sont approximatives. Les flèches incluent aussi les fautes sans position fiable.',
-    source: 'Zones issues du direct écrit. Seuls les matchs dont les totaux de fautes concordent sont inclus.',
+    source: 'Zones issues du direct écrit. Seules les fautes vérifiées qui concordent avec la fiche du match sont affichées.',
   },
   pt: {
     cards: 'Cartões ao adversário', allFouls: 'Todas as faltas', yellow: 'Amarelo', 'second-yellow': 'Segundo amarelo', red: 'Vermelho direto',
@@ -53,7 +53,7 @@ export const mapText = {
     prev: 'Falta anterior', next: 'Próxima falta', unavailable: 'Posição incerta',
     empty: 'Nenhuma falta verificada para esta seleção.',
     note: 'Toque em um ponto ou use as setas. As posições são aproximadas. As setas também mostram faltas sem posição confiável.',
-    source: 'Zonas segundo o lance a lance. Só entram jogos em que os totais de faltas coincidem.',
+    source: 'Zonas segundo o lance a lance. Só aparecem faltas verificadas que coincidem com o registro da partida.',
   },
   ca: {
     cards: 'Targetes al rival', allFouls: 'Totes les faltes', yellow: 'Groga', 'second-yellow': 'Segona groga', red: 'Vermella directa',
@@ -66,6 +66,6 @@ export const mapText = {
     prev: 'Falta anterior', next: 'Falta següent', unavailable: 'Ubicació sense confirmar',
     empty: 'No hi ha faltes verificades per a aquesta selecció.',
     note: 'Toca un punt o fes servir les fletxes. Les posicions són aproximades. Les fletxes també mostren faltes sense ubicació fiable.',
-    source: 'Zones segons la narració del partit. Només es compten els partits en què coincideix el total de faltes.',
+    source: 'Zones segons la narració del partit. Només es mostren les faltes verificades que coincideixen amb el registre del partit.',
   },
 } satisfies Record<SiteLanguage, typeof en>;
