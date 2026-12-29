@@ -18,40 +18,48 @@ export function analyticsChoice() {
   }
 }
 
-// Keep the tag in a blank document, not the document with routes, forms and
-// links. Removing it on withdrawal also removes its listeners and timers.
+// gtag loads but doesn't send hits on about:blank. Use a real, empty HTTPS
+// document and queue consent, config and events until that document is ready.
 function loadTag(id: string) {
   const frame = document.createElement('iframe');
   frame.hidden = true;
   frame.referrerPolicy = 'no-referrer';
   frame.title = 'Google Analytics';
-  document.body.append(frame);
-  const target = frame.contentWindow;
-  if (!target) {
-    frame.remove();
-    return null;
-  }
+  const path = '/measurement-frame.html';
+  frame.src = path;
   const layer: IArguments[] = [];
-  Reflect.set(target, 'dataLayer', layer);
   const send: (...args: unknown[]) => void = function () {
     // eslint-disable-next-line prefer-rest-params -- gtag consumes arguments objects, not arrays.
     layer.push(arguments);
   };
-  Reflect.set(target, 'gtag', send);
-  const script = target.document.createElement('script');
-  script.async = true;
-  script.referrerPolicy = 'no-referrer';
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
-  target.document.head.append(script);
+  let stopped = false;
+  frame.onload = () => {
+    frame.onload = null;
+    const target = frame.contentWindow;
+    const doc = frame.contentDocument;
+    if (stopped || analyticsChoice() !== true || !target || doc?.URL !== SITE_ORIGIN + path) return;
+    Reflect.set(target, 'dataLayer', layer);
+    Reflect.set(target, 'gtag', send);
+    const script = doc.createElement('script');
+    script.async = true;
+    script.referrerPolicy = 'no-referrer';
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    doc.head.append(script);
+  };
+  document.body.append(frame);
   return {
     send,
     stop() {
-      Reflect.set(target, 'ga-disable-' + id, true);
+      stopped = true;
+      frame.onload = null;
+      if (frame.contentDocument && frame.contentWindow) Reflect.set(frame.contentWindow, 'ga-disable-' + id, true);
       frame.remove();
       if (analyticsChoice() === true) return;
       try {
         for (const name of ['_ga', '_ga_' + id.slice(2)]) {
-          document.cookie = name + '=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+          for (const domain of ['', '; Domain=www.yamalverse.com', '; Domain=yamalverse.com']) {
+            document.cookie = name + '=; Max-Age=0; Path=/; Secure; SameSite=Lax' + domain;
+          }
         }
       } catch {
         // A browser that now blocks storage may also block cookie deletion.
@@ -75,7 +83,7 @@ export function startAnalytics(id: string, choice = analyticsChoice, load = load
   send('js', new Date());
   send('config', id, {
     send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-    cookie_domain: 'none', cookie_path: '/',
+    cookie_domain: 'www.yamalverse.com', cookie_path: '/',
   });
   let active = true;
   function event(name: string, section: ReturnType<typeof engagementSurface>) {

@@ -76,14 +76,16 @@ test('withdrawing disables the tag, removes its document and expires only its ho
   const cookies: string[] = [];
   const script: Partial<HTMLScriptElement> = {};
   const mount = t.mock.fn();
-  const tagWindow = { document: { createElement: () => script, head: { append: mount } } };
+  const tagWindow = { document: { URL: SITE_ORIGIN + '/measurement-frame.html', createElement: () => script, head: { append: mount } } };
   const remove = t.mock.fn();
+  const frame = { contentWindow: tagWindow, contentDocument: tagWindow.document, remove,
+    src: '', referrerPolicy: '', onload: null as null | (() => void) };
   const browser = {
     location: { origin: SITE_ORIGIN },
     localStorage: { getItem: () => granted ? 'granted' : null },
   };
   const page = {
-    createElement: () => ({ contentWindow: tagWindow, remove }),
+    createElement: () => frame,
     body: { append: t.mock.fn() },
     set cookie(value: string) { cookies.push(value); },
   };
@@ -98,7 +100,15 @@ test('withdrawing disables the tag, removes its document and expires only its ho
   granted = true;
   const session = startAnalytics(id);
   assert.ok(session);
+  session.view('/matches/194');
+  assert.equal(frame.src, '/measurement-frame.html');
+  assert.equal(frame.referrerPolicy, 'no-referrer');
+  assert.equal(mount.mock.callCount(), 0);
+  frame.onload?.();
   assert.equal(mount.mock.callCount(), 1);
+  const queue = Reflect.get(tagWindow, 'dataLayer') as IArguments[];
+  assert.deepEqual(queue.map(args => args[0]), ['consent', 'set', 'js', 'config', 'event']);
+  assert.equal(queue.at(-1)?.[2].page_location, SITE_ORIGIN + '/matches');
   assert.equal(script.src, 'https://www.googletagmanager.com/gtag/js?id=' + id);
   assert.equal(script.referrerPolicy, 'no-referrer');
   assert.equal(cookies.length, 0);
@@ -106,5 +116,21 @@ test('withdrawing disables the tag, removes its document and expires only its ho
   session.stop();
   assert.equal(Reflect.get(tagWindow, 'ga-disable-' + id), true);
   assert.equal(remove.mock.callCount(), 1);
-  assert.deepEqual(cookies.map(value => value.split('; Path=')[0]), ['_ga=; Max-Age=0', '_ga_012345ABCD=; Max-Age=0']);
+  assert.deepEqual(cookies, ['_ga', '_ga_012345ABCD'].flatMap(name =>
+    ['', '; Domain=www.yamalverse.com', '; Domain=yamalverse.com'].map(domain =>
+      name + '=; Max-Age=0; Path=/; Secure; SameSite=Lax' + domain)));
+
+  granted = true;
+  const pending = startAnalytics(id);
+  const lateLoad = frame.onload;
+  granted = false;
+  pending?.stop();
+  lateLoad?.();
+  assert.equal(mount.mock.callCount(), 1);
+  granted = true;
+  const failed = startAnalytics(id);
+  tagWindow.document.URL = 'about:blank';
+  frame.onload?.();
+  assert.equal(mount.mock.callCount(), 1);
+  failed?.stop();
 });

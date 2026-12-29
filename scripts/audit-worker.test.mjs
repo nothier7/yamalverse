@@ -53,6 +53,33 @@ function transfer(t) {
   return files;
 }
 
+test('production requires the configured GA4 ID and tag loader in the same public browser chunk', t => {
+  const files = transfer(t);
+  const chunk = '.open-next/assets/_next/static/chunks/app.js';
+  const id = 'G-0123456789';
+  const loader = 'script.src="https://www.googletagmanager.com/gtag/js?id="+id';
+  const valid = 'const id="' + id + '";' + loader;
+  const failure = { message: 'GA4 browser bundle does not match production settings.' };
+  files.set(modulePath, renderWorkerEnv({ ...settings, NEXT_PUBLIC_GA_MEASUREMENT_ID: id }));
+  files.set(server + '/handler.mjs', valid);
+  files.set(chunk + '.map', valid);
+  files.set(asset, valid);
+  assert.throws(auditTransferInputs, failure);
+  files.set(chunk, loader);
+  files.set(chunk.replace('app.js', 'other.js'), 'const id="' + id + '";');
+  assert.throws(auditTransferInputs, failure);
+  files.set(chunk, valid.replace(id, id + 'X'));
+  assert.throws(auditTransferInputs, failure);
+  files.set(chunk, valid.replace(id, 'G-ZYXWVUTSRQ'));
+  assert.throws(auditTransferInputs, failure);
+  files.set(chunk, valid);
+  assert.doesNotThrow(auditTransferInputs);
+  files.set(chunk, valid + ';const stale="G-ZYXWVUTSRQ";');
+  assert.throws(auditTransferInputs, failure);
+  files.set(modulePath, renderWorkerEnv({ ...settings, NEXT_PUBLIC_GA_MEASUREMENT_ID: '' }));
+  assert.doesNotThrow(auditTransferInputs);
+});
+
 test('checks every transfer input, not just the dry-run bundle or unrelated intermediates', t => {
   const files = transfer(t);
   files.set(server + '/.next/cache/match-details.json', 'synthetic-env-value');

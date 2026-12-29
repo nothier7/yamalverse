@@ -82,7 +82,7 @@ function scanDirectory(path, area, scan) {
       const bytes = fs.readFileSync(child);
       const data = child.endsWith('.gz') ? gunzipSync(bytes) :
         child.endsWith('.br') ? brotliDecompressSync(bytes) : bytes;
-      scan(data.toString(), area);
+      scan(data.toString(), area, child);
       if (data.length && /\.[cm]?js$/.test(child)) scripts++;
       files++;
     }
@@ -118,11 +118,24 @@ export function auditWorker(directory = '.wrangler/dry-run') {
 // Wrangler drops unused source and metadata, so its dry-run alone isn't enough.
 export function auditTransferInputs() {
   audit(scan => {
-    checkModule(scan);
+    const { NEXT_PUBLIC_GA_MEASUREMENT_ID: measurementId } = checkModule(scan);
     const area = 'Worker transfer';
-    for (const dir of ['.build', 'cloudflare', 'middleware', 'assets']) {
-      if (!scanDirectory(join('.open-next', dir), area, scan).files) throw new AuditError('Empty Worker transfer directory.');
+    // Next freezes public variables into browser JS at build time. The Worker
+    // environment, server bundle and source maps cannot prove what visitors get.
+    const mismatch = 'GA4 browser bundle does not match production settings.';
+    let matched = false;
+    function inspect(text, area, path) {
+      scan(text, area);
+      if (!measurementId || !path?.startsWith('.open-next/assets/_next/static/chunks/') ||
+          !path.endsWith('.js') || !text.includes('https://www.googletagmanager.com/gtag/js?id=')) return;
+      const ids = text.match(/(?<![\w-])G-[A-Z0-9]{10}(?![\w-])/g);
+      if (!ids || ids.some(id => id !== measurementId)) throw new AuditError(mismatch);
+      matched = true;
     }
+    for (const dir of ['.build', 'cloudflare', 'middleware', 'assets']) {
+      if (!scanDirectory(join('.open-next', dir), area, inspect).files) throw new AuditError('Empty Worker transfer directory.');
+    }
+    if (measurementId && !matched) throw new AuditError(mismatch);
     const server = 'server-functions/default/';
     const og = server + 'node_modules/next/dist/compiled/@vercel/og/';
     for (const file of ['worker.js', 'graphic-files.txt', 'charts.json', 'pages.json', 'release.json',
