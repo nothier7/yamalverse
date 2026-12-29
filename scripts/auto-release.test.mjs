@@ -96,10 +96,10 @@ test('release requires checked out SHA, approved ancestor and identical tree exc
   }
 });
 
-test('only linear bot commits that append verified records without editing previous evidence qualify', () => {
+test('only chronological additions in linear bot commits without editing previous evidence qualify', () => {
   const env = { CF_APPROVED_SHA: approved, GITHUB_SHA: revision };
-  const baseline = [{ sheet: { id: 341 }, detail: { keepers: { 24: 'Original' } } }];
-  const added = { sheet: { id: 342 }, verifiedAt: '2026-12-22T21:04:03.000Z' };
+  const baseline = [{ sheet: { id: 341, date: '2026-12-22' }, detail: { keepers: { 24: 'Original' } } }];
+  const added = { sheet: { id: 342, date: '2026-12-23' }, verifiedAt: '2026-12-23T21:04:03.000Z' };
   const bot = 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>';
   const valid = {
     parents: approved, author: bot, committer: bot, time: Date.parse(added.verifiedAt) / 1000 + 120,
@@ -119,7 +119,12 @@ test('only linear bot commits that append verified records without editing previ
     });
   }
   assert.deepEqual(check({}), { baseline, current: valid.current });
+  const late = { ...added, sheet: { id: 343, date: '2026-12-21' } };
+  const current = [late, ...baseline, added];
+  assert.deepEqual(check({ current }), { baseline, current });
   for (const change of [
+    { current: [...baseline, late] }, { current: [...baseline, added, added] },
+    { current: [late, { ...baseline[0], detail: {} }, added] },
     { parents: approved + ' ' + revision }, { author: 'maintainer' }, { committer: 'maintainer' },
     { path: valid.path + '\npackage.json' }, { mode: '120000' }, { current: baseline }, { current: [added] },
     { current: [{ sheet: { id: 341 }, detail: {} }, added] }, { time: valid.time + 900 },
@@ -142,6 +147,10 @@ test('an apparent bot commit still needs independently reproduced match details'
   };
   const history = { baseline: [], current: [{ ...entry, verifiedAt: '2027-01-20T21:02:00.000Z' }] };
   await replayEvidence(rows, history, () => entry);
+  const newer = { ...row, id: 1000, date: '2027-01-23' };
+  const already = { ...entry, sheet: { ...entry.sheet, id: newer.id, date: newer.date },
+    sequence: { ...entry.sequence, id: newer.id }, verifiedAt: '2027-01-23T21:02:00.000Z' };
+  await replayEvidence([...rows, newer], { baseline: [already], current: [...history.current, already] }, () => entry);
   await assert.rejects(replayEvidence(rows, history, () => ({ ...entry, detail: { id } })), /reproduce/);
   await assert.rejects(replayEvidence(rows, history, () => { throw Error('Provider unavailable'); }), /Check match/);
 });

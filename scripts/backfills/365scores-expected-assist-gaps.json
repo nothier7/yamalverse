@@ -1,0 +1,47 @@
+{
+  "provider": "365Scores",
+  "through": "2026-12-02",
+  "player": "Lamine Yamal",
+  "athleteId": 131182,
+  "memberId": 67787784,
+  "statType": 78,
+  "method": [
+    "Only appearances missing both FotMob xA and 365scores-shot-gaps.json evidence. Keep the two providers separate. These observations do not change the archive or credit assists.",
+    "Verify finished game, UTC date, competition, team-first score and athlete in game.members. Read Expected Assists (type 78) from the Barcelona lineups.members row by member ID. Each source explicitly reports '0'; a missing tag is not zero.",
+    "Check touches (45), total shots (3), goals (27) and assists (26) against the possession and expected-review reports. positiveControl is a different Barcelona player with a positive type 78 in the same lineup."
+  ],
+  "reports": [
+    {
+      "id": 145, "date": "2023-11-04", "team": "Barcelona", "opponent": "Real Sociedad",
+      "competition": "La Liga", "score": "1-0",
+      "gameId": 3832783, "competitionId": 11, "teamId": 132, "opponentId": 154,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832783",
+      "lineup": { "touches": 9, "shots": 0, "goals": 0, "assists": 0, "xa": 0 },
+      "positiveControl": { "memberId": 96527, "player": "Ilkay Gündoğan", "value": 0.36 }
+    },
+    {
+      "id": 151, "date": "2023-11-28", "team": "Barcelona", "opponent": "Porto",
+      "competition": "Champions Lg", "score": "2-1",
+      "gameId": 3939478, "competitionId": 572, "teamId": 132, "opponentId": 887,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3939478",
+      "lineup": { "touches": 4, "shots": 0, "goals": 0, "assists": 0, "xa": 0 },
+      "positiveControl": { "memberId": 1444592, "player": "Raphinha", "value": 0.52 }
+    },
+    {
+      "id": 152, "date": "2023-12-03", "team": "Barcelona", "opponent": "Atletico Madrid",
+      "competition": "La Liga", "score": "1-0",
+      "gameId": 3832808, "competitionId": 11, "teamId": 132, "opponentId": 134,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3832808",
+      "lineup": { "touches": 9, "shots": 1, "goals": 0, "assists": 0, "xa": 0 },
+      "positiveControl": { "memberId": 96527, "player": "Ilkay Gündoğan", "value": 0.68 }
+    },
+    {
+      "id": 279, "date": "2026-01-07", "team": "Barcelona", "opponent": "Athletic Club",
+      "competition": "Supercopa de Espana", "score": "5-0",
+      "gameId": 4468942, "competitionId": 15, "teamId": 132, "opponentId": 144,
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4468942",
+      "lineup": { "touches": 16, "shots": 1, "goals": 0, "assists": 0, "xa": 0 },
+      "positiveControl": { "memberId": 1444592, "player": "Raphinha", "value": 0.37 }
+    }
+  ]
+}

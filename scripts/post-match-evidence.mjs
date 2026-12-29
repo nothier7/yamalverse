@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { parseEventSummary, teams } from '../src/app/lib/matchday.ts';
 import { extractRecoveries } from './fotmob-recoveries.mjs';
+import { archiveName } from './auto-fixtures.mjs';
 
 const player = '362150';
 const aliases = new Map([
@@ -34,7 +35,7 @@ function espn(row, report, url) {
   const home = fixture.home === row.team;
   const { team, date, competition, opponent, location } = row;
   assert.ok(fixture.team === team && fixture.competition === competition && fixture.kickoff.slice(0, 10) === date &&
-    normalized(home ? fixture.away : fixture.home) === normalized(opponent) &&
+    normalized(archiveName(home ? fixture.away : fixture.home)) === normalized(opponent) &&
     score === row.result_score.replace('–', '-'), 'ESPN fixture mismatch');
   const game = report.header.competitions[0];
   assert.ok(location === 'Neutral' || location === (home ? 'Home' : 'Away'), 'Venue mismatch');

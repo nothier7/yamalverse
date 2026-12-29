@@ -78,11 +78,18 @@ export function evidenceHistory(env, git = runGit) {
       throw Error('Expected a linear sequence of automated evidence commits only');
     }
     const next = committedEvidence(git, revision);
-    const added = next.slice(current.length);
+    // A delayed report can sort before a published one. Remove only new IDs
+    // and require the entire pre-existing sequence, including timestamps, verbatim.
+    const published = new Set(current.map(entry => entry.sheet.id));
+    const retained = next.filter(entry => published.has(entry.sheet.id));
+    const added = next.filter(entry => !published.has(entry.sheet.id));
+    const ordered = next.every(({ sheet }, i) => Number.isSafeInteger(sheet.id) && sheet.id > 0 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(sheet.date) && (!i || next[i - 1].sheet.date < sheet.date));
     const stamp = added[0]?.verifiedAt;
     const lag = Number(time) * 1000 - Date.parse(stamp);
     // Verification precedes the commit within the ten-minute reconcile job.
-    if (!isDeepStrictEqual(next.slice(0, current.length), current) || !added.length ||
+    if (!ordered || new Set(next.map(entry => entry.sheet.id)).size !== next.length ||
+        !isDeepStrictEqual(retained, current) || !added.length ||
         !Number.isFinite(lag) || lag < -1000 || lag > 600000 ||
         new Date(stamp).toISOString() !== stamp || added.some(entry => entry.verifiedAt !== stamp)) {
       throw Error('Expected only newly verified appearances');
@@ -100,8 +107,9 @@ export function evidenceHistory(env, git = runGit) {
 // from ESPN and FotMob. Only the time of the original verification may differ.
 export async function replayEvidence(rows, { baseline, current }, load) {
   const actual = await refresh(rows, baseline, load);
-  const expected = current.map((entry, i) => {
-    if (i < baseline.length) return entry;
+  const published = new Set(baseline.map(entry => entry.sheet.id));
+  const expected = current.map(entry => {
+    if (published.has(entry.sheet.id)) return entry;
     const copy = { ...entry };
     delete copy.verifiedAt;
     return copy;

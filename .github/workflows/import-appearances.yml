@@ -1,0 +1,75 @@
+name: Import verified appearances
+on:
+  workflow_dispatch:
+  schedule:
+    # Half-hour retries around European full time, plus overnight catch-up.
+    - cron: '13,43 13-23 * * *'
+    - cron: '13 1,4,8,11 * * *'
+
+permissions:
+  contents: read
+concurrency:
+  group: verified-appearance-import
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: >-
+      github.repository == 'nothier7/yamalverse' && github.ref == 'refs/heads/main' &&
+      github.ref_protected && (github.event_name == 'workflow_dispatch' ||
+      (vars.RUN_REFRESH_JOBS_IN_ACTIONS == 'true' && vars.PAUSE_MATCH_IMPORTS != 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      inserted: ${{ steps.import.outputs.inserted }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/auto-import.mjs
+            /scripts/auto-fixtures.mjs
+            /scripts/auto-fotmob.mjs
+            /scripts/match-archive.mjs
+            /scripts/fotmob-recoveries.mjs
+            /scripts/post-match-evidence.mjs
+            /scripts/recovery-fields.mjs
+            /scripts/backfills/reviewed-corrections-001.json
+            /scripts/backfills/team-sheets-2026-autumn.json
+            /scripts/backfills/post-match.json
+            /src/app/lib/expectedStats.ts
+            /src/app/lib/matchday.ts
+            /src/app/lib/matchIntegrity.ts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Preview only
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: node --experimental-strip-types scripts/auto-import.mjs
+      - name: Import confirmed matches
+        id: import
+        if: github.event_name == 'schedule'
+        env:
+          RUN_REFRESH_JOBS_IN_ACTIONS: ${{ vars.RUN_REFRESH_JOBS_IN_ACTIONS }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node --experimental-strip-types scripts/auto-import.mjs --write
+
+  reconcile:
+    needs: scan
+    if: >-
+      !cancelled() && github.event_name == 'schedule' && needs.scan.outputs.inserted > 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Queue the existing evidence, Cloudflare and comparison pipeline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run refresh-post-match.yml --repo nothier7/yamalverse --ref main

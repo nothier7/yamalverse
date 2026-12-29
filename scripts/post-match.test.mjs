@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { reconcile } from './post-match-evidence.mjs';
+import { saveAppearance } from './auto-import.mjs';
 
 const row = { id: 339, date: '2026-12-22', team: 'Barcelona', opponent: 'Deportivo Coruna', competition: 'La Liga',
   location: 'Away', result_score: '0–0', start: true, goals: 0, assists: 0, shots_total: 0 };
@@ -34,6 +35,68 @@ test('ESPN Deportivo preserves the archive spelling, never conflated with Deport
   assert.equal(rec.sequence.opponent, 'Deportivo Coruna');
   assert.deepEqual(rec.shots.shots, []);
   assert.throws(() => reconcile({ ...row, opponent: 'Deportivo Alaves' }, source()), /fixture mismatch/);
+});
+
+test('fixture discovery and report verification agree on Newcastle United', () => {
+  const sample = source();
+  sample.summary.header.competitions[0].competitors[0].team.displayName = 'Newcastle United';
+  sample.report = sample.report.replace('Deportivo A Coruña', 'Newcastle United');
+  const result = reconcile({ ...row, opponent: 'Newcastle' }, sample);
+  assert.equal(result.sheet.opponent, 'Newcastle');
+});
+
+test('new verified appearances use max ID + 1, retain unknowns and retry without overwriting', async () => {
+  const { summary, report, fotmobId } = source();
+  const fixture = { ...row, report: summary, espnId: '123', teamGoals: 0, opponentGoals: 0,
+    kickoff: summary.header.competitions[0].date, participation: 'starting' };
+  const stats = { ...row, minutes: 90, round: 'Matchweek 18', position: 'RW', assistDefinition: 'opta',
+    yellow_cards: 0, red_cards: 0, take_ons_attempted: 2, take_ons_successful: 1, passes_completed: 40,
+    passes_attempted: 51, touches: 61, interceptions: 0, tackles: 2, penalty_goals: 0, penalty_attempts: 0,
+    shots_on_target: 0, ball_recoveries: 4, ball_recoveries_source_url: 'https://www.fotmob.com/match/99?player=1467236',
+    rating: 8.5, motm: true, blocks: 4, xg: 1, xa: 0.3 };
+  const provider = { stats, report, fotmobId };
+  const env = { NEXT_PUBLIC_SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'test-only', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'public' };
+  let posts = 0;
+  const archive = [];
+  const request = async (url, init) => {
+    const q = url.searchParams;
+    assert.equal(url.origin, env.NEXT_PUBLIC_SUPABASE_URL);
+    if (init.method === 'POST') {
+      assert.equal(q.get('on_conflict'), 'id');
+      assert.match(init.headers.Prefer, /ignore-duplicates/);
+      const entry = JSON.parse(init.body);
+      if (++posts === 1) {
+        assert.equal(entry.id, 339);
+        archive[0].id++;
+        return Response.json([]);
+      }
+      archive.unshift(entry);
+      return Response.json([entry]);
+    }
+    if (q.has('date')) return Response.json(archive.filter(r => r.date === fixture.date));
+    if (!archive.length) archive.push({ ...Object.fromEntries(q.get('select').split(',').map(k => [k, null])),
+      id: 338, date: '2026-11-21', team: 'Spain' });
+    return Response.json(q.has('id') ? [] : archive);
+  };
+  const run = (write, evidence = provider) => saveAppearance(fixture, evidence, { write, request, env });
+  assert.equal((await run(false)).status, 'dry_run');
+  await assert.rejects(run(true, { ...provider, report: '{}' }));
+  await assert.rejects(run(true, { ...provider, stats: { ...stats, assistDefinition: 'fantasy' } }));
+  await assert.rejects(run(true, { ...provider, stats: { ...stats, start: false } }));
+  assert.equal(posts, 0);
+  const result = await run(true);
+  assert.equal(result.status, 'inserted');
+  assert.equal(result.row.id, 340);
+  assert.equal(result.row.season, '2026/27');
+  assert.equal(result.row.result_score, '0-0');
+  assert.equal(result.row.pass_completion_pct, 78);
+  assert.equal((await run(false)).status, 'already_present');
+  for (const field of ['motm', 'rating', 'blocks', 'xg', 'npxg', 'xa']) assert.equal(result.row[field], null);
+  assert.equal((await run(true)).status, 'already_present');
+  archive[0].minutes = 42;
+  await assert.rejects(run(true), /statistics differ/);
+  assert.equal(posts, 2);
 });
 
 test('a missing provider count requires both an explicit empty map and a logged zero', () => {
