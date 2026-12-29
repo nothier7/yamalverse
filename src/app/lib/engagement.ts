@@ -66,12 +66,25 @@ export function isReportFilter(from: URL, to: URL) {
     && (['/calendar', '/big-games/clutch'].includes(canonicalPath(from.pathname)) || reports.some(name => name === engagementSurface(from.pathname)));
 }
 
+export function allowsEngagement(origin: string, privacy: { doNotTrack?: string | null; globalPrivacyControl?: unknown }) {
+  return origin === SITE_ORIGIN && privacy.doNotTrack !== '1' && privacy.globalPrivacyControl !== true;
+}
+
+type EngagementListener = (action: typeof actions[number], surface: typeof engagementSurfaces[number]) => void;
+const listeners = new Set<EngagementListener>();
+
+export function onEngagement(listener: EngagementListener) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
 export function track(action: typeof actions[number]) {
-  if (window.location.origin !== SITE_ORIGIN || navigator.doNotTrack === '1' || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl === true)) return;
+  if (!allowsEngagement(window.location.origin, navigator)) return;
   const surface = engagementSurface(window.location.pathname);
   void fetch('/api/engagement?' + new URLSearchParams({ action, surface }), {
     method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'origin',
   }).catch(() => {});
+  for (const listener of listeners) listener(action, surface);
 }
 
 export function shareUrl(path: string, query: URLSearchParams) {

@@ -1,13 +1,15 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
+import { readFileSync, statSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { localizedPath, siteLanguages } from '../src/app/lib/siteLanguages.ts';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
 import { chartViews } from './chance-views.mjs';
+import { publicGraphics } from './public-graphics.mjs';
 
 const host = '127.0.0.1';
 const wideOnly = new Set(['shooting', 'shooting/xg-xa', 'passing', 'defense', 'playmaking', 'fouls-drawn']);
@@ -16,7 +18,45 @@ const pages = [
   'finishing', 'pitch-maps', 'chemistry', 'passing/line-breaking',
   'on-off', 'attacking-threat', 'speed', 'big-games/clutch', 'shooting/evolution', ...wideOnly,
 ];
-const pngHeader = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+
+// Report versions cover the selected data, not the chart's design. Fingerprint
+// each route's local imports (including shared palettes, labels and artwork)
+// without coupling it to unrelated pages or Next's per-build chunk names.
+export async function chartDesign(root = join(import.meta.dirname, '..')) {
+  const { preProcessFile } = await import('typescript');
+  const seed = createHash('sha256');
+  for (const subset of ['latin-500', 'latin-800', 'latin-ext-800']) {
+    seed.update(readFileSync(join(root, 'node_modules/@fontsource/geist/files/geist-' + subset + '-normal.woff')));
+  }
+  const files = new Map(), routes = new Map();
+  return path => {
+    const route = path.split('?')[0];
+    if (routes.has(route)) return routes.get(route);
+    const hash = seed.copy();
+    const sources = new Set([join('src/app', route, 'route.ts')]);
+    for (const name of sources) {
+      if (!files.has(name)) {
+        const source = readFileSync(join(root, name));
+        const imports = name.endsWith('.json') ? [] : preProcessFile(source.toString(), true, true).importedFiles;
+        const deps = [];
+        for (const { fileName } of imports) {
+          if (!fileName.startsWith('.') && !fileName.startsWith('@/')) continue;
+          const base = fileName.startsWith('@/') ? join('src', fileName.slice(2)) : join(dirname(name), fileName);
+          const file = ['.ts', '.tsx', '', '/index.ts', '/index.tsx'].map(ext => base + ext)
+            .find(candidate => statSync(join(root, candidate), { throwIfNoEntry: false })?.isFile());
+          if (!file) throw Error('Unresolved chart dependency: ' + base);
+          deps.push(file);
+        }
+        files.set(name, { digest: createHash('sha256').update(source).digest(), deps });
+      }
+      const { digest, deps } = files.get(name);
+      hash.update(name).update(digest);
+      for (const dep of deps) sources.add(dep);
+    }
+    routes.set(route, hash.digest('hex'));
+    return routes.get(route);
+  };
+}
 
 async function freePort() {
   // standalone/server.js interprets PORT=0 as port 3000.
@@ -46,7 +86,7 @@ async function defaultChart(output, page, locale, view) {
   return { base, version };
 }
 
-async function readChart(port, path, version) {
+async function readChart(port, path, version, cache, design) {
   const origin = 'http://' + host + ':' + port;
   const get = url => fetch(origin + url, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
   const redirect = await get(path);
@@ -59,17 +99,15 @@ async function readChart(port, path, version) {
   }
 
   // Reconstruct both requests locally. Never follow a supplied Location URL.
-  const response = await get(canonical);
-  if (response.status !== 200 || response.headers.get('content-type') !== 'image/png') {
-    await response.body?.cancel();
-    throw new Error('Invalid chart response (' + response.status + '): ' + path);
-  }
-  const data = Buffer.from(await response.arrayBuffer());
   const height = path.endsWith('&format=square') ? 1200 : 630;
-  if (data.length < 33 || !data.subarray(0, 16).equals(pngHeader) ||
-      data.readUInt32BE(16) !== 1200 || data.readUInt32BE(20) !== height) {
-    throw new Error('Invalid PNG or dimensions: ' + path);
-  }
+  const data = await cache.png(design(path) + canonical, height, async () => {
+    const response = await get(canonical);
+    if (response.status !== 200 || response.headers.get('content-type') !== 'image/png') {
+      await response.body?.cancel();
+      throw new Error('Invalid chart response (' + response.status + '): ' + path);
+    }
+    return Buffer.from(await response.arrayBuffer());
+  });
   return { canonical, data };
 }
 
@@ -124,6 +162,8 @@ export async function withStandalone(settings, root, render) {
 export async function precomputeCharts(settings = process.env, root = process.cwd()) {
   const output = join(root, '.open-next');
   const manifest = {};
+  const cache = await publicGraphics('charts', root);
+  const design = await chartDesign();
   return withStandalone(settings, root, async port => {
     await mkdir(join(output, 'assets/chart-archive'), { recursive: true });
     const reports = [...pages.map(page => ({ page })), ...chartViews.map(view => ({ page: view.page, view }))];
@@ -132,7 +172,7 @@ export async function precomputeCharts(settings = process.env, root = process.cw
         const { base, version } = await defaultChart(output, page, locale, view);
         const square = view?.square ?? !wideOnly.has(page);
         const paths = square ? [base, base + '&format=square'] : [base];
-        const charts = await Promise.all(paths.map(path => readChart(port, path, version)));
+        const charts = await Promise.all(paths.map(path => readChart(port, path, version, cache, design)));
         for (const { canonical, data } of charts) {
           const key = createHash('sha256').update(canonical).digest('hex');
           const asset = '/chart-archive/' + key + '.png';
@@ -141,6 +181,7 @@ export async function precomputeCharts(settings = process.env, root = process.cw
         }
       }
     }
+    await cache.finish();
     await writeFile(join(output, 'charts.json'), JSON.stringify(manifest) + '\n');
     return manifest;
   });

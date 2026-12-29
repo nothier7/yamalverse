@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
@@ -12,6 +12,7 @@ import { previewVersion } from '../src/app/lib/matchPreview.ts';
 import type { MatchDetail } from '../src/app/lib/queries/getMatchDetail.ts';
 import { previewFonts } from '../src/app/lib/previewFonts.ts';
 import { siteLanguages } from '../src/app/lib/siteLanguages.ts';
+import { posterKey, publicGraphics } from './public-graphics.mjs';
 
 // Generate only the default public social cards. Studio, user designs and
 // corrections since the build still use the on-demand route.
@@ -34,30 +35,23 @@ async function prepare() {
   if (!logo || !fonts) throw new Error('Missing match preview artwork');
   const manifest: Record<string, string> = {};
   const { width, height } = FORMATS.preview;
-  let rendered = 0;
+  const cache = await publicGraphics('matches');
+  const artwork = posterKey('match-preview-v1', fonts);
   for (const raw of data) {
     const row = withKeyPasses(raw);
     if (!Number.isSafeInteger(row.id) || row.id <= 0) throw new Error('Invalid match ID');
     const version = previewVersion(row);
     const output = 'public/card-archive/' + row.id + '/' + version;
-    const cache = '.next/cache/match-cards/' + version;
-    await Promise.all([mkdir(output, { recursive: true }), mkdir(cache, { recursive: true })]);
+    await mkdir(output, { recursive: true });
     const [team, opponent] = await Promise.all([crestData(row.team), crestData(row.opponent)]);
     for (const locale of siteLanguages) {
       const file = '/' + locale + '-preview.png';
-      if (!existsSync(cache + file)) {
-        const poster = matchPoster(matchCard(row, locale), 'preview', { logo, team, opponent });
+      const poster = matchPoster(matchCard(row, locale), 'preview', { logo, team, opponent });
+      const png = await cache.png(version + file + ':' + artwork(poster), height, async () => {
         const image = new ImageResponse(poster, { width, height, fonts });
-        const png = Buffer.from(await image.arrayBuffer());
-        if (png.readUInt32BE(0) !== 0x89504e47 ||
-            png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height) {
-          throw new Error('Invalid social card for ' + row.id);
-        }
-        await writeFile(cache + file + '.tmp', png);
-        await rename(cache + file + '.tmp', cache + file);
-        rendered++;
-      }
-      await copyFile(cache + file, output + file);
+        return Buffer.from(await image.arrayBuffer());
+      });
+      await writeFile(output + file, png);
     }
     manifest[row.id] = version;
   }
@@ -67,8 +61,7 @@ async function prepare() {
     const { prepareShotPosters } = await import('./prepare-shot-posters.mts');
     await prepareShotPosters(data, fonts);
   }
-  console.log('Match previews: %d matches, %d rendered, %d reused', data.length, rendered,
-    data.length * siteLanguages.length - rendered);
+  await cache.finish();
 }
 
 if (process.env.VERCEL_ENV === 'production' || process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare') {

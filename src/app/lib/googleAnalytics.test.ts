@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { allowsEngagement, track } from './engagement.ts';
+import { analyticsChoice, consentKey, startAnalytics, validMeasurementId } from './googleAnalytics.ts';
+import { SITE_ORIGIN } from './siteOrigin.ts';
+
+const id = 'G-012345ABCD';
+
+test('only a canonical production visit with a valid public ID can opt in', () => {
+  assert.equal(validMeasurementId(id), true);
+  for (const input of [undefined, '', 'G-123', 'GT-012345ABCD', 'G-012345abcd', id + '&foo', ' ' + id]) {
+    assert.equal(validMeasurementId(input), false);
+    assert.equal(startAnalytics(input ?? '', () => true, () => assert.fail('loaded')), null);
+  }
+  assert.equal(allowsEngagement(SITE_ORIGIN, {}), true);
+  assert.equal(allowsEngagement(SITE_ORIGIN, { doNotTrack: '1' }), false);
+  assert.equal(allowsEngagement(SITE_ORIGIN, { globalPrivacyControl: true }), false);
+  assert.equal(allowsEngagement('https://yamalverse.workers.dev', {}), false);
+});
+
+test('no tag, queued page views or conversion events before consent, after withdrawal or without storage', t => {
+  let saved: string | null = null;
+  const browser = {
+    location: { origin: SITE_ORIGIN, pathname: '/es/partidos/194' },
+    localStorage: { getItem(key: string) { return key === consentKey ? saved : null; } },
+  };
+  Object.defineProperty(globalThis, 'window', { value: browser, configurable: true });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'window'); });
+  const firstParty = t.mock.method(globalThis, 'fetch', async () => new Response());
+  const calls: unknown[][] = [];
+  const stop = t.mock.fn();
+  const load = t.mock.fn(() => ({ send: (...args: unknown[]) => { calls.push(args); }, stop }));
+  for (saved of [null, 'yes', 'denied']) {
+    assert.equal(startAnalytics(id, analyticsChoice, load), null);
+    track('share');
+  }
+  assert.equal(load.mock.callCount(), 0);
+  assert.equal(firstParty.mock.callCount(), 3);
+  saved = 'granted';
+  const session = startAnalytics(id, analyticsChoice, load);
+  assert.ok(session);
+  assert.equal(load.mock.callCount(), 1);
+  assert.deepEqual(calls[0], ['consent', 'default', {
+    analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  }]);
+  assert.equal(calls.filter(([command]) => command === 'event').length, 0);
+  assert.equal((calls.find(([command]) => command === 'config')?.[2] as Record<string, unknown>).send_page_view, false);
+  session.view('/es/partidos/194?email=private@example.org#private');
+  track('share');
+  track('filter');
+  session.view('/private/person');
+  track('support_click');
+  const events = calls.filter(([command]) => command === 'event');
+  assert.deepEqual(events.map(([, name]) => name), ['page_view', 'yv_share', 'page_view', 'yv_support_click']);
+  assert.deepEqual(events[0][2], {
+    send_to: id, section: 'matches', page_title: 'Yamalverse · matches', page_location: SITE_ORIGIN + '/matches',
+  });
+  assert.doesNotMatch(JSON.stringify(calls), /\/194|private|\/person|@|email/);
+  const count = calls.length;
+  saved = null;
+  track('share');
+  session.view('/');
+  session.stop();
+  saved = 'granted';
+  track('share');
+  session.view('/');
+  assert.equal(stop.mock.callCount(), 1);
+  browser.localStorage.getItem = () => { throw new Error('storage disabled'); };
+  assert.equal(startAnalytics(id, analyticsChoice, load), null);
+  assert.equal(calls.length, count);
+  assert.equal(load.mock.callCount(), 1);
+});
+
+test('withdrawing disables the tag, removes its document and expires only its host cookies', t => {
+  let granted = false;
+  const cookies: string[] = [];
+  const script: Partial<HTMLScriptElement> = {};
+  const mount = t.mock.fn();
+  const tagWindow = { document: { createElement: () => script, head: { append: mount } } };
+  const remove = t.mock.fn();
+  const browser = {
+    location: { origin: SITE_ORIGIN },
+    localStorage: { getItem: () => granted ? 'granted' : null },
+  };
+  const page = {
+    createElement: () => ({ contentWindow: tagWindow, remove }),
+    body: { append: t.mock.fn() },
+    set cookie(value: string) { cookies.push(value); },
+  };
+  Object.defineProperty(globalThis, 'window', { value: browser, configurable: true });
+  Object.defineProperty(globalThis, 'document', { value: page, configurable: true });
+  t.after(() => {
+    Reflect.deleteProperty(globalThis, 'window');
+    Reflect.deleteProperty(globalThis, 'document');
+  });
+  assert.equal(startAnalytics(id), null);
+  assert.equal(page.body.append.mock.callCount(), 0);
+  granted = true;
+  const session = startAnalytics(id);
+  assert.ok(session);
+  assert.equal(mount.mock.callCount(), 1);
+  assert.equal(script.src, 'https://www.googletagmanager.com/gtag/js?id=' + id);
+  assert.equal(script.referrerPolicy, 'no-referrer');
+  assert.equal(cookies.length, 0);
+  granted = false;
+  session.stop();
+  assert.equal(Reflect.get(tagWindow, 'ga-disable-' + id), true);
+  assert.equal(remove.mock.callCount(), 1);
+  assert.deepEqual(cookies.map(value => value.split('; Path=')[0]), ['_ga=; Max-Age=0', '_ga_012345ABCD=; Max-Age=0']);
+});

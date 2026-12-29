@@ -49,7 +49,8 @@ export function releaseContext(env, settings) {
       !/^[a-f0-9]{64}$/.test(env.YV_EXPECTED_DIGEST) || !env.GH_TOKEN ||
       !/^[a-f0-9]{32}$/.test(env.CLOUDFLARE_ACCOUNT_ID) || !env.CLOUDFLARE_API_TOKEN ||
       !settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN ||
-      settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN !== env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN) {
+      settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN !== env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN ||
+      (settings.NEXT_PUBLIC_GA_MEASUREMENT_ID || '') !== (env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '')) {
     throw Error('Expected an approved Cloudflare production release on protected main');
   }
   return 'yv:' + env.GITHUB_SHA + ':' + env.YV_EXPECTED_DIGEST;
@@ -74,18 +75,42 @@ export function checkedWorkerVersion(version, id) {
 
 // A version upload cannot change traffic, routes, DNS or schedule settings.
 // Verify the exact new version and recheck main + data after asset transfer.
-export async function promoteVersion({ readActive, readVersion, run, verify }, message) {
+export async function promoteVersion({ readActive, readVersion, run, verify, health }, message) {
   await verify();
   const before = await readActive();
-  if (checkedWorkerVersion(await readVersion(before), before) === message) return 'unchanged';
+  const previous = checkedWorkerVersion(await readVersion(before), before);
+  if (previous === message) {
+    // A rebuild of identical code and data has a fresh Next build ID.
+    await health?.('unchanged');
+    if (health && await readActive() !== before) throw Error('Concurrent deployment during verification');
+    return 'unchanged';
+  }
+  await health?.('baseline');
   const output = run(['upload', '--strict', '--message', message]);
   const id = output.match(/^Worker Version ID:\s+([a-f0-9-]+)\s*$/m)?.[1];
   if (!id || !versionId.test(id) || id === before ||
       checkedWorkerVersion(await readVersion(id), id) !== message) throw Error('Unverified upload');
   await verify();
   if (await readActive() !== before) throw Error('Concurrent deployment; leaving existing traffic unchanged');
-  run(['deploy', id + '@100%', '--yes', '--message', message]);
+  try {
+    run(['deploy', id + '@100%', '--yes', '--message', message]);
+  } catch {
+    // An interrupted command may have completed at Cloudflare.
+    if (await readActive() !== id) throw Error('Activation was not confirmed');
+  }
   if (await readActive() !== id) throw Error('Deployment not confirmed; inspect active version');
+  try {
+    await health?.('candidate');
+  } catch {
+    if (checkedWorkerVersion(await readVersion(before), before) !== previous || await readActive() !== id) {
+      throw Error('Concurrent deployment; no automatic rollback');
+    }
+    run(['deploy', before + '@100%', '--yes', '--message', 'Restore previous healthy version']);
+    if (await readActive() !== before) throw Error('Rollback not confirmed; inspect production');
+    await health('restored');
+    throw Error('Live checks failed; previous version restored');
+  }
+  if (health && await readActive() !== id) throw Error('Concurrent deployment during verification');
   return 'deployed';
 }
 

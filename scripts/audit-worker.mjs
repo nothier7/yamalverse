@@ -5,7 +5,7 @@ import { parseEnv } from 'node:util';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 
 export const publicKeys = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-  'NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN', 'NEXT_PUBLIC_HOSTING_PLATFORM'];
+  'NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN', 'NEXT_PUBLIC_GA_MEASUREMENT_ID', 'NEXT_PUBLIC_HOSTING_PLATFORM'];
 const privateName = /(?:^|_)(?:KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?|DATABASE_URL|DB_URL|DSN|PAT)$/i;
 const envFile = /^\.(?:env|dev\.vars)(?:\.|$)/i;
 const privateFile = /^(?:\.env.*|\.dev\.vars.*|\.git|\.npmrc|\.netrc|\.ssh|id_rsa|id_ed25519|.+\.(?:pem|key|pfx|p12))$/i;
@@ -22,7 +22,8 @@ export function renderWorkerEnv(env) {
 // and reject extra exports, private settings or stale development/test contents.
 function checkModule(scan) {
   const path = '.open-next/cloudflare/next-env.mjs';
-  if (!fs.lstatSync(path).isFile()) throw new AuditError('Expected a regular Worker environment module.');
+  if (!fs.lstatSync('.open-next').isDirectory() || !fs.lstatSync('.open-next/cloudflare').isDirectory() ||
+      !fs.lstatSync(path).isFile()) throw new AuditError('Expected a regular Worker environment module.');
   const source = fs.readFileSync(path, 'utf8');
   const raw = /^export const production = (\{.*\});\n/.exec(source)?.[1];
   const settings = raw && JSON.parse(raw);
@@ -89,15 +90,9 @@ function scanDirectory(path, area, scan) {
   return { files, scripts };
 }
 
-function audit(includeArtifacts, directory = '.wrangler/dry-run') {
+function audit(inspect) {
   try {
-    const scan = secretScanner();
-    const settings = checkModule(scan);
-    if (!includeArtifacts) return settings;
-    const worker = scanDirectory(directory, 'Worker bundle', scan);
-    const assets = scanDirectory('.open-next/assets', 'static assets', scan);
-    if (!worker.scripts || !assets.files) throw new AuditError('Missing Worker code or static assets.');
-    console.info('Worker audit passed:', worker.files, 'bundle files and', assets.files, 'assets checked.');
+    return inspect(secretScanner());
   } catch (error) {
     // Parsing and filesystem errors may contain the offending values or names.
     if (error instanceof AuditError) throw error;
@@ -106,11 +101,44 @@ function audit(includeArtifacts, directory = '.wrangler/dry-run') {
 }
 
 export function verifyWorkerEnv() {
-  return audit(false);
+  return audit(checkModule);
 }
 
-export function auditWorker(directory) {
-  audit(true, directory);
+export function auditWorker(directory = '.wrangler/dry-run') {
+  audit(scan => {
+    checkModule(scan);
+    const worker = scanDirectory(directory, 'Worker bundle', scan);
+    const assets = scanDirectory('.open-next/assets', 'static assets', scan);
+    if (!worker.scripts || !assets.files) throw new AuditError('Missing Worker code or static assets.');
+    console.info('Worker audit passed:', worker.files, 'bundle files and', assets.files, 'assets checked.');
+  });
+}
+
+// Match auto-release.yml's artifact allowlist, not the entire OpenNext tree.
+// Wrangler drops unused source and metadata, so its dry-run alone isn't enough.
+export function auditTransferInputs() {
+  audit(scan => {
+    checkModule(scan);
+    const area = 'Worker transfer';
+    for (const dir of ['.build', 'cloudflare', 'middleware', 'assets']) {
+      if (!scanDirectory(join('.open-next', dir), area, scan).files) throw new AuditError('Empty Worker transfer directory.');
+    }
+    const server = 'server-functions/default/';
+    const og = server + 'node_modules/next/dist/compiled/@vercel/og/';
+    for (const file of ['worker.js', 'graphic-files.txt', 'charts.json', 'pages.json', 'release.json',
+      server + 'handler.mjs', og + 'yoga.wasm', og + 'resvg.wasm', og + 'Geist-Regular.ttf.bin']) {
+      // A regular leaf can still be reached through a symlinked parent.
+      let path = '.open-next';
+      for (const part of file.split('/')) {
+        if (!fs.lstatSync(path).isDirectory()) throw new AuditError('Expected a regular Worker transfer directory.');
+        path = join(path, part);
+      }
+      if (!fs.lstatSync(path).isFile()) throw new AuditError('Expected a regular Worker transfer file.');
+      const data = fs.readFileSync(path);
+      if (!data.length) throw new AuditError('Empty Worker transfer file.');
+      scan(data.toString(), area);
+    }
+  });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

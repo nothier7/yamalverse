@@ -1,0 +1,67 @@
+import { pathToFileURL } from 'node:url';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const site = 'https://www.yamalverse.com';
+const reports = ['/', '/big-games', '/studio'];
+const paths = [...reports, '/robots.txt', '/sitemap.xml'];
+
+export async function checkSite({ request = fetch, build } = {}) {
+  const read = async path => {
+    const res = await request(site + path, {
+      redirect: 'manual', signal: AbortSignal.timeout(10000),
+      headers: path === '/' ? { 'x-yv-check': 'release' } : {},
+    });
+    if (res.status !== 200 || !res.headers.has('cf-ray') || res.headers.has('x-vercel-id')) {
+      await res.body?.cancel();
+      throw Error('Unexpected response: ' + path + ' (' + res.status + ')');
+    }
+    if (path === '/' && build && res.headers.get('x-yv-build') !== build) {
+      await res.body?.cancel();
+      throw Error('Build not visible yet');
+    }
+    if (/\bnoindex\b/i.test(res.headers.get('x-robots-tag') ?? '') && reports.includes(path)) {
+      throw Error('Indexing disabled: ' + path);
+    }
+    return res.text();
+  };
+  const documents = await Promise.all(paths.map(read));
+  for (const [index, path] of reports.entries()) {
+    const page = documents[index];
+    const canonical = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    if ((canonical !== site + path && !(path === '/' && canonical === site)) ||
+        !/<main\b/.test(page) || /<meta name="robots" content="[^"]*noindex/i.test(page)) {
+      throw Error('Invalid document: ' + path);
+    }
+  }
+  const [home, , studio, robots, xml] = documents;
+  if (!/<meta name="google-site-verification" content="[^"]+"/.test(home) ||
+      !home.includes('home-insight-title') || !studio.includes('race-preview')) {
+    throw Error('Missing homepage verification, insight or Studio preview');
+  }
+  if (!robots.split(/\r?\n/).includes('Sitemap: ' + site + '/sitemap.xml') ||
+      !/User-Agent:\s*\*\s+Allow:\s*\/\s/i.test(robots)) throw Error('Unexpected crawler rules');
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  const unique = new Set(urls);
+  if (unique.size !== urls.length || urls.length < 1000 || !unique.has(site + '/big-games') ||
+      urls.some(link => !link.startsWith(site + '/') && link !== site)) {
+    throw Error('Incomplete or inconsistent sitemap');
+  }
+  return urls.length;
+}
+
+// The first edge may still serve the old build. Bound retries and avoid
+// relying on third-party services for a decision to restore production.
+export async function checkWithRetry(options, wait = sleep) {
+  for (const pause of [0, 5000, 10000, 15000, 20000]) {
+    if (pause) await wait(pause);
+    try {
+      return await checkSite(options);
+    } catch (error) {
+      if (pause === 20000) throw error;
+    }
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  console.log('Live Cloudflare reports, verification and robots passed. Sitemap URLs:', await checkWithRetry());
+}

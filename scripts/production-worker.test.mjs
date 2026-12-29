@@ -151,7 +151,9 @@ test('upload, recheck, activate the verified version only and skip a retry after
   const api = simulation();
   assert.equal(await promoteVersion(api, message), 'deployed');
   assert.equal(api.state.validations, 2);
-  assert.equal(await promoteVersion(api, message), 'unchanged');
+  const phases = [];
+  assert.equal(await promoteVersion({ ...api, health: phase => phases.push(phase) }, message), 'unchanged');
+  assert.deepEqual(phases, ['unchanged']);
   assert.deepEqual(api.state.commands, [
     ['upload', '--strict', '--message', message],
     ['deploy', candidate + '@100%', '--yes', '--message', message],
@@ -182,6 +184,38 @@ test('a stale build, unverifiable upload or concurrent deployment cannot switch 
     await assert.rejects(promoteVersion(api, message), /stale|Concurrent|Unverified/);
     assert.deepEqual(state.commands.map(args => args[0]), ['upload']);
   }
+});
+
+test('failed live checks restore only the previously verified version and fail the release', async () => {
+  const api = simulation();
+  api.run = args => {
+    api.state.commands.push(args);
+    if (args[0] === 'upload') return 'Worker Version ID: ' + candidate;
+    api.state.active = args[1].split('@')[0];
+  };
+  api.health = async mode => {
+    if (mode === 'candidate') throw Error('wrong page');
+    assert.equal(api.state.active, original);
+  };
+  await assert.rejects(promoteVersion(api, message), /restored/);
+  assert.equal(api.state.active, original);
+  assert.equal(api.state.commands.at(-1)[1], original + '@100%');
+});
+
+test('health checks do not overwrite a newer deployment or promote over a broken baseline', async () => {
+  const api = simulation();
+  api.health = async () => { throw Error('baseline unavailable'); };
+  await assert.rejects(promoteVersion(api, message));
+  assert.equal(api.state.commands.length, 0);
+  api.health = async phase => {
+    if (phase === 'candidate') {
+      api.state.active = other;
+      throw Error('wrong version');
+    }
+  };
+  await assert.rejects(promoteVersion(api, message), /Concurrent/);
+  assert.equal(api.state.active, other);
+  assert.equal(api.state.commands.length, 2);
 });
 
 test('Cloudflare transport refuses partial traffic and unknown active state', async t => {

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useStudioDialog } from './useStudioDialog';
 import { ArrowUpRight, Check, X } from 'lucide-react';
 import { billing, studioAuth, type Account as AccountState } from './member';
 
@@ -8,20 +9,13 @@ const link='min-h-10 text-sm font-medium text-sky-200 hover:underline disabled:o
 export default function Account({account,enabled,close,join,refresh}:{
   account:AccountState;enabled:boolean;close:()=>void;join:()=>void;refresh:()=>Promise<void>;
 }) {
-  const modal=useRef<HTMLDialogElement>(null);
+  const modal=useStudioDialog();
   const [email,setEmail]=useState('');
   const [sent,setSent]=useState(false);
   const [message,setMessage]=useState('');
   const [busy,setBusy]=useState(false);
   const member=account.kind==='member'?account:null;
   const pro=member?.pro;
-  useEffect(()=>{
-    const dialog=modal.current;
-    const previous=document.body.style.overflow;
-    document.body.style.overflow='hidden';
-    dialog?.showModal();
-    return ()=>{dialog?.close();document.body.style.overflow=previous;};
-  },[]);
 
   async function run(task:()=>Promise<void>) {
     if (busy) return;

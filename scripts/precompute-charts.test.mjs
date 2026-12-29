@@ -57,7 +57,7 @@ async function fixture(t, fault = '') {
   }
   await writeFile(join(dir, 'server.js'), `
     const { createServer } = require('node:http');
-    const { readFileSync, writeFileSync } = require('node:fs');
+    const { readFileSync, writeFileSync, existsSync } = require('node:fs');
     const fault = ${JSON.stringify(fault)};
     const env = process.env;
     if (env.HOSTNAME !== '127.0.0.1' || env.__NEXT_PROCESSED_ENV !== 'true' ||
@@ -71,7 +71,7 @@ async function fixture(t, fault = '') {
       if (req.method !== 'GET') return res.writeHead(405).end();
       if (!req.url.includes('&v=')) {
         let location = req.url + '&v=0123456789abcdef';
-        if (fault === 'external') location = 'https://example.invalid' + location;
+        if (fault === 'external' || existsSync('bad-location')) location = 'https://example.invalid' + location;
         if (fault === 'query') location += '&x=1';
         if (fault === 'version') location = req.url + '&v=xyz';
         return res.writeHead(307, { location }).end();
@@ -124,6 +124,16 @@ test('archives default, square and localized pitch PNGs with exact versioned key
       assert.deepEqual(await readFile(join(root, '.open-next/assets', path)), format ? square : wide);
     }
   }
+
+  // A warm build still rebuilds the manifest and checks every canonical
+  // redirect, but should not request any previously verified PNG bytes.
+  const server = join(root, '.next/standalone');
+  await rm(manifest);
+  for (const file of ['wide.png', 'square.png']) await writeFile(join(server, file), 'render unavailable');
+  assert.deepEqual(await precomputeCharts(settings, root), entries);
+  assert.deepEqual(JSON.parse(await readFile(manifest, 'utf8')), entries);
+  await writeFile(join(server, 'bad-location'), '');
+  await assert.rejects(precomputeCharts(settings, root), /Invalid chart redirect/);
 });
 
 for (const [fault, error] of [

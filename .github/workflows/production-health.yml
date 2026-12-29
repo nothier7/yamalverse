@@ -1,0 +1,25 @@
+name: Check public Yamalverse
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11,41 * * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    if: github.repository == 'nothier7/yamalverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production-health.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/production-health.mjs

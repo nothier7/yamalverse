@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { auditWorker, renderWorkerEnv, verifyWorkerEnv } from './audit-worker.mjs';
+import { auditTransferInputs, auditWorker, renderWorkerEnv, verifyWorkerEnv } from './audit-worker.mjs';
 
 const modulePath = '.open-next/cloudflare/next-env.mjs';
 const worker = '.wrangler/dry-run/worker.js';
@@ -28,7 +28,7 @@ function fixture(t) {
       .map(key => key.slice(prefix.length).split('/')[0]))];
   };
   const stat = path => ({
-    isDirectory: () => entries(path).length > 0,
+    isDirectory: () => !files.has(path) && entries(path).length > 0,
     isFile: () => files.has(path) && files.get(path) !== null,
   });
   t.mock.method(fs, 'readdirSync', (path, options) => options?.withFileTypes
@@ -39,6 +39,54 @@ function fixture(t) {
   t.mock.method(console, 'info', () => {});
   return files;
 }
+
+const server = '.open-next/server-functions/default';
+const og = server + '/node_modules/next/dist/compiled/@vercel/og';
+function transfer(t) {
+  const files = fixture(t);
+  for (const file of ['.build/durable-objects/queue.js', 'middleware/handler.mjs',
+    'worker.js', 'graphic-files.txt', 'pages.json', 'charts.json', 'release.json']) {
+    files.set('.open-next/' + file, 'public input');
+  }
+  for (const file of ['/resvg.wasm', '/yoga.wasm', '/Geist-Regular.ttf.bin']) files.set(og + file, 'public binary');
+  files.set(server + '/handler.mjs', 'generated source');
+  return files;
+}
+
+test('checks every transfer input, not just the dry-run bundle or unrelated intermediates', t => {
+  const files = transfer(t);
+  files.set(server + '/.next/cache/match-details.json', 'synthetic-env-value');
+  assert.doesNotThrow(auditTransferInputs);
+  for (const [path, original] of files) {
+    if (!path.startsWith('.open-next/') || path.includes('/.next/cache/') || path === modulePath) continue;
+    files.set(path, 'synthetic-env-value');
+    assert.throws(auditTransferInputs, /Private environment value/);
+    files.set(path, original);
+  }
+  files.set(server + '/handler.mjs', 'sk_live_' + 'x'.repeat(24));
+  assert.doesNotThrow(auditWorker);
+  assert.throws(auditTransferInputs, /Possible private credential/);
+});
+
+test('transfer rejects links at any depth, private files and incomplete inputs without leaking paths', t => {
+  const files = transfer(t);
+  for (const path of ['.open-next', '.open-next/cloudflare', '.open-next/middleware/link',
+    server + '/node_modules', og, og + '/yoga.wasm', '.open-next/pages.json']) {
+    const original = files.get(path);
+    files.set(path, null);
+    assert.throws(auditTransferInputs, /Symlink|regular/);
+    if (original) files.set(path, original);
+    else files.delete(path);
+  }
+  files.set('.open-next/.build/private.pem', 'private file');
+  assert.throws(auditTransferInputs, /Private file/);
+  files.delete('.open-next/.build/private.pem');
+  files.set(modulePath, 'export const production = {synthetic-private-value};\n');
+  assert.throws(auditTransferInputs, error => !error.message.includes('synthetic'));
+  files.set(modulePath, renderWorkerEnv(settings));
+  files.delete(og + '/resvg.wasm');
+  assert.throws(auditTransferInputs, error => !error.message.includes(og));
+});
 
 test('permits public settings and runtime secret references, rejects unsanitized or executable env modules', t => {
   const files = fixture(t);

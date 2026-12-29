@@ -2,6 +2,7 @@
 
 import { Check, LoaderCircle, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useStudioDialog } from './useStudioDialog';
 import { track } from '../lib/engagement';
 
 type State = { kind: 'idle' | 'saving' | 'accepted' } | { kind: 'error'; message: string };
@@ -15,23 +16,17 @@ function failure(status: number) {
 }
 
 export default function Waitlist({ close }: { close: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useStudioDialog();
   const email = useRef<HTMLInputElement>(null);
   const done = useRef<HTMLButtonElement>(null);
   const pending = useRef<AbortController | null>(null);
   const [state, setState] = useState<State>({ kind: 'idle' });
 
   useLayoutEffect(() => {
-    const node = dialog.current;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    node?.showModal();
     email.current?.focus();
     return () => {
       pending.current?.abort();
       pending.current = null;
-      node?.close();
-      document.body.style.overflow = overflow;
     };
   }, []);
 

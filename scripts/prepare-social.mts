@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { ImageResponse } from 'next/og';
 import type { ReactElement } from 'react';
 import { bigGamePoster } from '../src/app/big-games/Preview.tsx';
@@ -17,6 +16,7 @@ import { teammateSelection } from '../src/app/lib/teammateSelection.ts';
 import { teammateSnapshots } from '../src/app/lib/teammateSnapshots.ts';
 import { teammatesArchive } from '../src/app/lib/teammatesArchive.ts';
 import type { MatchDetail } from '../src/app/lib/queries/getMatchDetail.ts';
+import { posterKey, publicGraphics } from './public-graphics.mjs';
 
 // Use the same React poster, filters, fonts and public archive as the live
 // route. Cache by rendered element tree, not by URL: corrections change it.
@@ -27,28 +27,16 @@ const [fonts, extended] = await Promise.all([previewFonts, reportFonts]);
 const partners = teammatesArchive(rows);
 if (!fonts || !extended?.some(font => font.name === 'GeistExt') || !entries.length ||
     !partners.starts.length || !partners.pitch.length) throw Error('Missing social poster inputs');
-const cache = '.next/cache/ranking-cards';
+const cache = await publicGraphics('social');
 const output = '.open-next/assets/_yv-pages/posters';
-await Promise.all([cache, output].map(dir => mkdir(dir, { recursive: true })));
+await mkdir(output, { recursive: true });
 const index: Record<string, string> = {};
-let rendered = 0;
 function renderer(version: string, faces: NonNullable<Awaited<typeof reportFonts>>) {
-  const seed = createHash('sha256').update(version);
-  for (const font of faces) seed.update(font.data);
+  const artwork = posterKey(version, faces);
   return async (url: string, poster: ReactElement) => {
-    const name = seed.copy().update(JSON.stringify(poster, (key, value) => key === '_owner' ? undefined : value))
-      .digest('hex') + '.png';
-    const target = cache + '/' + name;
-    let png = await readFile(target).catch(() => null);
-    if (!png) {
-      png = Buffer.from(await new ImageResponse(poster, { width: 1200, height: 630, fonts: faces }).arrayBuffer());
-      await writeFile(target + '.tmp', png);
-      await rename(target + '.tmp', target);
-      rendered++;
-    }
-    if (png.readUInt32BE(0) !== 0x89504e47 || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) {
-      throw Error('Invalid social poster: ' + url);
-    }
+    const name = artwork(poster) + '.png';
+    const png = await cache.png(name, 630, async () =>
+      Buffer.from(await new ImageResponse(poster, { width: 1200, height: 630, fonts: faces }).arrayBuffer()));
     await writeFile(output + '/' + name, png);
     index[url] = name;
   };
@@ -90,7 +78,7 @@ for (const view of views) {
   }
 }
 const games = Object.keys(index).length;
-console.log('Big Games posters: %d paths, %d rendered', games, rendered);
+console.log('Big Games posters: %d paths', games);
 for (const partner of Object.keys(partners.players)) {
   for (const params of [new URLSearchParams({ partner }), new URLSearchParams({ view: 'pitch', partner })]) {
     const selection = teammateSelection(partners, params);
@@ -106,4 +94,5 @@ for (const selection of teammateSnapshots(partners)) {
   }
 }
 await writeFile('.open-next/posters.json', JSON.stringify(index));
-console.log('Teammate posters: %d paths, %d total renders', Object.keys(index).length - games, rendered);
+await cache.finish();
+console.log('Teammate posters: %d paths', Object.keys(index).length - games);

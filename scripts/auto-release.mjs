@@ -16,6 +16,18 @@ const runGit = args => execFileSync('git', args, {
   env: { PATH: process.env.PATH, GIT_NO_REPLACE_OBJECTS: '1' },
 }).trim();
 
+// A reviewed baseline pins the deployment code, workflows, dependencies,
+// Worker and server endpoints. Only application assets and UI can vary.
+export function routineSource(base, revision, git = runGit) {
+  if (!sha.test(base) || !sha.test(revision)) return false;
+  git(['merge-base', '--is-ancestor', base, revision]);
+  const names = git(['diff', '--name-only', '--no-renames', '--no-ext-diff', '-z', base, revision]);
+  return names.split('\0').filter(Boolean).every(name =>
+    name === evidencePath || /^docs\/.*\.md$/.test(name) || name === 'README.md' ||
+    /^src\/app\/(?!api\/|lib\/).+\.(?:tsx|css)$/.test(name) ||
+    /^public\/.+\.(?:png|webp|jpg|woff2)$/.test(name));
+}
+
 // Repeat the inline workflow check immediately before uploading. Never let
 // a post-match evidence commit implicitly authorize new code or config.
 export function assertApprovedSource(env, git = runGit) {
@@ -24,6 +36,12 @@ export function assertApprovedSource(env, git = runGit) {
     throw Error('Expected approved and checked-out main revisions');
   }
   git(['merge-base', '--is-ancestor', approved, revision]);
+  if (env.YV_RELEASE_LANE === 'routine') {
+    if (approved !== env.CF_ROUTINE_BASE || !routineSource(approved, revision, git)) {
+      throw Error('Routine release outside reviewed paths');
+    }
+    return;
+  }
   git(['diff', '--quiet', '--no-ext-diff', '--ignore-submodules=none', approved, revision,
     '--', '.', ':(exclude)scripts/backfills/post-match.json']);
 }
@@ -45,13 +63,18 @@ export function evidenceHistory(env, git = runGit) {
   let parent = env.CF_APPROVED_SHA;
   const baseline = committedEvidence(git, parent);
   let current = baseline;
-  const commits = git(['rev-list', '--reverse', parent + '..' + env.GITHUB_SHA]).split('\n').filter(Boolean);
+  const routine = env.YV_RELEASE_LANE === 'routine';
+  const commits = git(['rev-list', '--reverse', parent + '..' + env.GITHUB_SHA,
+    ...(routine ? ['--full-history', '--', evidencePath] : [])]).split('\n').filter(Boolean);
   for (const revision of commits) {
     if (!sha.test(revision)) throw Error('Unexpected evidence revision');
     const [parents, author, committer, time, message] = git(['show', '-s',
       '--format=%P%x00%an <%ae>%x00%cn <%ce>%x00%ct%x00%B', revision]).split('\0');
-    if (parents !== parent || author !== bot || committer !== bot || message !== 'Refresh verified match evidence' ||
-        git(['diff', '--name-only', '--no-renames', '--no-ext-diff', parent, revision]) !== evidencePath) {
+    if (routine && (!sha.test(parents) || !isDeepStrictEqual(committedEvidence(git, parents), current))) {
+      throw Error('Unexpected evidence parent');
+    }
+    if ((!routine && parents !== parent) || author !== bot || committer !== bot || message !== 'Refresh verified match evidence' ||
+        git(['diff', '--name-only', '--no-renames', '--no-ext-diff', parents, revision]) !== evidencePath) {
       throw Error('Expected a linear sequence of automated evidence commits only');
     }
     const next = committedEvidence(git, revision);
@@ -67,7 +90,9 @@ export function evidenceHistory(env, git = runGit) {
     current = next;
     parent = revision;
   }
-  if (parent !== env.GITHUB_SHA) throw Error('Incomplete evidence history');
+  if (routine ? !isDeepStrictEqual(current, committedEvidence(git, env.GITHUB_SHA)) : parent !== env.GITHUB_SHA) {
+    throw Error('Incomplete evidence history');
+  }
   return { baseline, current };
 }
 
@@ -96,12 +121,17 @@ async function checkEvidence(env) {
   await replayEvidence(JSON.parse(new TextDecoder().decode(bytes)), history);
 }
 
-export function verifiedTrigger(event, run, jobsFor) {
+export function verifiedTrigger(event, run, jobsFor, revision) {
   if (event === 'workflow_dispatch') return true;
   if (event !== 'workflow_run' || run?.conclusion !== 'success' ||
       run.head_repository?.full_name !== repository || run.head_branch !== 'main' ||
-      !['schedule', 'workflow_dispatch'].includes(run.event) ||
       ![run.id, run.run_attempt].every(n => Number.isSafeInteger(n) && n > 0)) return false;
+  if (run.path === '.github/workflows/quality.yml') {
+    return run.event === 'push' && run.actor?.login === 'nothier7' && sha.test(revision) &&
+      run.head_sha === revision && jobsFor(run.id, run.run_attempt)
+        .some(job => job.name === 'check' && job.conclusion === 'success');
+  }
+  if (!['schedule', 'workflow_dispatch'].includes(run.event)) return false;
   const pitch = run.path === '.github/workflows/refresh-top-right.yml';
   if (!pitch && run.path !== '.github/workflows/refresh-post-match.yml') return false;
   const jobs = jobsFor(run.id, run.run_attempt);
@@ -119,6 +149,18 @@ export function needsRelease(revision, digest, marker) {
   return prior?.[1] !== revision || prior[2] !== digest;
 }
 
+// A passing refresh job verifies data, not a pending application push.
+// Only the verified quality trigger may introduce new application code.
+export function routineRelease(env, run, previous, git = runGit) {
+  if (env.GITHUB_EVENT_NAME !== 'workflow_run' ||
+      !routineSource(env.CF_ROUTINE_BASE, env.GITHUB_SHA, git)) return false;
+  if (run?.path === '.github/workflows/quality.yml') return true;
+  if (!sha.test(previous)) return false;
+  git(['merge-base', '--is-ancestor', previous, env.GITHUB_SHA]);
+  return !git(['diff', '--name-only', '--no-renames', '--no-ext-diff', previous, env.GITHUB_SHA, '--', '.',
+    ':(exclude)docs/**', ':(exclude)README.md', ':(exclude)' + evidencePath]);
+}
+
 async function plan(env) {
   const run = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')).workflow_run;
   const verified = verifiedTrigger(env.GITHUB_EVENT_NAME, run, (id, attempt) => JSON.parse(
@@ -126,15 +168,23 @@ async function plan(env) {
       '/jobs?per_page=100', '--jq', '.jobs'], {
       encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15000,
       env: { PATH: env.PATH, HOME: env.HOME, GH_TOKEN: env.GH_TOKEN },
-    })));
+    })), env.GITHUB_SHA);
   if (!verified) return console.info('No verified refresh in this run.');
   if (!/^yv-pitch-v1-\d+-\d+$/.test(env.YV_PITCH_KEY)) throw Error('Unexpected public export');
   checkMain();
   const { digest } = await snapshot(env);
+  const previous = /^yv-cf-production-v1-([a-f0-9]{40})-([a-f0-9]{64})-\d+-\d+$/.exec(env.YV_PREVIOUS_MARKER);
+  if (previous && previous[2] === digest && runGit(['cat-file', '-t', previous[1]]) === 'commit' &&
+      !runGit(['diff', '--name-only', '--no-renames', previous[1], env.GITHUB_SHA, '--', '.',
+        ':(exclude)docs/**', ':(exclude)README.md'])) {
+    return console.info('No public data or application changes.');
+  }
   if (!needsRelease(env.GITHUB_SHA, digest, env.YV_PREVIOUS_MARKER)) {
     return console.info('Production release unchanged.');
   }
-  appendFileSync(env.GITHUB_OUTPUT, 'digest=' + digest + '\npitch=' + env.YV_PITCH_KEY + '\n');
+  const routine = routineRelease(env, run, previous?.[1]);
+  appendFileSync(env.GITHUB_OUTPUT, 'digest=' + digest + '\npitch=' + env.YV_PITCH_KEY +
+    '\nlane=' + (routine ? 'routine' : 'review') + '\n');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

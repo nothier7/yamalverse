@@ -3,7 +3,7 @@ import { realpathSync, unlinkSync, existsSync, readFileSync, readdirSync, writeF
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
-import { auditWorker, publicKeys, renderWorkerEnv, verifyWorkerEnv } from './audit-worker.mjs';
+import { auditTransferInputs, auditWorker, publicKeys, renderWorkerEnv, verifyWorkerEnv } from './audit-worker.mjs';
 import { precomputeCharts } from './precompute-charts.mjs';
 import { cloudflareRelease, promoteVersion, releaseContext, verifyProductionConfig } from './production-worker.mjs';
 
@@ -70,7 +70,7 @@ if (command === 'build') {
   const pages = await preparePages(env);
   console.log(Object.keys(pages.paths).length, 'public documents prepared');
   const charts = await precomputeCharts(env);
-  console.log(Object.keys(charts).length, 'public charts rendered');
+  console.log(Object.keys(charts).length, 'public charts prepared');
   writeFileSync('.open-next/assets/_headers', readFileSync('cloudflare/headers.txt'));
   writeFileSync('.open-next/release.json', JSON.stringify({ id: readFileSync('.next/BUILD_ID', 'utf8').trim() }));
 } else if (command === 'check') {
@@ -83,6 +83,9 @@ if (command === 'build') {
   if (args.length) throw Error('Production audit does not accept deployment overrides');
   verifyProductionConfig(JSON.parse(readFileSync(config, 'utf8')), readdirSync('.'));
   const settings = verifyWorkerEnv();
+  if (settings.NEXT_PUBLIC_GA_MEASUREMENT_ID && !/^G-[A-Z0-9]{10}$/.test(settings.NEXT_PUBLIC_GA_MEASUREMENT_ID)) {
+    throw Error('Invalid production analytics measurement ID');
+  }
   if (!/^[a-f0-9]{32}$/.test(settings.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN ?? '')) {
     throw Error('Expected a dedicated production build with the public Web Analytics site ID');
   }
@@ -103,6 +106,7 @@ if (command === 'build') {
     });
   if (audit.status !== 0) throw Error('Production dry-run failed');
   auditWorker(out);
+  auditTransferInputs();
   if (deploy) {
     const { assertApprovedSource } = await import('./auto-release.mjs');
     const verify = async () => {
@@ -110,10 +114,20 @@ if (command === 'build') {
       verifyProductionConfig(JSON.parse(readFileSync(config, 'utf8')), readdirSync('.'));
       await verifyCandidate({ ...settings, PUBLISH_PITCH_REVISION: 'true' }, process.env.YV_EXPECTED_DIGEST, true);
     };
+    const { checkWithRetry } = await import('./production-health.mjs');
+    const build = JSON.parse(readFileSync('.open-next/release.json', 'utf8')).id;
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(build ?? '') || build !== process.env.YV_EXPECTED_BUILD) {
+      throw Error('Missing production build identity');
+    }
+    const health = async phase => {
+      console.info('Checking live production:', phase);
+      await checkWithRetry({ build: phase === 'candidate' ? build : undefined });
+    };
     try {
-      console.log('Production Worker:', await promoteVersion(cloudflareRelease(process.env, verify), message));
-    } catch {
-      throw Error('Release not confirmed. Check main, archive, verified version and production settings.');
+      console.log('Production Worker:', await promoteVersion({ ...cloudflareRelease(process.env, verify), health }, message));
+    } catch (error) {
+      if (error.message === 'Live checks failed; previous version restored') throw error;
+      throw Error('Release not confirmed. Check active version, live site, main and production data.');
     }
   }
 } else if (command === 'preview') {

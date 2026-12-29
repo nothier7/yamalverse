@@ -21,3 +21,29 @@ sitemap submission, never the indexed page.
 Reproduce the Studio scroll issue using real interactions and identify the
 affected controls. Preserve keyboard interaction and ordinary page scrolling.
 No payments, monetization changes or new paid services.
+
+## Reproduce the Studio scroll lock
+
+Load `/studio` in a fresh tab.
+
+1. Select **Explore Creator Pro**.
+2. Select **Join the founding creator waitlist**. Leave the form empty.
+3. Press Escape or select **Close waitlist**. Try to scroll up.
+
+For a second test, reload the page. Open and close **Join waitlist** directly.
+Scrolling works. Repeat steps 1 to 3 without reloading the page.
+
+In local Chromium, the dialog switch left focus on the body and
+`document.body.style.overflow` set to `hidden` after both dialogs closed.
+The wheel and Page Up failed at 1280 px. A swipe failed at 360 px on both
+the first and second tests.
+
+Previously, `Waitlist.tsx` read the locked value in a layout effect before
+the account dialog restored the original value in a passive effect.
+Both dialogs now use `useStudioDialog` so the outgoing dialog releases
+its lock before the incoming dialog reads the previous value.
+
+Regression check: while the waitlist is open, the email field has focus
+and the background stays put. After closing, no modal remains open, the
+original inline overflow value is restored and the page scrolls with a
+wheel, Page Up or a swipe. Keyboard focus returns to the original opener.
