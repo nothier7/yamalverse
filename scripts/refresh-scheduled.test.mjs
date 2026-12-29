@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { legacyRefreshEnabled, refreshCache } from '../src/app/lib/cronRefresh.ts';
-import { checkScheduledRefresh, runScheduledRefresh } from './refresh-scheduled.mjs';
+import { checkScheduledRefresh, refreshFailureMessage, runScheduledRefresh } from './refresh-scheduled.mjs';
 
 function fixture(t) {
   const original = process.env;
@@ -124,6 +124,43 @@ test('provider failure stores a private error without the response body or cache
   }, 2);
   await assert.rejects(runScheduledRefresh('home-insight'), /OpenAI generation failed: 502$/);
   assert.deepEqual(events, ['check', 'provider', ['error', 'OpenAI generation failed: 502']]);
+});
+
+test('a provider 429 records a safe actionable cause, never retries, and leaves the last publication alone', async t => {
+  const { events, transport } = fixture(t);
+  const secret = 'sk-test-sensitive\n::error::unsafe';
+  for (const [details, hint] of [
+    [{ code: 'insufficient_quota' }, /quota/i],
+    [{ code: 'credit_balance_exhausted', type: 'rate_limit_error' }, /credit balance/i],
+    [{ code: 'organization_spend_limit_exceeded' }, /organization spend limit/i],
+    [{ code: 'api_key_spend_limit_exceeded' }, /key spend limit/i],
+    [{ type: 'rate_limit_error' }, /rate limit/i],
+    [{ code: 'rate_limit_exceeded' }, /rate limit/i],
+    [{ code: secret, type: secret }, /unclassified/i],
+    [null, /unclassified/i],
+  ]) {
+    events.length = 0;
+    const next = transport.mock.callCount();
+    transport.mock.mockImplementationOnce(async () => {
+      events.push('provider');
+      return new Response(details ? JSON.stringify({ error: { ...details, message: secret } }) : secret,
+        { status: 429, headers: { 'retry-after': 'private' } });
+    }, next + 1);
+    transport.mock.mockImplementationOnce(async (url, init) => {
+      const record = await new Request(url, init).json();
+      events.push([record.status, record.error_message]);
+      return new Response(null, { status: 201 });
+    }, next + 2);
+    await assert.rejects(runScheduledRefresh('home-insight'), error => {
+      assert.match(error.message, /OpenAI generation failed: 429/);
+      assert.match(error.message, hint);
+      assert.doesNotMatch(error.message, /sk-test|::error::|private/);
+      assert.equal(refreshFailureMessage(error), error.message);
+      assert.deepEqual(events, ['check', 'provider', ['error', error.message]]);
+      return true;
+    });
+  }
+  assert.equal(refreshFailureMessage(Error(secret)), 'Scheduled refresh failed before revalidation.');
 });
 
 test('Top Right resumes partial runs, syncs passing once and expires only the completed snapshot', async t => {

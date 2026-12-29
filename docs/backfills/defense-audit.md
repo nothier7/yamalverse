@@ -30,6 +30,16 @@ These checks are metric-specific: use reported tackles, not tackles won. A blank
 - [Correction batch 005](../../scripts/backfills/reviewed-corrections-005.json) changed 19 tackle counts, four interception counts and ten block counts over 30 fixtures. Retained #161's one interception; used three for #267 per the two matching reports above. Do not change the 85 unknown block placeholders into observations: `presentBlocks` masks just those archived zeroes on read.
 - [Supplement 006](../../scripts/backfills/supplemental-006.json) adds 18 big chances created across 16 Spain fixtures, with FotMob and Football Today as evidence. It does not change goal assists.
 
+## Defensive actions · 29 December 2026
+
+The [FotMob defensive lines](../../scripts/backfills/fotmob-defense-actions.json) cover 208 matches through 2 December. They report 413 actions: 278 tackles, 105 interceptions, 30 clearances and **zero shots blocked by Yamal**. Each match has an explicit integer zero for `shot_blocks`. The 85 fixtures without a comparable total block count have 166 defensive actions and nine clearances. Keep those 85 total block counts unavailable. For example, [Alavés #270](https://www.fotmob.com/match/4837246?player=1467236) has zero FotMob shot blocks but three FBref blocks, all passes.
+
+To reproduce, follow each [recovery report](../../scripts/backfills/recoveries-fotmob.json) URL. Use [the existing extractor](../../scripts/fotmob-recoveries.mjs) for fixture and player identity, using `America/Mexico_City` for #309 and UTC elsewhere. Validate the recovery and [touch counts](../../scripts/backfills/fotmob-possession.json). In embedded `__NEXT_DATA__`, read `props.pageProps.content.playerStats[1467236].stats`, group key `defense`, then the unique field whose key matches each column (for tackles, `matchstats.headers.tackles`). Require `stat.type` equal to `integer` and a non-negative integer `stat.value`. A missing key is unknown. Never use `blocked_shots`, which refers to attempts **by** Yamal.
+
+Six same-team controls show positive shot blocks in the same reports. All 29 prior FotMob and 123 FBref tackle/interception pairs agree with the new ledger. All 62 [UEFA defensive reports](../../scripts/backfills/uefa-defending.json) likewise have zero blocks; their attempted clearance counts differ at #192 (FotMob 1, UEFA 0), #259 (0, 1), #326 (1, 2), #329 and #336 (both 1, 0). Keep the provider series separate. No match-log correction is implied.
+
+Run `node --test scripts/backfill-defense-actions.test.mjs` for the offline checks.
+
 ## Verification and future games
 
 Run `npm run audit:archive`. Dry-run a batch with `node --env-file=.env scripts/apply-reviewed-corrections.mjs` and one of `--recoveries`, `--defense` or `--supplemental`. The optional `--write` flag requires service credentials. Exact fixture and previous values are checked, unchanged rows are skipped, and the result is re-read publicly.

@@ -11,9 +11,9 @@ import { localeAlternates } from '../lib/locale';
 const club = getTeamTitleCount('Barcelona');
 const country = getTeamTitleCount('Spain');
 const total = club + country;
-const title = `Lamine Yamal Trophies: ${total} Titles for Barcelona & Spain`;
+const title = `Lamine Yamal Trophies: ${total} Titles & Individual Awards`;
 const summary = `Lamine Yamal has won ${total} team trophies: ${club} with Barcelona and ${country} with Spain.`;
-const description = `${summary} See each title by season, the finals he played and his individual awards.`;
+const description = `${summary} Find his individual awards by season and year, plus match reports from the finals.`;
 
 export const metadata: Metadata = {
   title,
@@ -41,8 +41,11 @@ export default async function HonoursPage() {
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-7 sm:px-6 sm:pt-11">
       <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 sm:mb-7">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal trophies & awards</h1>
-          <p className="mt-2 text-sm text-slate-300 sm:text-base">{summary} Individual awards are counted separately.</p>
+          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal trophies & individual awards</h1>
+          <p className="mt-2 text-sm text-slate-300 sm:text-base">{summary}</p>
+          <a href="#honours-timeline" className="mt-1 inline-flex min-h-9 items-center text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
+            Individual awards by season and year ↓
+          </a>
         </div>
         <Link href="/records" className="inline-flex items-center gap-1 rounded-sm py-1 text-sm font-medium text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">
           Career records <ArrowUpRight aria-hidden="true" className="size-3.5" />

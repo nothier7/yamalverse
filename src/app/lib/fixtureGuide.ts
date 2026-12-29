@@ -32,7 +32,7 @@ export function fixtureGuide(fixture: Fixture, matches: MatchLogRow[]) {
 }
 
 export function fixtureReport(event: FixtureEvent, matches: MatchLogRow[]) {
-  if (event.kind !== 'final') return null;
+  if (event.kind !== 'final' || event.participation === 'absent' || event.participation === 'unused') return null;
   const { fixture, teamScore, opponentScore } = event;
   const candidates = headToHead(fixture, matches).meetings.filter(m =>
     m.date === fixture.kickoff.slice(0, 10) && m.competition === fixture.competition);

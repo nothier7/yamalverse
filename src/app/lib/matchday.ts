@@ -39,7 +39,10 @@ function validKickoff(date: string) {
 }
 
 type EventData = Record<string, unknown>;
-type Result = { kind: 'final'; fixture: Fixture; teamScore: number; opponentScore: number };
+type Result = {
+  kind: 'final'; fixture: Fixture; teamScore: number; opponentScore: number;
+  participation: 'starting' | 'substitute' | 'unused' | 'absent' | 'unknown';
+};
 export type FixtureEvent = Result | { kind: 'pending'; fixture: Fixture } |
   { kind: 'upcoming'; fixture: Fixture; selection: Selection };
 
@@ -77,6 +80,21 @@ export function parseSchedule(data: unknown, team: Team, now: number): Fixture[]
   return fixtures.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
 }
 
+// The fixture feed can lose a game at kickoff. Check the results feed as
+// well, but leave confirmation of the score and lineup to the event summary.
+export function recentFixture(data: unknown, team: Team, now: number) {
+  if (!object(data) || !object(data.team) || data.team.id !== teams[team]) return;
+  return list(data.events).flatMap(event => {
+    const game = parseEvent(event, team, false);
+    if (!game || !game.fixture.timed) return [];
+    const elapsed = now - Date.parse(game.fixture.kickoff);
+    if (elapsed < 0 || elapsed >= 86400000) return [];
+    const { state, name } = game.status;
+    if (state !== 'in' && state !== 'post' && name !== 'STATUS_SCHEDULED') return [];
+    return [game.fixture];
+  }).sort((a, b) => Date.parse(b.kickoff) - Date.parse(a.kickoff)).at(0);
+}
+
 // The schedule rolls over at kickoff. Look up the original event ID, never the next opponent.
 export function parseEventSummary(data: unknown, id: string, now: number): FixtureEvent | null {
   if (!object(data) || !object(data.header) || data.header.id !== id) return null;
@@ -93,12 +111,19 @@ export function parseEventSummary(data: unknown, id: string, now: number): Fixtu
   if (status.state !== 'post' || status.completed !== true || typeof status.name !== 'string' ||
       !/^STATUS_(?:FULL_TIME|FINAL(?:_AET|_PEN)?)$/.test(status.name) || typeof own !== 'string' ||
       typeof other !== 'string' || !/^\d{1,2}$/.test(own) || !/^\d{1,2}$/.test(other)) return null;
-  return { kind: 'final', fixture, teamScore: Number(own), opponentScore: Number(other) };
+  const role = readRoster(data, fixture);
+  return { kind: 'final', fixture, teamScore: Number(own), opponentScore: Number(other),
+    participation: role === 'listed' ? 'unknown' : role };
 }
 
 export type Selection = 'starting' | 'bench' | 'absent' | 'unknown';
 
 export function readLineup(data: unknown, fixture: Fixture): Selection {
+  const role = readRoster(data, fixture);
+  return role === 'substitute' || role === 'unused' || role === 'listed' ? 'bench' : role;
+}
+
+function readRoster(data: unknown, fixture: Fixture): Result['participation'] | 'listed' {
   if (!object(data) || !object(data.header) || data.header.id !== fixture.id) return 'unknown';
   const event = list(data.header.competitions).find(e => e.id === fixture.id);
   if (!event || event.date !== fixture.kickoff) return 'unknown';
@@ -110,18 +135,20 @@ export function readLineup(data: unknown, fixture: Fixture): Selection {
   const ids = players.map(p => object(p.athlete) ? p.athlete.id : null);
   if (new Set(ids).size !== players.length) return 'unknown';
   const yamal = players[ids.indexOf('362150')];
-  if (yamal) return yamal.starter ? 'starting' : 'bench';
+  if (yamal?.starter) return 'starting';
+  if (yamal) return yamal.subbedIn === true ? 'substitute' : yamal.subbedIn === false ? 'unused' : 'listed';
   return players.length >= 18 ? 'absent' : 'unknown';
 }
 
 export const update = {
-  date: '2026-12-18', fixture: '401882754',
-  url: 'https://www.fcbarcelona.com/en/football/first-team/news/4625765/hansi-flick-pedri-and-xavi-espart-are-available',
+  date: '2026-12-29', fixture: '401882754',
+  url: 'https://www.fcbarcelona.com/en/news/4629014/more-than-a-training-session-at-estadi-johan-cruyff',
 };
 
 export function availability(fixture: Fixture, selection: Selection, lastPlayed: string | undefined, now: number) {
   if (selection !== 'unknown') return selection;
-  return fixture.id === update.fixture && now >= Date.parse(update.date) && now < Date.parse('2027-01-02T20:00Z')
+  return fixture.id === update.fixture && now >= Date.parse(update.date)
+    && now < Math.min(Date.parse(fixture.kickoff), Date.parse(derby.kickoff))
     && lastPlayed && lastPlayed < update.date ? 'update' : 'unknown';
 }
 

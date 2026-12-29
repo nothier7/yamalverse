@@ -1,11 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { availabilityHref, availabilityReport as report, teamSheets as live, verifiedGap as gap } from './availability.ts';
+import { availabilityHref, availabilityReport as report, teamSheets as live, verifiedGap as gap, coversAppearances } from './availability.ts';
 import { noteByDate, reports } from './availabilityNotes.ts';
 
 const teamSheets = live.filter(s => s.date <= '2026-12-19');
 const availabilityReport = (query: Parameters<typeof report>[0]) => report(query, teamSheets);
 const verifiedGap = (latest: string, now: number) => gap(latest, now, teamSheets);
+
+test('never publish a truncated archive as the latest form even when its last row looks current', () => {
+  const rows = live.filter(row => row.id !== null);
+  assert.equal(coversAppearances(rows.slice(0, 1)), false);
+  assert.equal(coversAppearances([...rows.slice(1), rows[1]]), false);
+  assert.equal(coversAppearances(rows.toReversed()), false);
+  assert.equal(coversAppearances(rows), true);
+  assert.equal(coversAppearances([...rows, { id: 9999, date: '2099-01-01' }]), true);
+});
 
 test('reviewed schedules use local dates, count appearances once and keep unused subs distinct', () => {
   const all = availabilityReport({ season: 'all' });

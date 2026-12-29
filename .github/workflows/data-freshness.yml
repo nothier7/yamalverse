@@ -1,0 +1,28 @@
+name: Check Yamalverse data freshness
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 2,10,18 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    if: github.repository == 'nothier7/yamalverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/check-freshness.mjs
+            /scripts/backfills/
+            /src/app/lib/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node --experimental-strip-types scripts/check-freshness.mjs

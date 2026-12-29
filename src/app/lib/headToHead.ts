@@ -1,4 +1,5 @@
-import { recordSummary, type RecordMatch } from './competitionRecords.ts';
+import { recordSummary, scoringLine, type RecordMatch } from './competitionRecords.ts';
+import { clasicoMatches } from './clasico.ts';
 import { scoringLineEs } from './archiveEs.ts';
 import { teamEs } from './locale.ts';
 import { readMatchRating } from './matchSummary.ts';
@@ -33,6 +34,29 @@ export function buildHeadToHead(profile: OpponentProfile, rows: readonly RecordM
 }
 
 export type HeadToHead = NonNullable<ReturnType<typeof buildHeadToHead>>;
+
+export function describeMatchup(profile: OpponentProfile, { totals, results, matches }: HeadToHead) {
+  const team = profile.type === 'Club' ? 'Barcelona' : 'Spain';
+  const opponent = profile.slug === 'psg' ? 'Paris Saint-Germain (PSG)' : profile.name;
+  const { goals, assists } = totals;
+  const scoring = goals === null || assists === null ? 'Match History'
+    : `${goals} ${goals === 1 ? 'Goal' : 'Goals'} & ${assists} ${assists === 1 ? 'Assist' : 'Assists'}`;
+  const clasico = profile.slug === 'real-madrid';
+  const title = `Lamine Yamal vs ${profile.name}: ${clasico ? 'El Clásico Stats' : scoring}`;
+  const record = `Lamine Yamal has ${scoringLine(totals)} for ${team} against ${opponent}.`;
+  if (clasico) {
+    const finals = summarizeTeamMatches(clasicoMatches(matches, 'Finals'));
+    if (finals.appearances && finals.goals !== null && finals.assists !== null) {
+      const label = finals.appearances === 1 ? 'final' : 'finals';
+      const detail = `${finals.appearances} El Clásico ${label}: ${finals.goals} ${finals.goals === 1 ? 'goal' : 'goals'} and ${finals.assists} ${finals.assists === 1 ? 'assist' : 'assists'}.`;
+      return { title, summary: `${record} ${detail}` };
+    }
+  }
+  const { wins, draws, losses, unknown } = results;
+  const summary = unknown || totals.appearances < 2 ? record
+    : `${record} ${team} won ${wins}, drew ${draws} and lost ${losses}.`;
+  return { title, summary };
+}
 
 export function describeMatchupEs(profile: OpponentProfile, totals: HeadToHead['totals']) {
   const club = profile.type === 'Club';

@@ -4,7 +4,7 @@ import { ChevronRight, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import TeamCrest from '../../components/TeamCrest';
 import {
-  buildOpponentRecords, getOpponentPeriods, rankOpponents,
+  buildOpponentRecords, getOpponentPeriods, OPPONENT_SORTS, rankOpponents,
   type OpponentMatch, type OpponentPeriod, type OpponentRecord, type OpponentScope, type OpponentSort,
 } from '../../lib/opponents';
 import OpponentHistory from './OpponentHistory';
@@ -103,9 +103,8 @@ export default function OpponentsClient({ matches }: { matches: OpponentMatch[] 
               <p role="status" className="text-xs text-slate-400">{ranked.length} {ranked.length === 1 ? 'opponent' : 'opponents'}</p>
             </div>
             <select aria-label="Sort by" value={sort} className={`${CONTROL} ${FOCUS} min-h-9`}
-              onChange={(event) => setSort(event.target.value === 'appearances' ? 'appearances' : 'contributions')}>
-              <option value="contributions">Most G+A</option>
-              <option value="appearances">Most played</option>
+              onChange={(event) => setSort(OPPONENT_SORTS.find(option => option.value === event.target.value)?.value ?? 'contributions')}>
+              {OPPONENT_SORTS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
           {ranked.length ? (

@@ -14,6 +14,7 @@ import Heatmap from './Heatmap';
 import { labels } from './labels';
 import { matchdayText } from './matchdayText';
 import UpcomingFixtures from './UpcomingFixtures';
+import { hubText } from '../matchday/text';
 
 export type Props = { searchParams: Promise<CalendarQuery> };
 
@@ -56,6 +57,7 @@ export default async function Calendar({ searchParams, lang }: Props & { lang: S
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-200">{t.intro}</p>
       </div>
       <div className="flex flex-wrap gap-x-5 text-sm font-medium text-teal-200">
+        <Link className="inline-flex min-h-10 items-center hover:underline" prefetch={false} href={localizedPath('/matchday', lang) ?? '/matchday'}>{hubText[lang].label} →</Link>
         <a className="inline-flex min-h-10 items-center hover:underline" href="#upcoming">{matchdayText[lang].upcoming} ↓</a>
         <Link className="inline-flex min-h-10 items-center hover:underline" href={archive}>{cardText[lang].all} →</Link>
       </div>

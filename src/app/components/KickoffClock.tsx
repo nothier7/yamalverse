@@ -15,8 +15,8 @@ const copy = {
   ca: ['Hora local', 'Afegeix al calendari', 'Ja ha passat l’hora prevista', 'd'],
 };
 
-export default function KickoffClock({ fixture, lang, title, initial }: {
-  fixture: Fixture; lang: SiteLanguage; title: string; initial: number;
+export default function KickoffClock({ fixture, lang, title, initial, reminder }: {
+  fixture: Fixture; lang: SiteLanguage; title: string; initial: number; reminder?: string;
 }) {
   const router = useRouter();
   const [clock, setClock] = useState<number | null>(null);
@@ -78,7 +78,10 @@ export default function KickoffClock({ fixture, lang, title, initial }: {
       {time && <span className="text-slate-300">{local} · {time}</span>}
     </span>
     <button className="inline-flex min-h-10 items-center gap-1.5 font-medium text-indigo-200 hover:underline" onClick={save}>
-      <CalendarPlus size={15} aria-hidden/>{calendar}
+      <CalendarPlus size={15} aria-hidden/>
+      <span className="text-left">{calendar}
+        {reminder && <span className="block text-xs font-normal text-slate-300">{reminder}</span>}
+      </span>
     </button>
   </div>;
 }

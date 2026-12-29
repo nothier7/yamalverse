@@ -21,6 +21,7 @@ const paths = [
   '/on-off',
   '/big-games/clutch',
   '/calendar',
+  '/matchday',
   '/stat-cards',
   '/studio',
   '/chart-builder',

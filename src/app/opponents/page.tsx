@@ -1,49 +1,42 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { OPPONENT_PROFILES, buildOpponentRecords, rankOpponents } from '../lib/opponents';
+import { cache } from 'react';
+import { OPPONENT_PROFILES, buildOpponentRecords, describeOpponents } from '../lib/opponents';
 import { getMatchLog } from '../lib/queries/getMatchLog';
 import OpponentsClient from './ui/OpponentsClient';
 import { localeAlternates } from '../lib/locale';
 
 export const revalidate = 300;
 
-const title = 'Lamine Yamal vs Opponents: Goals, Assists & Match History';
-const description = 'Which opponents has Lamine Yamal faced most? Compare goals, assists and match results against Real Madrid, Atlético Madrid, PSG and more.';
+const readOpponents = cache(async () => {
+  const matches = await getMatchLog();
+  const description = describeOpponents(buildOpponentRecords(matches ?? [], 'all', 'all'));
+  return { matches, description };
+});
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: localeAlternates('/opponents', 'en'),
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const title = 'Lamine Yamal Goals & Assists by Opponent';
+  const { description } = await readOpponents();
+  const images = ['/og-image.jpeg'];
+  return {
     title,
     description,
-    url: '/opponents',
-    images: ['/og-image.jpeg'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og-image.jpeg'],
-  },
-};
+    alternates: localeAlternates('/opponents', 'en'),
+    openGraph: { title, description, url: '/opponents', images },
+    twitter: { card: 'summary_large_image', title, description, images },
+  };
+}
 
 export default async function Page() {
-  const matches = await getMatchLog();
-  const records = buildOpponentRecords(matches ?? [], 'all', 'all');
-  const most = rankOpponents(records, '', 'appearances')[0]?.matches.length;
-  const leaders = records.filter(record => record.matches.length === most);
-  const names = new Intl.ListFormat('en').format(leaders.map(record => record.name));
-
+  const { matches, description } = await readOpponents();
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
       <header className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal vs opponents</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            {most ? `Yamal’s most frequent ${leaders.length === 1 ? 'opponent is' : 'opponents are'} ${names} (${most} meetings${leaders.length > 1 ? ' each' : ''}). Compare his goals and assists against ${records.length} clubs and national teams.`
-              : 'See how Lamine Yamal plays against each club and national team, match by match.'}
+            {description}
           </p>
         </div>
         <Link

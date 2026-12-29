@@ -27,6 +27,23 @@ function entry(s: Sheet): Entry {
 }
 
 export const teamSheets = [...historic, ...autumn, ...postMatch.sheet].map(entry);
+const played = teamSheets.filter(sheet => sheet.id !== null);
+export const archiveRevision = played.length + ':' + played.at(-1)?.date;
+
+// A response can be valid JSON but only a slice of the career log. New
+// appearances may arrive before their sheet, so require coverage, not equality.
+export function coversAppearances(rows: readonly { id: number; date: string }[]) {
+  if (rows.length < played.length) return false;
+  const dates = new Map<number, string>();
+  let previous = '';
+  for (const row of rows) {
+    if (row.date < previous || dates.has(row.id)) return false;
+    dates.set(row.id, row.date);
+    previous = row.date;
+  }
+  return played.every(sheet => dates.get(sheet.id) === sheet.date);
+}
+
 const scopes = ['all', 'club', 'international'] as const;
 const views = ['fixtures', 'missed', 'injuries'] as const;
 type Scope = typeof scopes[number];

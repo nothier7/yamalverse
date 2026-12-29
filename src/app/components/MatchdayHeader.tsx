@@ -8,7 +8,6 @@ import { availability, update } from '../lib/matchday';
 import { homeRevision } from '../lib/homeRevision';
 import type { HomeAIInsight } from '../lib/ai-insights/types';
 import { fixtureHref } from '../lib/kickoff';
-import { cardText } from '../localizedGames/matchText';
 import { competitionName, teamName } from '../lib/footballNames';
 import type { Matchday } from '../lib/queries/getMatchday';
 import type { MatchLogRow } from '../lib/queries/getMatchLog';
@@ -18,32 +17,33 @@ import { languageTag, type SiteLanguage } from '../lib/siteLanguages';
 import { LatestMatch } from './RecentFormSection';
 import TeamCrest from './TeamCrest';
 import { browserLogo } from './browserLogos';
+import { hubText } from '../matchday/text';
 
 export const matchdayLabels = {
   en: {
     next: 'Next match', listed: 'Next listed match', unknown: 'Squad not confirmed', pending: 'Kickoff TBC',
     starting: 'Yamal starts', bench: 'Yamal is on the bench', absent: 'Yamal not listed in the squad',
-    update: 'Flick expects Yamal back for the derby. Selection pending.', missing: 'Schedule unavailable',
+    update: 'Yamal is back in group training. Squad not yet confirmed.', missing: 'Schedule unavailable',
   },
   es: {
     next: 'Próximo partido', listed: 'Próximo partido publicado', unknown: 'Convocatoria sin confirmar', pending: 'Hora por confirmar',
     starting: 'Yamal es titular', bench: 'Yamal es suplente', absent: 'Yamal no figura en la convocatoria',
-    update: 'Flick espera que Yamal vuelva para el derbi. Convocatoria pendiente.', missing: 'Calendario no disponible',
+    update: 'Yamal ha vuelto a entrenarse con el grupo. Convocatoria pendiente.', missing: 'Calendario no disponible',
   },
   fr: {
     next: 'Prochain match', listed: 'Prochain match annoncé', unknown: 'Groupe non confirmé', pending: 'Horaire à confirmer',
     starting: 'Yamal est titulaire', bench: 'Yamal est remplaçant', absent: 'Yamal ne figure pas sur la feuille de match',
-    update: 'Flick espère le retour de Yamal pour le derby. Groupe à confirmer.', missing: 'Calendrier indisponible',
+    update: 'Yamal a repris l’entraînement collectif. Groupe à confirmer.', missing: 'Calendrier indisponible',
   },
   pt: {
     next: 'Próximo jogo', listed: 'Próximo jogo anunciado', unknown: 'Convocação a confirmar', pending: 'Horário a confirmar',
     starting: 'Yamal é titular', bench: 'Yamal está no banco', absent: 'Yamal não está na lista de convocados',
-    update: 'Flick espera Yamal de volta para o clássico. Convocação a confirmar.', missing: 'Calendário indisponível',
+    update: 'Yamal voltou a treinar com o grupo. Convocação a confirmar.', missing: 'Calendário indisponível',
   },
   ca: {
     next: 'Proper partit', listed: 'Proper partit anunciat', unknown: 'Convocatòria per confirmar', pending: 'Hora per confirmar',
     starting: 'Yamal és titular', bench: 'Yamal és suplent', absent: 'Yamal no figura a la convocatòria',
-    update: 'Flick espera que Yamal torni per al derbi. Convocatòria pendent.', missing: 'Calendari no disponible',
+    update: 'Yamal ha tornat a entrenar amb el grup. Convocatòria pendent.', missing: 'Calendari no disponible',
   },
 };
 
@@ -52,6 +52,20 @@ const eye = 'text-xs font-semibold uppercase tracking-[0.12em] text-indigo-200';
 
 type MatchdayProps = { data: Matchday; lang: SiteLanguage; matches: MatchLogRow[] };
 
+export function SelectionNote({ data, lang, last }: Pick<MatchdayProps, 'data' | 'lang'> & { last?: string }) {
+  const { fixture, selection, now } = data;
+  const status = availability(fixture, selection, last, now);
+  return <>
+    {status === 'update' && (
+      <a href={update.url} className={external + ' mr-1.5'}>
+        <time dateTime={update.date}>{new Date(update.date).toLocaleDateString(languageTag[lang], { day: 'numeric', month: 'short', timeZone: 'UTC' })}</time>
+        <ArrowUpRight size={13} aria-hidden />
+      </a>
+    )}
+    {matchdayLabels[lang][status]}
+  </>;
+}
+
 function NextMatch({ data, lang, matches }: MatchdayProps) {
   const { fixture, selection, now, partial } = data;
   const copy = matchdayLabels[lang];
@@ -59,13 +73,15 @@ function NextMatch({ data, lang, matches }: MatchdayProps) {
     <section className="self-center py-4">
       <h2 className={eye}>{copy.next}</h2>
       <p className="mt-3 text-sm">{copy.missing}</p>
+      <Link href={localizedPath('/matchday', lang) ?? '/matchday'} prefetch={false} className={external + ' min-h-10 text-sm'}>
+        {hubText[lang].label} →
+      </Link>
       <div className="mt-2 flex gap-4 text-sm">
         <a className={external} href="https://www.fcbarcelona.com/en/football/first-team/schedule">FC Barcelona ↗</a>
         <a className={external} href="https://rfef.es/es/selecciones/seleccion-absoluta">{teamName('Spain', lang)} ↗</a>
       </div>
     </section>
   );
-  const status = availability(fixture, selection, matches.at(-1)?.date, now);
   const locale = languageTag[lang];
   const date = new Date(fixture.kickoff);
   const timeZone = 'Europe/Madrid';
@@ -101,17 +117,11 @@ function NextMatch({ data, lang, matches }: MatchdayProps) {
       {fixture.timed && <KickoffClock initial={now} fixture={fixture} lang={lang}
         title={teamName(fixture.home, lang) + ' – ' + teamName(fixture.away, lang) + ' · ' + competitionName(fixture.competition, lang)} />}
       <p className="border-t border-white/10 pt-2.5 text-[13px] text-slate-200">
-        {status === 'update' && (
-          <a href={update.url} className={external + ' mr-1.5'}>
-            <time dateTime={update.date}>{new Date(update.date).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })}</time>
-            <ArrowUpRight size={13} aria-hidden />
-          </a>
-        )}
-        {copy[status]}
+        <SelectionNote data={data} last={matches.at(-1)?.date} lang={lang} />
       </p>
-      <FixtureHistory fixture={fixture} matches={matches} lang={lang} absent={status === 'absent'} />
-      <Link href={fixtureHref(fixture.id, lang)} prefetch={false} className={external + ' min-h-10 text-sm'}>
-        {cardText[lang].details} →
+      <FixtureHistory fixture={fixture} matches={matches} lang={lang} absent={selection === 'absent'} />
+      <Link href={localizedPath('/matchday', lang) ?? '/matchday'} prefetch={false} className={external + ' min-h-10 text-sm'}>
+        {hubText[lang].label} →
       </Link>
     </section>
   );

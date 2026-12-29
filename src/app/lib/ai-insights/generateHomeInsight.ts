@@ -191,6 +191,31 @@ export function buildOpenAIRequestBody(
   };
 }
 
+function limitHint(payload: unknown): string {
+  if (payload && typeof payload === 'object' && 'error' in payload) {
+    const { error } = payload;
+    if (error && typeof error === 'object') {
+      const code = 'code' in error ? error.code : null;
+      switch (code ?? ('type' in error ? error.type : null)) {
+        case 'credit_balance_exhausted': return 'Credit balance exhausted. Check the billing account.';
+        case 'organization_spend_limit_exceeded': return 'Organization spend limit reached. Check usage limits.';
+        case 'api_key_spend_limit_exceeded': return 'API key spend limit reached. Check the key budget.';
+        case 'insufficient_quota': return 'Insufficient quota. Check billing and usage limits.';
+        case 'rate_limit_error':
+        case 'rate_limit_exceeded': return 'Rate limit reached. Wait for the next scheduled run.';
+      }
+    }
+  }
+  return 'Unclassified 429. Check the provider dashboard before retrying.';
+}
+
+// Only controlled text can reach the runner logs and private error row.
+export class InsightProviderError extends Error {
+  constructor(status: number, payload?: unknown) {
+    super(`OpenAI generation failed: ${status}` + (status === 429 ? '. ' + limitHint(payload) : ''));
+  }
+}
+
 async function callOpenAI(
   now: Date,
   apiKey: string,
@@ -209,7 +234,8 @@ async function callOpenAI(
   });
 
   if (!response.ok) {
-    throw new Error(`OpenAI generation failed: ${response.status}`);
+    const payload: unknown = response.status === 429 ? await response.json().catch(() => null) : null;
+    throw new InsightProviderError(response.status, payload);
   }
 
   let payload: unknown;

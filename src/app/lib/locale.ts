@@ -23,6 +23,7 @@ const routes = new Map([
   ['/', '/es'],
   ['/matches', '/es/partidos'],
   ['/calendar', '/es/calendario'],
+  ['/matchday', '/es/dia-de-partido'],
   ['/stat-cards', '/es/tarjetas'],
   ['/methodology', '/es/metodologia'],
   ['/seasons', '/es/temporadas'],

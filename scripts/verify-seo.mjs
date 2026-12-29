@@ -91,6 +91,7 @@ const reports = [
   { en: '/passing/line-breaking', es: '/es/pases/romper-lineas', fr: '/fr/passes/lignes-cassees', 'pt-BR': '/pt/passes/quebra-de-linhas', ca: '/ca/passades/trencar-linies' },
   { en: '/finishing', es: '/es/definicion', fr: '/fr/finition', 'pt-BR': '/pt/finalizacao', ca: '/ca/definicio' },
   { en: '/calendar', es: '/es/calendario', fr: '/fr/calendrier', 'pt-BR': '/pt/calendario', ca: '/ca/calendari' },
+  { en: '/matchday', es: '/es/dia-de-partido', fr: '/fr/jour-de-match', 'pt-BR': '/pt/dia-de-jogo', ca: '/ca/dia-de-partit' },
   { en: '/stat-cards', es: '/es/tarjetas', fr: '/fr/cartes', 'pt-BR': '/pt/cartoes', ca: '/ca/targetes' },
   { en: '/passing', es: '/es/pases', fr: '/fr/passes', 'pt-BR': '/pt/passes', ca: '/ca/passades' },
   { en: '/playmaking', es: '/es/creacion-de-juego', fr: '/fr/creation', 'pt-BR': '/pt/criacao', ca: '/ca/creacio' },

@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { competitionEs, teamEs, type Locale } from '../lib/locale';
 import { matchHref } from '../lib/matchSummary';
 import type { buildHonoursTimeline, HonourFilter, HonourOccurrence } from './honoursTimeline';
+import { groupHonours } from './honourGroups';
 import CampaignDetails from './CampaignDetails';
 
 const FILTERS: { value: HonourFilter; en: string; es: string }[] = [
@@ -39,6 +40,10 @@ const SOURCE_NAMES = new Map([
   ['uefa.com', 'UEFA'],
 ]);
 const LINK = 'inline-flex min-h-8 items-center gap-1 rounded-sm text-xs font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
+
+function awardId(period: string) {
+  return 'awards-' + period.replace('/', '-');
+}
 
 function TimelineEntry({ entry, es }: { entry: HonourOccurrence; es: boolean }) {
   const { honour, period, campaign } = entry;
@@ -95,16 +100,17 @@ export default function HonoursTimelineView({ timeline, locale = 'en' }: {
 }) {
   const es = locale === 'es';
   const [filter, setFilter] = useState<HonourFilter>('all');
-  const visible = filter === 'all' ? timeline : timeline.map(({ year, entries }) => ({
-    year, entries: entries.filter(({ honour }) => honour.category === filter),
-  })).filter(({ entries }) => entries.length);
+  const visible = timeline.map(({ year, entries }) => ({
+    year, groups: groupHonours(filter === 'all' ? entries : entries.filter(({ honour }) => honour.category === filter)),
+  })).filter(({ groups }) => groups.length);
+  const seasons = visible.flatMap(({ groups }) => groups.flatMap(({ period }) => period?.includes('/') ? [period] : []));
 
   return (
     <section aria-labelledby="honours-timeline">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="honours-timeline" className="text-lg font-semibold tracking-tight text-white sm:text-xl">{es ? 'Palmarés por año' : 'Honours by year'}</h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">{es ? 'Las temporadas se agrupan por el año en que terminaron.' : 'Club seasons are grouped by the year they ended.'}</p>
+          <h2 id="honours-timeline" className="scroll-mt-20 text-lg font-semibold tracking-tight text-white sm:text-xl">{es ? 'Palmarés por año' : 'Honours by year'}</h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-400">{es ? 'Las temporadas se agrupan por el año en que terminaron.' : 'Season awards are separate from calendar-year awards. Only team trophies count toward the title total.'}</p>
         </div>
         <div role="group" aria-label={es ? 'Tipo de galardón' : 'Honours category'} className="flex flex-wrap gap-1 rounded-lg border border-white/10 bg-slate-950/50 p-1">
           {FILTERS.map(item => (
@@ -115,18 +121,38 @@ export default function HonoursTimelineView({ timeline, locale = 'en' }: {
           ))}
         </div>
       </div>
+      {seasons.length > 0 ? (
+        <nav aria-label={es ? 'Premios individuales por temporada' : 'Individual awards by season'}
+          className="mb-4 flex flex-wrap items-center gap-x-4 border-y border-white/10 py-1 text-sm">
+          <span className="font-medium text-slate-200">{es ? 'Premios por temporada' : 'Season awards'}</span>
+          {seasons.map(period => (
+            <a key={period} href={`#${awardId(period)}`} className="inline-flex min-h-10 items-center text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300">{period}</a>
+          ))}
+        </nav>
+      ) : null}
       <div className="space-y-4">
-        {visible.map(({ year, entries }) => (
+        {visible.map(({ year, groups }) => (
           <section key={year} aria-labelledby={`honours-${year}`}
             className="grid gap-2 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-4">
             <h3 id={`honours-${year}`} className="border-l-2 border-amber-300/60 pl-2 text-base font-semibold tabular-nums text-slate-200 sm:self-start sm:py-2 sm:text-lg">
               {year}
             </h3>
-            <ul className="min-w-0 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
-              {entries.map((entry) => (
-                <TimelineEntry key={`${entry.honour.category}:${entry.honour.title}:${entry.period}`} entry={entry} es={es} />
+            <div className="min-w-0 space-y-3">
+              {groups.map(group => (
+                <div key={group.period ?? 'team'}>
+                  {group.period ? (
+                    <h4 id={awardId(group.period)} className="mb-2 scroll-mt-20 text-sm font-semibold text-indigo-200">
+                      {es ? `Premios individuales de ${group.period}` : `${group.period} individual awards`}
+                    </h4>
+                  ) : null}
+                  <ul className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">
+                    {group.entries.map(entry => (
+                      <TimelineEntry key={`${entry.honour.category}:${entry.honour.title}:${entry.period}`} entry={entry} es={es} />
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </section>
         ))}
       </div>

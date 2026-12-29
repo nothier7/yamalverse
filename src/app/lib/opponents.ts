@@ -3,7 +3,13 @@ import type { ProgressionMatch } from './progression';
 
 type MatchType = NonNullable<MatchLogRow['type']>;
 export type OpponentScope = 'all' | MatchType;
-export type OpponentSort = 'contributions' | 'appearances';
+export const OPPONENT_SORTS = [
+  { value: 'contributions', label: 'Most G+A' },
+  { value: 'goals', label: 'Most goals' },
+  { value: 'assists', label: 'Most assists' },
+  { value: 'appearances', label: 'Most played' },
+] as const;
+export type OpponentSort = typeof OPPONENT_SORTS[number]['value'];
 export type OpponentPeriod = 'all' | `season:${string}` | `year:${number}`;
 export type OpponentMatch = Omit<ProgressionMatch, 'take_ons_successful'> & Pick<MatchLogRow, 'type'>;
 
@@ -110,6 +116,19 @@ export function buildOpponentRecords(matches: readonly OpponentMatch[], scope: O
 export function rankOpponents(records: readonly OpponentRecord[], query: string, sort: OpponentSort) {
   const search = normalizeOpponentName(query);
   return records.filter(({ names }) => names.some((name) => name.includes(search)))
-    .sort((a, b) => (sort === 'appearances' ? b.matches.length - a.matches.length : 0)
+    .sort((a, b) => (sort === 'appearances' ? b.matches.length - a.matches.length : b[sort] - a[sort])
       || b.contributions - a.contributions || b.goals - a.goals || a.name.localeCompare(b.name));
+}
+
+export function describeOpponents(records: readonly OpponentRecord[]) {
+  const scope = records.length > 1 ? `across ${records.length} opponents` : 'by opponent';
+  const fallback = `Compare Lamine Yamal’s goals and assists ${scope}, with match results and ratings by season.`;
+  if (records.length < 2 || records.some(record => record.matches.some(match => match.goals === null))) return fallback;
+  const goals = records.reduce((most, record) => Math.max(most, record.goals), 0);
+  const leaders = records.filter(record => record.goals === goals);
+  if (!goals || leaders.length > 3) return fallback;
+  const names = new Intl.ListFormat('en').format(leaders.map(record => record.name));
+  const tally = `${goals} ${goals === 1 ? 'goal' : 'goals'}${leaders.length > 1 ? ' each' : ''}`;
+  const record = leaders.length === 1 ? 'more than against any other opponent' : 'his joint-highest tally';
+  return `Lamine Yamal has scored ${tally} against ${names}, ${record}. Compare goals and assists ${scope}.`;
 }

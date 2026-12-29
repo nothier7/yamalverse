@@ -3,6 +3,7 @@ import test from 'node:test';
 import type { RecordMatch } from '../lib/competitionRecords';
 import { honours } from './honoursData.ts';
 import { buildHonoursTimeline } from './honoursTimeline.ts';
+import { groupHonours } from './honourGroups.ts';
 
 const final: RecordMatch = {
   id: 20, team: 'Barcelona', competition: 'Supercopa de Espana', season: '2025/26',
@@ -10,6 +11,22 @@ const final: RecordMatch = {
   type: 'Club', date: '2026-01-11', opponent: 'Real Madrid', result_score: '3–2',
   minutes: 90, goals: 0, assists: 0, rating: null,
 };
+
+test('season-specific individual awards exclude team titles and annual awards from the same year', () => {
+  const year = buildHonoursTimeline(honours, []).find(group => group.year === 2025);
+  assert.ok(year);
+  const [team, season, annual] = groupHonours(year.entries);
+  assert.ok(team.entries.every(({ honour }) => honour.category === 'team'));
+  assert.equal(season.period, '2024/25');
+  assert.deepEqual(season.entries.map(({ honour }) => honour.title), [
+    'La Liga Team of the Season', 'UEFA Champions League Team of the Season', 'La Liga U23 Player of the Season',
+  ]);
+  assert.equal(annual.period, '2025');
+  assert.ok(annual.entries.some(({ honour }) => honour.title === 'Kopa Trophy'));
+  assert.equal(team.entries.length + season.entries.length + annual.entries.length, year.entries.length);
+  assert.deepEqual(groupHonours(team.entries), [team]);
+  assert.deepEqual(groupHonours([]), []);
+});
 
 test('groups titles by ending year and gives repeat wins separate entries', () => {
   const timeline = buildHonoursTimeline(honours, [], 'team');

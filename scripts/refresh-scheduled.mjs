@@ -1,12 +1,17 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { SITE_ORIGIN } from '../src/app/lib/siteOrigin.ts';
-import { generateScheduledInsight } from '../src/app/lib/ai-insights/generateHomeInsight.ts';
+import { generateScheduledInsight, InsightProviderError } from '../src/app/lib/ai-insights/generateHomeInsight.ts';
 import { refreshSeason } from '../src/app/lib/pitchRefresh.ts';
 import { syncRecentPassing } from '../src/app/lib/syncPassing.ts';
 import { publishPitchRevision } from './publish-pitch-revision.mjs';
 
 class RefreshError extends Error {}
+
+export function refreshFailureMessage(error) {
+  return error instanceof RefreshError || error instanceof InsightProviderError
+    ? error.message : 'Scheduled refresh failed before revalidation.';
+}
 
 function validate(target) {
   const env = process.env;
@@ -96,7 +101,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   action(args[0]).then(() => {
     if (checkOnly) console.info('Cache preflight passed. No provider call, publication or revalidation.');
   }).catch(error => {
-    console.error(error instanceof RefreshError ? error.message : 'Scheduled refresh failed before revalidation.');
+    console.error(refreshFailureMessage(error));
     process.exitCode = 1;
   });
 }

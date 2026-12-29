@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { availability, nextGames, parseSchedule, readLineup, type Fixture } from './matchday.ts';
+import { availability, nextGames, parseSchedule, readLineup, update, type Fixture } from './matchday.ts';
 
 const now = Date.parse('2026-12-26T12:00Z');
 const club = { id: '83', displayName: 'Barcelona' };
@@ -107,11 +107,16 @@ test('partial, duplicated or malformed roster data cannot confirm selection or a
 
 test('the club update is scoped to the derby, expires and yields to newer appearances or a lineup', () => {
   const last = '2026-12-02';
-  assert.equal(availability(derby, 'unknown', last, now), 'update');
-  assert.equal(availability(derby, 'unknown', undefined, now), 'unknown');
-  assert.equal(availability(derby, 'unknown', '2026-12-19', now), 'unknown');
-  assert.equal(availability(derby, 'unknown', last, Date.parse('2026-12-17')), 'unknown');
+  const published = Date.parse('2026-12-29T18:00Z');
+  assert.equal(update.date, '2026-12-29');
+  assert.equal(availability(derby, 'unknown', last, published), 'update');
+  assert.equal(availability(derby, 'unknown', undefined, published), 'unknown');
+  assert.equal(availability(derby, 'unknown', '2026-12-30', published + 86400000), 'unknown');
+  assert.equal(availability(derby, 'unknown', last, now), 'unknown');
   assert.equal(availability(derby, 'unknown', last, Date.parse(game.date)), 'unknown');
-  assert.equal(availability({ ...derby, id: '401945504' }, 'unknown', last, now), 'unknown');
-  assert.equal(availability(derby, 'bench', last, now), 'bench');
+  assert.equal(availability({ ...derby, id: '401945504' }, 'unknown', last, published), 'unknown');
+  assert.equal(availability(derby, 'bench', last, published), 'bench');
+  assert.equal(availability(derby, 'absent', last, published), 'absent');
+  const early = { ...derby, kickoff: '2027-01-02T17:00Z' };
+  assert.equal(availability(early, 'unknown', last, Date.parse(early.kickoff)), 'unknown');
 });

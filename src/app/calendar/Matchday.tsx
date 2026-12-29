@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import KickoffClock from '../components/KickoffClock';
-import { matchdayLabels } from '../components/MatchdayHeader';
+import MatchEvents from '../components/MatchEvents';
+import { matchdayLabels, SelectionNote } from '../components/MatchdayHeader';
 import RatingBadge from '../components/RatingBadge';
 import TeamCrest from '../components/TeamCrest';
 import { names, shortDate } from '../lib/careerRaceLabels';
@@ -11,13 +12,15 @@ import { fixtureGuide, fixtureReport } from '../lib/fixtureGuide';
 import { competitionName, teamName } from '../lib/footballNames';
 import { calendarSource, fixtureHref } from '../lib/kickoff';
 import { validEventId, type Fixture } from '../lib/matchday';
+import { readMatchScore } from '../lib/matchSummary';
 import type { MatchLogRow } from '../lib/queries/getMatchLog';
 import { getFixtureEvent } from '../lib/queries/getMatchday';
 import { languageTag, localizedPath, ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import { summarizeTeamMatches } from '../lib/teamStats';
-import { cardText, gameDate, gameHref } from '../localizedGames/matchText';
+import { cardText, gameDate, gameHref, gameOutcome } from '../localizedGames/matchText';
 import { readMatches } from '../matches/readView';
 import { labels } from './labels';
+import { copy as availabilityText } from '../availability/labels';
 import { matchdayText } from './matchdayText';
 import styles from './Matchday.module.css';
 
@@ -54,27 +57,32 @@ function Performances({ rows, lang, vs }: { rows: MatchLogRow[]; lang: SiteLangu
   if (!rows.length) return <p className="mt-3 text-sm text-slate-300">{matchdayText[lang].empty}</p>;
   const t = labels[lang];
   return <ul className="mt-3 text-sm">
-    {rows.map(match => <li key={match.id}>
-      <Link href={gameHref(match.id, lang)} prefetch={false} className={styles.performance}>
-        <div>
-          <span className="mb-1 block text-xs text-slate-300">
-            <time dateTime={match.date}>{shortDate(match.date, lang)}</time>
-            {match.minutes !== null && ' · ' + match.minutes + '′'}
-          </span>
-          {vs ? competitionName(match.competition, lang) : teamName(match.opponent, lang)}
-        </div>
-        <span className="text-center tabular-nums">
-          <span className="mb-1 block text-xs text-slate-300">{t.ga}</span>
-          {match.goals ?? '–'} + {match.assists ?? '–'}
-        </span>
-        <RatingBadge rating={match.rating} locale={lang} />
-        <span aria-hidden className="text-teal-200">→</span>
-      </Link>
-    </li>)}
+    {rows.map(match => {
+      const result = gameOutcome(match.result_outcome, lang);
+      const score = readMatchScore(match.result_score);
+      return <li key={match.id}>
+        <Link href={gameHref(match.id, lang)} prefetch={false} className={styles.performance}>
+          <div>
+            <time className="mb-1 block text-xs text-slate-300" dateTime={match.date}>{shortDate(match.date, lang)}</time>
+            {vs ? competitionName(match.competition, lang) : teamName(match.opponent, lang)}
+          </div>
+          <div className="grid justify-items-end gap-1">
+            {result && score && <span className={'rounded px-1.5 text-xs tabular-nums ' + result.className}>
+              {result.label} · {score.teamScore}–{score.opponentScore}
+            </span>}
+            <MatchEvents match={match} showCards={false} locale={lang} className="justify-end" />
+            {(match.goals === null || match.assists === null) &&
+              <span className="text-xs text-slate-300">{t.ga}: {match.goals ?? '–'} + {match.assists ?? '–'}</span>}
+          </div>
+          <RatingBadge rating={match.rating} locale={lang} />
+          <span aria-hidden className="text-teal-200">→</span>
+        </Link>
+      </li>;
+    })}
   </ul>;
 }
 
-function History({ fixture, matches, lang, eligible }: {
+export function History({ fixture, matches, lang, eligible }: {
   fixture: Fixture; matches: MatchLogRow[]; lang: SiteLanguage; eligible: boolean;
 }) {
   const { meetings, opponent, recent, targets } = fixtureGuide(fixture, matches);
@@ -153,9 +161,12 @@ export default async function Matchday({ params, searchParams, lang }: FixturePr
       </time>
       {fixture.timed && <KickoffClock fixture={fixture} initial={now} lang={lang}
         title={matchup(fixture, lang) + ' · ' + competition} />}
-      <p className="border-t border-white/10 pt-4 text-center text-sm text-slate-200" role="status">
-        {event.kind === 'upcoming' ? t[event.selection] : copy.pending}
-      </p>
+      <div className="border-t border-white/10 pt-4 text-center text-sm text-slate-200" role="status">
+        {event.kind === 'upcoming'
+          ? <SelectionNote data={{ fixture, selection: event.selection, now, partial: false }} last={matches?.at(-1)?.date} lang={lang} />
+          : event.kind === 'final' && (event.participation === 'absent' || event.participation === 'unused')
+            ? availabilityText[lang][event.participation] : copy.pending}
+      </div>
     </header>
     {matches ? <History fixture={fixture} lang={lang} matches={matches}
       eligible={event.kind === 'upcoming' && event.selection !== 'absent'} />

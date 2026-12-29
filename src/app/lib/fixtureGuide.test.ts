@@ -6,6 +6,8 @@ import { derby, parseEventSummary, validEventId } from './matchday.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 import { canonicalPath, siteAlternates, siteLanguages } from './siteLanguages.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import { getMatchdayHub } from './queries/getMatchday.ts';
+import { engagementSurface } from './engagement.ts';
 
 const game = {
   id: derby.id, date: derby.kickoff, status: { type: { state: 'post', name: 'STATUS_FULL_TIME', completed: true } },
@@ -39,6 +41,48 @@ test('the same event ID survives schedule rollover; only a completed match and r
   assert.ok(final);
   assert.equal(fixtureReport(final, []), null);
   assert.equal(fixtureReport(final, [row])?.id, 7);
+});
+
+test('matchday keeps the original game alongside the next fixture, including a delayed stats import', async () => {
+  const later = { ...game, id: '109', date: '2027-01-07T20:00Z', timeValid: true,
+    status: { type: { name: 'STATUS_SCHEDULED', state: 'pre', completed: false } } };
+  const recent = { ...header, competitions: [{ ...game, timeValid: true }] };
+  const upcoming = { ...header, id: later.id, competitions: [later] };
+  const read = async (path: string) => {
+    if (path === 'summary?event=' + derby.id) return { header };
+    if (path.startsWith('teams/164/')) return null;
+    return { team: { id: '83' }, events: path.endsWith('?fixture=true') ? [upcoming] : [recent] };
+  };
+  const hub = await getMatchdayHub(read, () => at + 7200000);
+  assert.equal(hub.fixture?.id, later.id);
+  assert.equal(hub.partial, true);
+  assert.ok(hub.current);
+  assert.equal(fixtureReport(hub.current.event, []), null);
+  assert.equal(fixtureReport(hub.current.event, [row])?.id, row.id);
+  assert.equal((await getMatchdayHub(read, () => at + 86400000)).current, null);
+  assert.equal((await getMatchdayHub(read, () => at - 1)).current, null);
+  assert.equal((await getMatchdayHub(async () => null, () => at + 1)).fixture, undefined);
+  const unrelated = (path: string) => path.startsWith('summary?') ? Promise.resolve({ header: { ...header, id: '123' } }) : read(path);
+  assert.equal((await getMatchdayHub(unrelated, () => at + 7200000)).current, null);
+});
+
+test('the permanent matchday address and its shares stay in the calendar family in all languages', () => {
+  for (const lang of siteLanguages) {
+    const links = siteAlternates('/matchday', lang);
+    assert.equal(canonicalPath(links.canonical), '/matchday');
+    assert.equal(engagementSurface(links.canonical), 'calendar');
+    assert.equal(Object.keys(links.languages).length, 6);
+  }
+});
+
+test('a matching score cannot override a confirmed absence or unused substitute', () => {
+  const starters = Array.from({ length: 18 }, (_, i) => ({ athlete: { id: String(i + 1) }, starter: i < 11 }));
+  for (const subbedIn of [null, false, true]) {
+    const roster = subbedIn === null ? starters : [...starters, { athlete: { id: '362150' }, starter: false, subbedIn }];
+    const event = parseEventSummary({ header, rosters: [{ team: { id: '83' }, roster }] }, derby.id, at + 7200000);
+    assert.ok(event);
+    assert.equal(fixtureReport(event, [row]), subbedIn ? row : null);
+  }
 });
 
 test('ambiguous, stale, incomplete and conflicting reports stay unlinked', () => {

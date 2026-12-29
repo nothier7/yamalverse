@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildOpponentRecords, getOpponentPeriods, rankOpponents, type OpponentMatch } from './opponents.ts';
+import { buildOpponentRecords, describeOpponents, getOpponentPeriods, rankOpponents, type OpponentMatch } from './opponents.ts';
 
 function match(id: number, opponent: string, overrides: Partial<OpponentMatch> = {}): OpponentMatch {
   return {
@@ -63,4 +63,27 @@ test('sorts by appearances and marks partial totals', () => {
   assert.deepEqual(ranked.map(({ name, contributions, complete }) => [name, contributions, complete]), [
     ['Getafe', 0, false], ['Villarreal', 2, true],
   ]);
+});
+
+test('independent goal and assist rankings support tied scorer summaries across aliases', () => {
+  const records = buildOpponentRecords([
+    match(1, 'Betis', { goals: 1 }), match(2, 'Real Betis', { goals: 1 }),
+    match(3, 'PSG', { goals: 2 }), match(4, 'Getafe', { assists: 4 }),
+  ], 'all', 'all');
+  assert.deepEqual(rankOpponents(records, '', 'goals').map(r => r.name), ['Betis', 'PSG', 'Getafe']);
+  assert.equal(rankOpponents(records, '', 'assists')[0].name, 'Getafe');
+  const summary = describeOpponents(records);
+  assert.match(summary, /Betis and PSG/);
+  assert.match(summary, /2 goals each/);
+  assert.match(summary, /3 opponents/);
+  const unique = describeOpponents(records.filter(record => record.name !== 'PSG'));
+  assert.match(unique, /2 goals against Betis, more than against any other opponent/);
+});
+
+test('a missing goal total or scoreless history does not produce an all-time scoring leader', () => {
+  for (const rows of [[], [match(1, 'Betis')], [match(1, 'Getafe', { goals: 1 }), match(2, 'PSG', { goals: null })]]) {
+    const summary = describeOpponents(buildOpponentRecords(rows, 'all', 'all'));
+    assert.doesNotMatch(summary, /Getafe|0 goals|0 opponents|most goals/);
+    assert.match(summary, /goals and assists/);
+  }
 });

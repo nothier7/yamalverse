@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { matchupCard } from './bigGameCard.ts';
-import { buildHeadToHead, describeMatchupEs } from './headToHead.ts';
+import { buildHeadToHead, describeMatchup, describeMatchupEs } from './headToHead.ts';
 import { profileForOpponent } from './opponents.ts';
 import type { MatchLogRow } from './queries/getMatchLog';
 
@@ -81,4 +81,40 @@ test('keeps a single meeting unranked and missing results and rates unknown', ()
   for (const data of [{ assists: null }, { goals: null }, { minutes: 0 }]) {
     assert.equal(buildHeadToHead(psg, [match(1, data)])?.totals.per90, null);
   }
+});
+
+test('distinguishes competitive El Clásico totals from finals and excludes semi-finals', () => {
+  const real = profileForOpponent('Real Madrid', 'Club');
+  assert.ok(real);
+  const cup = { opponent: real.name, competition: 'Copa del Rey' };
+  const report = buildHeadToHead(real, [
+    match(1, { ...cup, round: 'Final', goals: 1 }),
+    match(2, { ...cup, round: 'Semi-final', assists: 2 }),
+    match(3, { ...cup, competition: 'Friendly', goals: 6 }),
+  ]);
+  assert.ok(report);
+  const intro = describeMatchup(real, report);
+  assert.match(intro.title, /Real Madrid.*El Clásico/);
+  assert.match(intro.summary, /1 goal and 2 assists in 2 appearances/);
+  assert.match(intro.summary, /1 El Clásico final: 1 goal and 0 assists/);
+});
+
+test('uses results from appearances and omits unverified scoring and outcomes', () => {
+  const atleti = profileForOpponent('Atleti', 'Club');
+  assert.ok(atleti);
+  const report = buildHeadToHead(atleti, [
+    match(1, { opponent: 'Atleti', goals: 1, result_outcome: 'W' }),
+    match(2, { opponent: 'Atletico Madrid', assists: 2, result_outcome: 'L' }),
+  ]);
+  assert.ok(report);
+  const intro = describeMatchup(atleti, report);
+  assert.match(intro.title, /Atlético Madrid: 1 Goal & 2 Assists/);
+  assert.match(intro.summary, /Barcelona won 1, drew 0 and lost 1/);
+  const partial = buildHeadToHead(france, [
+    match(3, { type: 'International', team: 'Spain', opponent: 'France', assists: null, result_outcome: null }),
+  ]);
+  assert.ok(partial);
+  const { title, summary } = describeMatchup(france, partial);
+  assert.match(summary, /1 appearance for Spain against France/);
+  assert.doesNotMatch(title + summary, /0 [Gg]oals|0 [Aa]ssists|won|lost|null|undefined/);
 });

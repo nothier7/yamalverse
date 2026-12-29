@@ -24,6 +24,50 @@
   border-radius: 1rem;
 }
 
+.previewFirst,
+.resultFirst {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.duel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem;
+  padding-block: 1.5rem 1rem;
+  font-size: clamp(1.05rem, 2.4vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.duel > span {
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+}
+
+.gap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  color: #99f6e4;
+  font-size: .875rem;
+}
+
+.gap:hover { text-decoration: underline; }
+
+@media (min-width: 52rem) {
+  .previewFirst { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .resultFirst { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+}
+
 .matchup {
   display: grid;
   align-items: center;

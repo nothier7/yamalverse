@@ -1,4 +1,4 @@
-import { nextGames, parseEventSummary, parseSchedule, readLineup, teams, validEventId, type Fixture, type FixtureEvent } from '../matchday.ts';
+import { nextGames, parseEventSummary, parseSchedule, readLineup, recentFixture, teams, validEventId, type Fixture, type FixtureEvent } from '../matchday.ts';
 
 async function espn(path: string): Promise<unknown> {
   try {
@@ -43,3 +43,26 @@ export async function getFixtureEvent(id: string): Promise<FixtureEvent | null> 
 }
 
 export type Matchday = Awaited<ReturnType<typeof getMatchday>>;
+
+export async function getMatchdayHub(read = espn, clock = Date.now) {
+  const sides = ['Barcelona', 'Spain'] as const;
+  const schedules = await Promise.all(sides.map(team => {
+    const path = 'teams/' + teams[team] + '/schedule';
+    return Promise.all([read(path + '?fixture=true'), read(path)]);
+  }));
+  const now = clock();
+  const club = parseSchedule(schedules[0][0], 'Barcelona', now);
+  const country = parseSchedule(schedules[1][0], 'Spain', now);
+  const [fixture] = nextGames(club, country, now);
+  const recent = schedules.flatMap((feeds, index) => feeds.map(feed => recentFixture(feed, sides[index], now)))
+    .filter(f => f !== undefined).sort((a, b) => Date.parse(b.kickoff) - Date.parse(a.kickoff)).at(0);
+  const [selection, summary] = await Promise.all([
+    selectionFor(fixture, now, read),
+    recent && recent.id !== fixture?.id ? read('summary?event=' + recent.id) : null,
+  ]);
+  const event = recent && parseEventSummary(summary, recent.id, now);
+  const current = event && recent && event.kind !== 'upcoming' && event.fixture.team === recent.team &&
+    Date.parse(event.fixture.kickoff) === Date.parse(recent.kickoff)
+    ? { event, selection: event.kind === 'final' ? event.participation : readLineup(summary, event.fixture) } : null;
+  return { fixture, selection, now, partial: club === null || country === null, current };
+}
