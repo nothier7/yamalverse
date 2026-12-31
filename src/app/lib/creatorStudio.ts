@@ -1,6 +1,6 @@
 import { buildMatchup, compareAt, readSelection, selectionQuery,
   type Game, type Matchup, type Selection } from './careerRace.ts';
-import { barRace } from './barRace.ts';
+import { barRace, type Pacing } from './barRace.ts';
 import { comparisonPost } from './comparisonFinding.ts';
 import { isSiteLanguage, type SiteLanguage } from './siteLanguages.ts';
 
@@ -21,7 +21,7 @@ export function readProject(query: Record<string, string | string[] | undefined>
   };
 }
 
-export function studioView(data: StudioData, project: Project) {
+export function studioView(data: StudioData, project: Project, pace?:Pacing) {
   const { rival, stat, team, mode, locale } = project;
   const race = buildMatchup(data.yamal, rival === 'both'
     ? { rival, archive: data.archive }
@@ -33,7 +33,7 @@ export function studioView(data: StudioData, project: Project) {
   query.set('rival', rival);
   query.set('locale', locale);
   const post = comparisonPost({ race, score, stat, locale }, null);
-  const film = barRace({ race, stat, at: score.at });
+  const film = barRace({ race, stat, at: score.at, pace });
   const complete = score.entries.every(({line}) => line[stat] !== null && line.games > 0);
   return { race, score, selected, post, film, complete, path: '/studio?' + query,
     filename: ['yamal', rival === 'both' ? 'messi-ronaldo' : rival, team, mode, score.at, stat, locale].join('-') };

@@ -1,0 +1,8 @@
+# Broadcast races · 31 December 2026
+
+The existing navy and Geist canvas becomes a vertical sports graphic. Lead with the metric, scope and one changing checkpoint. A green scan brings the gains to the ends of the colored bars. Roll totals, move whole rows through overtakes and hold a clean finish with the Yamalverse mascot and wordmark. Keep the provider credit on the website. Use names, club badges and national colors. Use the supplied video and season portraits, with illustrated kits elsewhere; see [artwork sources](../../race-artwork.md).
+
+- Career: expose equal appearances and equal age, never the same real-world date. Prefer 20-game steps over a full career, smaller intervals for shorter samples, and half-year age marks from the first appearance. Always include the exact shared cutoff. Keep the same scale throughout the clip, break ties only on a real lead, and distinguish unknown values.
+- Seasons: align comparable club months or appearance counts, preserving the selected comparison window. Leagues: calculate each monthly top five independently from verified match records. Show the period covered. Never synthesize missing months or substitute another assist definition.
+- Use one deterministic canvas sequence for public clips, the studio and generated career videos. Free viewers get automatic pacing. Creator Pro can change interval and total runtime independently in Studio; keep these out of shared links and require the existing membership check at export. Keep billing and deployment local.
+- Verify against selected totals, crossing frames, ties, missing stats, re-entry, reduced-motion playback, and an actual export. Review league and match evidence independently.

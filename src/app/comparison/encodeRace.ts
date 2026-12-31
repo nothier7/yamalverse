@@ -1,5 +1,5 @@
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat, canEncodeVideo } from 'mediabunny';
-import type { BarRace } from '../lib/barRace';
+import type { RaceFilm } from './racePresentation';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import { raceCanvas, type RacePreview } from './raceCanvas';
 
@@ -25,7 +25,7 @@ export async function videoSettings() {
 export type VideoSettings = NonNullable<Awaited<ReturnType<typeof videoSettings>>>;
 
 export async function encodeRace({film,locale,settings,signal,notify,skin}: {
-  skin?:RacePreview; film:BarRace; locale:SiteLanguage; settings:VideoSettings; signal:AbortSignal; notify:(percent:number)=>void;
+  skin?:RacePreview; film:RaceFilm; locale:SiteLanguage; settings:VideoSettings; signal:AbortSignal; notify:(percent:number)=>void;
 }){
   const canvas=document.createElement('canvas');
   const {width,height,codec,extension}=settings;
@@ -40,7 +40,7 @@ export async function encodeRace({film,locale,settings,signal,notify,skin}: {
   const source=new CanvasSource(canvas,{codec,quality,keyFrameInterval:1});
   output.addVideoTrack(source,{frameRate});
   try{
-    await document.fonts.ready;
+    await Promise.all([document.fonts.ready,draw.ready]);
     signal.throwIfAborted();
     await output.start();
     const frames=Math.ceil(film.duration*frameRate);

@@ -24,6 +24,13 @@ function anniversary(player:Player, years:number) {
 }
 export const birthday = (years:number) => (anniversary('yamal',years)-Date.parse(born.yamal))/day;
 
+// Half-birthdays need not be the same number of days after each birthday.
+export function ageInMonths(player:Player, months:number) {
+  const date=new Date(born[player]);
+  date.setUTCMonth(date.getUTCMonth()+months);
+  return ageDays(player,date.toISOString().slice(0,10));
+}
+
 // The slider is on Yamal's calendar. Leap days can fall in different years of each career.
 function careerAge(player:Player, date:string) {
   const birth=born[player];
@@ -121,12 +128,19 @@ export function buildRace(yamal:readonly Game[], archive:readonly Game[], mode:M
   return {...race,rival,yamal:race.series[0].points,other:race.series[1].points};
 }
 
-function lineAt(points: Track, at:number, mode:Mode, player:Player) {
-  const point=points.findLast(p=>p.at<=at);
-  const date=mode==='age' ? dateAtAge(player,at) : point?.last.date;
+function lineAt(points: Track, at:number, mode:Mode, player:Player, months?:number) {
+  const limit=months===undefined ? undefined : ageInMonths(player,months);
+  const point=points.findLast(p=>limit===undefined ? p.at<=at : p.age<=limit);
+  const date=limit!==undefined ? new Date(Date.parse(born[player])+limit*day).toISOString().slice(0,10)
+    : mode==='age' ? dateAtAge(player,at) : point?.last.date;
   const age=date ? ageDays(player,date) : undefined;
   const line=point ?? {last:null,games:0,minutes:0,goals:0,assists:0,ga:0};
   return {...line,date,age};
+}
+
+export function compareMonth(race: Race, months:number) {
+  const at=ageInMonths('yamal',months);
+  return race.series.map(({player,points})=>({player,line:lineAt(points,at,'age',player,months)}));
 }
 
 export function compareAt(race: Race, position:number | null) {

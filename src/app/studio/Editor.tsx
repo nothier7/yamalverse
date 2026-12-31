@@ -7,6 +7,8 @@ import { SharedLink, useSharedSearch } from '../components/SharedLink';
 import { track } from '../lib/engagement';
 import Preview from './Preview';
 import Controls from './Controls';
+import { autoPacing } from '../lib/barRace';
+import RaceTiming from './RaceTiming';
 import Design, { useBrandSkin } from './Design';
 import Export from './Export';
 import dynamic from 'next/dynamic';
@@ -59,7 +61,10 @@ function Workspace({data,initial,enabled,automatic,account,open,join}:Props & {a
     setBrand(next);
     increment(n=>n+1);
   }
-  const view=useMemo(()=>studioView(data,project),[data,project]);
+  const [pace,setPace]=useState(autoPacing);
+  const timing=paid ? pace : autoPacing;
+  const view=useMemo(()=>studioView(data,project,timing),[data,project,timing]);
+  const renderKey=view?.path+':'+timing[project.mode==='age'?'months':'games']+':'+timing.seconds;
 
 
   useEffect(()=>{
@@ -77,7 +82,7 @@ function Workspace({data,initial,enabled,automatic,account,open,join}:Props & {a
   }
   return <>
     <div className="grid overflow-hidden rounded-2xl border border-white/15 bg-[#101a32] shadow-lg md:grid-cols-[minmax(0,1fr)_minmax(380px,42%)]">
-      <Preview key={view.path} view={view} skin={skin}/>
+      <Preview key={renderKey} view={view} skin={skin}/>
       <div className="flex min-w-0 flex-col border-t border-white/10 md:border-t-0 md:border-l">
         <div className="flex border-b border-white/10" role="group" aria-label="Editor controls">
           <button className={tab} type="button" aria-pressed={!design} onClick={()=>setDesign(false)}>
@@ -91,7 +96,10 @@ function Workspace({data,initial,enabled,automatic,account,open,join}:Props & {a
         <div className="grow px-4 py-5 sm:px-6">
           {design ?
             <Design brand={brand} onChange={apply} pro={paid}/> :
-            <Controls view={view} update={change}/>}
+            <>
+              <Controls view={view} update={change}/>
+              <RaceTiming view={view} pace={timing} change={paid?setPace:undefined}/>
+            </>}
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-white/10 px-4 py-1 sm:px-6 md:hidden">
           <span aria-live="polite" className="text-xs font-medium text-slate-200" lang={view.selected.locale}>{view.post.standings}</span>
@@ -103,7 +111,7 @@ function Workspace({data,initial,enabled,automatic,account,open,join}:Props & {a
         </div>
         <div className="border-t border-white/10 px-4 pt-4 pb-1 sm:px-6">
           {paid && !pro ? <p role="status" className="pb-4 text-sm">{loading?'Loading logo…':'Couldn’t prepare your design. Remove the logo or reset the design.'}</p> :
-            <Export key={view.path+(pro?'pro'+revision:'free')} view={view} branded={!!pro || !skin} pro={pro}/>}
+            <Export key={renderKey+(pro?'pro'+revision:'free')} view={view} branded={!!pro || !skin} pro={pro}/>}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#14203c] px-4 py-2.5 sm:px-6">
           <button type="button" onClick={open} className="flex min-h-11 items-center gap-2 text-left text-sm font-semibold text-[#ffda83] hover:underline">

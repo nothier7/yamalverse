@@ -4,7 +4,7 @@ import { raceCanvas, type RacePreview } from '../comparison/raceCanvas';
 import { track } from '../lib/engagement';
 import type { StudioView } from '../lib/creatorStudio';
 
-const stamp = (seconds: number) => '0:' + String(Math.round(seconds)).padStart(2,'0');
+const stamp = (seconds: number) => Math.floor(Math.round(seconds)/60)+':' + String(Math.round(seconds)%60).padStart(2,'0');
 
 export default function Preview({view, skin}: {view:StudioView; skin?:RacePreview}) {
   const { film, selected, post } = view;
@@ -24,19 +24,21 @@ export default function Preview({view, skin}: {view:StudioView; skin?:RacePrevie
       if (slider.current) slider.current.value = String(t);
       if (readout.current) readout.current.value = stamp(t);
     }
-    paint(time.current);
     seek.current = paint;
     let active = true;
-    void document.fonts.ready.then(() => { if (active) paint(time.current); });
-    let frame = 0;
-    const start = performance.now() - time.current * 1000;
+    let frame = 0, start = 0;
+    void Promise.all([document.fonts.ready,draw.ready]).then(() => {
+      if (!active) return;
+      paint(time.current);
+      start = performance.now() - time.current * 1000;
+      if (playing) frame=requestAnimationFrame(tick);
+    });
     function tick(now:number) {
       const t = Math.max(0, Math.min(film.duration, (now-start)/1000));
       paint(t);
       if (t < film.duration) frame=requestAnimationFrame(tick);
       else setPlaying(false);
     }
-    if (playing) frame=requestAnimationFrame(tick);
     const pause = () => setPlaying(false);
     document.addEventListener('visibilitychange', pause);
     return () => {

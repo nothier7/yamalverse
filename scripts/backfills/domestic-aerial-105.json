@@ -1,0 +1,27 @@
+{
+  "provider": "FotMob",
+  "player": "Lamine Yamal",
+  "player_id": 1467236,
+  "team": "Barcelona",
+  "through": "2026-12-02",
+  "method": [
+    "Checked all 17 Copa del Rey and Supercopa de Espana appearances in archive order against recoveries-fotmob.json. For each public report verify final status, match ID, UTC date, competition, player, team, opponent, score and recoveries with extractRecoveries.",
+    "Store only new aerial observations. Exclude #158 and #276 already recorded by FotMob in appearance-evidence-98 and progression-evidence-98, and #161, #229 and #288 with explicit 365Scores aerial totals in domestic-cup-duels.",
+    "Read ground_duels_won and aerials_won stat.value and stat.total directly for player 1467236. Each 0/0 is explicit and means no aerial attempts, not a success percentage. Do not replace missing 365Scores entries, infer splits from all duels or pool providers.",
+    "All 17 FotMob ground pairs agree with the 365Scores lineup counts. Retain #292 as 14/23; the press reports of 14/24 remain separate."
+  ],
+  "reports": [
+    {"id":159,"date":"2024-01-14","competition":"Supercopa de Espana","opponent":"Real Madrid","score":"1-4","url":"https://www.fotmob.com/match/4380714?player=1467236","ground_won":3,"ground_total":7,"aerial_won":0,"aerial_total":0},
+    {"id":217,"date":"2025-01-08","competition":"Supercopa de Espana","opponent":"Athletic Club","score":"2-0","url":"https://www.fotmob.com/match/4579037?player=1467236","ground_won":5,"ground_total":8,"aerial_won":0,"aerial_total":0},
+    {"id":218,"date":"2025-01-12","competition":"Supercopa de Espana","opponent":"Real Madrid","score":"5-2","url":"https://www.fotmob.com/match/4582241?player=1467236","ground_won":8,"ground_total":11,"aerial_won":0,"aerial_total":0},
+    {"id":219,"date":"2025-01-15","competition":"Copa del Rey","opponent":"Betis","score":"5-1","url":"https://www.fotmob.com/match/4707274?player=1467236","ground_won":6,"ground_total":10,"aerial_won":0,"aerial_total":0},
+    {"id":225,"date":"2025-02-06","competition":"Copa del Rey","opponent":"Valencia","score":"5-0","url":"https://www.fotmob.com/match/4717295?player=1467236","ground_won":3,"ground_total":8,"aerial_won":0,"aerial_total":0},
+    {"id":238,"date":"2025-04-02","competition":"Copa del Rey","opponent":"Atletico Madrid","score":"1-0","url":"https://www.fotmob.com/match/4731571?player=1467236","ground_won":8,"ground_total":15,"aerial_won":0,"aerial_total":0},
+    {"id":245,"date":"2025-04-26","competition":"Copa del Rey","opponent":"Real Madrid","score":"3-2","url":"https://www.fotmob.com/match/4731604?player=1467236","ground_won":6,"ground_total":19,"aerial_won":0,"aerial_total":0},
+    {"id":279,"date":"2026-01-07","competition":"Supercopa de Espana","opponent":"Athletic Club","score":"5-0","url":"https://www.fotmob.com/match/4889767?player=1467236","ground_won":5,"ground_total":5,"aerial_won":0,"aerial_total":0},
+    {"id":280,"date":"2026-01-11","competition":"Supercopa de Espana","opponent":"Real Madrid","score":"3-2","url":"https://www.fotmob.com/match/5039109?player=1467236","ground_won":12,"ground_total":21,"aerial_won":0,"aerial_total":0},
+    {"id":281,"date":"2026-01-15","competition":"Copa del Rey","opponent":"R. Racing Club","score":"2-0","url":"https://www.fotmob.com/match/5125326?player=1467236","ground_won":8,"ground_total":18,"aerial_won":0,"aerial_total":0},
+    {"id":286,"date":"2026-02-03","competition":"Copa del Rey","opponent":"Albacete","score":"2-1","url":"https://www.fotmob.com/match/5144838?player=1467236","ground_won":7,"ground_total":14,"aerial_won":0,"aerial_total":0},
+    {"id":292,"date":"2026-03-03","competition":"Copa del Rey","opponent":"Atletico Madrid","score":"3-0","url":"https://www.fotmob.com/match/5173361?player=1467236","ground_won":14,"ground_total":23,"aerial_won":0,"aerial_total":0}
+  ]
+}

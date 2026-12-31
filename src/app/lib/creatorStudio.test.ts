@@ -48,6 +48,21 @@ test('private input and malformed options never reach links, captions or filenam
   assert.doesNotMatch([view.path, view.post.url, view.post.caption, view.filename].join(' '), /private|999999/);
 });
 
+test('custom timing stays in the editor, never in stats URLs or public project parameters',()=>{
+  const request=readProject({mode:'games',at:'103',games:'5',seconds:'60',months:'3',pro:'true'});
+  const normal=studioView(data,request);
+  const pro=studioView(data,request,{games:5,months:3,seconds:60});
+  assert.ok(normal && pro);
+  assert.equal(normal.film.custom,false);
+  assert.equal(pro.film.custom,true);
+  assert.equal(pro.film.duration,60);
+  assert.equal(pro.film.stops.length,22);
+  assert.equal(pro.film.stops.at(-1)?.at,103);
+  assert.equal(pro.path,normal.path);
+  assert.equal(pro.post.url,normal.post.url);
+  assert.deepEqual(pro.score,normal.score);
+});
+
 test('an empty comparison or unknown total cannot be exported as zero', () => {
   const project = readProject({stat:'goals'});
   assert.equal(studioView({...data,yamal:[]},project),null);

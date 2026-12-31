@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { BarRace } from '../lib/barRace';
+import type { RaceFilm } from './racePresentation';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import type { RacePreview } from './raceCanvas';
 import type { VideoSettings } from './encodeRace';
@@ -12,7 +12,7 @@ type Job = {kind:'idle'} | {kind:'encoding'; percent:number} | {kind:'ready'; fi
 let capability: Promise<VideoSettings | null> | undefined;
 
 // Key the owning component by the project so a change cancels the previous render.
-export function useRaceExport(film: BarRace, locale: SiteLanguage, slug: string, pro?:{skin:RacePreview;authorize:(signal:AbortSignal)=>Promise<void>}) {
+export function useRaceExport(film: RaceFilm, locale: SiteLanguage, slug: string, pro?:{skin?:RacePreview;authorize:(signal:AbortSignal)=>Promise<void>}) {
   const active=useRef<AbortController | null>(null);
   const [settings,setSettings]=useState<VideoSettings | null>();
   const [job,setJob]=useState<Job>({kind:'idle'});
@@ -44,6 +44,7 @@ export function useRaceExport(film: BarRace, locale: SiteLanguage, slug: string,
     active.current=session;
     setJob({kind:'encoding',percent:0});
     try{
+      if(film.custom && !pro) throw Error('Creator Pro required');
       if (pro) await pro.authorize(signal);
       signal.throwIfAborted();
       const {encodeRace}=await import('./encodeRace');

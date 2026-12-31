@@ -1,0 +1,61 @@
+{
+  "player": "Lamine Yamal",
+  "team": "Barcelona",
+  "provider": "365Scores",
+  "athleteId": 131182,
+  "memberId": 67787784,
+  "through": "2026-12-02",
+  "method": [
+    "Use 365Scores results or head-to-head listings. Confirm UTC date, competition (13 Copa del Rey, 15 Super Cup), Barcelona-first score and final status including extra time for #161 and #245. Match game.members to FC Barcelona (132) and its lineup via member ID.",
+    "Read Ground Duels Won (55) and Aerial Duels Won (56) directly from that lineup. Null means omitted, not zero. Keep pressReports separate: these are not additional appearances. Do not pool publishers, infer attempts or modify the match archive.",
+    "Camel Live prints attempts before wins. Its aerial entry is explicitly None, preserved as text. A null entry means the report supplied no figure.",
+    "Zhibo8's March 4 report in China for the March 3 return leg (#292) lists 14/24 (地面对抗 attempts, 地面对抗成功 wins), not 365Scores' 14/23. Keep both source values. Its 105 touches differ from the archive's 104; do not import touches. The video description is indexed corroboration only."
+  ],
+  "reports": [
+    {"id":158,"date":"2024-01-11","opponent":"Osasuna","competition":"Supercopa de Espana","venue":"Home","score":"2-0","gameId":3912103,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3912103","ground_won":2,"ground_total":8,"aerial_won":null,"aerial_total":null},
+    {"id":159,"date":"2024-01-14","opponent":"Real Madrid","competition":"Supercopa de Espana","venue":"Away","score":"1-4","gameId":4039325,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4039325","ground_won":3,"ground_total":7,"aerial_won":null,"aerial_total":null},
+    {"id":161,"date":"2024-01-24","opponent":"Athletic Club","competition":"Copa del Rey","venue":"Away","score":"2-4","gameId":4042343,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4042343","ground_won":7,"ground_total":14,"aerial_won":0,"aerial_total":2},
+    {"id":217,"date":"2025-01-08","opponent":"Athletic Club","competition":"Supercopa de Espana","venue":"Neutral","score":"2-0","gameId":4178310,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4178310","ground_won":5,"ground_total":8,"aerial_won":null,"aerial_total":null},
+    {"id":218,"date":"2025-01-12","opponent":"Real Madrid","competition":"Supercopa de Espana","venue":"Neutral","score":"5-2","gameId":4340087,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4340087","ground_won":8,"ground_total":11,"aerial_won":null,"aerial_total":null},
+    {"id":219,"date":"2025-01-15","opponent":"Betis","competition":"Copa del Rey","venue":"Home","score":"5-1","gameId":4338620,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4338620","ground_won":6,"ground_total":10,"aerial_won":null,"aerial_total":null},
+    {"id":225,"date":"2025-02-06","opponent":"Valencia","competition":"Copa del Rey","venue":"Away","score":"5-0","gameId":4359899,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4359899","ground_won":3,"ground_total":8,"aerial_won":null,"aerial_total":null},
+    {"id":229,"date":"2025-02-25","opponent":"Atletico Madrid","competition":"Copa del Rey","venue":"Home","score":"4-4","gameId":4379793,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4379793","ground_won":11,"ground_total":21,"aerial_won":0,"aerial_total":1},
+    {"id":238,"date":"2025-04-02","opponent":"Atletico Madrid","competition":"Copa del Rey","venue":"Away","score":"1-0","gameId":4379794,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4379794","ground_won":8,"ground_total":15,"aerial_won":null,"aerial_total":null},
+    {"id":245,"date":"2025-04-26","opponent":"Real Madrid","competition":"Copa del Rey","venue":"Home","score":"3-2","gameId":4408731,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4408731","ground_won":6,"ground_total":19,"aerial_won":null,"aerial_total":null},
+    {"id":276,"date":"2025-12-16","opponent":"Guadalajara","competition":"Copa del Rey","venue":"Away","score":"2-0","gameId":4629337,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4629337","ground_won":12,"ground_total":19,"aerial_won":null,"aerial_total":null},
+    {"id":279,"date":"2026-01-07","opponent":"Athletic Club","competition":"Supercopa de Espana","venue":"Neutral","score":"5-0","gameId":4468942,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4468942","ground_won":5,"ground_total":5,"aerial_won":null,"aerial_total":null},
+    {"id":280,"date":"2026-01-11","opponent":"Real Madrid","competition":"Supercopa de Espana","venue":"Neutral","score":"3-2","gameId":4649373,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4649373","ground_won":12,"ground_total":21,"aerial_won":null,"aerial_total":null},
+    {"id":281,"date":"2026-01-15","opponent":"R. Racing Club","competition":"Copa del Rey","venue":"Away","score":"2-0","gameId":4648809,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4648809","ground_won":8,"ground_total":18,"aerial_won":null,"aerial_total":null},
+    {"id":286,"date":"2026-02-03","opponent":"Albacete","competition":"Copa del Rey","venue":"Away","score":"2-1","gameId":4655152,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4655152","ground_won":7,"ground_total":14,"aerial_won":null,"aerial_total":null},
+    {"id":288,"date":"2026-02-12","opponent":"Atletico Madrid","competition":"Copa del Rey","venue":"Away","score":"0-4","gameId":4667237,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4667237","ground_won":13,"ground_total":20,"aerial_won":0,"aerial_total":1},
+    {"id":292,"date":"2026-03-03","opponent":"Atletico Madrid","competition":"Copa del Rey","venue":"Home","score":"3-0","gameId":4667259,"url":"https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=4667259","ground_won":14,"ground_total":23,"aerial_won":null,"aerial_total":null}
+  ],
+  "pressReports": [
+    {
+      "id": 280, "date": "2026-01-11", "opponent": "Real Madrid", "competition": "Supercopa de Espana", "venue": "Neutral", "score": "3-2",
+      "publisher": "Camel Live",
+      "url": "https://www.camel1.to/football/news/detail/Yamal-Real-Madrid-Supercopa-de-Espa%C3%B1a-final-Barcelona-1?entry_way=league",
+      "quote": "Ground Duels (Attempted/Won) | 21/12",
+      "ground_won": 12, "ground_total": 21, "aerial_quote": "Aerial Duels | None", "aerial_won": null, "aerial_total": null
+    },
+    {
+      "id": 288, "date": "2026-02-12", "opponent": "Atletico Madrid", "competition": "Copa del Rey", "venue": "Away", "score": "0-4",
+      "publisher": "GOAL",
+      "url": "https://www.goal.com/en-ca/lists/lamine-yamal-shouldering-too-much-responsibility-barcelona-hansi-flick/bltc4d780d48ea11400",
+      "quote": "winning 13 ground duels",
+      "ground_won": 13, "ground_total": null, "aerial_quote": null, "aerial_won": null, "aerial_total": null
+    },
+    {
+      "id": 292, "date": "2026-03-03", "opponent": "Atletico Madrid", "competition": "Copa del Rey", "venue": "Home", "score": "3-0",
+      "publisher": "Zhibo8",
+      "url": "https://news.zhibo8.com/zuqiu/2026-03-04/69a75ceb5f9ednative.htm",
+      "quote": "地面对抗24\n地面对抗成功14",
+      "ground_won": 14, "ground_total": 24, "aerial_quote": null, "aerial_won": null, "aerial_total": null,
+      "corroboration": {
+        "publisher": "VenoComps",
+        "url": "https://www.youtube.com/watch?v=D01Byx_ZTBw",
+        "quote": "Ground duels won 14/24"
+      }
+    }
+  ]
+}

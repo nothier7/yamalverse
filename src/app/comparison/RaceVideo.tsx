@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Download, Pause, Play, Share2, X } from 'lucide-react';
 import { barRace } from '../lib/barRace';
 import { cutoff, labels, names, racePath } from '../lib/careerRaceLabels';
@@ -10,23 +10,32 @@ import { raceCopy } from './CareerBreakdown';
 import type { ChartProps } from './Timeline';
 import { useRaceExport } from './useRaceExport';
 import { videoLabels } from './videoLabels';
+import type { RaceFilm } from './racePresentation';
+import type { SiteLanguage } from '../lib/siteLanguages';
 
 const control='inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold';
 
 export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {close:()=>void}){
+  const {at}=score;
+  const film=useMemo(()=>barRace({race,stat,at}),[race,stat,at]);
+  const slug=[racePath(race.rival,'en').slice(1),race.mode,at,race.team,stat,locale].join('-');
+  const label=names[locale][stat]+' · '+cutoff(race.mode,at,locale);
+  const finalResult=score.entries.map(e=>labels[e.player].name+': '+(e.line[stat]??'—')).join(', ');
+  return <VideoDialog {...{film,slug,locale,label,finalResult,close}}/>;
+}
+
+export function VideoDialog({film,locale,slug,label,finalResult,close,children,authorize}:{
+  film:RaceFilm;locale:SiteLanguage;slug:string;label:string;finalResult:string;close:()=>void;
+  children?:ReactNode;authorize?:(signal:AbortSignal)=>Promise<void>;
+}){
   const dialog=useRef<HTMLDialogElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const seek=useRef<HTMLInputElement>(null);
   const renderer=useRef<ReturnType<typeof raceCanvas> | null>(null);
   const time=useRef(0);
   const [playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const {at}=score;
-  const film=useMemo(()=>barRace({race,stat,at}),[race,stat,at]);
   const t=videoLabels[locale];
-  const slug=[racePath(race.rival,'en').slice(1),race.mode,at,race.team,stat,locale].join('-');
-  const {job,settings,render,cancel}=useRaceExport(film,locale,slug);
-  const label=names[locale][stat]+' · '+cutoff(race.mode,at,locale);
-  const finalResult=score.entries.map(e=>labels[e.player].name+': '+(e.line[stat]??'—')).join(', ');
+  const {job,settings,render,cancel}=useRaceExport(film,locale,slug,authorize?{authorize}:undefined);
 
   useEffect(()=>{
     const node=dialog.current;
@@ -51,10 +60,15 @@ export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {
     if(!element) return;
     const draw=raceCanvas(element,film,locale);
     renderer.current=draw;
-    draw(time.current);
-    let id=0;
-    const from=time.current;
-    const start=performance.now();
+    let id=0,active=true;
+    let from=time.current, start=0;
+    void Promise.all([draw.ready,document.fonts.ready]).then(()=>{
+      if(!active) return;
+      from=time.current;
+      start=performance.now();
+      draw(from);
+      if(playing) id=requestAnimationFrame(tick);
+    });
     function tick(now:number){
       time.current=Math.min(film.duration,from+Math.max(0,now-start)/1000);
       draw(time.current);
@@ -62,8 +76,7 @@ export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {
       if(time.current>=film.duration) setPlaying(false);
       else id=requestAnimationFrame(tick);
     }
-    if(playing) id=requestAnimationFrame(tick);
-    return ()=>cancelAnimationFrame(id);
+    return ()=>{active=false;cancelAnimationFrame(id);};
   },[film,playing,locale]);
 
   async function share(file:File){
@@ -82,6 +95,7 @@ export default function RaceVideo({race,stat,score,locale,close}: ChartProps & {
     <canvas ref={canvas} width={720} height={1280} role="img" aria-label={label+' · '+finalResult}
       className="mx-auto aspect-[9/16] w-auto max-w-full rounded-lg" style={{height:'min(66dvh, 155vw, 41rem)'}} />
     <div className="px-4 pb-4">
+      {children}
       <div className="flex items-center gap-2 py-1">
         <button type="button" aria-label={watch} onClick={()=>{
           if(time.current>=film.duration) time.current=0;

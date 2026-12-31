@@ -15,8 +15,9 @@ export async function poster(view:StudioView,skin?:RacePreview) {
   const canvas=document.createElement('canvas');
   canvas.width=1080;
   canvas.height=1920;
-  await document.fonts.ready;
-  raceCanvas(canvas,view.film,view.selected.locale,undefined,skin)(view.film.duration);
+  const draw=raceCanvas(canvas,view.film,view.selected.locale,undefined,skin);
+  await Promise.all([document.fonts.ready,draw.ready]);
+  draw(view.film.duration);
   const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
   if (!blob) throw Error('Could not encode PNG');
   return blob;

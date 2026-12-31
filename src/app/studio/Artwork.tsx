@@ -70,7 +70,7 @@ function LeagueArt({chart, square}:{chart:Extract<Artwork,{kind:'top-right'}>; s
   const radar = view.chart === 'radar';
   const sub = [rows.length+' '+(view.attackers?t.cardAttack:t.cardGroup),view.minutes+'+ '+t.cardMinutes,
     view.totals?t.totals:t.per90, radar && t.cardRadar].filter(Boolean).join(' · ');
-  return <Wide title={chart.title} heading={t.heading} sub={sub} footer={t.through+' '+date+'   ·   '+t.data}>
+  return <Wide title={chart.title} heading={t.heading} sub={sub} footer={t.through+' '+date}>
     {radar ? <svg x="22" y="180" width="685" height="380">
       <Radar t={t} data={data} totals={view.totals} pinned={pinned}/>
     </svg> : <g transform="translate(30 192)">

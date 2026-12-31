@@ -1,0 +1,49 @@
+{
+  "provider": "StatMuse",
+  "player": "Lamine Yamal",
+  "team": "Barcelona",
+  "competition": "La Liga",
+  "year": 2026,
+  "through": "2026-12-02",
+  "sources": {
+    "springCompleted": "https://www.statmuse.com/fc/ask/lamine-yamal-dribbles-last-40-games-log?l=eu5",
+    "springAttempts": "https://www.statmuse.com/fc/ask/lamine-yamal-dribble-attempts-game-log?l=eu5",
+    "autumnBoth": "https://www.statmuse.com/fc/ask/lamine-yamal-attempted-and-completed-dribbles"
+  },
+  "method": [
+    "Separate La Liga evidence, not new appearances or match-log corrections. Read DRIB and DRIB-ATT by date, team, venue and opponent. Check both columns: the combined 2026/27 report lists attempts first. Scores are Barcelona-first from the archive team sheets.",
+    "These are rolling reports. For older dates re-query Lamine Yamal dribbles completed and dribbles attempted on the specified date in La Liga. No attempt count is inferred from wins or a rounded percentage.",
+    "On Sevilla #295 and Getafe #330 both counts are explicitly zero. Footholics omits attempts at both matches: keep those fields null in that series. Do not assign a success rate to 0/0 or use dribble attempts to deduce ground duels."
+  ],
+  "reports": [
+    {"id":278,"date":"2026-01-03","opponent":"Espanyol","venue":"Away","score":"2-0","dribbles_succeeded":4,"dribbles_attempted":9},
+    {"id":282,"date":"2026-01-18","opponent":"Real Sociedad","venue":"Away","score":"1-2","dribbles_succeeded":11,"dribbles_attempted":15},
+    {"id":283,"date":"2026-01-25","opponent":"Real Oviedo","venue":"Home","score":"3-0","dribbles_succeeded":1,"dribbles_attempted":3},
+    {"id":285,"date":"2026-01-31","opponent":"Elche","venue":"Away","score":"3-1","dribbles_succeeded":4,"dribbles_attempted":7},
+    {"id":287,"date":"2026-02-07","opponent":"Mallorca","venue":"Home","score":"3-0","dribbles_succeeded":2,"dribbles_attempted":6},
+    {"id":289,"date":"2026-02-16","opponent":"Girona","venue":"Away","score":"1-2","dribbles_succeeded":2,"dribbles_attempted":7},
+    {"id":290,"date":"2026-02-22","opponent":"Levante","venue":"Home","score":"3-0","dribbles_succeeded":4,"dribbles_attempted":10},
+    {"id":291,"date":"2026-02-28","opponent":"Villarreal","venue":"Home","score":"4-1","dribbles_succeeded":6,"dribbles_attempted":10},
+    {"id":293,"date":"2026-03-07","opponent":"Athletic Club","venue":"Away","score":"1-0","dribbles_succeeded":2,"dribbles_attempted":7},
+    {"id":295,"date":"2026-03-15","opponent":"Sevilla","venue":"Home","score":"5-2","dribbles_succeeded":0,"dribbles_attempted":0},
+    {"id":298,"date":"2026-03-22","opponent":"Rayo Vallecano","venue":"Home","score":"1-0","dribbles_succeeded":3,"dribbles_attempted":5},
+    {"id":302,"date":"2026-04-04","opponent":"Atletico Madrid","venue":"Away","score":"2-1","dribbles_succeeded":7,"dribbles_attempted":10},
+    {"id":304,"date":"2026-04-11","opponent":"Espanyol","venue":"Home","score":"4-1","dribbles_succeeded":8,"dribbles_attempted":12},
+    {"id":306,"date":"2026-04-22","opponent":"Celta Vigo","venue":"Home","score":"1-0","dribbles_succeeded":0,"dribbles_attempted":1},
+    {"id":315,"date":"2026-08-23","opponent":"Elche","venue":"Away","score":"5-0","dribbles_succeeded":1,"dribbles_attempted":2},
+    {"id":316,"date":"2026-08-27","opponent":"Athletic Club","venue":"Home","score":"2-0","dribbles_succeeded":3,"dribbles_attempted":5},
+    {"id":317,"date":"2026-08-31","opponent":"Rayo Vallecano","venue":"Home","score":"5-2","dribbles_succeeded":7,"dribbles_attempted":11},
+    {"id":318,"date":"2026-09-06","opponent":"Valencia","venue":"Away","score":"5-0","dribbles_succeeded":3,"dribbles_attempted":6},
+    {"id":323,"date":"2026-09-13","opponent":"Levante","venue":"Away","score":"4-2","dribbles_succeeded":3,"dribbles_attempted":7},
+    {"id":324,"date":"2026-09-16","opponent":"R. Racing Club","venue":"Home","score":"7-2","dribbles_succeeded":6,"dribbles_attempted":11},
+    {"id":325,"date":"2026-09-19","opponent":"Sevilla","venue":"Away","score":"3-1","dribbles_succeeded":4,"dribbles_attempted":6},
+    {"id":330,"date":"2026-10-10","opponent":"Getafe","venue":"Home","score":"3-0","dribbles_succeeded":0,"dribbles_attempted":0},
+    {"id":332,"date":"2026-10-17","opponent":"Betis","venue":"Away","score":"5-2","dribbles_succeeded":6,"dribbles_attempted":8},
+    {"id":334,"date":"2026-10-25","opponent":"Real Madrid","venue":"Home","score":"1-2","dribbles_succeeded":4,"dribbles_attempted":9},
+    {"id":335,"date":"2026-10-31","opponent":"Deportivo Alaves","venue":"Home","score":"6-1","dribbles_succeeded":3,"dribbles_attempted":5},
+    {"id":337,"date":"2026-11-08","opponent":"Atletico Madrid","venue":"Away","score":"2-1","dribbles_succeeded":6,"dribbles_attempted":10},
+    {"id":338,"date":"2026-11-22","opponent":"Villarreal","venue":"Home","score":"3-2","dribbles_succeeded":4,"dribbles_attempted":9},
+    {"id":321,"date":"2026-11-29","opponent":"Deportivo Coruna","venue":"Away","score":"5-1","dribbles_succeeded":3,"dribbles_attempted":3},
+    {"id":322,"date":"2026-12-02","opponent":"Atletico Madrid","venue":"Home","score":"2-1","dribbles_succeeded":7,"dribbles_attempted":14}
+  ]
+}

@@ -5,12 +5,14 @@ import { graphicAction } from '../lib/graphicAction';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { shareUrl, track } from '../lib/engagement';
-import { Check, ChevronDown, ChartScatter, ImageDown, Link2, Pin, Radar as RadarIcon, Search, X } from 'lucide-react';
+import { Check, ChartScatter, ImageDown, Link2, Pin, Radar as RadarIcon, Search, X } from 'lucide-react';
 import {
   comparePlayers, competitions, floors, inGroup, radarProfile, readView, seasons, viewQuery, yamalId,
   type Point, type View, type Snapshot,
 } from '../lib/topRight';
 import Plot from './Plot';
+import Choice from './Choice';
+import LeagueRaces from './LeagueRaces';
 import { chartColors as c } from '../lib/chartColors';
 import Radar from './Radar';
 import { languageTag, localizedPath, type SiteLanguage } from '../lib/siteLanguages';
@@ -20,18 +22,6 @@ const Card = dynamic(() => import('./Card'));
 const action = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10';
 const toggle = 'flex min-h-9 items-center justify-center gap-1 rounded-md px-2 text-xs sm:gap-2 sm:px-3 sm:text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300 aria-pressed:bg-[#33416c] aria-pressed:text-white';
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{Mark}/gu,'').toLowerCase();
-
-function Choice({label,value,items,onChange}: {
-  label: string; value: string; items: [string,string][]; onChange:(v:string)=>void;
-}) {
-  return <label className="relative block min-w-0 text-xs text-slate-300">{label}
-    <select value={value} className="mt-1 block min-h-10 w-full appearance-none truncate rounded-lg border border-white/15 bg-[#171e40] pl-2.5 pr-7 text-sm font-medium text-white scheme-dark hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-indigo-300 sm:pl-3"
-      onChange={e => onChange(e.target.value)}>
-      {items.map(([k,v]) => <option key={k} value={k}>{v}</option>)}
-    </select>
-    <ChevronDown aria-hidden size={15} className="pointer-events-none absolute bottom-3 right-2"/>
-  </label>;
-}
 
 export default function Explorer({snapshot, initialView, lang, t}: {
   snapshot: Snapshot; initialView: View; lang: SiteLanguage; t: TopRightCopy;
@@ -127,6 +117,7 @@ export default function Explorer({snapshot, initialView, lang, t}: {
           disabled={pending || !focus} onClick={() => start(()=>setShowCard(true))}><ImageDown size={17}/>{t.share}</button>
       </div>
     </header>
+    <LeagueRaces lang={lang} t={t} />
     <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1332]" aria-busy={pending}>
       <div className="flex flex-wrap items-center justify-between gap-1 border-b border-white/10 px-3 py-3 sm:px-5">
         <div className="flex rounded-lg bg-[#080f29] p-1">

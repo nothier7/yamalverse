@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { shareUrl, track } from '../../lib/engagement';
 import { formatMatchDate, matchHref } from '../../lib/matchSummary';
+import { seasonRace } from '../../lib/seasonRace';
 import { chartMetric, comparisonLink, seasonWindow, type SeasonWindow } from '../../lib/seasonWindow';
 import type { TeamComparison, TeamStatsScope } from '../../lib/teamStats';
+import PeriodRaceButton from '../PeriodRaceButton';
 import ComparisonChart from './ComparisonChart';
 
 const SeasonCard = dynamic(() => import('./SeasonCard'));
@@ -41,7 +43,13 @@ function Actions({ model, scope, link }: { model: SeasonWindow; scope: TeamStats
     }
   }
   const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold';
+  const { comparison: c, metric } = model;
+  const slug = ['yamal', scope.toLowerCase(), c.first.period.label, c.second.period.label,
+    metric, c.kind, model.serialize(model.x)].join('-').replaceAll('/', '-');
   return <div className="mt-auto grid gap-2 pt-5">
+    <PeriodRaceButton race={seasonRace(model, scope)} slug={slug}
+      label={c.kind === 'date' ? 'Watch month by month' : 'Watch by appearances'}
+      className={button + ' border border-indigo-200/40 text-indigo-100 hover:bg-indigo-200/10'} />
     <button type="button" className={button + ' bg-indigo-200 text-slate-950 hover:bg-indigo-100'}
       aria-haspopup="dialog" onClick={() => setShow(true)}>
       <ImageDown size={17} />Share chart

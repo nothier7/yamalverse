@@ -4,6 +4,7 @@ import { readView } from '../lib/topRight';
 import { topRightCopy } from '../lib/topRightCopy';
 import { ogAlternates, ogLocale, siteAlternates, type SiteLanguage } from '../lib/siteLanguages';
 import Explorer from './Explorer';
+import LeagueRaces from './LeagueRaces';
 
 const messages = {
   en: {
@@ -57,7 +58,8 @@ export default async function TopRightPage({ searchParams, lang }: PageQuery & {
   if (!snapshot) return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-semibold">{t.heading}</h1>
-      <p className="mt-3" role="alert">{messages[lang].unavailable}</p>
+      <p className="my-3" role="alert">{messages[lang].unavailable}</p>
+      <LeagueRaces lang={lang} t={t} />
     </main>
   );
   return <Explorer key={lang + query.toString()} lang={lang} t={t} snapshot={snapshot} initialView={view} />;

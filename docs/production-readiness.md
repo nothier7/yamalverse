@@ -545,7 +545,15 @@ After deployment, check the live sitemap against `/matches` and inspect a new se
 
 Inspect the five translations of match #193. Both the first paragraph and search description should credit the pass to Lewandowski at 45+6′. Check the final in #314, an unrated cameo in #151 and a shot without a goal in #130. Keep the page, social and search descriptions consistent; fall back to the existing stat line when evidence is incomplete. Compare 28 complete days after recrawl with the preceding period for match pages, opponents, Big Games, honours and the World Cup. Separate query and ranking changes from click-through changes.
 
-The [league and quoted duel reports](../scripts/backfills/club-duels.json) supplement the earlier [Spain and Guadalajara](../scripts/backfills/progression-evidence-98.json) and [Porto and Osasuna](../scripts/backfills/appearance-evidence-98.json) evidence. The 208-appearance snapshot has some additional duel detail for 159 distinct games. This is not 159 complete ground and aerial splits. Keep provider definitions separate; never infer attempts from wins or derive progressive carries from dribbles.
+### Duel evidence through 2 December 2026
+
+Aerial wins and attempts are now documented locally for all 208 distinct appearances. The FotMob checks added 128 previously missing pairs: [91 in La Liga](../scripts/backfills/league-duels-supplement-105.json), [25 in the Champions League](../scripts/backfills/european-aerial-105.json) and [12 in domestic cups](../scripts/backfills/domestic-aerial-105.json). All 128 reports explicitly show 0/0: no attempts, so no success percentage. The league file also includes 25 cross-checks, including the [StatMuse comparisons](../scripts/backfills/league-aerial-duels.json). Count coverage by fixture ID, not by source row.
+
+The local evidence covers 207 of 208 appearances with explicit ground wins and attempts. This is a count of distinct fixtures, not a combined win rate or a database import. For Barcelona, 365Scores covers [115/116 league games](../scripts/backfills/league-ground-duels.json), [37/37 Champions League games](../scripts/backfills/european-duels.json) and [17/17 cup games](../scripts/backfills/domestic-cup-duels.json). For Spain, [FotMob covers all 38](../scripts/backfills/progression-evidence-98.json). Do not count Guadalajara, Porto or Osasuna twice when checking the [earlier reports](../scripts/backfills/appearance-evidence-98.json).
+
+- Sevilla #295: 365Scores omits both categories. [FotMob](https://www.fotmob.com/match/4837382?player=1467236) explicitly reports 0/0 aerial duels but no ground figure. Keep ground counts unavailable even though the match log has zero total duels.
+- Keep the [quoted reports](../scripts/backfills/club-duels.json) separate. For Dortmund #242, 365Scores reports 3/11 and the press 3/12. For Atlético #292, 365Scores reports 14/23 and Zhibo8 14/24. Neither denominator supersedes the other.
+- An omitted aerial row is not a zero. The [StatMuse Champions League check](../scripts/backfills/european-duels-supplement.json) has 37 win counts but only 10 loss counts. Do not infer attempts from wins, infer ground duels from all duels, or count dribbles as progressive carries.
 
 ### Engagement reporting
 

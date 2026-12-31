@@ -5,6 +5,7 @@ import { getRecordArchive } from '../../lib/queries/getRecords';
 import { buildSeasonArchive } from '../../lib/seasonArchive';
 import { textLink } from '../../seasons/SeasonTable';
 import SeasonIndex from '../../seasons/SeasonIndex';
+import ArchiveRace from '../../seasons/ArchiveRace';
 import { spanishMetadata } from '../metadata';
 
 export const revalidate = 300;
@@ -27,9 +28,12 @@ export default async function Temporadas() {
         const { team } = periods[0];
         return (
           <section key={scope} className="mb-8">
-            <h2 className="mb-2 flex items-center gap-2.5 text-lg font-semibold tracking-tight sm:text-xl">
-              <TeamCrest team={team} size={28} /> {teamEs(team)}
-            </h2>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4">
+              <h2 className="flex items-center gap-2.5 text-lg font-semibold tracking-tight sm:text-xl">
+                <TeamCrest team={team} size={28} /> {teamEs(team)}
+              </h2>
+              <ArchiveRace periods={periods} locale="es" />
+            </div>
             <SeasonIndex locale="es" heading={scope === 'Club' ? 'Temporada' : 'Año natural'}
               rows={periods.map(({ label, slug, totals }) => ({ label, totals, href: `/es/temporadas/${slug}` }))} />
           </section>

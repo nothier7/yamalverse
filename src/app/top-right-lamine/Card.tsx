@@ -66,9 +66,6 @@ export function TopRightArtwork({lang, t, data, pinned, view, date}: Omit<Parame
         </g>)}
       </>}
       <path d="M32 661H688" stroke={c.grid}/>
-      <g fill={c.muted} fontSize="16">
-        <text x="32" y="695">{t.through} {date}</text>
-        <text x="688" y="695" textAnchor="end">{t.data}</text>
-      </g>
+      <text x="32" y="695" fill={c.muted} fontSize="16">{t.through} {date}</text>
   </>;
 }

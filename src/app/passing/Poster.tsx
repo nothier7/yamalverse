@@ -65,7 +65,7 @@ export function passingPoster(report: PassingReport, locale: SiteLanguage) {
         </span>}
       </div>
       <div style={{ ...row, color: muted, fontSize: 22, borderTop: rule, paddingTop: 14 }}>
-        <span>{t[report.source] + ' · ' + report.covered + '/' + report.games + ' ' + (report.games === 1 ? t.game : t.games) + ' · ' + report.total.minutes + ' min'}</span>
+        <span>{report.covered + '/' + report.games + ' ' + (report.games === 1 ? t.game : t.games) + ' · ' + report.total.minutes + ' min'}</span>
         <span>{t.completed + ': ' + completion.completed + '/' + completion.attempted}</span>
       </div>
     </div>

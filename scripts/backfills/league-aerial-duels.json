@@ -1,0 +1,88 @@
+{
+  "provider": "StatMuse",
+  "team": "Barcelona",
+  "player": "Lamine Yamal",
+  "competition": "La Liga",
+  "through": "2026-12-02",
+  "method": [
+    "Compare all 116 league appearances in archive order with 365Scores in league-ground-duels.json. Its 21 explicit pairs remain separate. These six StatMuse rows include two overlapping checks (#128 and #322), not six new appearances.",
+    "Use only the publicly displayed summaries with separate wins and losses. The season queries describe one dated fixture each, not every game. Their latest result can change; verify the date and opponent before replaying. Score, venue and opponent spelling follow the reviewed team sheets.",
+    "#295 uses two match-date summaries. The player report on FotMob separately records zero aerial attempts and no ground entry. Do not create a ground count or a success percentage for zero attempts.",
+    "Omitted fixtures are unverified in this series. Never fill missing losses from wins, infer attempts from dribbles or combine provider counts."
+  ],
+  "reports": [
+    {
+      "id": 128,
+      "date": "2023-04-29",
+      "season": "2022/23",
+      "opponent": "Betis",
+      "location": "Home",
+      "score": "4-0",
+      "aerial_won": 0,
+      "aerial_lost": 1,
+      "won": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aerial+duels+won+by+game+2022%2F23",
+      "lost": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aer-l+by+game+2022%2F23"
+    },
+    {
+      "id": 184,
+      "date": "2024-05-26",
+      "season": "2023/24",
+      "opponent": "Sevilla",
+      "location": "Away",
+      "score": "2-1",
+      "aerial_won": 0,
+      "aerial_lost": 0,
+      "won": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aerial+duels+won+by+game+2023%2F24",
+      "lost": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aer-l+by+game+2023%2F24"
+    },
+    {
+      "id": 252,
+      "date": "2025-05-25",
+      "season": "2024/25",
+      "opponent": "Athletic Club",
+      "location": "Away",
+      "score": "3-0",
+      "aerial_won": 0,
+      "aerial_lost": 0,
+      "won": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aerial+duels+won+by+game+2024%2F25",
+      "lost": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aer-l+by+game+2024%2F25"
+    },
+    {
+      "id": 295,
+      "date": "2026-03-15",
+      "season": "2025/26",
+      "opponent": "Sevilla",
+      "location": "Home",
+      "score": "5-2",
+      "aerial_won": 0,
+      "aerial_lost": 0,
+      "won": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aerial+duels+won+on+march+15+2026",
+      "lost": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aer-l+on+march+15+2026",
+      "control": "https://www.fotmob.com/match/4837382?player=1467236"
+    },
+    {
+      "id": 306,
+      "date": "2026-04-22",
+      "season": "2025/26",
+      "opponent": "Celta Vigo",
+      "location": "Home",
+      "score": "1-0",
+      "aerial_won": 0,
+      "aerial_lost": 0,
+      "won": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aerial+duels+won+by+game+2025%2F26",
+      "lost": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aer-l+by+game+2025%2F26"
+    },
+    {
+      "id": 322,
+      "date": "2026-12-02",
+      "season": "2026/27",
+      "opponent": "Atletico Madrid",
+      "location": "Home",
+      "score": "2-1",
+      "aerial_won": 0,
+      "aerial_lost": 1,
+      "won": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aerial+duels+won+by+game+2026%2F27",
+      "lost": "https://www.statmuse.com/fc/ask?l=laliga&q=lamine+yamal+aer-l+by+game+2026%2F27"
+    }
+  ]
+}

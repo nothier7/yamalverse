@@ -5,6 +5,7 @@ import { buildSeasonArchive } from '../lib/seasonArchive';
 import { seasonMetadata } from './metadata';
 import { textLink } from './SeasonTable';
 import SeasonIndex from './SeasonIndex';
+import ArchiveRace from './ArchiveRace';
 
 export const revalidate = 300;
 export const metadata = seasonMetadata({
@@ -35,9 +36,12 @@ export default async function SeasonsPage() {
               <h2 id={unit} className="flex items-center gap-2.5 text-lg font-semibold tracking-tight sm:text-xl">
                 <TeamCrest team={team} size={28} /> {team}
               </h2>
-              <Link href={club ? '/club?view=compare' : '/international?view=compare'} className={`py-3 text-sm ${textLink}`}>
-                Compare {unit} →
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-4">
+                <ArchiveRace periods={periods} />
+                <Link href={club ? '/club?view=compare' : '/international?view=compare'} className={`py-3 text-sm ${textLink}`}>
+                  Compare {unit} →
+                </Link>
+              </div>
             </div>
             <SeasonIndex heading={club ? 'Season' : 'Calendar year'}
               rows={periods.map(({ label, slug, totals }) => ({ label, totals, href: `/seasons/${slug}` }))} />

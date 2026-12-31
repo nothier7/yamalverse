@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:
 import { dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
+import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { raceCanvas } from '../src/app/comparison/raceCanvas.ts';
 import { packKey } from './comparison-queue.mjs';
 import { comparisonPack } from './comparison-pack.mjs';
@@ -32,7 +32,9 @@ export function verifyClip(streams, frames) {
 
 export async function encode(clip, path, { locale = 'en', skin } = {}) {
   const canvas = createCanvas(width, height);
-  const draw = raceCanvas(canvas, clip.film, locale, 'Geist', skin);
+  const draw = raceCanvas(canvas, clip.film, locale, 'Geist', skin,
+    asset => loadImage(fileURLToPath(new URL('../public' + asset, import.meta.url))));
+  await draw.ready;
   const env = skin ? { PATH: process.env.PATH } : process.env;
   const count = Math.ceil(fps * clip.film.duration);
   const encoder = spawn(command('FFMPEG_PATH', 'ffmpeg'), [
