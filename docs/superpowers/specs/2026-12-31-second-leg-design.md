@@ -11,3 +11,13 @@ Replace the three local prototypes on /games. Narrower offside margins would sti
 Keep the existing UTC reset, hash navigation, daily /15, share, streak and consent boundaries. Remap prototype fragments. Use a new storage version so incompatible moves can't cross games. Practice has its own seeds, no persistence, no daily telemetry, and an instant way back to daily play. Keep the raw archives out of the client. No account, paid feed or background service.
 
 Build independent deterministic rules and test each with many seeds, including reachable shots, lineup and rank integrity. Wire them to one scorecard using bounded integer moves validated on replay. Test day changes, duplicate inputs, completion, sharing and practice isolation. Play the games in a real browser, including narrow screens and reduced motion. Keep the prototype local for feedback.
+
+## Visual pass
+
+Use the energy of a night match broadcast in the existing dark Yamalverse palette. Keep the action surface first, today’s lineup and score alongside it, and the next game and share actions after play. Use short responses to actual plays instead of a looping background or a longer launch sequence.
+
+1. Give Blind Rank an original kit graphic in club colours and animate committed values and the final exchange between slots. Keep unrevealed values hidden.
+2. Give Missing Five a floodlit tactical pitch. Distinguish selections, feedback and the final shirt reveal without giving away any answers.
+3. Give Dead Ball distinct flight and impact feedback for a goal, save, block and miss. Preserve the scoring model, timing and shot path.
+
+Keep CSS local. Check keyboard and narrow touch layouts, reduced motion, and restoration of finished games. No new data dependencies or changes to scores, daily seeds or persistence.
