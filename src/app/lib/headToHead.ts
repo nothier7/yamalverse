@@ -1,8 +1,8 @@
-import { recordSummary, scoringLine, type RecordMatch } from './competitionRecords.ts';
+import { recordSummary, scoringLine, scoringTitle, type RecordMatch } from './competitionRecords.ts';
 import { clasicoMatches } from './clasico.ts';
 import { scoringLineEs } from './archiveEs.ts';
-import { teamEs } from './locale.ts';
-import { readMatchRating } from './matchSummary.ts';
+import { dateEs, teamEs, type Locale } from './locale.ts';
+import { formatMatchDate, readMatchRating } from './matchSummary.ts';
 import { profileForOpponent, type OpponentProfile } from './opponents.ts';
 import { getTeamPeriods, summarizeTeamMatches } from './teamStats.ts';
 
@@ -35,38 +35,55 @@ export function buildHeadToHead(profile: OpponentProfile, rows: readonly RecordM
 
 export type HeadToHead = NonNullable<ReturnType<typeof buildHeadToHead>>;
 
-export function describeMatchup(profile: OpponentProfile, { totals, results, matches }: HeadToHead) {
+function bestRating(rated: HeadToHead['rated'], locale: Locale) {
+  if (rated.length < 2) return null;
+  const { match, rating } = rated[0];
+  const date = locale === 'es' ? dateEs(match.date, 'full') : formatMatchDate(match.date, 'full');
+  if (date === '–') return null;
+  return locale === 'es'
+    ? `Mejor nota registrada: ${rating.toFixed(1).replace('.', ',')} el ${date}.`
+    : `Best recorded rating: ${rating.toFixed(1)} on ${date}.`;
+}
+
+export function describeMatchup(profile: OpponentProfile, { totals, results, matches, rated }: HeadToHead) {
   const team = profile.type === 'Club' ? 'Barcelona' : 'Spain';
   const opponent = profile.slug === 'psg' ? 'Paris Saint-Germain (PSG)' : profile.name;
-  const { goals, assists } = totals;
-  const scoring = goals === null || assists === null ? 'Match History'
-    : `${goals} ${goals === 1 ? 'Goal' : 'Goals'} & ${assists} ${assists === 1 ? 'Assist' : 'Assists'}`;
+  const { goals } = totals;
   const clasico = profile.slug === 'real-madrid';
-  const title = `Lamine Yamal vs ${profile.name}: ${clasico ? 'El Clásico Stats' : scoring}`;
+  const headline = clasico
+    ? goals === null ? 'El Clásico Stats' : `${goals} El Clásico ${goals === 1 ? 'Goal' : 'Goals'}`
+    : scoringTitle(totals, 'en') ?? 'Match History';
+  const title = `Lamine Yamal vs ${profile.name}: ${headline}`;
   const record = `Lamine Yamal has ${scoringLine(totals)} for ${team} against ${opponent}.`;
   if (clasico) {
     const finals = summarizeTeamMatches(clasicoMatches(matches, 'Finals'));
     if (finals.appearances && finals.goals !== null && finals.assists !== null) {
       const label = finals.appearances === 1 ? 'final' : 'finals';
       const detail = `${finals.appearances} El Clásico ${label}: ${finals.goals} ${finals.goals === 1 ? 'goal' : 'goals'} and ${finals.assists} ${finals.assists === 1 ? 'assist' : 'assists'}.`;
-      return { title, summary: `${record} ${detail}` };
+      const summary = `${record} ${detail}`;
+      return { title, summary, description: summary };
     }
   }
   const { wins, draws, losses, unknown } = results;
   const summary = unknown || totals.appearances < 2 ? record
     : `${record} ${team} won ${wins}, drew ${draws} and lost ${losses}.`;
-  return { title, summary };
+  const peak = bestRating(rated, 'en');
+  return { title, summary, description: peak ? `${record} ${peak}` : summary };
 }
 
-export function describeMatchupEs(profile: OpponentProfile, totals: HeadToHead['totals']) {
+export function describeMatchupEs(profile: OpponentProfile, { totals, rated }: HeadToHead) {
   const club = profile.type === 'Club';
   const team = club ? 'el Barcelona' : 'España';
   const name = teamEs(profile.name);
   const rival = profile.slug === 'psg' ? 'Paris Saint-Germain (PSG)' : name;
   const summary = `Lamine Yamal suma ${scoringLineEs(totals)} con ${team} ante ${club ? 'el ' : ''}${rival}.`;
   const clasico = profile.slug === 'real-madrid';
-  const title = `Lamine Yamal vs. ${name}: ${clasico ? 'estadísticas de El Clásico' : 'goles y asistencias'}`;
+  const { goals } = totals;
+  const headline = clasico
+    ? goals === null ? 'estadísticas del Clásico' : `${goals} ${goals === 1 ? 'gol' : 'goles'} en el Clásico`
+    : scoringTitle(totals, 'es') ?? 'historial de partidos';
+  const title = `Lamine Yamal vs. ${name}: ${headline}`;
   const detail = clasico ? 'Compara sus goles, asistencias y valoraciones en Liga y en finales.'
-    : `Consulta los resultados y las valoraciones por ${club ? 'temporada' : 'año'}.`;
+    : bestRating(rated, 'es') ?? `Consulta los resultados por ${club ? 'temporada' : 'año'}.`;
   return { summary, title, description: summary + ' ' + detail };
 }

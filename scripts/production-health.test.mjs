@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkSite, checkWithRetry } from './production-health.mjs';
+import { checkApex, checkSite, checkWithRetry } from './production-health.mjs';
 
 const origin = 'https://www.yamalverse.com';
 const build = 'release-42';
@@ -10,6 +10,27 @@ const canonical = path => '<link rel="canonical" href="' + origin + path + '">';
 const robots = 'User-agent: *\nAllow: /\nDisallow: /*/chart?*format=square\nSitemap: ' + origin + '/sitemap.xml\n';
 const urls = [origin + '/big-games', ...Array.from({ length: 999 }, (_, i) => origin + '/matches/' + (i + 1))];
 const sitemap = entries => '<urlset>' + entries.map(url => '<url><loc>' + url + '</loc></url>').join('') + '</urlset>';
+
+test('apex monitor checks both protocols and rejects the disabled origin, loops and dropped query strings', async () => {
+  const seen = [];
+  const redirect = (change = {}) => async (url, options) => {
+    const { protocol, hostname, pathname, search } = new URL(url);
+    assert.equal(hostname, 'yamalverse.com');
+    assert.equal(options.redirect, 'manual');
+    seen.push(protocol);
+    return new Response(null, {
+      status: 308, headers: { 'cf-ray': 'edge', location: origin + pathname + search }, ...change,
+    });
+  };
+  await checkApex(redirect());
+  assert.deepEqual(seen.sort(), ['http:', 'https:']);
+  for (const change of [
+    { status: 402, headers: { 'x-vercel-error': 'DEPLOYMENT_DISABLED' } },
+    { status: 302 }, { headers: { 'cf-ray': 'edge', location: origin + '/chance-creation' } },
+    { headers: { 'cf-ray': 'edge', location: 'https://yamalverse.com/chance-creation?view=zones' } },
+    { headers: { location: origin + '/chance-creation?view=zones' } },
+  ]) await assert.rejects(checkApex(redirect(change)), /apex redirect/);
+});
 
 function fixture() {
   const pages = {

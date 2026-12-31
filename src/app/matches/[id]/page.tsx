@@ -7,6 +7,7 @@ import RatingBadge from '../../components/RatingBadge';
 import { TeamsAndScore } from '../../components/RecentFormSection';
 import { positiveInteger, validMatchId } from '../../lib/matchArchive';
 import { performanceLine, relatedRecords } from '../../lib/matchArchiveContext';
+import { matchCompetition, matchStory } from '../../lib/matchStory';
 import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../../lib/matchSummary';
 import { competitionLabel } from '../../lib/progression';
 import { getPageMatch, type MatchDetail } from '../../lib/queries/getMatchDetail';
@@ -44,8 +45,9 @@ export async function generateMetadata({ params }: MatchPageProps): Promise<Meta
   const score = readMatchScore(match.result_score);
   const fixture = score && match.team && match.opponent
     ? `${match.team} ${score.teamScore}–${score.opponentScore} ${match.opponent}` : matchTitle(match);
-  const competition = match.competition ? `, ${competitionLabel(match.competition)}` : '';
-  const description = `${fixture}${competition}, ${formatMatchDate(match.date, 'full')}. ${performanceLine(match) ?? 'See Lamine Yamal’s match stats.'}`;
+  const competition = match.competition ? ', ' + matchCompetition(match, 'en') : '';
+  const lead = matchStory(match, 'en')[0] ?? performanceLine(match) ?? 'See Lamine Yamal’s match stats.';
+  const description = `${fixture}${competition}, ${formatMatchDate(match.date, 'full')}. ${lead}`;
   const images = [matchSocialImage(match, 'en')];
   return {
     title, description,
@@ -77,7 +79,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
 
   const { match } = result;
   const outcome = getMatchOutcome(match.result_outcome);
-  const summary = performanceLine(match);
+  const summary = matchStory(match, 'en').join(' ') || performanceLine(match);
   const records = relatedRecords(match);
   const headlineStats = [
     { label: 'Minutes', value: match.minutes },

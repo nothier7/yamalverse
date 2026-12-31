@@ -13,7 +13,7 @@ const country = getTeamTitleCount('Spain');
 const total = club + country;
 const title = `Lamine Yamal Trophies: ${total} Titles & Individual Awards`;
 const summary = `Lamine Yamal has won ${total} team trophies: ${club} with Barcelona and ${country} with Spain.`;
-const description = `${summary} Find his individual awards by season and year, plus match reports from the finals.`;
+const description = `${summary} See his individual awards by year, including the Golden Boy and Kopa Trophy.`;
 
 export const metadata: Metadata = {
   title,

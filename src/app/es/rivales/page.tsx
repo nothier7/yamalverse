@@ -6,8 +6,8 @@ import { spanishMetadata } from '../metadata';
 import Rivales from './Rivales';
 
 export const revalidate = 300;
-export const metadata = spanishMetadata('/opponents', 'Lamine Yamal por rival: goles, asistencias y partidos',
-  'Compara las cifras de Lamine Yamal ante el Real Madrid, el Atlético de Madrid, el PSG y cada rival del Barcelona y de España. Consulta todos los enfrentamientos.');
+export const metadata = spanishMetadata('/opponents', 'Lamine Yamal: goles y asistencias por rival',
+  '¿A qué equipo le ha marcado más goles Lamine Yamal? Ordena a los rivales del Barcelona y de España por goles, asistencias o partidos jugados.');
 
 export default async function OpponentsEs() {
   const matches = await getMatchLog();

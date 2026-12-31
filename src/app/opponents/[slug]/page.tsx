@@ -18,9 +18,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { profile, report } = await getMatchup((await params).slug);
-  const { title, summary: description } = describeMatchup(profile, report);
+  const { title, summary, description } = describeMatchup(profile, report);
   const url = `/opponents/${profile.slug}`;
-  const images = [{ url: versionedChart(opponentPreview(profile.slug, 'en'), opponentTimeline(report.matches)), width: 1200, height: 630, alt: description }];
+  const images = [{ url: versionedChart(opponentPreview(profile.slug, 'en'), opponentTimeline(report.matches)), width: 1200, height: 630, alt: summary }];
   return {
     title,
     description,

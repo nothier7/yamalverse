@@ -58,6 +58,19 @@ test('search copy names a lone scoring opponent only when the record is complete
   assert.doesNotMatch(worldCupCopy([fixture({}), fixture({ id: 100, goals: null })], 'en').description, /against/);
 });
 
+test('World Cup snippets identify the edition only for a single tournament, keeping confirmed zeros', () => {
+  const matches = worldCupMoments.map(item => fixture({ ...item, result_score: item.score }));
+  assert.match(worldCupCopy(matches, 'en').title, /2026 World Cup: 1 Goal & 0 Assists$/);
+  assert.match(worldCupCopy(matches, 'es').title, /Mundial 2026: 1 gol y 0 asistencias$/);
+  const combined = [...matches, fixture({ id: 999, year: 2030, date: '2030-06-30', goals: 1, assists: 1 })];
+  assert.match(worldCupCopy(combined, 'en').title, /Yamal World Cup: 2 Goals & 1 Assist$/);
+  assert.doesNotMatch(worldCupCopy(combined, 'es').title, /2026|2030/);
+  for (const locale of ['en', 'es'] as const) {
+    assert.doesNotMatch(worldCupCopy([fixture({ assists: null })], locale).title, /0 |null/);
+    assert.doesNotMatch(worldCupCopy([], locale).title, /0 |null|undefined/);
+  }
+});
+
 test('World Cup social previews retain only a validated selection, including for older editions', () => {
   const matches = worldCupMoments.map(item => fixture({ ...item, result_score: item.score }));
   const runs = worldCupRuns([...matches, fixture({ id: 409, date: '2030-06-01' })]);

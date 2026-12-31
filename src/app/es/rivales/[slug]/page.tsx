@@ -25,7 +25,7 @@ async function matchup({ params }: Props) {
   const profile = OPPONENT_PROFILES.find(item => spanishPath('/opponents/' + item.slug) === '/es/rivales/' + slug);
   if (!profile) notFound();
   const { report } = await getMatchup(profile.slug);
-  return { profile, report, ...describeMatchupEs(profile, report.totals) };
+  return { profile, report, ...describeMatchupEs(profile, report) };
 }
 
 export async function generateMetadata(props: Props) {

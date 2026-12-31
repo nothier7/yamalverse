@@ -51,13 +51,15 @@ test('groups Spain matches within one season by calendar year and excludes clubs
 test('Spanish summaries use the same totals and distinguish club seasons from national-team years', () => {
   const club = buildHeadToHead(psg, [match(1, { goals: 1, assists: 2 })]);
   assert.ok(club);
-  const intro = describeMatchupEs(psg, club.totals);
+  const intro = describeMatchupEs(psg, club);
+  assert.match(intro.title, /PSG: 1 gol y 2 asistencias/);
   assert.match(intro.summary, /1 gol y 2 asistencias en 1 partido con el Barcelona ante el Paris Saint-Germain \(PSG\)/);
   assert.match(intro.description, /por temporada/);
   const country = buildHeadToHead(france, [match(2, { type: 'International', team: 'Spain', opponent: 'France', assists: null })]);
   assert.ok(country);
-  const summary = describeMatchupEs(france, country.totals);
+  const summary = describeMatchupEs(france, country);
   assert.match(summary.description, /1 partido con España ante Francia.*por año/);
+  assert.doesNotMatch(summary.title, /0 |null/);
   assert.doesNotMatch(summary.summary, /0 (goles|asistencias)/);
 });
 
@@ -94,9 +96,27 @@ test('distinguishes competitive El Clásico totals from finals and excludes semi
   ]);
   assert.ok(report);
   const intro = describeMatchup(real, report);
-  assert.match(intro.title, /Real Madrid.*El Clásico/);
+  assert.match(intro.title, /Real Madrid: 1 El Clásico Goal$/);
+  assert.match(describeMatchupEs(real, report).title, /Real Madrid: 1 gol en el Clásico$/);
   assert.match(intro.summary, /1 goal and 2 assists in 2 appearances/);
   assert.match(intro.summary, /1 El Clásico final: 1 goal and 0 assists/);
+});
+
+test('a matchup snippet names an actual top-rated date only with at least two rated matches', () => {
+  const report = buildHeadToHead(psg, [
+    match(1, { date: '2025-04-10', goals: 1, rating: 8.6 }),
+    match(2, { date: '2025-04-17', rating: 8.6 }),
+    match(3, { date: '2026-04-09', rating: null }),
+  ]);
+  assert.ok(report);
+  const { description, summary } = describeMatchup(psg, report);
+  assert.match(description, /1 goal and 0 assists in 3 appearances/);
+  assert.match(description, /Best recorded rating: 8\.6 on 17 Apr 2025/);
+  assert.match(describeMatchupEs(psg, report).description, /Mejor nota registrada: 8,6 el 17 de abril de 2025/);
+  assert.doesNotMatch(summary, /Best recorded/);
+  const sparse = buildHeadToHead(psg, report.matches.slice(0, 2));
+  assert.ok(sparse);
+  assert.doesNotMatch(describeMatchup(psg, sparse).description, /Best recorded/);
 });
 
 test('uses results from appearances and omits unverified scoring and outcomes', () => {

@@ -7,6 +7,7 @@ import type { ExtraLanguage } from '../lib/extraRoutes';
 import { competitionName, teamName } from '../lib/footballNames';
 import { positiveInteger, validMatchId } from '../lib/matchArchive';
 import { matchSocialImage } from '../lib/matchPreview';
+import { matchCompetition, matchStory } from '../lib/matchStory';
 import { matchHref, readMatchScore } from '../lib/matchSummary';
 import { getPageMatch, type MatchDetail } from '../lib/queries/getMatchDetail';
 import { localizedPath } from '../lib/siteLanguages';
@@ -48,7 +49,8 @@ export async function detailMetadata(lang: ExtraLanguage, { params }: GameProps)
   const score = readMatchScore(match.result_score);
   const line = score ? `${teamName(match.team, lang)} ${score.teamScore}–${score.opponentScore} ${teamName(match.opponent, lang)}` : fixture(match, lang);
   const facts = headlineStats(match, lang).flatMap(([label, value]) => value === null ? [] : [label + ': ' + value]);
-  const description = [line, match.competition && competitionName(match.competition, lang), date, 'Lamine Yamal', ...facts].filter(Boolean).join(' · ');
+  const lead = matchStory(match, lang)[0] ?? ['Lamine Yamal', ...facts].join(' · ');
+  const description = [line, matchCompetition(match, lang), date, lead].filter(Boolean).join(' · ');
   return localizedMetadata(matchHref(match.id), lang, title, description, matchSocialImage(match, lang));
 }
 
@@ -91,6 +93,7 @@ export default async function Details({ lang, params }: GameProps & { lang: Extr
   }
   const { match } = result;
   const name = fixture(match, lang);
+  const summary = matchStory(match, lang).join(' ');
   const outcome = gameOutcome(match.result_outcome, lang);
   const locations = new Map(Object.entries(t.locations));
   const location = match.location && locations.get(match.location);
@@ -113,6 +116,7 @@ export default async function Details({ lang, params }: GameProps & { lang: Extr
             {outcome && <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${outcome.className}`}>{outcome.label}</span>}
           </div>
           <h1 className="mt-2.5 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
+          {summary && <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">{summary}</p>}
           <div className="mt-4 max-w-sm rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2.5">
             <TeamsAndScore match={match} featured locale={lang} />
           </div>

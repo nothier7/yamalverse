@@ -1,0 +1,41 @@
+{
+  "player": "Lamine Yamal",
+  "fotmobPlayerId": 1467236,
+  "athleteId": 131182,
+  "memberId": 67787784,
+  "method": [
+    "Read the FotMob player report after the fixture checks in fotmob-recoveries.mjs. Copy explicit ground_duels_won and aerials_won value/total pairs, plus duel_won and duel_lost. A reported 0/0 means no attempts, not a win rate.",
+    "Check the finished 365Scores game, date, competition, teams, score and game.members identity. Compare Ground Duels Won (type 55) in Barcelona's lineup to FotMob's ground fraction only.",
+    "Keep all-duel totals provider-specific. For #158 FotMob gives 2/8 overall; the Sofascore report quoted by Trivela gives 2/9. Do not infer an aerial loss, replace archive totals, assign a rating to #151 or classify the chance in #158."
+  ],
+  "reports": [
+    {
+      "id": 151, "date": "2023-11-28", "team": "Barcelona", "opponent": "Porto", "score": "2-1",
+      "fotmob": {
+        "url": "https://www.fotmob.com/match/4314992?player=1467236",
+        "ground_duels_won": { "value": 1, "total": 2 },
+        "aerials_won": { "value": 0, "total": 0 },
+        "duel_won": 1, "duel_lost": 1
+      },
+      "365scores": {
+        "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3939478",
+        "groundDuelsWon": "1/2 (50%)"
+      },
+      "sofascoreEvidence": "https://rwe-portal.de/spiel/europa-uefa-champions-league/2023-2024/group-h-5/barcelona-fc-porto/"
+    },
+    {
+      "id": 158, "date": "2024-01-11", "team": "Barcelona", "opponent": "Osasuna", "score": "2-0",
+      "fotmob": {
+        "url": "https://www.fotmob.com/match/4183718?player=1467236",
+        "ground_duels_won": { "value": 2, "total": 8 },
+        "aerials_won": { "value": 0, "total": 0 },
+        "duel_won": 2, "duel_lost": 6
+      },
+      "365scores": {
+        "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=1&gameId=3912103",
+        "groundDuelsWon": "2/8 (25%)"
+      },
+      "sofascoreEvidence": "https://trivela.com.br/espanha/barcelona-real-madrid-final-supercopa-espanha/"
+    }
+  ]
+}

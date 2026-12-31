@@ -121,6 +121,16 @@ The sitemap must contain at least 1,000 distinct on-site URLs, including
 `/big-games`, with no duplicates. Submit `/sitemap.xml` to Search Console,
 not the Big Games page. These checks do not confirm analytics delivery.
 
+The scheduled CLI also checks both protocols at
+`yamalverse.com/chance-creation?view=zones`. Expect a single Cloudflare
+308 to the identical path and query on `https://www.yamalverse.com`.
+The zone's **Yamalverse apex to HTTPS www** rule matches only
+`http.host eq "yamalverse.com"`, appends `http.request.uri.path` to the
+fixed HTTPS destination and preserves the query string. Both apex A
+records must be proxied for this to work. A Vercel 402 means traffic
+bypassed the rule. Check DNS and Universal SSL before changing anything
+on www. This independent zone check does not trigger a Worker rollback.
+
 For Web Analytics, inspect a full page load on the canonical site. Production
 HTML uses [no-transform](https://developers.cloudflare.com/web-analytics/faq/)
 to keep edge injection from replacing the manual site ID. Ensure HTML still

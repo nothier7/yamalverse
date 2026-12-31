@@ -1,5 +1,5 @@
 import { worldCupMoments } from '../competitions/worldCupMoments.ts';
-import { recordSummary, scoringLine, stageLabel, type RecordMatch } from './competitionRecords.ts';
+import { recordSummary, scoringLine, scoringTitle, stageLabel, type RecordMatch } from './competitionRecords.ts';
 import { roundEs, teamEs, type Locale } from './locale.ts';
 import { getMatchOutcome, readMatchRating } from './matchSummary.ts';
 
@@ -52,12 +52,12 @@ export function worldCupCopy(matches: readonly RecordMatch[], locale: Locale) {
   const opponent = rival && (es ? teamEs(rival) : rival);
   const goal = opponent ? es ? ` Marcó contra ${opponent}.` : ` He scored against ${opponent}.` : '';
   const line = scoringLine(totals, locale);
-  const goalCount = totals.goals === null ? null : totals.goals + (es
-    ? totals.goals === 1 ? ' gol' : ' goles' : totals.goals === 1 ? ' goal' : ' goals');
-  const games = totals.appearances;
+  const year = matches[0]?.date.slice(0, 4);
+  const edition = year && /^\d{4}$/.test(year) && matches.every(m => m.date.startsWith(year + '-')) ? year : '';
+  const scoring = scoringTitle(totals, locale);
   return es
-    ? { title: 'Lamine Yamal en el Mundial: ' + (goalCount ? `${goalCount} en ${games} ${games === 1 ? 'partido' : 'partidos'}` : 'estadísticas'),
-        description: `Lamine Yamal suma ${line} en el Mundial.${goal} Consulta sus minutos y valoraciones partido a partido.` }
-    : { title: 'Lamine Yamal World Cup stats: ' + (goalCount ? `${goalCount} in ${games} ${games === 1 ? 'game' : 'games'}` : 'Goals and assists'),
-        description: `Lamine Yamal has ${line} at the FIFA World Cup.${goal} See his minutes and ratings from each match.` };
+    ? { title: `Lamine Yamal en el Mundial${edition ? ' ' + edition : ''}: ${scoring ?? 'estadísticas'}`,
+        description: `Lamine Yamal suma ${line} con España en el Mundial.${goal} Compara sus minutos y valoraciones partido a partido.` }
+    : { title: `Lamine Yamal ${edition ? edition + ' ' : ''}World Cup: ${scoring ?? 'Stats by Match'}`,
+        description: `Lamine Yamal has ${line} for Spain at the FIFA World Cup.${goal} Compare minutes and ratings by match.` };
 }

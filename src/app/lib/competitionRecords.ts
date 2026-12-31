@@ -127,6 +127,13 @@ export function recordQuery(page: RecordPage, split: Split, group?: string) {
   return params;
 }
 
+export function scoringTitle({ goals, assists, appearances }: ReturnType<typeof summarizeTeamMatches>, locale: Locale) {
+  if (!appearances || goals === null || assists === null) return null;
+  return locale === 'es'
+    ? `${goals} ${goals === 1 ? 'gol' : 'goles'} y ${assists} ${assists === 1 ? 'asistencia' : 'asistencias'}`
+    : `${goals} ${goals === 1 ? 'Goal' : 'Goals'} & ${assists} ${assists === 1 ? 'Assist' : 'Assists'}`;
+}
+
 export function scoringLine(totals: ReturnType<typeof summarizeTeamMatches>, locale: Locale = 'en') {
   if (locale === 'es') return scoringLineEs(totals);
   const { goals, assists, appearances } = totals;

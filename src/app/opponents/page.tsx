@@ -16,7 +16,7 @@ const readOpponents = cache(async () => {
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = 'Lamine Yamal Goals & Assists by Opponent';
+  const title = 'Lamine Yamal Stats by Opponent: Goals & Assists';
   const { description } = await readOpponents();
   const images = ['/og-image.jpeg'];
   return {

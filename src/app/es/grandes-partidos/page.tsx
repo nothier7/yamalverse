@@ -4,7 +4,7 @@ import { bigGameMetadata } from '../../big-games/report';
 export async function generateMetadata({ searchParams }: BigGamesPageProps) {
   return bigGameMetadata(await searchParams, 'es',
     'Lamine Yamal en grandes partidos: goles, asistencias y notas',
-    'Consulta los goles, asistencias y notas de Lamine Yamal con el Barcelona y España en eliminatorias y ante los mejores rivales según la UEFA y la FIFA.',
+    'Compara los goles, asistencias y notas de Lamine Yamal por temporada. Filtra por eliminatoria o por rivales del top 10, 15 o 20 de la UEFA y la FIFA.',
   );
 }
 

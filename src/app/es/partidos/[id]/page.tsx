@@ -9,6 +9,7 @@ import { competitionEs, dateEs, localeAlternates, roundEs, teamEs } from '../../
 import { relatedRecords } from '../../../lib/matchArchiveContext';
 import { positiveInteger, validMatchId } from '../../../lib/matchArchive';
 import { matchSocialImage } from '../../../lib/matchPreview';
+import { matchCompetition, matchStory } from '../../../lib/matchStory';
 import { matchHref, readMatchScore } from '../../../lib/matchSummary';
 import { getPageMatch, type MatchDetail } from '../../../lib/queries/getMatchDetail';
 import { matchParams } from '../../../lib/matchStatic';
@@ -49,8 +50,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `Lamine Yamal: ${fixture(match)} · ${date}`;
   const score = readMatchScore(match.result_score);
   const line = score ? `${teamEs(match.team)} ${score.teamScore}–${score.opponentScore} ${teamEs(match.opponent)}` : fixture(match);
-  const competition = match.competition ? ', ' + competitionEs(match.competition) : '';
-  const description = `${line}${competition}, ${date}. ${performanceLineEs(match) ?? 'Consulta las estadísticas de Lamine Yamal en este partido.'}`;
+  const competition = match.competition ? ', ' + matchCompetition(match, 'es') : '';
+  const lead = matchStory(match, 'es')[0] ?? performanceLineEs(match) ?? 'Consulta las estadísticas de Lamine Yamal en este partido.';
+  const description = `${line}${competition}, ${date}. ${lead}`;
   const images = [matchSocialImage(match, 'es')];
   const alternates = localeAlternates(matchHref(match.id), 'es');
   return {
@@ -79,7 +81,7 @@ export default async function Partido({ params }: Props) {
 
   const { match } = result;
   const outcome = outcomeEs(match.result_outcome);
-  const summary = performanceLineEs(match);
+  const summary = matchStory(match, 'es').join(' ') || performanceLineEs(match);
   const records = relatedRecords(match, 'es');
   const stats = [
     ['Minutos', match.minutes], ['Goles', match.goals], ['Asistencias', match.assists], ['Regates', match.take_ons_successful],

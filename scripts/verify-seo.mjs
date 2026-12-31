@@ -153,6 +153,13 @@ function checkPage(path, html) {
   assert.deepEqual(languages.sort(), expectedLanguages.sort(), path + ' alternate languages');
   const match = translations?.en.match(/^\/matches\/(\d+)$/);
   if (match) {
+    assert.equal(meta('og:description'), meta('description'), path + ' social and search descriptions');
+    assert.equal(meta('twitter:description'), meta('description'), path + ' card and search descriptions');
+    if (match[1] === '193') {
+      // The equaliser at Valencia is early enough to appear in the snippet in every language.
+      assert.match(meta('description'), /Lewandowski/, path + ' assist recipient');
+      assert.match(meta('description'), /45\+6′/, path + ' added time');
+    }
     const preview = matchPreviewPath(meta('og:image'), canonicalOrigin, match[1], lang);
     if (translations.en === details[0]) matchPreviews.add(preview);
     assert.equal(meta('twitter:image'), meta('og:image'), path);
@@ -328,7 +335,7 @@ for (const path of details) {
   register(Object.fromEntries(Object.entries(archives).map(([lang, archive]) => [lang, archive + '/' + id])));
 }
 assert.ok(seasons.some(path => path.includes('spain-')) && seasons.some(path => path.startsWith('/seasons/20')));
-const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)]]);
+const samples = new Set([details[0], details.at(-1), details[Math.floor(details.length / 2)], '/matches/193']);
 const archiveRows = [];
 const summaries = new Map();
 const coverage = new Map();
@@ -461,6 +468,7 @@ for await (const [path, html] of pagesToCheck()) {
   if (path === '/records') assert.match(body, /id="milestone-countdown"/);
   if (isDetail && lang === 'en') assert.match(body, /aria-label="Related records"/);
   if (isDetail) assert.match(body, /aria-haspopup="dialog"/);
+  if (translations?.en === '/matches/193') assert.match(body, /<main\b[^>]*>[\s\S]*45\+6′[\s\S]*<\/main>/, path + ' visible recap');
   if (translations?.en === '/' || translations?.en === '/defense') {
     const links = attributes(body, 'a').map(a => a.href);
     assert.ok(links.some(href => href?.startsWith(archives[lang] + '/') && pages.get(href)?.lang === lang),

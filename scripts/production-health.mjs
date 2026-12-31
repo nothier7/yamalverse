@@ -62,6 +62,23 @@ export async function checkWithRetry(options, wait = sleep) {
   }
 }
 
+// The apex is a zone rule, not part of the www Worker. Alert on a broken
+// redirect in the scheduled monitor without rolling back a healthy release.
+export async function checkApex(request = fetch) {
+  const sample = '/chance-creation?view=zones';
+  await Promise.all(['http', 'https'].map(async protocol => {
+    const response = await request(protocol + '://yamalverse.com' + sample, {
+      redirect: 'manual', signal: AbortSignal.timeout(10000),
+    });
+    await response.body?.cancel();
+    if (response.status !== 308 || response.headers.get('location') !== site + sample ||
+        !response.headers.has('cf-ray') || response.headers.has('x-vercel-id')) {
+      throw Error('Broken ' + protocol + ' apex redirect (' + response.status + ')');
+    }
+  }));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log('Live Cloudflare reports, verification and robots passed. Sitemap URLs:', await checkWithRetry());
+  const [urls] = await Promise.all([checkWithRetry(), checkApex()]);
+  console.log('Live Cloudflare reports, verification, redirects and robots passed. Sitemap URLs:', urls);
 }

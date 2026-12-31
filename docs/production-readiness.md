@@ -541,6 +541,12 @@ Search Console baseline (Web, 26 Nov–23 Dec 2026): 55 clicks / 9,107 impressio
 
 After deployment, check the live sitemap against `/matches` and inspect a new season, a match beyond page one and the three title changes in Search Console. The optional local command `node scripts/verify-seo.mjs http://localhost:3000 --all-matches` checks metadata on every fixture in addition to following the complete archive without JavaScript.
 
+### Match report and snippet follow-up
+
+Inspect the five translations of match #193. Both the first paragraph and search description should credit the pass to Lewandowski at 45+6′. Check the final in #314, an unrated cameo in #151 and a shot without a goal in #130. Keep the page, social and search descriptions consistent; fall back to the existing stat line when evidence is incomplete. Compare 28 complete days after recrawl with the preceding period for match pages, opponents, Big Games, honours and the World Cup. Separate query and ranking changes from click-through changes.
+
+The [league and quoted duel reports](../scripts/backfills/club-duels.json) supplement the earlier [Spain and Guadalajara](../scripts/backfills/progression-evidence-98.json) and [Porto and Osasuna](../scripts/backfills/appearance-evidence-98.json) evidence. The 208-appearance snapshot has some additional duel detail for 159 distinct games. This is not 159 complete ground and aerial splits. Keep provider definitions separate; never infer attempts from wins or derive progressive carries from dribbles.
+
 ### Engagement reporting
 
 Use the [local engagement dashboard](engagement-dashboard.md) for event counts by surface and the previous-period comparison. [Migration 202612260004](../supabase/migrations/202612260004_engagement_tools.sql) was applied via SQL editor on 26 December 2026. Verified all 176 prior events remained and row-level security remained enabled. Do not replay it without reconciling migration history. Chart builder, Young stars, Calendar, Stat cards, Progression, Club, International and Home separate out after deployment. Earlier counts remain under their original categories, including Matches or Other.

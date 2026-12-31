@@ -9,8 +9,8 @@ export const revalidate = 300;
 const club = getTeamTitleCount('Barcelona');
 const spain = getTeamTitleCount('Spain');
 const summary = `Lamine Yamal ha ganado ${club + spain} títulos: ${club} con el Barcelona y ${spain} con España.`;
-export const metadata = spanishMetadata('/honours', `Palmarés de Lamine Yamal: ${club + spain} títulos con el Barcelona y España`,
-  summary + ' Consulta las finales que disputó y sus premios individuales por año.');
+export const metadata = spanishMetadata('/honours', `Palmarés de Lamine Yamal: ${club + spain} títulos y premios individuales`,
+  summary + ' Consulta sus premios individuales por año, como el Golden Boy y el Trofeo Kopa.');
 
 export default async function HonoursEs() {
   const timeline = buildHonoursTimeline(honours, await getMatchLog() ?? []);
