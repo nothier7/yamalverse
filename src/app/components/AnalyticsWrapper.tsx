@@ -46,14 +46,16 @@ function subscribeChoice(notify: () => void) {
 }
 
 const preferenceCopy = {
-  en: ['We use optional Google Analytics cookies to see how people use Yamalverse.', 'Decline', 'Accept', 'Cookie settings'],
-  es: ['Usamos cookies opcionales de Google Analytics para saber cómo se usa Yamalverse.', 'Rechazar', 'Aceptar', 'Configurar cookies'],
-  ca: ['Fem servir galetes opcionals de Google Analytics per saber com s’utilitza Yamalverse.', 'Rebutja', 'Accepta', 'Configura les galetes'],
-  fr: ['Les cookies facultatifs de Google Analytics nous aident à comprendre comment vous utilisez Yamalverse.', 'Refuser', 'Accepter', 'Gérer les cookies'],
-  pt: ['Usamos cookies opcionais do Google Analytics para entender como as pessoas usam o Yamalverse.', 'Recusar', 'Aceitar', 'Configurar cookies'],
+  en: ['Optional Google Analytics cookies help us improve Yamalverse.', 'Opt out', 'Got it', 'Cookie settings'],
+  es: ['Las cookies opcionales de Google Analytics nos ayudan a mejorar Yamalverse.', 'Rechazar', 'De acuerdo', 'Configurar cookies'],
+  ca: ['Les galetes opcionals de Google Analytics ens ajuden a millorar Yamalverse.', 'Rebutja', 'D’acord', 'Configura les galetes'],
+  fr: ['Les cookies facultatifs de Google Analytics nous aident à améliorer Yamalverse.', 'Refuser', 'D’accord', 'Gérer les cookies'],
+  pt: ['Cookies opcionais do Google Analytics nos ajudam a melhorar o Yamalverse.', 'Recusar', 'De acordo', 'Configurar cookies'],
 };
 
-const action = 'min-h-11 rounded-lg border border-white/20 px-4 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-200 aria-pressed:border-teal-200 aria-pressed:text-teal-200';
+const action = 'min-h-11 rounded-lg border px-4 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-200';
+const quiet = action + ' border-white/20 text-slate-100 hover:bg-white/10';
+const highlighted = action + ' border-teal-200/40 bg-teal-200/15 text-teal-100 hover:bg-teal-200/25';
 
 function AnalyticsPreferences({ id }: { id: string }) {
   const pathname = usePathname();
@@ -97,9 +99,9 @@ function AnalyticsPreferences({ id }: { id: string }) {
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[75dvh] max-w-3xl flex-col gap-3 overflow-y-auto rounded-xl border border-white/15 bg-[#10162f] p-3 text-sm leading-5 text-slate-100 shadow-lg shadow-black/30 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:pl-5 print:hidden">
       <p>{description}</p>
       <div className="grid shrink-0 grid-cols-2 gap-2">
-        <button type="button" className={action} aria-pressed={pending ? undefined : !enabled}
+        <button type="button" className={preference === 'denied' ? highlighted : quiet} aria-pressed={pending ? undefined : !enabled}
           onClick={() => choose('denied')}>{decline}</button>
-        <button type="button" className={action} aria-pressed={pending ? undefined : enabled}
+        <button type="button" className={preference === 'denied' ? quiet : highlighted} aria-pressed={pending ? undefined : enabled}
           onClick={() => choose('granted')}>{accept}</button>
       </div>
     </section>}
