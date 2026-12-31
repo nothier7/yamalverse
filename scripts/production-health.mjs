@@ -5,35 +5,34 @@ const site = 'https://www.yamalverse.com';
 const reports = ['/', '/big-games', '/studio'];
 const paths = [...reports, '/robots.txt', '/sitemap.xml'];
 
-export async function checkSite({ request = fetch, build } = {}) {
-  const read = async path => {
+export async function checkSite({ request = fetch, build, checkVisitors = Boolean(build) } = {}) {
+  const read = async (path, visitor = false) => {
+    const headers = path === '/' ? { 'x-yv-check': 'release' } : {};
+    if (visitor) headers.cookie = 'yv_health=1';
     const res = await request(site + path, {
-      redirect: 'manual', signal: AbortSignal.timeout(10000),
-      headers: path === '/' ? { 'x-yv-check': 'release' } : {},
+      redirect: 'manual', signal: AbortSignal.timeout(10000), headers,
     });
     if (res.status !== 200 || !res.headers.has('cf-ray') || res.headers.has('x-vercel-id')) {
       await res.body?.cancel();
-      throw Error('Unexpected response: ' + path + ' (' + res.status + ')');
+      throw Error('Unexpected response: ' + path + ' (' + res.status + ')' + (visitor ? ' with cookie' : ''));
     }
     if (path === '/' && build && res.headers.get('x-yv-build') !== build) {
       await res.body?.cancel();
       throw Error('Build not visible yet');
     }
-    if (/\bnoindex\b/i.test(res.headers.get('x-robots-tag') ?? '') && reports.includes(path)) {
+    if (!visitor && !reports.includes(path)) return res.text();
+    if (/\bnoindex\b/i.test(res.headers.get('x-robots-tag') ?? '')) {
       throw Error('Indexing disabled: ' + path);
     }
-    return res.text();
-  };
-  const documents = await Promise.all(paths.map(read));
-  for (const [index, path] of reports.entries()) {
-    const page = documents[index];
+    const page = await res.text();
     const canonical = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     if ((canonical !== site + path && !(path === '/' && canonical === site)) ||
         !/<main\b/.test(page) || /<meta name="robots" content="[^"]*noindex/i.test(page)) {
       throw Error('Invalid document: ' + path);
     }
-  }
-  const [home, , studio, robots, xml] = documents;
+    return page;
+  };
+  const [home, , studio, robots, xml] = await Promise.all(paths.map(path => read(path)));
   if (!/<meta name="google-site-verification" content="[^"]+"/.test(home) ||
       !home.includes('home-insight-title') || !studio.includes('race-preview')) {
     throw Error('Missing homepage verification, insight or Studio preview');
@@ -46,6 +45,9 @@ export async function checkSite({ request = fetch, build } = {}) {
       urls.some(link => !link.startsWith(site + '/') && link !== site)) {
     throw Error('Incomplete or inconsistent sitemap');
   }
+  // Cookies bypass prebuilt HTML. Check Next on the candidate and scheduled
+  // monitor, but don't let an old broken fallback block its replacement.
+  if (checkVisitors) await Promise.all([read('/', true), read('/es', true)]);
   return urls.length;
 }
 
@@ -79,6 +81,6 @@ export async function checkApex(request = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [urls] = await Promise.all([checkWithRetry(), checkApex()]);
+  const [urls] = await Promise.all([checkWithRetry({ checkVisitors: true }), checkApex()]);
   console.log('Live Cloudflare reports, verification, redirects and robots passed. Sitemap URLs:', urls);
 }

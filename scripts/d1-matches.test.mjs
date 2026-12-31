@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import 'next/dist/server/node-environment-baseline.js';
+import { createPatchedFetcher } from 'next/dist/server/lib/patch-fetch.js';
+import { createDedupeFetch } from 'next/dist/server/lib/dedupe-fetch.js';
+import { createPublicReader } from '../cloudflare/public-matches.mjs';
 import { matchColumns, publishReplica, readReplica, sourceSnapshot } from '../cloudflare/match-replica.mjs';
 import { migrateMatches, seedSql } from './d1-matches.mjs';
 
@@ -51,6 +55,46 @@ function database(t) {
   };
   return { sql, db };
 }
+
+// Exercise the real Next fetch policy used when regenerating static pages.
+// A plain fetch mock won't catch a no-store request turning ISR dynamic.
+function regeneration(t, route, origin) {
+  const page = { type: 'prerender-legacy', revalidate: 300, tags: null };
+  const work = { route, isStaticGeneration: true, isBuildTimePrerendering: false };
+  const request = createPatchedFetcher(createDedupeFetch(origin), {
+    workAsyncStorage: { getStore: () => work },
+    workUnitAsyncStorage: { getStore: () => page },
+  });
+  t.mock.method(globalThis, 'fetch', request);
+  return page;
+}
+
+test('cold homepage regeneration reads D1 and rechecks after five minutes without becoming dynamic', async t => {
+  const { db } = database(t);
+  await publishReplica(db, marker, rows);
+  const origin = t.mock.fn(source());
+  const page = regeneration(t, '/', origin);
+  let time = 0;
+  const load = createPublicReader({ now: () => time, copy: assert.fail });
+  assert.deepEqual(await load(db, settings), rows);
+  time = 299_999;
+  assert.deepEqual(await load(db, settings), rows);
+  assert.equal(origin.mock.callCount(), 1);
+  time++;
+  assert.deepEqual(await load(db, settings), rows);
+  assert.equal(origin.mock.callCount(), 2);
+  assert.equal(page.revalidate, 300);
+});
+
+test('localized regeneration on a D1 miss verifies both sides of the copy and rejects racing edits', async t => {
+  const { db } = database(t);
+  const origin = t.mock.fn(source({ revisions: [marker, marker, crypto.randomUUID()] }));
+  const page = regeneration(t, '/es', origin);
+  await assert.rejects(createPublicReader()(db, settings), /revision changed/);
+  assert.equal(origin.mock.callCount(), 4);
+  assert.equal(page.revalidate, 300);
+  assert.equal(await readReplica(db, marker), null);
+});
 
 test('public-only source requires a stable marker and exact complete range', async () => {
   assert.deepEqual(await sourceSnapshot(settings, source()), { revision: marker, rows });

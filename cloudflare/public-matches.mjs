@@ -1,6 +1,14 @@
 import { archiveMarker } from './page-revisions.mjs';
 import { publishReplica, readReplica, sourceSnapshot } from './match-replica.mjs';
 
+// Only the Next render path uses this adapter. Explicit no-store would
+// switch a static page to dynamic during regeneration. Next's default
+// runtime fetch is uncached; keep each timeout signal so the two revision
+// checks around a snapshot copy cannot be memoized into a single read.
+function renderFetch(url, options) {
+  return fetch(url, { ...options, cache: undefined });
+}
+
 // A Worker isolate can retain public values, never a binding, response or
 // in-flight promise from another request. D1 shares the copy across locations.
 export function createPublicReader({
@@ -14,7 +22,7 @@ export function createPublicReader({
     if (!db || project !== 'https://sormrbqsyjhwiszzysbg.supabase.co' && project !== 'https://sormrbqsyjhwiszzysbg.supabase.co/') return null;
     if (last && started >= last.at && started - last.at < 300_000) return last.rows;
     const request = ++sequence;
-    let revision = await marker(settings);
+    let revision = await marker(settings, renderFetch);
     if (!revision) return null;
     let rows = last?.revision === revision ? last.rows : null;
     let published = last?.revision === revision && last.published;
@@ -29,7 +37,7 @@ export function createPublicReader({
     if (!rows) {
       // Imports and in-place corrections both rotate the marker. A racing
       // correction must not publish new rows under the previous identity.
-      const fresh = await copy(settings);
+      const fresh = await copy(settings, renderFetch);
       revision = fresh.revision;
       rows = fresh.rows;
     }

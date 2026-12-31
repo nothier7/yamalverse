@@ -35,6 +35,7 @@ test('apex monitor checks both protocols and rejects the disabled origin, loops 
 function fixture() {
   const pages = {
     '/': { body: canonical('') + verification + home, headers: { 'x-yv-build': build } },
+    '/es': { body: canonical('/es') + '<main>Estadísticas de su carrera</main>' },
     '/big-games': { body: canonical('/big-games') + '<main>Big games</main>' },
     '/studio': { body: canonical('/studio') + '<main><section id="race-preview"></section></main>' },
     '/robots.txt': { body: robots },
@@ -50,6 +51,34 @@ function fixture() {
   };
   return { pages, request };
 }
+
+test('probe cookie-bearing English and Spanish homepages on the candidate and scheduled monitor, not the old baseline', async () => {
+  const { request } = fixture();
+  const seen = [];
+  const visitor = (url, options) => {
+    if (options.headers.cookie) seen.push(new URL(url).pathname);
+    return request(url, options);
+  };
+  await checkSite({ request: visitor });
+  assert.deepEqual(seen, []);
+  for (const options of [{ build }, { checkVisitors: true }]) {
+    seen.length = 0;
+    await checkSite({ request: visitor, ...options });
+    assert.deepEqual(seen.sort(), ['/', '/es']);
+  }
+});
+
+test('healthy anonymous pages must not hide a returning visitor 500 or an empty error shell', async () => {
+  const { request } = fixture();
+  for (const path of ['/', '/es']) {
+    for (const status of [500, 200]) {
+      const broken = (url, options) => options.headers.cookie && url === origin + path
+        ? new Response(canonical(path) + 'Internal Server Error', { status, headers: { 'cf-ray': 'edge', 'x-yv-build': build } })
+        : request(url, options);
+      await assert.rejects(checkSite({ request: broken, build }), status === 500 ? /500/ : /Invalid document/);
+    }
+  }
+});
 
 test('accept a complete site at the requested build and an unpinned scheduled check', async () => {
   const { pages, request } = fixture();
