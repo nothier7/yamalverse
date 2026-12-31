@@ -1,0 +1,9 @@
+# Public match reads on Cloudflare
+
+The three full-log queries accounted for 49,939 of 57,151 observed Data API requests in one day. Reduce Supabase transfer without changing match values, filters or freshness. A React-only cache would not span requests; a one-way database cutover would put imports and recovery at risk. Use a verified D1 read replica and a shared public snapshot.
+
+1. Reuse the checked archive during static generation. Resolve server-side match reads from the current Cloudflare snapshot, with at most five minutes between source revision checks. Only project fields requested by each existing query. Keep Supabase as the fallback and authority for corrections and imports. Do not store private responses in the public snapshot.
+2. Use a dedicated Yamalverse D1 database. Validate complete public match records against Supabase, retain the source revision, and publish only complete sets. Validate the honours catalogue against the reviewed static data. Mirror aggregate engagement counts without copying raw visitors, credentials or private account data. Continue writing to the existing authority while comparing the two systems.
+3. Test corrections without new matches, missing rows, stale and corrupt replicas, field selection, sort order, and isolation from Studio. Verify counts and individual values against the live archive. Release separately through the protected production workflow. Before promotion verify the exact binding; the previous version must remain available for rollback.
+
+Keep billing, authentication, private files and import ownership out of scope. Keep independently sourced historical backfills separate from production until reconciled. After rollout compare daily PostgREST transfer against the pre-release baseline; 95% reduction is a target, not a guarantee.
