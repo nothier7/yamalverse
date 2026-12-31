@@ -9,13 +9,32 @@ export function validMeasurementId(id: string | undefined): id is string {
   return !!id && /^G-[A-Z0-9]{10}$/.test(id);
 }
 
-export function analyticsChoice() {
-  if (!allowsEngagement(window.location.origin, navigator)) return null;
+type Decision = 'granted' | 'denied';
+let storageBlocked = false;
+
+export function analyticsPreference(): Decision | 'pending' | null {
+  if (storageBlocked || !allowsEngagement(window.location.origin, navigator)) return null;
   try {
-    return window.localStorage.getItem(consentKey) === 'granted';
+    const saved = window.localStorage.getItem(consentKey);
+    return saved === 'granted' || saved === 'denied' ? saved : 'pending';
   } catch {
     return null;
   }
+}
+
+export function analyticsChoice() {
+  return analyticsPreference() === 'granted';
+}
+
+export function saveAnalyticsPreference(value: Decision) {
+  try {
+    window.localStorage.setItem(consentKey, value);
+  } catch {
+    // If writes are blocked, never let an old grant keep this tab measuring.
+    storageBlocked = true;
+    try { window.localStorage.removeItem(consentKey); } catch { /* Storage is unavailable. */ }
+  }
+  window.dispatchEvent(new Event(consentKey));
 }
 
 // gtag loads but doesn't send hits on about:blank. Use a real, empty HTTPS

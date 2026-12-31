@@ -43,7 +43,7 @@ const links = {
   ca: [['/ca/partits', 'Partits'], ['/ca/cobertura', 'Cobertura de dades'], ['/ca/defensa', 'Defensa'], ['/support', 'Dona suport al web (EN)']],
 };
 
-export function Footer() {
+export function Footer({ children }: { children?: ReactNode }) {
   const lang = siteLanguage(usePathname());
   return (
     <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 px-4 py-6 text-sm text-slate-300 sm:px-6">
@@ -55,6 +55,7 @@ export function Footer() {
             {label}
           </Link>
         ))}
+        {children}
       </nav>
     </footer>
   );

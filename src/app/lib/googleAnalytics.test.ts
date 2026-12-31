@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { allowsEngagement, track } from './engagement.ts';
-import { analyticsChoice, consentKey, startAnalytics, validMeasurementId } from './googleAnalytics.ts';
+import { analyticsChoice, analyticsPreference, consentKey, saveAnalyticsPreference, startAnalytics, validMeasurementId } from './googleAnalytics.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
 
 const id = 'G-012345ABCD';
@@ -16,6 +16,36 @@ test('only a canonical production visit with a valid public ID can opt in', () =
   assert.equal(allowsEngagement(SITE_ORIGIN, { doNotTrack: '1' }), false);
   assert.equal(allowsEngagement(SITE_ORIGIN, { globalPrivacyControl: true }), false);
   assert.equal(allowsEngagement('https://yamalverse.workers.dev', {}), false);
+});
+
+test('first visits, explicit declines and existing grants stay distinct across reloads', t => {
+  const storage = new Map<string, string>();
+  const events: string[] = [];
+  const browser = {
+    location: { origin: SITE_ORIGIN },
+    localStorage: {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    },
+    dispatchEvent: (event: Event) => events.push(event.type),
+  };
+  Object.defineProperty(globalThis, 'window', { value: browser, configurable: true });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'window'); });
+  assert.equal(analyticsPreference(), 'pending');
+  storage.set(consentKey, 'bogus');
+  assert.equal(analyticsPreference(), 'pending');
+  assert.equal(analyticsChoice(), false);
+  storage.set(consentKey, 'granted');
+  assert.equal(analyticsPreference(), 'granted');
+  saveAnalyticsPreference('denied');
+  assert.equal(analyticsPreference(), 'denied');
+  assert.equal(analyticsChoice(), false);
+  assert.equal(storage.get(consentKey), 'denied');
+  saveAnalyticsPreference('granted');
+  assert.equal(analyticsChoice(), true);
+  assert.deepEqual(events, [consentKey, consentKey]);
+  browser.location.origin = 'https://preview.example';
+  assert.equal(analyticsPreference(), null);
 });
 
 test('no tag, queued page views or conversion events before consent, after withdrawal or without storage', t => {

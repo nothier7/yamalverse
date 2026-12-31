@@ -55,7 +55,7 @@ function PagePrompt({ pathname }: { pathname: string }) {
   useEffect(() => {
     if (!hasContent() || !visitDonationPage(pathname, window)) return;
     const timer = window.setTimeout(() => {
-      if (document.hidden || !hasContent() || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if (document.hidden || !hasContent() || document.querySelector('dialog[open], [aria-modal="true"], [data-cookie-banner]')) return;
       if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
       if (claimDonationPrompt(window)) setVisible(true);
     }, 3000);

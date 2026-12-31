@@ -9,6 +9,7 @@ import { comparePlayers, radarProfile, yamalId } from '../lib/topRight';
 import { topRightCopy } from '../lib/topRightCopy';
 import { RaceArtwork } from '../comparison/Share';
 import Timeline from '../comparison/Timeline';
+import Portrait from '../comparison/Portrait';
 import { copy } from '../comparison/copy';
 import { TopRightArtwork } from '../top-right-lamine/Card';
 import Plot from '../top-right-lamine/Plot';
@@ -42,10 +43,12 @@ function ComparisonArt({ chart, square }: { chart:Extract<Artwork,{kind:'compari
   return <Wide title={chart.title} heading={race.series.map(s => labels[s.player].name).join(' vs ')}
     sub={cutoff(race.mode,at,locale)+' · '+teams(locale,race.rival)[race.team]} footer={sources}>
     <svg x="36" y="198" width="696" height="350"><Timeline {...props}/></svg>
+    <text x="1152" y="552" fontSize="16" textAnchor="end" fill={c.muted}>CC BY-SA · yamalverse.com/photos.txt</text>
     {raceStandings(score, stat).map(({player, line, proportion}, i) => {
       const {color} = playerStyle[player];
       return <g transform={'translate(770 '+(score.entries.length === 3 ? 230+i*123 : 266+i*162)+')'} key={player}>
-        <text fontSize="27" fontWeight="700" fill={color}>{labels[player].name}</text>
+        <Portrait player={player} size={44} x={0} y={-37}/>
+        <text x="54" fontSize="27" fontWeight="700" fill={color}>{labels[player].name}</text>
         <text x="380" textAnchor="end" fontSize="36" fontWeight="800">{line[stat] ?? '—'}</text>
         {proportion !== null && <>
           <rect y="15" width="380" height="6" fill={c.grid}/>

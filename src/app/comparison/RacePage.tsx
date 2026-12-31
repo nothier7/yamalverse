@@ -105,6 +105,12 @@ export function Methodology({ locale, rival, story = false }: { locale: SiteLang
         </li>}
       </ul>
       <p>{t.rounding}</p>
+      <p className="text-xs text-slate-300">
+        {({en:'Photos',es:'Fotos',ca:'Fotos',fr:'Photos',pt:'Fotos'})[locale]}:{' '}
+        <a className="underline" href="/photos.txt">
+          {[rival !== 'ronaldo' && 'Kirill Venediktov', rival !== 'messi' && 'Anna Nessy'].filter(Boolean).join(' · ')} / Soccer.ru
+        </a>{' · '}<a className="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>
+      </p>
       <Link className="inline-block font-medium text-indigo-200 hover:underline" href={progression ?? '/progression'}>
         {t.progression}{progression ? '' : ' (EN)'} →
       </Link>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Download, ImageIcon, Palette, SlidersHorizontal } from 'lucide-react';
 import { track } from '../lib/engagement';
+import { graphicImage } from '../lib/graphicImage';
 import type { Artwork } from '../lib/studioArtwork';
 import ArtworkContent from './Artwork';
 import type { StudioGraphic } from '../lib/chanceStudio';
@@ -57,19 +58,21 @@ function Workspace({ chart, member, open, enabled }: {
   const blocked = !photo || loading || error;
 
   useEffect(() => {
-    const img = new Image();
     let active = true;
     const art = svg.current;
     if (!bitmap && !art) return;
-    const blobUrl = !bitmap && art ? URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(art)], {
-      type:'image/svg+xml;charset=utf-8',
-    })) : null;
-    img.src = blobUrl ?? src;
-    void Promise.all([img.decode(), document.fonts.ready]).then(() => {
+    async function loadBitmap() {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      return img;
+    }
+    const ready = !bitmap && art ? graphicImage(art) : loadBitmap();
+    void Promise.all([ready, document.fonts.ready]).then(([img]) => {
       if (active) setImage({ src, photo: img.naturalWidth === 1200 &&
         img.naturalHeight === (format === 'wide' ? 630 : 1200) ? img : null });
     }, () => { if (active) setImage({ src, photo: null }); });
-    return () => { active = false; if (blobUrl) URL.revokeObjectURL(blobUrl); };
+    return () => { active = false; };
   }, [format, retry, src, bitmap]);
 
   useEffect(() => {

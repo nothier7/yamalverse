@@ -15,6 +15,7 @@ import { copy as translations } from './copy';
 import { cutoff, gameCount, labels, names, racePath, teams, raceDate, raceMatch, raceOpponent, rate, shortDate } from '../lib/careerRaceLabels';
 import { raceMoments, momentLabel } from '../lib/raceMoments';
 import Timeline from './Timeline';
+import Portrait from './Portrait';
 import { playerStyle } from '../lib/raceGraphic';
 import { chartColors as c } from '../lib/chartColors';
 import { playbackAt } from '../lib/raceBreakdown';
@@ -250,6 +251,7 @@ export default function Comparison(props:ComparisonProps) {
           </div>
           <div className={'mb-3 grid '+(trio?'grid-cols-3 gap-1 text-center':'grid-cols-2 gap-3')}>
             {score.entries.map(({player,line})=><div key={player} className="min-w-0 first:text-left last:text-right">
+              <Portrait player={player} size={56} className="mb-2 inline-block size-11 sm:size-14"/>
               <p style={{color:playerStyle[player].color}} className="text-xs font-bold min-[380px]:text-sm sm:text-base">
                 <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true" className="mr-1 inline-block w-4 align-middle sm:mr-2 sm:w-6">
                   <path d="M1.5 4H23" strokeLinecap="round" stroke="currentColor" strokeWidth="3" strokeDasharray={playerStyle[player].dash}/>

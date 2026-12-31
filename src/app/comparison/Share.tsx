@@ -6,6 +6,7 @@ import { cutoff, labels, racePath, teams, names, shortDate, rate } from '../lib/
 import { copy } from './copy';
 import type { SocialPost } from '../lib/socialPost';
 import Timeline, { type ChartProps } from './Timeline';
+import Portrait from './Portrait';
 
 export default function Share({race,score,stat,locale,close,post}:ChartProps & {close:()=>void; post: SocialPost}) {
   const title=race.series.map(({player})=>labels[player].first+' '+labels[player].name).join(' vs ');
@@ -46,11 +47,11 @@ export function RaceArtwork({race,score,stat,locale}:ChartProps) {
     {columns.map((label,i)=>
       <text key={label} x={229+101*i} y="464" fontSize={locale==='en'?16:15} fill={i===selected?c.title:c.muted} textAnchor="middle">{label}</text>)}
     {raceStandings(score,stat).map(({player,line:row,proportion},i)=>{
-      const {color,dash} = playerStyle[player];
+      const {color} = playerStyle[player];
       return <g key={player} transform={'translate(0 '+(trio?498+i*56:512+i*77)+')'}>
-        <path d="M32 -7h24" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={dash}/>
-        <text x="65" fontSize="21" fill={color} fontWeight="700">{labels[player].name}</text>
-        <text x="32" y="19" fontSize="14" fill={c.muted}>
+        <Portrait player={player} size={40} x={30} y={-19}/>
+        <text x="78" fontSize="20" fill={color} fontWeight="700">{labels[player].name}</text>
+        <text x="78" y="19" fontSize="13" fill={c.muted}>
           {race.mode==='games' && row.age!==undefined?ageLabel(row.age,locale,player):row.date && shortDate(row.date,locale)}
         </text>
         {[row.games,row.goals,row.assists,row.ga,rate(per90(row.ga,row.minutes),locale)].map((v,k)=>{
@@ -66,5 +67,6 @@ export function RaceArtwork({race,score,stat,locale}:ChartProps) {
     })}
     <text x="32" y="675" fontSize={trio?14:15} fill={c.muted}>{t.sources} {sources.join(' · ')}</text>
     <text x="32" y="698" fontSize="15" fill={c.muted}>{t.opta}.</text>
+    <text x="688" y="698" textAnchor="end" fontSize="13" fill={c.muted}>CC BY-SA · yamalverse.com/photos.txt</text>
   </>;
 }

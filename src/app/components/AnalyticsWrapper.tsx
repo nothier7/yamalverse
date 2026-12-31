@@ -4,10 +4,10 @@ import { canonicalPath, siteLanguage } from '../lib/siteLanguages';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { BEACON_SRC, cloudflareBeacon } from '../lib/cloudflareAnalytics';
 import { arrivalAction, isReportFilter, track } from '../lib/engagement';
-import { analyticsChoice, consentKey, startAnalytics, validMeasurementId } from '../lib/googleAnalytics';
+import { analyticsPreference, consentKey, saveAnalyticsPreference, startAnalytics, validMeasurementId } from '../lib/googleAnalytics';
 
 // Defer analytics loading - loads after hydration (bundle-defer-third-party)
 const Analytics = dynamic(
@@ -46,16 +46,21 @@ function subscribeChoice(notify: () => void) {
 }
 
 const preferenceCopy = {
-  en: ['Optional Google Analytics cookies measure visits, shares, downloads, sign-ups and support clicks.', 'Allow cookies', 'Turn off and clear cookies'],
-  es: ['Las cookies opcionales de Google Analytics miden visitas, contenido compartido, descargas, registros y clics de apoyo.', 'Permitir cookies', 'Desactivar y borrar cookies'],
-  ca: ['Les galetes opcionals de Google Analytics mesuren visites, contingut compartit, baixades, registres i clics de suport.', 'Permet les galetes', 'Desactiva i esborra les galetes'],
-  fr: ['Les cookies facultatifs de Google Analytics mesurent les visites, partages, téléchargements, inscriptions et clics de soutien.', 'Accepter les cookies', 'Désactiver et effacer les cookies'],
-  pt: ['Os cookies opcionais do Google Analytics medem visitas, compartilhamentos, downloads, inscrições e cliques de apoio.', 'Permitir cookies', 'Desativar e apagar cookies'],
+  en: ['We use optional Google Analytics cookies to see how people use Yamalverse.', 'Decline', 'Accept', 'Cookie settings'],
+  es: ['Usamos cookies opcionales de Google Analytics para saber cómo se usa Yamalverse.', 'Rechazar', 'Aceptar', 'Configurar cookies'],
+  ca: ['Fem servir galetes opcionals de Google Analytics per saber com s’utilitza Yamalverse.', 'Rebutja', 'Accepta', 'Configura les galetes'],
+  fr: ['Les cookies facultatifs de Google Analytics nous aident à comprendre comment vous utilisez Yamalverse.', 'Refuser', 'Accepter', 'Gérer les cookies'],
+  pt: ['Usamos cookies opcionais do Google Analytics para entender como as pessoas usam o Yamalverse.', 'Recusar', 'Aceitar', 'Configurar cookies'],
 };
+
+const action = 'min-h-11 rounded-lg border border-white/20 px-4 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-200 aria-pressed:border-teal-200 aria-pressed:text-teal-200';
 
 function AnalyticsPreferences({ id }: { id: string }) {
   const pathname = usePathname();
-  const enabled = useSyncExternalStore(subscribeChoice, analyticsChoice, () => null);
+  const preference = useSyncExternalStore(subscribeChoice, analyticsPreference, () => null);
+  const enabled = preference === 'granted';
+  const [editing, setEditing] = useState(false);
+  const settings = useRef<HTMLButtonElement>(null);
   const analytics = useRef<ReturnType<typeof startAnalytics>>(null);
   useEffect(() => {
     if (!enabled) return;
@@ -69,28 +74,36 @@ function AnalyticsPreferences({ id }: { id: string }) {
     analytics.current?.view(pathname);
   }, [enabled, pathname]);
 
-  if (enabled === null) return null;
-  const [description, allow, withdraw] = preferenceCopy[siteLanguage(pathname)];
-  function toggle() {
-    try {
-      if (enabled) window.localStorage.removeItem(consentKey);
-      else window.localStorage.setItem(consentKey, 'granted');
-    } catch {
-      // Storage may have been disabled since the last read. Fail closed.
-      analytics.current?.stop();
-      analytics.current = null;
-    }
-    window.dispatchEvent(new Event(consentKey));
+  if (preference === null) return null;
+  const [description, decline, accept, label] = preferenceCopy[siteLanguage(pathname)];
+  const pending = preference === 'pending';
+  function choose(value: 'granted' | 'denied') {
+    saveAnalyticsPreference(value);
+    setEditing(false);
+    if (editing) settings.current?.focus({preventScroll:true});
   }
-  return (
-    <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 px-4 py-2 text-sm text-slate-300 sm:px-6">
-      <span>{description}</span>
-      <button type="button" onClick={toggle}
-        className="min-h-11 cursor-pointer rounded-sm font-medium text-amber-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
-        {enabled ? withdraw : allow}
-      </button>
-    </div>
-  );
+
+  return <>
+    {!pending && <button type="button" ref={settings} aria-expanded={editing}
+      className="py-2 hover:text-white hover:underline focus-visible:outline-teal-200"
+      onClick={() => setEditing(!editing)}>{label}</button>}
+    {(pending || editing) && <section data-cookie-banner aria-label={label}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && editing) {
+          setEditing(false);
+          settings.current?.focus({preventScroll:true});
+        }
+      }}
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-h-[75dvh] max-w-3xl flex-col gap-3 overflow-y-auto rounded-xl border border-white/15 bg-[#10162f] p-3 text-sm leading-5 text-slate-100 shadow-lg shadow-black/30 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:pl-5 print:hidden">
+      <p>{description}</p>
+      <div className="grid shrink-0 grid-cols-2 gap-2">
+        <button type="button" className={action} aria-pressed={pending ? undefined : !enabled}
+          onClick={() => choose('denied')}>{decline}</button>
+        <button type="button" className={action} aria-pressed={pending ? undefined : enabled}
+          onClick={() => choose('granted')}>{accept}</button>
+      </div>
+    </section>}
+  </>;
 }
 
 export default function AnalyticsWrapper() {

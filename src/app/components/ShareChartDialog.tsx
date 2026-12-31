@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
 import SharePost from './SharePost';
+import { graphicImage } from '../lib/graphicImage';
 import type { SocialPost } from '../lib/socialPost';
 import { track } from '../lib/engagement';
 import type { SiteLanguage } from '../lib/siteLanguages';
@@ -43,23 +44,15 @@ const labels = {
 };
 
 async function png(svg: SVGSVGElement) {
-  const markup = new XMLSerializer().serializeToString(svg);
-  const src = URL.createObjectURL(new Blob([markup], {type:'image/svg+xml;charset=utf-8'}));
-  try {
-    const image = new Image();
-    image.src = src;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 1440;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw Error('Canvas unavailable');
-    ctx.drawImage(image, 0, 0, 1440, 1440);
-    return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('PNG failed')), 'image/png');
-    });
-  } finally {
-    URL.revokeObjectURL(src);
-  }
+  const image = await graphicImage(svg);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1440;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw Error('Canvas unavailable');
+  ctx.drawImage(image, 0, 0, 1440, 1440);
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('PNG failed')), 'image/png');
+  });
 }
 
 export default function ShareChartDialog({filename, title, text, close, children, post, locale='en'}: {
