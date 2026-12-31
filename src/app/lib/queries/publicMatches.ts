@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cache } from 'react';
 import { readPublicMatches } from '../../../../cloudflare/public-matches.mjs';
-import { isDetail, readBuildMatches } from '../matchStatic';
+import { buildingMatches, isDetail, readBuildMatches } from '../matchStatic';
 import { publicDatabase } from '../publicDatabase';
 import type { MatchDetail } from './getMatchDetail';
 
@@ -11,7 +11,7 @@ let build: Promise<MatchDetail[]> | undefined;
 
 export const publicMatches = cache(async (): Promise<readonly MatchDetail[] | null> => {
   const manifest = process.env.YV_CARD_ARCHIVE;
-  if (process.env.NEXT_PHASE === 'phase-production-build' && manifest && manifest !== '{}') {
+  if (buildingMatches() && manifest && manifest !== '{}') {
     build ??= readFile(join(/* turbopackIgnore: true */ process.cwd(), '.next/cache/match-details.json'), 'utf8')
       .then(raw => Array.from(readBuildMatches(raw, manifest).values()));
     return build;

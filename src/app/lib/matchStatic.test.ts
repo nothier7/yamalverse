@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { previewVersion } from './matchPreview.ts';
-import { matchParams, readBuildMatches } from './matchStatic.ts';
+import { buildingMatches, matchParams, readBuildMatches } from './matchStatic.ts';
 import type { MatchDetail } from './queries/getMatchDetail';
 
 const row: MatchDetail = {
@@ -17,6 +17,15 @@ const row: MatchDetail = {
 };
 const version = previewVersion(row);
 const manifest = JSON.stringify({ [row.id]: version });
+
+test('only build and standalone rendering can consult the checked on-disk matches', () => {
+  assert.equal(buildingMatches({ NEXT_PHASE: 'phase-production-build' }), true);
+  assert.equal(buildingMatches({ YV_PRERENDER_SHELL: 'true' }), true);
+  assert.equal(buildingMatches({ NODE_ENV: 'production' }), false);
+  for (const YV_ENVIRONMENT of ['staging', 'production']) {
+    assert.equal(buildingMatches({ YV_ENVIRONMENT, YV_PRERENDER_SHELL: 'true' }), false);
+  }
+});
 
 test('all routes use the same canonical IDs, leaving future games for runtime', () => {
   assert.deepEqual(matchParams('{}'), []);

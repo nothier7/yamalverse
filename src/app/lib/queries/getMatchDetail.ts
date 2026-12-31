@@ -1,5 +1,6 @@
 import type { FotmobFields } from '../expectedStats';
 import { presentBlocks } from '../matchConfidence';
+import { buildingMatches } from '../matchStatic';
 import { withKeyPasses } from '../keyPasses';
 import { cache } from 'react';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
@@ -37,7 +38,7 @@ export const getMatchDetail = cache(async (id: number): Promise<DetailResult> =>
   const snapshot = await publicMatches();
   const row = snapshot?.find(match => match.id === id);
   if (row) return { kind: 'match', match: { ...withKeyPasses(row), blocks: presentBlocks(row) } };
-  if (snapshot && process.env.NEXT_PHASE === 'phase-production-build') {
+  if (snapshot && buildingMatches()) {
     throw new Error('Missing prebuilt match: ' + id);
   }
   const { data, error } = await supabase.from('yamal_matches')

@@ -24,6 +24,14 @@ export function matchParams(source = process.env.YV_CARD_ARCHIVE || '{}') {
   return Array.from(cardVersions(source).keys(), id => ({ id: String(id) }));
 }
 
+// The second rendering pass is a standalone Node process, not next build.
+// Its isolated cache contains the same verified archive. Never use it on a
+// deployed Worker, even if the prerender flag was accidentally inherited.
+export function buildingMatches(env: Record<string, string | undefined> = process.env) {
+  return !env.YV_ENVIRONMENT &&
+    (env.NEXT_PHASE === 'phase-production-build' || env.YV_PRERENDER_SHELL === 'true');
+}
+
 const number = (value: unknown) => value === null || typeof value === 'number';
 const text = (value: unknown) => value === null || typeof value === 'string';
 const flag = (value: unknown) => value === null || typeof value === 'boolean';
