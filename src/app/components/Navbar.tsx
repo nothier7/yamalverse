@@ -10,9 +10,9 @@ import type { DirectoryRoster } from '../lib/statsDirectory';
 import { siteLanguages, canonicalPath, languageNames, languageTag, localizedPath, siteLanguage, type SiteLanguage } from '../lib/siteLanguages';
 import { languageHref, viewParameters } from '../lib/locale';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { ChevronDownIcon } from 'lucide-react';
+import { ChevronDownIcon, Gamepad2 } from 'lucide-react';
 
-const navLink = 'inline-flex min-h-11 items-center gap-0.5 rounded-md px-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300 max-[380px]:px-0.5 max-[380px]:text-xs sm:gap-1 sm:px-3';
+const navLink = 'inline-flex min-h-11 items-center gap-0.5 rounded-md px-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300 max-[420px]:px-0.5 max-[420px]:text-xs sm:gap-1 sm:px-3';
 const activeLink = 'bg-white/10 text-white';
 const menuItem = 'flex min-h-10 items-center rounded-md px-3 text-sm text-slate-200 data-[focus]:bg-white/10 aria-[current=page]:bg-indigo-300/15 aria-[current=page]:text-indigo-100 focus-visible:outline-2 focus-visible:outline-indigo-300';
 
@@ -131,7 +131,14 @@ const Navbar = ({ roster }: { roster: DirectoryRoster }) => {
               className={`${navLink} max-[370px]:hidden aria-[current=page]:bg-white/10 aria-[current=page]:text-white`}>
               {spanish ? 'Palmarés' : 'Honours'}
             </Link>
-            {!spanish && <MoreMenu pathname={pathname} />}
+            {!spanish && <>
+              <Link href="/games" prefetch={false} aria-label="Games" aria-current={path === '/games' ? 'page' : undefined}
+                className={`${navLink} min-w-9 justify-center aria-[current=page]:bg-white/10 aria-[current=page]:text-white`}>
+                <Gamepad2 className="size-5 min-[520px]:hidden" aria-hidden />
+                <span className="max-[520px]:hidden">Games</span>
+              </Link>
+              <MoreMenu pathname={pathname} />
+            </>}
           </>}
           {viewParameters(path) ? (
             <Suspense fallback={<LanguageMenu path={path} current={current} />}>

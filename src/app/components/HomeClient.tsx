@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowRight, Gamepad2 } from 'lucide-react';
 import AIInsightCard from './AIInsightCard';
 import AllTimeCareerSection from './AllTimeCareerSection';
 import FeaturedComparison from './FeaturedComparison';
@@ -38,6 +39,13 @@ export default function HomeClient({
       <div className="mx-auto grid w-full max-w-6xl gap-6">
         <MatchdayHeader data={matchday} matches={matches ?? []} lang="en" insight={initialHomeInsight} />
         <FeaturedComparison matches={matches ?? []} lang="en" />
+        <Link href="/games" prefetch={false}
+          className="group flex min-h-12 items-center gap-3 border-y border-white/10 py-3 text-sm text-teal-200 hover:text-white">
+          <Gamepad2 aria-hidden className="size-5 shrink-0" />
+          <span className="font-semibold">Daily football games</span>
+          <span className="hidden text-slate-300 sm:inline">Bend a free kick, rebuild a starting XI or rank five players blind.</span>
+          <ArrowRight aria-hidden className="ml-auto size-4 motion-safe:transition-transform group-hover:translate-x-1" />
+        </Link>
         <SeasonSnapshot periods={snapshots} />
         <HomeFeatures matches={matches ?? []} lang="en">
           <Link prefetch={false} href="/stats">Explore all stats</Link>

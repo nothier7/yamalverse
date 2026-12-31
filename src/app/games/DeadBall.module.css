@@ -1,0 +1,109 @@
+.scene {
+  color: #ffb2ad;
+  container-type: inline-size;
+}
+
+.scene[data-verdict="Goal"] { color: #79ffcf; }
+.scene[data-verdict="Saved"] { color: #ffe08c; }
+.scene[data-phase="flight"] { color: #efffff; }
+
+.call {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  padding: .3em 1em;
+  border-inline: .23em solid currentColor;
+  background: #071630f5;
+  box-shadow: 0 4px 8px #041a2670;
+  transform: translateX(-50%) skewX(-9deg);
+  font-size: clamp(.94rem, 4.2cqw, 1.75rem);
+  line-height: 1.1;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+
+.scene[data-phase="flight"] :is(.call, .mark),
+.scene:not([data-phase="flight"]) .streak,
+.burst, .roar, .turf {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-phase="flight"] .turf {
+    animation: flick .31s ease-out;
+  }
+
+  .scene[data-phase="impact"] .call {
+    animation: call .32s cubic-bezier(.18,.91,.27,1.35);
+  }
+
+  .scene[data-phase="impact"]:is([data-verdict="Wall"], [data-verdict="Saved"], [data-verdict="Woodwork"], [data-verdict="Goal"]) .burst {
+    animation: impact .44s ease-out;
+  }
+
+  .scene[data-phase="impact"][data-verdict="Goal"] .mesh {
+    transform-origin: 320px 115px;
+    animation: ripple .62s ease-out;
+  }
+
+  .scene[data-phase="impact"][data-verdict="Goal"] .roar {
+    animation: cheer .92s ease-out;
+  }
+
+  .scene[data-phase="impact"][data-verdict="Goal"] .flags {
+    animation: lift .72s ease-out;
+  }
+
+  .scene[data-phase="impact"][data-verdict="Saved"] .gloves {
+    animation: catchBall .38s ease-out;
+  }
+
+  .scene[data-phase="impact"][data-verdict="Wall"] .defender,
+  .scene[data-phase="impact"][data-verdict="Woodwork"] .frame {
+    animation: rattle .32s ease-out;
+  }
+
+  .scene[data-phase="impact"]:is([data-verdict="Wide"], [data-verdict="Over"]) .call {
+    animation: miss .42s ease-out;
+  }
+}
+
+@keyframes call {
+  from { opacity: 0; transform: translate(-50%, 70%) skewX(-9deg) scale(.66); }
+}
+@keyframes miss {
+  from { opacity: 0; transform: translateX(16%) skewX(-9deg); }
+  55% { transform: translateX(-60%) skewX(-9deg); }
+}
+@keyframes flick {
+  from { opacity: 1; transform: scale(.25); }
+  to { opacity: 0; transform: translateY(-15px) scale(1.3); }
+}
+@keyframes impact {
+  from { opacity: 1; transform: scale(.32); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+@keyframes ripple {
+  18% { transform: scale(1.17, 1.35) skewX(6deg); opacity: .5; }
+  46% { transform: scale(1.04, 1.07) skewX(-3deg); }
+  72% { transform: scale(1.07, 1.1); }
+}
+@keyframes cheer {
+  17% { opacity: .93; }
+  50% { opacity: .6; }
+}
+@keyframes lift {
+  21% { transform: translateY(-14px); }
+  48% { transform: translateY(-4px); }
+  68% { transform: translateY(-10px); }
+}
+@keyframes catchBall {
+  28% { transform: translateY(-12px) scale(1.16, .88); }
+  64% { transform: translateY(3px) scale(.94, 1.05); }
+}
+@keyframes rattle {
+  18% { transform: translate(4px, -5px); }
+  42% { transform: translate(-3px, 1px); }
+  65% { transform: translateX(2px); }
+}

@@ -1,5 +1,6 @@
 import { SITE_ORIGIN } from './siteOrigin.ts';
 import { canonicalPath } from './siteLanguages.ts';
+import type { Game } from '../games/daily.ts';
 
 const studioActions = ['studio_open', 'export_png', 'export_video', 'creator_preview', 'waitlist_open', 'waitlist_accepted'] as const;
 export const actions = ['filter', 'compare', 'preview', 'copy_link', 'copy_image', 'download', 'share',
@@ -71,12 +72,20 @@ export function allowsEngagement(origin: string, privacy: { doNotTrack?: string 
   return origin === SITE_ORIGIN && privacy.doNotTrack !== '1' && privacy.globalPrivacyControl !== true;
 }
 
-type EngagementListener = (action: typeof actions[number], surface: typeof engagementSurfaces[number]) => void;
+type GameEvent = 'game_start' | 'game_complete' | 'game_return';
+type EngagementListener = (action: typeof actions[number] | GameEvent, surface: typeof engagementSurfaces[number] | 'games', game?: Game) => void;
 const listeners = new Set<EngagementListener>();
 
 export function onEngagement(listener: EngagementListener) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
+}
+
+// Game milestones go only to an active, opted-in analytics session.
+// Never submit individual guesses or create extra database writes per round.
+export function trackGame(action: GameEvent, game: Game) {
+  if (!allowsEngagement(window.location.origin, navigator) || window.location.pathname !== '/games') return;
+  for (const listener of listeners) listener(action, 'games', game);
 }
 
 export function track(action: typeof actions[number]) {
@@ -85,7 +94,7 @@ export function track(action: typeof actions[number]) {
   void fetch('/api/engagement?' + new URLSearchParams({ action, surface }), {
     method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'origin',
   }).catch(() => {});
-  for (const listener of listeners) listener(action, surface);
+  for (const listener of listeners) listener(action, window.location.pathname === '/games' ? 'games' : surface);
 }
 
 export function shareUrl(path: string, query: URLSearchParams) {

@@ -1,5 +1,6 @@
 import { allowsEngagement, engagementSurface, onEngagement, type actions } from './engagement.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
+import type { Game } from '../games/daily.ts';
 
 export const consentKey = 'yv:ga4:v1';
 const conversions = ['share', 'download', 'copy_link', 'support_click', 'prompt_click',
@@ -105,18 +106,19 @@ export function startAnalytics(id: string, choice = analyticsChoice, load = load
     cookie_domain: 'www.yamalverse.com', cookie_path: '/',
   });
   let active = true;
-  function event(name: string, section: ReturnType<typeof engagementSurface>) {
+  function event(name: string, section: ReturnType<typeof engagementSurface> | 'games', game?: Game) {
     if (!active || choice() !== true) return;
     send('event', name, {
       send_to: id, section, page_title: 'Yamalverse · ' + section,
+      ...(game ? { game } : {}),
       page_location: SITE_ORIGIN + '/' + (section === 'home' ? '' : section),
     });
   }
-  const unsubscribe = onEngagement((action, section) => {
-    if (conversions.some(allowed => allowed === action)) event('yv_' + action, section);
+  const unsubscribe = onEngagement((action, section, game) => {
+    if (game || conversions.some(allowed => allowed === action)) event('yv_' + action, section, game);
   });
   return {
-    view(pathname: string) { event('page_view', engagementSurface(pathname)); },
+    view(pathname: string) { event('page_view', pathname === '/games' ? 'games' : engagementSurface(pathname)); },
     stop() {
       active = false;
       unsubscribe();

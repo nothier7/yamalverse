@@ -1,10 +1,38 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allowsEngagement, track } from './engagement.ts';
+import { allowsEngagement, track, trackGame } from './engagement.ts';
 import { analyticsChoice, analyticsPreference, consentKey, saveAnalyticsPreference, startAnalytics, validMeasurementId } from './googleAnalytics.ts';
 import { SITE_ORIGIN } from './siteOrigin.ts';
 
 const id = 'G-012345ABCD';
+
+test('daily games send only opted-in milestones and never post guesses to the database', t => {
+  const location = { origin: SITE_ORIGIN, pathname: '/games', hash: '#missing-five' };
+  Object.defineProperty(globalThis, 'window', { value: { location }, configurable: true });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'window'); });
+  const firstParty = t.mock.method(globalThis, 'fetch', async () => new Response());
+  let granted = false;
+  const events: unknown[][] = [];
+  const tag = { send: (...args: unknown[]) => { if (args[0] === 'event') events.push(args); }, stop() {} };
+  const open = () => startAnalytics(id, () => granted, () => tag);
+  assert.equal(open(), null);
+  trackGame('game_start', 'missing-five');
+  granted = true;
+  const session = open();
+  assert.ok(session);
+  session.view('/games');
+  trackGame('game_start', 'missing-five');
+  trackGame('game_return', 'missing-five');
+  trackGame('game_complete', 'missing-five');
+  granted = false;
+  trackGame('game_start', 'blind-rank');
+  session.stop();
+  assert.deepEqual(events.map(e => e[1]), ['page_view', 'yv_game_start', 'yv_game_return', 'yv_game_complete']);
+  assert.deepEqual(events[1][2], {
+    send_to: id, section: 'games', game: 'missing-five', page_title: 'Yamalverse · games', page_location: SITE_ORIGIN + '/games',
+  });
+  assert.equal(firstParty.mock.callCount(), 0);
+});
 
 test('only a canonical production visit with a valid public ID can opt in', () => {
   assert.equal(validMeasurementId(id), true);
