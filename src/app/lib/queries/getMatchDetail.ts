@@ -1,12 +1,10 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import type { FotmobFields } from '../expectedStats';
-import { readBuildMatches } from '../matchStatic';
 import { presentBlocks } from '../matchConfidence';
 import { withKeyPasses } from '../keyPasses';
 import { cache } from 'react';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
 import supabase from '../supabaseClient';
+import { publicMatches } from './publicMatches';
 import type { MatchLogRow } from './getMatchLog';
 import type { RecentMatchRow } from './getRecentMatches';
 
@@ -26,19 +24,7 @@ export type MatchDetail = RecentMatchRow & FotmobFields
 
 type DetailResult = { kind: 'match'; match: MatchDetail } | { kind: 'missing' } | { kind: 'unavailable' };
 
-let buildRows: Promise<Map<number, MatchDetail>> | undefined;
-
-// Only build workers may read the prebuild snapshot. ISR, Studio, and live
-// images must use today's database, independent of the local build cache.
 export const getPageMatch = cache(async (id: number): Promise<DetailResult> => {
-  const manifest = process.env.YV_CARD_ARCHIVE;
-  if (process.env.NEXT_PHASE === 'phase-production-build' && manifest && manifest !== '{}') {
-    buildRows ??= readFile(join(/* turbopackIgnore: true */ process.cwd(), '.next/cache/match-details.json'), 'utf8')
-      .then(raw => readBuildMatches(raw, manifest));
-    const row = (await buildRows).get(id);
-    if (!row) throw new Error('Missing prebuilt match: ' + id);
-    return { kind: 'match', match: { ...row, blocks: presentBlocks(row) } };
-  }
   const result = await getMatchDetail(id);
   // A transient error must not replace a good ISR entry with a 200 error page.
   if (result.kind === 'unavailable' && process.env.NODE_ENV === 'production') {
@@ -48,6 +34,12 @@ export const getPageMatch = cache(async (id: number): Promise<DetailResult> => {
 });
 
 export const getMatchDetail = cache(async (id: number): Promise<DetailResult> => {
+  const snapshot = await publicMatches();
+  const row = snapshot?.find(match => match.id === id);
+  if (row) return { kind: 'match', match: { ...withKeyPasses(row), blocks: presentBlocks(row) } };
+  if (snapshot && process.env.NEXT_PHASE === 'phase-production-build') {
+    throw new Error('Missing prebuilt match: ' + id);
+  }
   const { data, error } = await supabase.from('yamal_matches')
     .select<'*', MatchDetail>('*')
     .eq('id', id)

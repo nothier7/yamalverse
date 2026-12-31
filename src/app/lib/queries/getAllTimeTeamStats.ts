@@ -1,4 +1,5 @@
 import supabase from '../supabaseClient';
+import { publicMatches } from './publicMatches';
 
 export type TeamCareerStats = {
   team: string;
@@ -24,6 +25,12 @@ export type TeamStatsFilter = {
 };
 
 export async function getAllTimeTeamStats(filter: TeamStatsFilter): Promise<TeamCareerStats | null> {
+  const snapshot = await publicMatches();
+  if (snapshot) {
+    const selected = snapshot.filter(row => (!filter.type || row.type === filter.type) &&
+      (filter.teams?.length ? row.team !== null && filter.teams.includes(row.team) : !filter.team || row.team === filter.team));
+    return summarize(selected, filter.label);
+  }
   let query = supabase.from('yamal_matches').select('goals, assists, take_ons_successful, motm');
 
   if (filter.type) {
@@ -36,14 +43,17 @@ export async function getAllTimeTeamStats(filter: TeamStatsFilter): Promise<Team
     query = query.eq('team', filter.team);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await query.returns<TeamRow[]>();
 
   if (error) {
     console.error('Error fetching team stats:', error);
     return null;
   }
 
-  const rows = (data || []) as TeamRow[];
+  return summarize(data ?? [], filter.label);
+}
+
+function summarize(rows: readonly TeamRow[], label: string): TeamCareerStats {
   let goals = 0;
   let assists = 0;
   let dribbles = 0;
@@ -57,7 +67,7 @@ export async function getAllTimeTeamStats(filter: TeamStatsFilter): Promise<Team
   }
 
   return {
-    team: filter.label,
+    team: label,
     appearances: rows.length,
     goals,
     assists,

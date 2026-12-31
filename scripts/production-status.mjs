@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { devNull } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { checkedWorkerVersion, productionWorker } from './production-worker.mjs';
+import { checkedWorkerVersion, checkReplica, productionWorker } from './production-worker.mjs';
 
 const empty = value => Array.isArray(value) && value.length === 0;
 
@@ -54,7 +54,7 @@ export async function productionStatus(args, { env = process.env, run = execFile
     const version = await active();
     phase = 'version, bindings and release annotation';
     const details = await read(script + 'versions/' + version);
-    if (checkedWorkerVersion(details, version) !== 'yv:' + sha + ':' + digest) throw Error();
+    if (checkedWorkerVersion(checkReplica(details, false), version) !== 'yv:' + sha + ':' + digest) throw Error();
     phase = 'production exposure';
     const worker = await read('workers/' + productionWorker);
     const { schedules } = await read(script + 'schedules');

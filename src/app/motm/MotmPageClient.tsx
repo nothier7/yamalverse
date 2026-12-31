@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CompetitionComparison, CompetitionTable, type CompetitionColumn } from '../components/CompetitionComparison';
-import type { StatsFilter, StatsPeriods } from '../components/StatsFilterBar';
+import type { StatsFilter } from '../components/StatsFilterBar';
 import { competitionLabel } from '../lib/progression';
-import { getMotmStats } from '../lib/queries/getMotmStats';
+import type { getMotmStats } from '../lib/queries/getMotmStats';
+import { fallbackStatsPeriods } from '../lib/statsPeriods';
 import type { MotmCompetitionStats } from '../types/stats';
 
 function formatShare(share: number) {
@@ -32,51 +33,24 @@ function AwardSummary({ stats }: { stats: MotmCompetitionStats }) {
   );
 }
 
-export default function MotmPageClient({ initialStats, periods }: {
-  initialStats: MotmCompetitionStats[] | null;
-  periods: StatsPeriods;
+export default function MotmPageClient({ stats }: {
+  stats: Awaited<ReturnType<typeof getMotmStats>>;
 }) {
   const [selectedFilter, setSelectedFilter] = useState<StatsFilter | null>(null);
-
-  const [result, setResult] = useState<{
-    filter: StatsFilter;
-    stats: MotmCompetitionStats[] | null;
-  } | null>(null);
-
-  useEffect(() => {
-    if (!selectedFilter) return;
-    let active = true;
-    const filterParams = selectedFilter.type === 'season'
-      ? { season: selectedFilter.value }
-      : { year: selectedFilter.value };
-
-    getMotmStats(filterParams)
-      .then((stats) => {
-        if (active) setResult({ filter: selectedFilter, stats });
-      })
-      .catch((err) => {
-        if (!active) return;
-        console.error('Error fetching MOTM stats:', err);
-        setResult({ filter: selectedFilter, stats: null });
-      });
-    return () => { active = false; };
-  }, [selectedFilter]);
-
-  const current = !selectedFilter ? { stats: initialStats } : result?.filter === selectedFilter ? result : null;
-  const [summary, ...competitions] = current?.stats ?? [];
+  const current = !selectedFilter ? stats?.all : selectedFilter.type === 'season'
+    ? stats?.seasons[selectedFilter.value] : stats?.years[selectedFilter.value];
+  const [summary, ...competitions] = current ?? [];
 
   return (
     <CompetitionComparison
       title="Lamine Yamal man of the match awards"
       description="See how often Yamal wins man of the match in each competition."
       filter={selectedFilter}
-      periods={periods}
+      periods={stats?.periods ?? fallbackStatsPeriods}
       onFilterChange={setSelectedFilter}
       summary={summary?.totalGames ? <AwardSummary stats={summary} /> : null}
     >
-      {!current ? (
-        <p className="px-5 py-6 text-sm text-slate-300" role="status">Loading award stats…</p>
-      ) : !current.stats ? (
+      {!stats ? (
         <p className="px-5 py-6 text-sm text-red-200" role="alert">Couldn’t load award stats. Try refreshing the page.</p>
       ) : !summary?.totalGames ? (
         <p className="px-5 py-6 text-sm text-slate-300">No matches have award data for this period.</p>

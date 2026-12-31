@@ -6,6 +6,8 @@ import { withKeyPasses } from '../keyPasses';
 import type { MatchAdvancedStats } from '../matchAdvancedStats';
 import type { MatchDetail } from './getMatchDetail';
 import supabase from '../supabaseClient';
+import { projectLog } from '../projectLog';
+import { publicMatches } from './publicMatches';
 import { RECENT_MATCH_FIELDS, type RecentMatchRow } from './getRecentMatches';
 
 export type MatchLogRow = RecentMatchRow & {
@@ -39,9 +41,7 @@ export type DefenseRow = MatchLogRow & Pick<MatchDetail, (typeof defenseFields)[
 export const getDefenseLog = cache(() => readLog<DefenseRow>([FIELDS, ...defenseFields].join(',')));
 const PAGE_SIZE = 500;
 
-export function getMatchLog() {
-  return readLog<MatchLogRow>(FIELDS);
-}
+export const getMatchLog = cache(() => readLog<MatchLogRow>(FIELDS));
 
 export const getPerformanceLog = cache(() => readLog<PerformanceRow>([FIELDS, ...performanceFields].join(','), withKeyPasses));
 export const getShootingLog = cache(() => readLog<ShootingRow>([FIELDS, ...shootingFields, ...expectedFields].join(',')));
@@ -52,6 +52,15 @@ const dashboardFields = new Set([FIELDS, COVERAGE_FIELDS].flatMap(value => value
 export const getCoverageLog = cache(() => readLog<DashboardRow>([...dashboardFields].join(','), withKeyPasses));
 
 async function readLog<Row extends MatchLogRow>(fields: string, review?: (row: Row) => Row): Promise<Row[] | null> {
+  const normalize = (row: Row) => {
+    const competition = row.competition && competitionKey(row.competition);
+    const match = competition === row.competition ? row : { ...row, competition };
+    return review ? review(match) : match;
+  };
+  const snapshot = await publicMatches();
+  const projected = snapshot && projectLog<Row>(snapshot, fields);
+  if (projected) return projected.map(normalize);
+
   const matches: Row[] = [];
   for (let start = 0; ; start += PAGE_SIZE) {
     const { data, error } = await supabase.from('yamal_matches')
@@ -65,11 +74,7 @@ async function readLog<Row extends MatchLogRow>(fields: string, review?: (row: R
       console.error('Error loading match log:', error.message);
       return null;
     }
-    for (const row of data) {
-      const competition = row.competition && competitionKey(row.competition);
-      const match = competition === row.competition ? row : { ...row, competition };
-      matches.push(review ? review(match) : match);
-    }
+    for (const row of data) matches.push(normalize(row));
     if (data.length < PAGE_SIZE) return matches;
   }
 }

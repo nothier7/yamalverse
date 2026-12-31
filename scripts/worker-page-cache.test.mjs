@@ -700,7 +700,47 @@ test('a verified marker covers cold home, all aggregate reports and match rows u
   assert.equal(s.queries.filter(q => q.url.pathname === '/rest/v1/yamal_matches').length, 1);
 });
 
-test('unreadable, ambiguous and rotated markers require the actual complete archive to match', async () => {
+test('production D1 bypasses stale prebuilds on a changed marker without downloading the archive', async () => {
+  const s = await home();
+  s.env.YV_ENVIRONMENT = 'production';
+  s.env.YV_PUBLIC_DB = {};
+  s.manifest.archiveMarker = token;
+  const origin = s.originResponse;
+  let revision = token;
+  s.originResponse = url => url.pathname === revisionPath ? Response.json([{ revision }]) : origin(url);
+  assert.equal((await s.get('/')).headers.get('x-yv-page'), 'prebuilt');
+  revision = token.slice(0, -1) + '2';
+  s.now += 300;
+  // Even a no-op update must bypass the prebuild. The Next reader verifies
+  // the new revision; no archive hash is inferred from the marker alone.
+  assert.equal(await (await s.get('/')).text(), 'Next');
+  assert.equal(await (await s.get(report)).text(), 'Next');
+  s.now += 300;
+  assert.equal(await (await s.get(report)).text(), 'Next');
+  assert.equal(s.queries.filter(q => q.url.pathname === revisionPath).length, 3);
+  assert.ok(!s.queries.some(q => q.url.pathname === '/rest/v1/yamal_matches'));
+  // Individual pages can still prove an unchanged row without a full scan.
+  assert.equal((await s.get(detail)).headers.get('x-yv-page'), 'prebuilt');
+  assert.equal(s.queries.at(-1).url.searchParams.get('id'), 'eq.158');
+});
+
+test('other deployments and unreadable production markers retain the full digest check', async () => {
+  for (const [mode, binding, revision] of [
+    ['staging', {}, token.slice(0, -1) + '2'],
+    ['production', undefined, token.slice(0, -1) + '2'],
+    ['production', {}, 'invalid'],
+  ]) {
+    const s = await setup();
+    s.env.YV_ENVIRONMENT = mode;
+    s.env.YV_PUBLIC_DB = binding;
+    s.manifest.archiveMarker = token;
+    s.originResponse = url => url.pathname === revisionPath ? Response.json([{ revision }]) : Response.json(s.rows);
+    assert.equal((await s.get(report)).headers.get('x-yv-page'), 'prebuilt');
+    assert.deepEqual(s.queries.map(q => q.url.pathname), [revisionPath, '/rest/v1/yamal_matches']);
+  }
+});
+
+test('unreadable, ambiguous and rotated markers require the actual complete archive to match without D1', async () => {
   for (const reply of [
     () => new Response(null, { status: 404 }), () => new Response(null, { status: 403 }),
     () => Response.json([]), () => Response.json([{ revision: token }, { revision: token }]),

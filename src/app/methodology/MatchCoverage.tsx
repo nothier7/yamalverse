@@ -1,21 +1,8 @@
-import { archiveCoverage, COVERAGE_FIELDS, type CoverageRow } from '../lib/archiveCoverage';
-import { withKeyPasses } from '../lib/keyPasses';
+import { archiveCoverage, type CoverageRow } from '../lib/archiveCoverage';
 import { dateEs, teamEs, type Locale } from '../lib/locale';
 import { formatMatchDate, matchHref } from '../lib/matchSummary';
-import supabase from '../lib/supabaseClient';
+import { getCoverageLog } from '../lib/queries/getMatchLog';
 import CoverageTable from './CoverageTable';
-
-async function readRows() {
-  const rows: CoverageRow[] = [];
-  for (let start = 0; ; start += 500) {
-    const { data, error } = await supabase.from('yamal_matches').select(COVERAGE_FIELDS)
-      .order('date', { ascending: false }).order('id', { ascending: false })
-      .range(start, start + 499).returns<CoverageRow[]>();
-    if (error) throw new Error('Match coverage unavailable');
-    rows.push(...data.map(withKeyPasses));
-    if (data.length < 500) return rows;
-  }
-}
 
 function summarize(rows: CoverageRow[], locale: Locale) {
   const latest = rows[0];
@@ -29,7 +16,9 @@ function summarize(rows: CoverageRow[], locale: Locale) {
 }
 
 export default async function MatchCoverage({ locale }: { locale: Locale }) {
-  const rows = await readRows();
+  const log = await getCoverageLog();
+  if (!log) throw new Error('Match coverage unavailable');
+  const rows = log.toReversed();
   const latest = rows[0];
   const es = locale === 'es';
   return (

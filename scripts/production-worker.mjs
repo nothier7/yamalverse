@@ -27,6 +27,10 @@ const expected = {
     run_worker_first: ['/_yv-pages/*'], html_handling: 'none', not_found_handling: 'none',
   },
   services: [{ binding: 'WORKER_SELF_REFERENCE', service: productionWorker }],
+  d1_databases: [{
+    binding: 'YV_PUBLIC_DB', database_name: 'yamalverse-public',
+    database_id: '52bab647-37ab-4360-8cf3-79d2598e3ca4',
+  }],
 };
 
 export function verifyProductionConfig(config, filenames = []) {
@@ -73,11 +77,26 @@ export function checkedWorkerVersion(version, id) {
   return version.annotations?.['workers/message'];
 }
 
+// A rollback can target a pre-D1 Worker. Only the exact production binding
+// may be removed from the comparison with the previous set of secrets.
+export function checkReplica(version, required) {
+  const bindings = version?.resources?.bindings;
+  if (!Array.isArray(bindings)) throw Error('Missing Worker bindings');
+  const [db] = expected.d1_databases;
+  const replicas = bindings.filter(b => b?.name === db.binding);
+  if (!required && !replicas.length) return version;
+  if (replicas.length !== 1 || replicas[0].type !== 'd1' || replicas[0].id !== db.database_id) {
+    throw Error('Incorrect production D1 bindings');
+  }
+  return { ...version, resources: { ...version.resources, bindings: bindings.filter(b => b !== replicas[0]) } };
+}
+
 // A version upload cannot change traffic, routes, DNS or schedule settings.
 // Verify the exact new version and recheck main + data after asset transfer.
-export async function promoteVersion({ readActive, readVersion, run, verify, health }, message) {
+export async function promoteVersion({ readActive, readVersion: inspect, run, verify, health }, message) {
   await verify();
   const before = await readActive();
+  const readVersion = async id => checkReplica(await inspect(id), id !== before);
   const previous = checkedWorkerVersion(await readVersion(before), before);
   if (previous === message) {
     // A rebuild of identical code and data has a fresh Next build ID.

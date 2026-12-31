@@ -138,7 +138,7 @@ function simulation() {
     state,
     verify() { state.validations++; },
     readActive: () => state.active,
-    readVersion: version,
+    readVersion: id => deployed(version(id)),
     run(args) {
       state.commands.push(args);
       if (args[0] === 'upload') return 'Uploaded successfully\nWorker Version ID: ' + candidate + '\n';
@@ -146,6 +146,26 @@ function simulation() {
     },
   };
 }
+
+function deployed(v) {
+  if (v.id === candidate) v.resources.bindings.push({ name: 'YV_PUBLIC_DB', type: 'd1', id: config.d1_databases[0].database_id });
+  return v;
+}
+
+test('production requires the reviewed D1 database on upload and accepts the previous non-D1 baseline', async () => {
+  for (const id of [null, original]) {
+    const api = simulation();
+    api.readVersion = key => {
+      const v = version(key);
+      if (id) v.resources.bindings.push({ name: 'YV_PUBLIC_DB', type: 'd1', id });
+      return v;
+    };
+    await assert.rejects(promoteVersion(api, message), /D1 bindings/);
+    assert.equal(api.state.active, original);
+  }
+  reject({ d1_databases: [] });
+  reject({ d1_databases: [{ ...config.d1_databases[0], database_id: original }] });
+});
 
 test('upload, recheck, activate the verified version only and skip a retry after a lost response', async () => {
   const api = simulation();
@@ -180,7 +200,7 @@ test('a stale build, unverifiable upload or concurrent deployment cannot switch 
     api.verify = () => {
       if (++state.validations === 2 && issue === 'stale') throw Error('stale');
     };
-    if (issue === 'mismatch') api.readVersion = id => ({ ...version(id), annotations: {} });
+    if (issue === 'mismatch') api.readVersion = id => ({ ...deployed(version(id)), annotations: {} });
     await assert.rejects(promoteVersion(api, message), /stale|Concurrent|Unverified/);
     assert.deepEqual(state.commands.map(args => args[0]), ['upload']);
   }

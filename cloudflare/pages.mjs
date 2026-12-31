@@ -86,7 +86,7 @@ function checkedAt(timestamp, now) {
   return Number.isSafeInteger(at) && at >= 0 && at <= now && now < at + lifetime ? at : -1;
 }
 
-async function checkRevision(scope, manifest, settings, request, recordCheck) {
+async function checkRevision(scope, manifest, settings, request, recordCheck, env) {
   if (scope !== 'archive') return liveRevision(settings, Number(scope), request);
   if (manifest.archiveMarker) {
     const current = await archiveMarker(settings, request).catch(() => null);
@@ -94,14 +94,16 @@ async function checkRevision(scope, manifest, settings, request, recordCheck) {
       recordCheck?.('marker');
       return manifest.revisions.archive;
     }
-    // A no-op update also rotates the marker. Only trust the original
-    // archive digest when the token differs, is missing or can't be read.
+    // The production reader verifies a changed revision against D1. Bypass
+    // this build even for a no-op update instead of downloading the full
+    // archive at every edge until the next deploy. Never cache a new proof.
+    if (current && env?.YV_ENVIRONMENT === 'production' && env.YV_PUBLIC_DB) return 'marker-changed';
   }
   recordCheck?.('full');
   return liveRevision(settings, null, request);
 }
 
-export async function current({ scope, manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now = Date.now, recordCheck, homeProof }) {
+export async function current({ scope, manifest, settings, env, cache, cacheKey, cachePrefix, ctx, request, now = Date.now, recordCheck, homeProof }) {
   if (scope === 'build') return true;
   if (!manifest.revisions[scope]) return false;
   const release = cachePrefix ? cachePrefix + '/revision' : cacheKey('/revision').url;
@@ -132,7 +134,7 @@ export async function current({ scope, manifest, settings, cache, cacheKey, cach
   const covered = sharedAt > localAt && sharedAt > checked && await shared.text() === manifest.revisions.archive;
   const fresh = covered || (checked >= 0 && (checked > Math.max(localAt, sharedAt) ||
     (scope === 'archive' && checked === localAt)));
-  const actual = !fresh ? await checkRevision(scope, manifest, settings, request, recordCheck)
+  const actual = !fresh ? await checkRevision(scope, manifest, settings, request, recordCheck, env)
     : covered || homeProof ? manifest.revisions[scope] : await cached.text();
   const verified = covered ? sharedAt : fresh ? checked : started;
   // An older fetch completing late must not undo a newer archive verdict.
@@ -205,7 +207,7 @@ export async function builtPage({ url, manifest, settings, env, cache, cacheKey,
   const scope = manifest.paths[path];
   if (!scope) return null;
   try {
-    const options = { manifest, settings, cache, cacheKey, cachePrefix, ctx, request, now, requireLiveSchedule };
+    const options = { manifest, settings, env, cache, cacheKey, cachePrefix, ctx, request, now, requireLiveSchedule };
     const comparison = path === '/studio' ? url.searchParams.get('graphic') === 'top-right'
       : pitch !== null || path.endsWith('/top-right-lamine');
     const staging = env.YV_ENVIRONMENT === 'staging';

@@ -51,7 +51,7 @@ const fields = {
   expected_source_url: optionalText, ball_recoveries: optionalNumber, ball_recoveries_source_url: optionalText,
 } satisfies Record<keyof MatchDetail, (value: unknown) => boolean>;
 
-function isDetail(row: unknown): row is MatchDetail {
+export function isDetail(row: unknown): row is MatchDetail {
   return !!row && typeof row === 'object' && !Array.isArray(row)
     && Object.entries(fields).every(([key, valid]) => valid(Reflect.get(row, key)));
 }

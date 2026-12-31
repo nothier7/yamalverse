@@ -76,6 +76,17 @@ test('read-only status pins code and data without disclosing binding values or g
     schedules: 0, domains: 0, routes: 'not exposed; verify separately' });
 });
 
+test('status accepts only the reviewed replica when the deployed version has D1', async () => {
+  const f = fixture();
+  f.details.resources.bindings.push({
+    name: 'YV_PUBLIC_DB', type: 'd1', id: '52bab647-37ab-4360-8cf3-79d2598e3ca4',
+  });
+  assert.equal((await productionStatus([sha, digest], f.options)).version, version);
+  const wrong = fixture();
+  wrong.details.resources.bindings.push({ name: 'YV_PUBLIC_DB', type: 'd1', id: version });
+  await assert.rejects(productionStatus([sha, digest], wrong.options));
+});
+
 test('require explicit pins and local execution before touching Wrangler', async () => {
   let calls = 0;
   const run = () => { calls++; };

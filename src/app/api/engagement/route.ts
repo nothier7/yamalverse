@@ -1,3 +1,6 @@
+import { after } from 'next/server';
+import { mirrorEngagement } from '../../../../cloudflare/report-replica.mjs';
+import { publicDatabase } from '../../lib/publicDatabase';
 import { legacyEngagement, readEngagement } from '../../lib/engagement';
 import { SITE_ORIGIN } from '../../lib/siteOrigin';
 import { clientAddress, isProduction } from '../../lib/hosting';
@@ -30,7 +33,24 @@ export async function POST(request: Request) {
     const { error } = await db.rpc('record_engagement', {
       p_action: current.action, p_surface: current.surface,
     });
-    if (!error) return new Response(null, { status: 204 });
+    if (!error) {
+      const { action, surface } = current;
+      // Copy absolute counters only. A missed D1 update can be reconciled
+      // later; never ask the client to retry an already recorded event.
+      if (process.env.NEXT_PUBLIC_HOSTING_PLATFORM === 'cloudflare') after(async () => {
+        try {
+          const replica = await publicDatabase();
+          if (!replica) return;
+          const result = await db.from('engagement_daily').select('day,surface,action,total')
+            .eq('surface', surface).eq('action', action).order('day', { ascending: false }).limit(2);
+          if (result.error || !result.data.length) throw Error('Missing engagement counter');
+          await mirrorEngagement(replica, result.data);
+        } catch {
+          console.warn('Engagement mirror requires reconciliation');
+        }
+      });
+      return new Response(null, { status: 204 });
+    }
     const retry = error.code === '23514' && legacyEngagement(current);
     if (!retry) break;
     current = retry;

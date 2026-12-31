@@ -22,5 +22,10 @@
     "html_handling": "none",
     "not_found_handling": "none"
   },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yamalverse-production" }]
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "yamalverse-production" }],
+  "d1_databases": [{
+    "binding": "YV_PUBLIC_DB",
+    "database_name": "yamalverse-public",
+    "database_id": "52bab647-37ab-4360-8cf3-79d2598e3ca4"
+  }]
 }

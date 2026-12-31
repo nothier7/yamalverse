@@ -1,12 +1,12 @@
 import { competitionKey } from '../competitionKey';
 import { matchAward, type AwardFixture } from '../awardEvidence';
+import { buildStatsPeriods } from '../statsPeriods';
 import supabase from '../supabaseClient';
-import { MotmCompetitionStats } from '../../types/stats';
+import type { MotmCompetitionStats } from '../../types/stats';
+import { publicMatches } from './publicMatches';
+import type { MatchLogRow } from './getMatchLog';
 
-type MotmFilter = {
-  season?: string;
-  year?: number;
-};
+type Fixture = AwardFixture & Pick<MatchLogRow, 'season' | 'year'>;
 
 const COMPETITION_ORDER = [
   'La Liga',
@@ -31,29 +31,45 @@ function buildStats(competition: string, motmCount: number, totalGames: number):
   };
 }
 
-export async function getMotmStats(filter: MotmFilter = {}): Promise<MotmCompetitionStats[] | null> {
-  let query = supabase.from('yamal_matches').select('id,date,team,opponent,competition,result_score,motm');
+async function loadFixtures(): Promise<readonly Fixture[] | null> {
+  const snapshot = await publicMatches();
+  if (snapshot) return snapshot;
 
-  if (filter.season) {
-    query = query.eq('season', filter.season);
+  const rows: Fixture[] = [];
+  const size = 500;
+  for (let start = 0; ; start += size) {
+    const { data, error } = await supabase.from('yamal_matches')
+      .select('id,date,team,opponent,competition,result_score,motm,season,year')
+      .order('id')
+      .range(start, start + size - 1)
+      .returns<Fixture[]>();
+    if (error) {
+      console.error('Error fetching MOTM stats:', error.message);
+      return null;
+    }
+    rows.push(...data);
+    if (data.length < size) return rows;
   }
+}
 
-  if (filter.year) {
-    query = query.eq('year', filter.year);
-  }
+export async function getMotmStats() {
+  const rows = await loadFixtures();
+  if (!rows) return null;
+  const periods = buildStatsPeriods(rows);
+  return {
+    periods,
+    all: summarize(rows),
+    seasons: Object.fromEntries(periods.seasons.map(season => [season, summarize(rows.filter(row => row.season === season))])),
+    years: Object.fromEntries(periods.years.map(year => [year, summarize(rows.filter(row => row.year === year))])),
+  };
+}
 
-  const { data, error } = await query.returns<AwardFixture[]>();
-
-  if (error) {
-    console.error('Error fetching MOTM stats:', error);
-    return null;
-  }
-
+function summarize(rows: readonly AwardFixture[]) {
   const competitionMap = new Map<string, { motmCount: number; totalGames: number }>();
   let totalMotm = 0;
   let totalGames = 0;
 
-  for (const row of data ?? []) {
+  for (const row of rows) {
     const award = matchAward(row);
     if (award === null) continue;
     const competition = competitionKey(row.competition || 'Other');
