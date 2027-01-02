@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { getMatchLog } from '../lib/queries/getMatchLog';
-import RecordsView from './RecordsView';
+import RecordsView, { milestoneCount } from './RecordsView';
 
 const title = 'Lamine Yamal Records & Youngest Player Milestones';
-const description = 'Track Lamine Yamal’s next goals, assists and appearance milestones and see the ages and matches behind his youngest-player records for Barcelona and Spain.';
+const description = `Explore ${milestoneCount} Lamine Yamal milestones, from his Barcelona debut to his EURO and World Cup wins with Spain. See exact ages, match stats and sources.`;
 
 export const metadata: Metadata = {
   title,

@@ -8,13 +8,33 @@ import { recordGroups, type Milestone } from './recordsData';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 const linkStyle = 'rounded-sm font-medium text-indigo-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
-const featured = recordGroups.flatMap(({ entries }) => entries.filter(({ feature }) => feature));
-const sources = [
-  { name: 'FC Barcelona', href: 'https://www.fcbarcelona.com/en/football/first-team/news/4032517/all-lamine-yamals-records' },
-  { name: 'UEFA', href: 'https://www.uefa.com/uefachampionsleague/news/0299-1da96484ee13-427fe7a11603-1000--lamine-yamal-barcelona-and-spain-star-s-champions-league-/' },
-  { name: 'FIFA', href: 'https://tickets.fifa.com/organisation/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey' },
-  { name: 'Ballon d’Or', href: 'https://ballondor.com/news/posts/the-nominees-and-winners-of-the-ballon-dor-who-will-play-in-the-final-between-argentina-and-spain' },
-];
+const milestones = recordGroups.flatMap(group => group.entries);
+export const milestoneCount = milestones.length;
+const featured = milestones.filter(milestone => milestone.feature);
+const publishers: Record<string, string> = {
+  'uefa.com': 'UEFA',
+  'fcbarcelona.com': 'FC Barcelona',
+  'fcbarcelona.es': 'FC Barcelona',
+  'besoccer.com': 'BeSoccer',
+  'guinnessworldrecords.com': 'Guinness World Records',
+  'thestar.com.my': 'Reuters via The Star',
+  'rfef.es': 'RFEF',
+  'tuttosport.com': 'Tuttosport',
+  'ballondor.com': 'Ballon d’Or',
+  'fifpro.org': 'FIFPRO',
+  'goal.com': 'GOAL',
+};
+
+function Source({ milestone }: { milestone: Milestone }) {
+  const host = new URL(milestone.sourceUrl).hostname.replace(/^www\./, '');
+  const publisher = publishers[host] ?? host;
+  return (
+    <a href={milestone.sourceUrl} aria-label={`${publisher} source: ${milestone.title}`}
+      className="inline-flex min-h-7 w-fit max-w-full items-center gap-1 rounded-sm text-xs text-slate-300 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">
+      {publisher} <span aria-hidden="true">↗</span>
+    </a>
+  );
+}
 
 function MilestoneCountdown({ matches }: { matches: readonly RecordMatch[] }) {
   const countdown = buildMilestoneCountdown(matches);
@@ -63,19 +83,19 @@ function Age({ date }: { date: string }) {
   return <>{years} years, {days} {days === 1 ? 'day' : 'days'}</>;
 }
 
-function EventContext({ event, matches }: { event: Milestone['event']; matches: readonly RecordMatch[] }) {
+function EventContext({ event, matches, featured = false }: { event: Milestone['event']; matches: readonly RecordMatch[]; featured?: boolean }) {
   const label = event.kind === 'fixture' ? `vs ${event.displayOpponent}` : event.label;
   const date = dateFormat.format(new Date(event.date));
   const href = event.kind === 'fixture' ? recordMatchHref(event, matches) : null;
 
   return (
-    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-slate-300 sm:flex-col">
+    <div className={`flex flex-wrap gap-x-2 text-xs text-slate-300 sm:flex-col sm:items-start sm:text-left ${featured ? 'items-center' : 'row-span-2 flex-col items-end text-right'}`}>
+      <time dateTime={event.date}>{date}</time>
       {href ? (
-        <Link href={href} prefetch={false} aria-label={`Match stats ${label} on ${date}`} className={`inline-flex items-center gap-1 ${linkStyle}`}>
+        <Link href={href} prefetch={false} aria-label={`Match stats ${label} on ${date}`} className={`inline-flex min-h-7 items-center gap-1 ${linkStyle}`}>
           {label} <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
         </Link>
-      ) : <span>{label}</span>}
-      <time dateTime={event.date}>{date}</time>
+      ) : <span className="py-1.5">{label}</span>}
     </div>
   );
 }
@@ -86,11 +106,18 @@ export default function RecordsView({ matches }: { matches: readonly RecordMatch
       <header className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Lamine Yamal records</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">The ages and matches behind his Barcelona and Spain milestones.</p>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <strong className="font-semibold text-white">{milestoneCount} documented milestones</strong> for Barcelona and Spain, including current and former age records.
+          </p>
         </div>
-        <Link href="/honours" className={`inline-flex items-center gap-1 text-sm ${linkStyle}`}>
-          Trophies and awards <ArrowUpRight className="size-3.5" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap gap-x-4 text-sm">
+          <a href="#standout-records" className={`inline-flex min-h-9 items-center gap-1 ${linkStyle}`}>
+            Age records <ArrowDown className="size-3.5" aria-hidden="true" />
+          </a>
+          <Link href="/honours" className={`inline-flex min-h-9 items-center gap-1 ${linkStyle}`}>
+            Trophies and awards <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </header>
 
       <MilestoneCountdown matches={matches} />
@@ -104,14 +131,16 @@ export default function RecordsView({ matches }: { matches: readonly RecordMatch
       </nav>
 
       <section aria-labelledby="standout-records" className="mb-6 overflow-hidden rounded-xl border border-slate-700 bg-[#111635] sm:mb-8">
-        <h2 id="standout-records" className="border-b border-slate-700 px-4 py-3 text-sm font-semibold text-white sm:px-5">Standout records</h2>
+        <h2 id="standout-records" className="scroll-mt-20 border-b border-slate-700 px-4 py-3 text-sm font-semibold text-white sm:px-5">Standout records</h2>
         <ul className="grid divide-y divide-slate-700 md:grid-cols-3 md:divide-x md:divide-y-0">
-          {featured.map(({ title, event, feature }) => (
-            <li key={title} className="flex flex-col px-4 py-4 sm:px-5 md:py-5">
-              <p className="text-xs font-medium text-indigo-200">{feature}</p>
-              <h3 className="mt-1.5 font-semibold leading-snug text-white">{title}</h3>
-              <p className="mt-2 text-lg font-semibold tracking-tight text-white tabular-nums md:mt-auto md:pt-3"><Age date={event.date} /></p>
-              <div className="mt-1.5"><EventContext event={event} matches={matches} /></div>
+          {featured.map(milestone => (
+            <li key={milestone.title} className="flex flex-col px-4 py-3 sm:px-5 md:py-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs font-medium text-indigo-200">
+                {milestone.feature} <Source milestone={milestone} />
+              </div>
+              <h3 className="mt-1.5 font-semibold leading-snug text-white">{milestone.title}</h3>
+              <p className="mt-2 text-xl font-semibold tracking-tight text-teal-200 tabular-nums md:mt-auto md:pt-3"><Age date={milestone.event.date} /></p>
+              <div className="mt-1.5"><EventContext event={milestone.event} matches={matches} featured /></div>
             </li>
           ))}
         </ul>
@@ -125,11 +154,12 @@ export default function RecordsView({ matches }: { matches: readonly RecordMatch
               <span className="text-xs text-slate-300">{entries.length} milestones</span>
             </div>
             <ul className="divide-y divide-slate-800">
-              {entries.map(({ title, event }) => (
-                <li key={title} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_8.5rem_10rem] sm:gap-x-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_9rem_12rem]">
-                  <p className="text-sm font-medium leading-snug text-white">{title}</p>
-                  <p className="text-right text-xs text-slate-200 tabular-nums sm:text-left sm:text-sm"><Age date={event.date} /></p>
-                  <div className="col-span-2 sm:col-span-1"><EventContext event={event} matches={matches} /></div>
+              {entries.map(milestone => (
+                <li key={milestone.title} className="grid grid-cols-2 items-baseline gap-x-3 px-4 pt-3 pb-2 sm:grid-cols-[minmax(0,1fr)_8.5rem_10rem] sm:gap-x-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_9rem_12rem]">
+                  <p className="col-span-full mb-2 text-sm font-medium leading-snug text-white sm:col-span-1 sm:mb-0">{milestone.title}</p>
+                  <p className="text-xs font-medium text-teal-200 tabular-nums sm:text-sm"><Age date={milestone.event.date} /></p>
+                  <EventContext event={milestone.event} matches={matches} />
+                  <Source milestone={milestone} />
                 </li>
               ))}
             </ul>
@@ -137,11 +167,9 @@ export default function RecordsView({ matches }: { matches: readonly RecordMatch
         ))}
       </div>
 
-      <footer className="mt-6 text-xs leading-relaxed text-slate-300">
-        <p>Ages are measured on the day of the match or award.</p>
-        <ul aria-label="Record sources" className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          {sources.map(({ name, href }) => <li key={name}><a href={href} className={linkStyle}>{name}</a></li>)}
-        </ul>
+      <footer className="mt-6 flex flex-wrap items-center justify-between gap-x-4 text-xs leading-relaxed text-slate-300">
+        <p>Ages are calculated from 13 July 2007 to the date of each match or award.</p>
+        <a href="#standout-records" className={`inline-flex min-h-10 items-center ${linkStyle}`}>Back to standout records ↑</a>
       </footer>
     </main>
   );

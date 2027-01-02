@@ -2,9 +2,9 @@ import { knockoutStage } from '../lib/bigGames.ts';
 import { COMPETITIONS, type RecordMatch } from '../lib/competitionRecords.ts';
 import { validMatchId } from '../lib/matchArchive.ts';
 import { summarizeTeamMatches, teamMatchesHref } from '../lib/teamStats.ts';
-import type { Honour, HonourCategory, TeamHonour } from './honoursData';
+import type { Honour, TeamHonour } from './honoursData';
+import { matchesFilter, type HonourFilter } from './honourGroups.ts';
 
-export type HonourFilter = 'all' | HonourCategory;
 export type HonourOccurrence = {
   honour: Honour;
   period: string;
@@ -62,7 +62,7 @@ export function buildHonoursTimeline(
 ) {
   const groups = new Map<number, HonourOccurrence[]>();
   for (const honour of honours) {
-    if (filter !== 'all' && honour.category !== filter) continue;
+    if (!matchesFilter(honour, filter)) continue;
     for (const period of new Set(honour.seasons)) {
       if (!/^\d{4}(?:\/\d{2})?$/.test(period)) continue;
       const year = Number(period.slice(0, 4)) + (period.includes('/') ? 1 : 0);

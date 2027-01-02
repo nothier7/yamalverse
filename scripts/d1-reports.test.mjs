@@ -42,7 +42,7 @@ test('remote writes require explicit flags and a unique matching production UUID
 test('honours-only round trips both FIFAs, seasons, apostrophes and sources; check mode never writes', t => {
   const { execute } = database(t);
   assert.deepEqual(syncReports(execute, null), { honours: honours.length });
-  assert.equal(execute('SELECT * FROM honours').length, 20);
+  assert.equal(execute('SELECT * FROM honours').length, honours.length);
   assert.equal(execute("SELECT * FROM honours WHERE title = 'The Best FIFA Men''s 11'").length, 2);
   execute("UPDATE honour_catalogue SET entries = json_set(entries, '$[0].sourceUrl', 'incorrect')");
   assert.throws(() => syncReports(sql => {
@@ -55,7 +55,7 @@ test('honours-only round trips both FIFAs, seasons, apostrophes and sources; che
 test('late and duplicate events never double-count; mismatched totals and extra rows are visible', async t => {
   const { execute, binding } = database(t);
   const report = syncReports(execute, [counter]);
-  assert.deepEqual(report, { honours: 20, counters: 1, events: 13 });
+  assert.deepEqual(report, { honours: honours.length, counters: 1, events: 13 });
   assert.deepEqual(syncReports(execute, [counter]), report);
   const now = { ...counter, total: 17 };
   await mirrorEngagement(binding, [now]);

@@ -1,214 +1,174 @@
-export type HonourCategory = 'team' | 'individual';
-export type TeamName = 'Barcelona' | 'Spain';
+import { teamHonours, type HonourBase, type TeamHonour } from './teamHonours.ts';
 
-type HonourBase = {
-  title: string;
-  times: number;
-  seasons: string[];
-  sourceUrl: string;
-};
+export { getTeamTitleCount, teamHonours, type TeamName, type TeamHonour } from './teamHonours.ts';
 
-export type TeamHonour = HonourBase & {
-  category: 'team';
-  team: TeamName;
-};
-
+export type AwardKind = 'player' | 'goal' | 'selection';
 export type IndividualHonour = HonourBase & {
   category: 'individual';
-  team?: never;
+  kind: AwardKind;
+  titleEs: string;
+  context: { en: string; es: string };
 };
-
 export type Honour = TeamHonour | IndividualHonour;
 
-const BARCA_HONOURS_URL =
-  'https://www.fcbarcelona.com/en/football/first-team/squad/129404/lamine-yamal';
-const BARCA_KOPA_URL =
-  'https://www.fcbarcelona.com/en/football/first-team/news/4367534/lamine-yamal-retains-kopa-trophy';
-const BARCA_CAREER_AWARDS_URL =
-  'https://www.fcbarcelona.com/en/football/first-team/news/4308882/lamine-yamal-reaches-18-years-of-age-as-a-record-breaker';
-const LALIGA_PLAYER_URL =
-  'https://www.laliga.com/en-GB/news/lamine-yamal-ea-sports-laliga-player-of-the-season-2025-2026';
-const UEFA_YAMAL_URL =
-  'https://www.uefa.com/uefachampionsleague/news/0299-1da96484ee13-427fe7a11603-1000--lamine-yamal-barcelona-and-spain-star-s-champions-league-/';
+function award(
+  kind: AwardKind, seasons: string[], title: string, titleEs: string,
+  sourceUrl: string, en: string, es: string,
+): IndividualHonour {
+  return { category: 'individual', kind, seasons, times: seasons.length, title, titleEs, sourceUrl, context: { en, es } };
+}
 
-export const honours: Honour[] = [
-  {
-    title: 'FIFA World Cup',
-    times: 1,
-    seasons: ['2026'],
-    category: 'team',
-    team: 'Spain',
-    sourceUrl:
-      'https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights',
-  },
-  {
-    title: 'La Liga',
-    times: 3,
-    seasons: ['2022/23', '2024/25', '2025/26'],
-    category: 'team',
-    team: 'Barcelona',
-    sourceUrl: BARCA_HONOURS_URL,
-  },
-  {
-    title: 'Copa del Rey',
-    times: 1,
-    seasons: ['2024/25'],
-    category: 'team',
-    team: 'Barcelona',
-    sourceUrl: BARCA_HONOURS_URL,
-  },
-  {
-    title: 'Spanish Super Cup',
-    times: 2,
-    seasons: ['2024/25', '2025/26'],
-    category: 'team',
-    team: 'Barcelona',
-    sourceUrl: BARCA_HONOURS_URL,
-  },
-  {
-    title: 'UEFA EURO',
-    times: 1,
-    seasons: ['2024'],
-    category: 'team',
-    team: 'Spain',
-    sourceUrl:
-      'https://www.uefa.com/uefaeuro/history/news/028f-1b5e5c2b7b67-d5faab9be20b-1000--spain-2-1-england-late-oyarzabal-winner-earns-la-roja-reco/',
-  },
-  {
-    title: 'La Liga Player of the Season',
-    times: 1,
-    seasons: ['2025/26'],
-    category: 'individual',
-    sourceUrl: LALIGA_PLAYER_URL,
-  },
-  {
-    title: 'Zarra Trophy',
-    times: 1,
-    seasons: ['2025/26'],
-    category: 'individual',
-    sourceUrl:
-      'https://www.fcbarcelona.com/en/football/first-team/news/4509422/lamine-yamal-and-ferran-torres-win-zarra-trophy',
-  },
-  {
-    title: "FIFPRO Men's World 11",
-    times: 2,
-    seasons: ['2025', '2026'],
-    category: 'individual',
-    sourceUrl:
-      'https://www.fifpro.org/en/articles/2026/11/who-is-in-the-2026-fifpro-mens-world-11',
-  },
-  {
-    title: 'Golden Boy',
-    times: 1,
-    seasons: ['2024'],
-    category: 'individual',
-    sourceUrl: BARCA_CAREER_AWARDS_URL,
-  },
-  {
-    title: 'Ballon d’Or Young Talent of the Year',
-    times: 1,
-    seasons: ['2026'],
-    category: 'individual',
-    sourceUrl: 'https://www.uefa.com/ballondor/news/0292-1c27056169a7-bc88d1fdba43-1000--ballon-d-or-laureates-who-has-won-football-s-most-prestig/',
-  },
-  {
-    title: "The Best FIFA Men's 11",
-    times: 1,
-    seasons: ['2025'],
-    category: 'individual',
-    sourceUrl: 'https://inside.fifa.com/organisation/news/aitana-bonmati-ousmane-dembele-top-honours-the-best-football-awards-2025',
-  },
-  {
-    title: 'Kopa Trophy',
-    times: 2,
-    seasons: ['2024', '2025'],
-    category: 'individual',
-    sourceUrl: BARCA_KOPA_URL,
-  },
-  {
-    title: 'UEFA EURO Young Player of the Tournament',
-    times: 1,
-    seasons: ['2024'],
-    category: 'individual',
-    sourceUrl:
-      'https://www.uefa.com/uefaeuro/history/news/028f-1b5e5e91b6e6-b9784b9e13fb-1000--lamine-yamal-named-euro-2024-young-player-of-the-tournament/',
-  },
-  {
-    title: 'La Liga Team of the Season',
-    times: 1,
-    seasons: ['2024/25'],
-    category: 'individual',
-    sourceUrl: BARCA_KOPA_URL,
-  },
-  {
-    title: 'UEFA Champions League Team of the Season',
-    times: 1,
-    seasons: ['2024/25'],
-    category: 'individual',
-    sourceUrl: UEFA_YAMAL_URL,
-  },
-  {
-    title: 'UEFA EURO Goal of the Tournament',
-    times: 1,
-    seasons: ['2024'],
-    category: 'individual',
-    sourceUrl: UEFA_YAMAL_URL,
-  },
-  {
-    title: 'La Liga U23 Player of the Season',
-    times: 2,
-    seasons: ['2023/24', '2024/25'],
-    category: 'individual',
-    sourceUrl: BARCA_KOPA_URL,
-  },
-  {
-    title: "IFFHS Men's World's Best Youth Player",
-    times: 1,
-    seasons: ['2024'],
-    category: 'individual',
-    sourceUrl:
-      'https://iffhs.com/en/news/iffhs-awards-2024-lamine-yamal-mens-world-best-youth-player-4059',
-  },
-  {
-    title: "The Best FIFA Men's 11",
-    times: 1,
-    seasons: ['2024'],
-    category: 'individual',
-    sourceUrl:
-      'https://www.fifa.com/en/the-best-fifa-football-awards/2024/articles/mens-11-vote',
-  },
-  {
-    title: 'Laureus World Breakthrough of the Year',
-    times: 1,
-    seasons: ['2025'],
-    category: 'individual',
-    sourceUrl:
-      'https://www.laureus.com/world-sports-awards/2025/laureus-world-breakthrough-of-the-year/lamine-yamal',
-  },
+// Keep editions together only when the same source confirms all of them.
+export const individualHonours: IndividualHonour[] = [
+  award('player', ['2025/26'], 'Globe Soccer MVP of the Season', 'MVP de la temporada de Globe Soccer',
+    'https://www.globesoccer.com/winners/lamine-yamal-mvp-25-26-best-player-of-the-season-2026/',
+    'A special jury prize for his season with Barça and Spain, presented in Dubai on 28 December 2026.',
+    'Premio especial del jurado por su temporada con el Barça y España, entregado en Dubái el 28 de diciembre de 2026.'),
+  award('player', ['2025/26'], 'La Liga Player of the Season', 'Mejor jugador de LaLiga',
+    'https://www.laliga.com/en-GB/news/lamine-yamal-ea-sports-laliga-player-of-the-season-2025-2026',
+    'La Liga’s top player in Barça’s second consecutive title campaign.',
+    'El mejor jugador de la Liga en el segundo título consecutivo del Barça.'),
+  award('player', ['2025/26'], 'Zarra Trophy', 'Trofeo Zarra',
+    'https://www.fcbarcelona.com/en/football/first-team/news/4509422/lamine-yamal-and-ferran-torres-win-zarra-trophy',
+    'Joint top Spanish scorer in La Liga with Ferran Torres, on 16 goals each.',
+    'Máximo goleador español de LaLiga junto a Ferran Torres, con 16 goles cada uno.'),
+  award('player', ['2026'], 'Ballon d’Or Young Talent of the Year', 'Balón de Oro al talento joven del año',
+    'https://www.uefa.com/ballondor/news/0292-1c27056169a7-bc88d1fdba43-1000--ballon-d-or-laureates-who-has-won-football-s-most-prestig/',
+    'His third straight win in the category previously called the Kopa Trophy.',
+    'Su tercer triunfo seguido en la categoría antes conocida como Trofeo Kopa.'),
+  award('player', ['2024', '2025'], 'Kopa Trophy', 'Trofeo Kopa',
+    'https://www.fcbarcelona.com/en/football/first-team/news/4367534/lamine-yamal-retains-kopa-trophy',
+    'The Ballon d’Or prize for the best player under 21.',
+    'El premio del Balón de Oro al mejor jugador sub-21.'),
+  award('player', ['2024'], 'Golden Boy', 'Golden Boy',
+    'https://www.fcbarcelona.com/en/news/4177236/fc-barcelona-shines-in-golden-boy-2024',
+    'Tuttosport’s award for the best under-21 player in Europe.',
+    'Premio de Tuttosport al mejor jugador sub-21 de Europa.'),
+  award('player', ['2023'], 'Golden Boy The Youngest', 'Golden Boy The Youngest',
+    'https://www.fcbarcelona.com/en/news/3808039/lamine-yamal-and-aitana-bonmati-receive-golden-boy-2023-awards',
+    'The youngest player ever on the Golden Boy podium, a year before winning the main prize.',
+    'El más joven en subir al podio del Golden Boy, un año antes de ganar el premio principal.'),
+  award('player', ['2024'], 'UEFA EURO Young Player of the Tournament', 'Mejor jugador joven de la Eurocopa',
+    'https://www.uefa.com/uefaeuro/history/news/028f-1b5e5e91b6e6-b9784b9e13fb-1000--lamine-yamal-named-euro-2024-young-player-of-the-tournament/',
+    'He turned 17 the day before Spain beat England in the final.',
+    'Cumplió 17 años un día antes de que España venciera a Inglaterra en la final.'),
+  award('player', ['2023/24'], 'La Liga U23 Player of the Season', 'Mejor jugador sub-23 de LaLiga',
+    'https://www.fcbarcelona.com/en/news/4029590/fc-barcelona-winners-at-the-laliga-awards',
+    'His first league award in the under-23 category, aged 16.',
+    'Su primer premio sub-23 de LaLiga, con 16 años.'),
+  award('player', ['2024/25'], 'La Liga U23 Player of the Season', 'Mejor jugador sub-23 de LaLiga',
+    'https://www.laliga.com/en-GB/news/lamine-yamal-laliga-ea-sports-best-under-23-player-2024-2025',
+    'He defended his under-23 title as Barça won the league.',
+    'Revalidó su premio sub-23 en la temporada en que el Barça ganó la Liga.'),
+  award('player', ['2024', '2025', '2026'], "IFFHS Men's World's Best Youth Player", 'Mejor jugador joven del mundo de la IFFHS',
+    'https://isfhs.com/rankings/awards/iffhs-awards-2026-mens-world-best-youth-u20-player/',
+    'First in the IFFHS global ranking for players under 20.',
+    'Primero en la clasificación mundial sub-20 de la IFFHS.'),
+  award('player', ['2025'], 'Laureus World Breakthrough of the Year', 'Laureus a la revelación mundial del año',
+    'https://www.laureus.com/world-sports-awards/2025/laureus-world-breakthrough-of-the-year/lamine-yamal',
+    'Recognition across all sports for his breakthrough with Barça and Spain.',
+    'Premio entre todos los deportes por su irrupción con el Barça y España.'),
+  award('player', ['2026'], 'Laureus World Young Sportsperson of the Year', 'Laureus al mejor deportista joven del mundo',
+    'https://www.laureus.com/world-sports-awards/2026/laureus-world-young-sportsperson-of-the-year-award/lamine-yamal',
+    'The first winner of the Laureus young sportsperson award.',
+    'Primer ganador del premio Laureus al mejor deportista joven.'),
+  award('player', ['2025'], 'Globe Soccer Best Forward', 'Mejor delantero de Globe Soccer',
+    'https://www.globesoccer.com/winners/lamine-yamal-best-forward-2025/',
+    'One of two prizes Yamal took home from the Dubai gala.',
+    'Uno de los dos premios que se llevó de la gala de Dubái.'),
+  award('player', ['2025'], 'Globe Soccer Maradona Award', 'Premio Maradona de Globe Soccer',
+    'https://www.globesoccer.com/winners/lamine-yamal-maradona-award-2025/',
+    'The Dubai award named in honour of Diego Maradona.',
+    'Premio de la gala de Dubái en homenaje a Diego Maradona.'),
+  award('player', ['2024'], 'Globe Soccer Emerging Player · Dubai', 'Jugador revelación de Globe Soccer · Dubái',
+    'https://www.globesoccer.com/winners/lamine-yamal-emerging-player-2024-2/',
+    'The global edition, held separately from the European awards.',
+    'La edición mundial, distinta de los premios europeos.'),
+  award('player', ['2024'], 'Globe Soccer Emerging Player · Europe', 'Jugador revelación de Globe Soccer · Europa',
+    'https://www.globesoccer.com/winners/lamine-yamal-emerging-player-2024/',
+    'The European edition of the award, held in Sardinia.',
+    'Premio de la edición europea, celebrada en Cerdeña.'),
+  award('player', ['2023/24', '2024/25'], 'Aldo Rovira Memorial Award', 'Premio Aldo Rovira',
+    'https://www.fcbarcelona.com/en/football/first-team/news/4457091/lamine-yamal-receives-aldo-rovira-award-for-the-202425-season',
+    'Barça’s player of the season, chosen by a panel of journalists.',
+    'Mejor jugador del Barça de la temporada según un jurado de periodistas.'),
+  ...Object.entries({ '2024/25': 'iv', '2025/26': 'v' }).map(([season, edition]) =>
+    award('player', [season], 'AFE Player of the Season', 'Mejor jugador de Primera División de la AFE',
+      'https://afe-futbol.com/premios-afe-' + edition + '/',
+      'The Spanish players’ union prize for the best player in the top flight.',
+      'Premio de la Asociación de Futbolistas Españoles al mejor jugador de Primera.')),
+  ...Object.entries({ '2024/25': '7118', '2025/26': '7388' }).map(([season, id]) =>
+    award('player', [season], 'Alfredo Di Stéfano Trophy', 'Trofeo Alfredo Di Stéfano',
+      'https://www.unidadeditorial.es/noticia.aspx?id=' + id,
+      'MARCA’s pick for the best player in La Liga.',
+      'El mejor jugador de LaLiga según MARCA.')),
+  award('player', ['2023/24'], 'Catalan Football’s Most Promising Player', 'Jugador revelación del fútbol catalán',
+    'https://www.fcbarcelona.cat/ca/noticies/4180503/el-fc-barcelona-gran-protagonista-a-la-gala-de-les-estrelles-del-futbol-catala',
+    'The Catalan Football Federation’s breakthrough award.',
+    'Premio a la promesa masculina de la Federación Catalana de Fútbol.'),
+  award('player', ['2024/25'], 'Catalan Footballer of the Year', 'Mejor futbolista catalán del año',
+    'https://www.fcbarcelona.com/en/news/4425568/awards-galore-at-the-gala-de-les-estrelles-for-catalan-football',
+    'The men’s player prize at the Catalan Football Stars Gala.',
+    'Premio al mejor jugador en la Gala de las Estrellas del Fútbol Catalán.'),
+  award('player', ['2025/26'], 'Catalan Football Top Goalscorer', 'Máximo goleador del fútbol catalán',
+    'https://www.fcbarcelona.com/en/news/4629015/fc-barcelona-takes-centre-stage-at-14th-catalan-football-stars-gala',
+    'The Catalan Football Stars Gala recognised his 16 league goals.',
+    'La Gala de las Estrellas del Fútbol Catalán reconoció sus 16 goles en Liga.'),
+  award('player', ['2024'], 'Most Promising Catalan Sportsman', 'Deportista catalán con más proyección',
+    'https://www.fcbarcelona.com/en/news/3884474/lamine-yamal-and-aitana-award-winners-at-the-27th-edition-of-the-festa-de-lesport-catala',
+    'A cross-sport prize at the Festa de l’Esport Català.',
+    'Premio entre todos los deportes en la Festa de l’Esport Català.'),
+
+  award('goal', ['2024'], 'UEFA EURO Goal of the Tournament', 'Mejor gol de la Eurocopa',
+    'https://www.uefa.com/uefaeuro/history/news/028f-1b61b696019f-f9f4c91eea25-1000--lamine-yamal-wins-uefa-euro-2024-goal-of-the-tournament/',
+    'His curling equaliser against France in the semi-final.',
+    'El gol del empate ante Francia en semifinales.'),
+  award('goal', ['2024/25'], 'UEFA Champions League Goal of the Season', 'Mejor gol de la Liga de Campeones',
+    'https://www.uefa.com/uefachampionsleague/news/029a-1de5b8ccfb53-706a9c787bd5-1000--2024-25-uefa-champions-league-goal-of-the-season-lamine-yama/',
+    'His solo goal in the 3–3 semi-final first leg against Inter.',
+    'Su jugada individual ante el Inter en el 3–3 de la ida de semifinales.'),
+  award('goal', ['2024/25'], 'UEFA Nations League Fans’ Goal of the Tournament', 'Mejor gol de la Nations League según la afición',
+    'https://www.uefa.com/uefanationsleague/news/029a-1dfd56aeb41d-d5fd9d06210c-1000--yamal-finish-tops-vote-for-fans-goal-of-the-tournament/',
+    'Fans chose his extra-time goal against the Netherlands in the quarter-finals.',
+    'La afición eligió su gol en la prórroga de cuartos ante Países Bajos.'),
+  award('goal', ['2023/24'], 'Barcelona Goal of the Season', 'Mejor gol de la temporada del Barça',
+    'https://www.fcbarcelona.com/en/news/4035558/lamine-yamal-wins-goal-of-the-season',
+    'Barça fans chose his winner against Mallorca.', 'La afición eligió su gol de la victoria ante el Mallorca.'),
+  award('goal', ['2024/25'], 'Barcelona Goal of the Season', 'Mejor gol de la temporada del Barça',
+    'https://www.fcbarcelona.com/en/news/4278064/lamine-yamal-goal-away-to-espanyol-chosen-as-goal-of-the-season',
+    'His opener away to Espanyol on the night Barça clinched La Liga won the fan vote.',
+    'Ganó la votación su gol ante el Espanyol la noche en que el Barça se proclamó campeón.'),
+  award('goal', ['2025/26'], 'Barcelona Goal of the Season', 'Mejor gol de la temporada del Barça',
+    'https://www.fcbarcelona.com/en/news/4519458/lamine-yamal-v-oviedo-wins-goal-of-the-season',
+    'His overhead kick against Oviedo won the Barça fan vote.', 'La afición azulgrana eligió su chilena ante el Oviedo.'),
+
+  award('selection', ['2025', '2026'], "FIFPRO Men's World 11", 'Once mundial masculino de FIFPRO',
+    'https://www.fifpro.org/en/articles/2026/11/who-is-in-the-2026-fifpro-mens-world-11',
+    'Chosen by fellow professional footballers worldwide.', 'Elegido por futbolistas profesionales de todo el mundo.'),
+  award('selection', ['2024'], "The Best FIFA Men's 11", 'Once masculino de The Best FIFA',
+    'https://www.fcbarcelona.com/en/news/4186825/lamine-yamal-in-the-best-fifa-mens-11',
+    'His first appearance in FIFA’s world XI.', 'Su primera inclusión en el once mundial de la FIFA.'),
+  award('selection', ['2025'], "The Best FIFA Men's 11", 'Once masculino de The Best FIFA',
+    'https://inside.fifa.com/organisation/news/aitana-bonmati-ousmane-dembele-top-honours-the-best-football-awards-2025',
+    'His second consecutive selection in FIFA’s XI.', 'Su segunda inclusión consecutiva en el once de la FIFA.'),
+  award('selection', ['2024/25'], 'La Liga Team of the Season', 'Equipo de la temporada de LaLiga',
+    'https://www.fcbarcelona.com/en/news/4270408/seven-from-fc-barcelona-in-the-team-of-the-season',
+    'One of seven Barça players selected.', 'Uno de los siete jugadores del Barça elegidos.'),
+  award('selection', ['2025/26'], 'La Liga Team of the Season', 'Equipo de la temporada de LaLiga',
+    'https://www.fcbarcelona.com/en/news/4503134/six-from-fc-barcelona-in-team-of-the-season',
+    'One of six Barça players selected.', 'Uno de los seis jugadores del Barça elegidos.'),
+  award('selection', ['2024/25'], 'UEFA Champions League Team of the Season', 'Once ideal de la Liga de Campeones',
+    'https://www.uefa.com/uefachampionsleague/news/029a-1de594e11846-742ee836b971-1000--2024-25-champions-league-team-of-the-season/',
+    'Selected in attack by UEFA’s technical observers.', 'Elegido para la delantera por los observadores técnicos de la UEFA.'),
+  award('selection', ['2024'], 'UEFA EURO Team of the Tournament', 'Once ideal de la Eurocopa',
+    'https://www.uefa.com/uefaeuro/history/news/028f-1b61a0e91074-427664e9bbfe-1000--uefa-euro-2024-team-of-the-tournament/',
+    'Named on the right wing after Spain won the final.', 'Elegido como extremo derecho tras el triunfo de España.'),
+  ...Object.entries({
+    2024: 'https://rfef.es/en/noticias/rodrigo-carvajal-and-lamine-named-in-iffhs-team-of-the-year',
+    2025: 'https://rfef.es/en/noticias/IFFHS-highlights-Lamine-Yamal-and-Pedri-in-its-Ideal-XI',
+    2026: 'https://isfhs.com/rankings/awards/iffhs-world-teams-of-2026/',
+  }).map(([year, url]) => award('selection', [year], "IFFHS Men's World Team", 'Once mundial masculino de la IFFHS',
+    url, 'The IFFHS senior world XI.', 'El once mundial absoluto de la IFFHS.')),
 ];
 
-export const teamHonours = honours.filter(
-  (honour): honour is TeamHonour => honour.category === 'team'
-);
-export const individualHonours = honours.filter(
-  (honour): honour is IndividualHonour => honour.category === 'individual'
-);
-
-function normalizeTeamName(teamName: string): string {
-  return teamName.trim().toLowerCase();
-}
-
-export function getTeamTitleCount(
-  teamName: string | null | undefined
-): number {
-  if (!teamName) return 0;
-
-  const normalizedTeamName = normalizeTeamName(teamName);
-  return teamHonours.reduce(
-    (total, honour) =>
-      normalizeTeamName(honour.team) === normalizedTeamName
-        ? total + honour.times
-        : total,
-    0
-  );
-}
+export const honours: Honour[] = [...teamHonours, ...individualHonours];

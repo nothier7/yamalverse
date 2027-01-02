@@ -7,13 +7,21 @@ import ShareChartDialog from '../components/ShareChartDialog';
 import TeamCrest from '../components/TeamCrest';
 import { shareUrl } from '../lib/engagement';
 import { competitionEs, teamEs, type Locale } from '../lib/locale';
-import { getTeamTitleCount, teamHonours, type TeamName } from './honoursData';
+import { getTeamTitleCount, teamHonours, type TeamName } from './teamHonours';
 
 const teams: TeamName[] = ['Barcelona', 'Spain'];
 const shelves = teams.map(team => ({
   team, count: getTeamTitleCount(team), trophies: teamHonours.filter(item => item.team === team),
 }));
 const total = shelves.reduce((sum, shelf) => sum + shelf.count, 0);
+
+const competitionClues: Record<string, Record<Locale, string>> = {
+  'La Liga': { en: 'Spain’s top division', es: 'Primera División' },
+  'Copa del Rey': { en: 'Spain’s knockout cup', es: 'Copa nacional por eliminatorias' },
+  'Spanish Super Cup': { en: 'Four clubs from league and cup', es: 'Cuatro clubes de Liga y Copa' },
+  'FIFA World Cup': { en: 'World champions', es: 'Campeones del mundo' },
+  'UEFA EURO': { en: 'European champions', es: 'Campeones de Europa' },
+};
 
 type Display = 'page' | 'poster';
 
@@ -129,24 +137,39 @@ export default function TrophyCabinet({ locale, summary }: { locale: Locale; sum
           <Share2 aria-hidden="true" className="size-4" /> {es ? 'Compartir vitrina' : 'Share cabinet'}
         </button>
       </div>
-      <dl className="grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-[3fr_2fr] sm:divide-x sm:divide-y-0">
+      <dl className="grid grid-cols-1 divide-y divide-white/10 md:grid-cols-[3fr_2fr] md:divide-x md:divide-y-0">
         {shelves.map(({ team, trophies, count }) => (
-          <div key={team} className="px-3 py-4 sm:px-5 sm:py-5">
-            <dt className="flex items-center gap-2 text-sm font-medium text-slate-200">
+          <div key={team} className="grid grid-cols-[1fr_auto] px-3 py-4 sm:px-5 sm:py-5 md:row-span-5 md:grid-rows-subgrid">
+            <dt className="flex items-center gap-2 font-semibold text-white">
               <TeamCrest team={team} size={26} /> {es ? teamEs(team) : team}
             </dt>
-            <dd className="mt-2 flex items-end justify-between gap-3">
-              <span className="flex shrink-0 items-baseline gap-1.5 text-xs text-slate-300">
-                <strong className="text-3xl font-semibold tabular-nums text-amber-100">{count}</strong>
-                {es ? 'títulos' : 'titles'}
-              </span>
-              <span aria-hidden="true" className="flex min-w-0 border-b border-slate-400/60">
-                {trophies.flatMap(({ title, seasons }) => seasons.map(period => (
-                  <svg key={title + period} viewBox="0 0 64 76" className="h-auto min-w-0 w-9 lg:w-12">
-                    <Cup title={title} display="page" />
-                  </svg>
-                )))}
-              </span>
+            <dd className="flex items-baseline gap-1.5 text-sm text-slate-300">
+              <strong className="text-2xl font-semibold tabular-nums text-amber-100">{count}</strong>
+              {es ? 'títulos' : 'titles'}
+            </dd>
+            <dd className="col-span-full md:row-span-4 md:grid md:grid-rows-subgrid">
+              <ul className={`grid grid-cols-2 text-center md:row-span-4 md:grid-rows-subgrid ${trophies.length === 3 ? 'min-[30rem]:grid-cols-3 max-[30rem]:[&>li:first-child]:col-span-full' : ''}`}>
+                {trophies.map(({ title, seasons }) => (
+                  <li key={title} className="row-span-4 grid min-w-0 grid-rows-subgrid">
+                    <span aria-hidden="true" className="mt-3 flex h-14 items-end justify-center border-b border-slate-400/60 px-1 lg:h-16">
+                      {seasons.map(period => (
+                        <svg key={period} viewBox="0 0 64 76" className="h-auto w-11 min-w-0 lg:w-12">
+                          <Cup title={title} display="page" />
+                        </svg>
+                      ))}
+                    </span>
+                    <strong className="mt-2 px-1 text-sm font-semibold text-balance text-white">
+                      {es ? competitionEs(title) : title}
+                    </strong>
+                    <span className="mt-0.5 px-1 text-xs text-balance text-slate-300">
+                      {competitionClues[title]?.[locale]}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap justify-center gap-x-2 text-xs font-medium text-amber-100 tabular-nums">
+                      {seasons.map(period => <span key={period}>{period}</span>)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </dd>
           </div>
         ))}

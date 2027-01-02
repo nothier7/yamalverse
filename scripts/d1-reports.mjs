@@ -3,9 +3,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { counters, engagementUpsert } from '../cloudflare/report-replica.mjs';
-import { honours } from '../src/app/honours/honoursData.ts';
+import { honours as catalogueEntries } from '../src/app/honours/honoursData.ts';
 import { createSupabaseServiceClient } from '../src/app/lib/supabaseServer.ts';
 import { database, verifyTarget } from './d1-target.mjs';
+
+// Keep display copy and translations out of the reporting mirror.
+const honours = catalogueEntries.map(({ title, category, team, times, seasons, sourceUrl }) => ({
+  title, category, ...(team ? { team } : {}), times, seasons, sourceUrl,
+}));
 
 const config = 'wrangler.production.jsonc';
 const root = fileURLToPath(new URL('../', import.meta.url));

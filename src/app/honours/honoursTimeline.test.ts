@@ -3,7 +3,19 @@ import test from 'node:test';
 import type { RecordMatch } from '../lib/competitionRecords';
 import { honours } from './honoursData.ts';
 import { buildHonoursTimeline } from './honoursTimeline.ts';
-import { groupHonours } from './honourGroups.ts';
+import { awardTotals, groupHonours } from './honourGroups.ts';
+
+test('the page title, year chart and filtered list count the same editions', () => {
+  const counts = awardTotals(honours);
+  assert.deepEqual(counts, { player: 30, goal: 6, selection: 11, wins: 36 });
+  const timeline = buildHonoursTimeline(honours, []);
+  assert.deepEqual(awardTotals(timeline.flatMap(row => row.entries)), counts);
+  const awards = buildHonoursTimeline(honours, [], 'individual');
+  assert.deepEqual(awards.map(row => row.entries.length), timeline.map(row => awardTotals(row.entries).wins));
+  const selections = buildHonoursTimeline(honours, [], 'selection').flatMap(row => row.entries);
+  assert.equal(selections.length, counts.selection);
+  assert.ok(selections.every(({ honour }) => honour.category === 'individual' && honour.kind === 'selection'));
+});
 
 const final: RecordMatch = {
   id: 20, team: 'Barcelona', competition: 'Supercopa de Espana', season: '2025/26',
@@ -15,15 +27,18 @@ const final: RecordMatch = {
 test('season-specific individual awards exclude team titles and annual awards from the same year', () => {
   const year = buildHonoursTimeline(honours, []).find(group => group.year === 2025);
   assert.ok(year);
-  const [team, season, annual] = groupHonours(year.entries);
+  const [team, season, annual, selections] = groupHonours(year.entries);
   assert.ok(team.entries.every(({ honour }) => honour.category === 'team'));
   assert.equal(season.period, '2024/25');
   assert.deepEqual(season.entries.map(({ honour }) => honour.title), [
-    'La Liga Team of the Season', 'UEFA Champions League Team of the Season', 'La Liga U23 Player of the Season',
+    'La Liga U23 Player of the Season', 'Aldo Rovira Memorial Award', 'AFE Player of the Season',
+    'Alfredo Di Stéfano Trophy', 'Catalan Footballer of the Year', 'UEFA Champions League Goal of the Season',
+    'UEFA Nations League Fans’ Goal of the Tournament', 'Barcelona Goal of the Season',
   ]);
   assert.equal(annual.period, '2025');
   assert.ok(annual.entries.some(({ honour }) => honour.title === 'Kopa Trophy'));
-  assert.equal(team.entries.length + season.entries.length + annual.entries.length, year.entries.length);
+  assert.ok(selections.entries.some(({ honour }) => honour.title === 'La Liga Team of the Season'));
+  assert.equal(team.entries.length + season.entries.length + annual.entries.length + selections.entries.length, year.entries.length);
   assert.deepEqual(groupHonours(team.entries), [team]);
   assert.deepEqual(groupHonours([]), []);
 });

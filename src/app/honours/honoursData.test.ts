@@ -53,10 +53,22 @@ test('individual honours include the latest major official season awards', () =>
 });
 
 test('honour counts match seasons and every entry has HTTPS provenance', () => {
+  const editions = new Set<string>();
   for (const honour of [...teamHonours, ...individualHonours]) {
     assert.equal(honour.times, honour.seasons.length, honour.title);
     assert.match(honour.sourceUrl, /^https:\/\//, honour.title);
+    for (const period of honour.seasons) {
+      const key = honour.title + ':' + period;
+      assert.ok(!editions.has(key), key);
+      editions.add(key);
+    }
   }
+});
+
+test('Dubai MVP and La Liga player of the season are separate awards, each counted once', () => {
+  const wins = individualHonours.filter(item => item.seasons.includes('2025/26')
+    && ['Globe Soccer MVP of the Season', 'La Liga Player of the Season'].includes(item.title));
+  assert.deepEqual(wins.map(item => new URL(item.sourceUrl).hostname).sort(), ['www.globesoccer.com', 'www.laliga.com']);
 });
 
 test('the EURO young-player award uses the official title casing', () => {

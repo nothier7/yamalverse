@@ -1,36 +1,29 @@
 'use client';
 
-import { ArrowUpRight, Award, ChevronDown, Trophy } from 'lucide-react';
+import { ArrowUpRight, Award, ChevronDown, Goal, Shirt, Trophy, X } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { competitionEs, teamEs, type Locale } from '../lib/locale';
 import { matchHref } from '../lib/matchSummary';
-import type { buildHonoursTimeline, HonourFilter, HonourOccurrence } from './honoursTimeline';
-import { groupHonours } from './honourGroups';
+import type { buildHonoursTimeline, HonourOccurrence } from './honoursTimeline';
+import AwardSummary from './AwardSummary';
+import { groupHonours, matchesFilter, type HonourFilter } from './honourGroups';
 import CampaignDetails from './CampaignDetails';
 
 const FILTERS: { value: HonourFilter; en: string; es: string }[] = [
   { value: 'all', en: 'All honours', es: 'Todos' },
   { value: 'team', en: 'Team trophies', es: 'Títulos' },
   { value: 'individual', en: 'Individual awards', es: 'Premios individuales' },
+  { value: 'selection', en: 'Team selections', es: 'Equipos ideales' },
 ];
-const awardsEs = new Map(Object.entries({
-  'La Liga Player of the Season': 'Mejor jugador de LaLiga',
-  'Zarra Trophy': 'Trofeo Zarra',
-  "FIFPRO Men's World 11": 'Once mundial masculino de FIFPRO',
-  'Ballon d’Or Young Talent of the Year': 'Balón de Oro al talento joven del año',
-  "The Best FIFA Men's 11": 'Once masculino de The Best FIFA',
-  'Kopa Trophy': 'Trofeo Kopa',
-  'UEFA EURO Young Player of the Tournament': 'Mejor jugador joven de la Eurocopa',
-  'La Liga Team of the Season': 'Once ideal de LaLiga',
-  'UEFA Champions League Team of the Season': 'Once ideal de la Liga de Campeones',
-  'UEFA EURO Goal of the Tournament': 'Mejor gol de la Eurocopa',
-  'La Liga U23 Player of the Season': 'Mejor jugador sub-23 de LaLiga',
-  "IFFHS Men's World's Best Youth Player": 'Mejor jugador joven del mundo de la IFFHS',
-  'Laureus World Breakthrough of the Year': 'Premio Laureus a la revelación mundial del año',
-}));
 const SOURCE_NAMES = new Map([
   ['fcbarcelona.com', 'FC Barcelona'],
+  ['fcbarcelona.cat', 'FC Barcelona'],
+  ['afe-futbol.com', 'AFE'],
+  ['globesoccer.com', 'Globe Soccer'],
+  ['isfhs.com', 'IFFHS'],
+  ['rfef.es', 'RFEF'],
+  ['unidadeditorial.es', 'Unidad Editorial'],
   ['fifa.com', 'FIFA'],
   ['inside.fifa.com', 'FIFA'],
   ['fifpro.org', 'FIFPRO'],
@@ -52,18 +45,26 @@ function TimelineEntry({ entry, es }: { entry: HonourOccurrence; es: boolean }) 
   const action = expanded ? (es ? 'Ocultar campaña' : 'Hide campaign') : (es ? 'Ver campaña' : 'Explore campaign');
   const officialSource = SOURCE_NAMES.get(new URL(honour.sourceUrl).hostname.replace(/^www\./, '')) ?? (es ? 'Fuente oficial' : 'Official source');
   const team = honour.category === 'team' ? honour.team : null;
-  const title = es ? awardsEs.get(honour.title) ?? competitionEs(honour.title) : honour.title;
-  const category = es ? (team ? teamEs(team) : 'Premio individual') : team ?? 'Individual award';
+  const title = es ? (honour.category === 'individual' ? honour.titleEs : competitionEs(honour.title)) : honour.title;
+  const kind = honour.category === 'individual' ? honour.kind : 'team';
+  const Icon = kind === 'selection' ? Shirt : kind === 'goal' ? Goal : kind === 'player' ? Award : Trophy;
+  const category = team ? (es ? teamEs(team) : team) : kind === 'selection' ? period : null;
   return (
     <li className={`grid gap-1 px-3 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-4 sm:px-4 ${expanded ? 'bg-slate-800/50' : ''}`}>
       <div className="flex min-w-0 items-center gap-3">
-        <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-lg ${team ? 'bg-amber-300/10 text-amber-200' : 'bg-indigo-300/10 text-indigo-200'}`}>
-          {team ? <Trophy className="size-4" /> : <Award className="size-4" />}
+        <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-full border ${
+          kind === 'selection' ? 'border-indigo-200/20 bg-indigo-300/10 text-indigo-200'
+          : kind === 'goal' ? 'border-teal-200/20 bg-teal-200/10 text-teal-200'
+          : 'border-amber-200/20 bg-amber-200/10 text-amber-200'
+        }`}>
+          <Icon className="size-5" />
         </span>
         <div className="min-w-0">
           <p className="text-sm font-semibold leading-tight text-white">{title}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-            {category} · {period}
+          <p className="mt-1 text-[13px] leading-snug text-slate-300">
+            {honour.category === 'individual'
+              ? <>{category && <span className="text-indigo-200">{category} · </span>}{honour.context[es ? 'es' : 'en']}</>
+              : <>{category} · {period}</>}
             {campaign?.kind === 'cup' && campaign.final ? (
               <> · <Link href={es ? '/es/partidos/' + campaign.final.id : matchHref(campaign.final.id)}
                 prefetch={false} className="rounded-sm text-indigo-200 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-300"
@@ -74,7 +75,7 @@ function TimelineEntry({ entry, es }: { entry: HonourOccurrence; es: boolean }) 
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-11 sm:justify-end sm:pl-0">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-[3.25rem] sm:justify-end sm:pl-0">
         {campaign ? (
           <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls={panelId}
             className={`${LINK} min-h-11 cursor-pointer text-amber-100`} aria-label={`${action}: ${title} ${period}`}>
@@ -100,28 +101,40 @@ export default function HonoursTimelineView({ timeline, locale = 'en' }: {
 }) {
   const es = locale === 'es';
   const [filter, setFilter] = useState<HonourFilter>('all');
-  const visible = timeline.map(({ year, entries }) => ({
-    year, groups: groupHonours(filter === 'all' ? entries : entries.filter(({ honour }) => honour.category === filter)),
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const visible = timeline.filter(item => selectedYear === null || item.year === selectedYear).map(({ year, entries }) => ({
+    year, groups: groupHonours(entries.filter(({ honour }) => matchesFilter(honour, filter))),
   })).filter(({ groups }) => groups.length);
   const seasons = visible.flatMap(({ groups }) => groups.flatMap(({ period }) => period?.includes('/') ? [period] : []));
 
   return (
     <section aria-labelledby="honours-timeline">
+      <AwardSummary timeline={timeline} es={es} year={selectedYear} selectYear={year => {
+        setSelectedYear(year);
+        setFilter('individual');
+      }} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="honours-timeline" className="scroll-mt-20 text-lg font-semibold tracking-tight text-white sm:text-xl">{es ? 'Palmarés por año' : 'Honours by year'}</h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">{es ? 'Las temporadas se agrupan por el año en que terminaron.' : 'Season awards are separate from calendar-year awards. Only team trophies count toward the title total.'}</p>
+          {selectedYear !== null && (
+            <button type="button" onClick={() => setSelectedYear(null)} className="inline-flex min-h-10 cursor-pointer items-center gap-1 text-sm text-amber-100 hover:underline">
+              {es ? 'Mostrar todos los años' : 'Show all years'} <X className="size-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
-        <div role="group" aria-label={es ? 'Tipo de galardón' : 'Honours category'} className="flex flex-wrap gap-1 rounded-lg border border-white/10 bg-slate-950/50 p-1">
+        <div role="group" aria-label={es ? 'Tipo de galardón' : 'Honours category'} className="grid w-full grid-cols-2 gap-1 rounded-lg border sm:flex sm:w-auto sm:flex-wrap border-white/10 bg-slate-950/50 p-1">
           {FILTERS.map(item => (
-            <button key={item.value} type="button" onClick={() => setFilter(item.value)} aria-pressed={filter === item.value}
+            <button key={item.value} type="button" onClick={() => { setSelectedYear(null); setFilter(item.value); }} aria-pressed={filter === item.value}
               className="min-h-10 rounded-md px-2.5 text-xs font-medium text-slate-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-indigo-300 aria-pressed:bg-indigo-300/15 aria-pressed:text-indigo-100 sm:text-sm">
               {item[locale]}
             </button>
           ))}
         </div>
       </div>
-      {seasons.length > 0 ? (
+      <p className="sr-only" role="status">
+        {es ? 'Resultados' : 'Results'}: {visible.reduce((sum, item) => sum + item.groups.reduce((n, g) => n + g.entries.length, 0), 0)}
+      </p>
+      {seasons.length > 1 ? (
         <nav aria-label={es ? 'Premios individuales por temporada' : 'Individual awards by season'}
           className="mb-4 flex flex-wrap items-center gap-x-4 border-y border-white/10 py-1 text-sm">
           <span className="font-medium text-slate-200">{es ? 'Premios por temporada' : 'Season awards'}</span>
@@ -139,10 +152,13 @@ export default function HonoursTimelineView({ timeline, locale = 'en' }: {
             </h3>
             <div className="min-w-0 space-y-3">
               {groups.map(group => (
-                <div key={group.period ?? 'team'}>
+                <div key={group.period ?? group.kind}>
+                  {group.kind === 'selection' && (
+                    <h4 className="mb-2 text-sm font-semibold text-indigo-200">{es ? 'Equipos ideales' : 'Team selections'} · {group.entries.length}</h4>
+                  )}
                   {group.period ? (
                     <h4 id={awardId(group.period)} className="mb-2 scroll-mt-20 text-sm font-semibold text-indigo-200">
-                      {es ? `Premios individuales de ${group.period}` : `${group.period} individual awards`}
+                      {es ? `Premios individuales de ${group.period}` : `${group.period} individual awards`} · {group.entries.length}
                     </h4>
                   ) : null}
                   <ul className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">

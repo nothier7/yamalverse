@@ -1,7 +1,7 @@
 import StatBox from './ui/StatBox';
 import { TeamCareerStats } from '../lib/queries/getAllTimeTeamStats';
 import TeamCrest from './TeamCrest';
-import { getTeamTitleCount } from '../honours/honoursData';
+import { getTeamTitleCount } from '../honours/teamHonours';
 
 type AllTimeCareerSectionProps = {
   barcelona: TeamCareerStats | null;
