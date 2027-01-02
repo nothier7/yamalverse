@@ -6,8 +6,9 @@ import TeamCrest from '../../components/TeamCrest';
 import { outcomeEs } from '../../lib/archiveEs';
 import { competitionEs, dateEs, roundEs, teamEs, type Locale } from '../../lib/locale';
 import { formatMatchDate, getMatchOutcome, matchHref, readMatchScore } from '../../lib/matchSummary';
-import { profileForOpponent, type OpponentMatch, type OpponentRecord } from '../../lib/opponents';
+import { profileForOpponent, type OpponentMatch, type OpponentPeriod, type OpponentRecord } from '../../lib/opponents';
 import { competitionLabel } from '../../lib/progression';
+import ShareOpponent from './ShareOpponent';
 
 export function OpponentMatchRow({ match, opponent, stage, result, locale = 'en' }: {
   match: OpponentMatch; opponent: string; stage?: string; result?: string | null; locale?: Locale;
@@ -62,7 +63,7 @@ export function OpponentMatchRow({ match, opponent, stage, result, locale = 'en'
   );
 }
 
-export default function OpponentHistory({ record, id }: { record: OpponentRecord; id: string }) {
+export default function OpponentHistory({ record, period, id }: { record: OpponentRecord; period: OpponentPeriod; id: string }) {
   const profile = profileForOpponent(record.name, record.type);
   const totals = [
     { label: 'Appearances', value: record.matches.length },
@@ -95,7 +96,10 @@ export default function OpponentHistory({ record, id }: { record: OpponentRecord
           ))}
         </dl>
         {!record.complete ? <p className="mt-2 text-xs text-slate-400">Totals use recorded goals and assists only.</p> : null}
-        <h3 className="mt-4 text-sm font-semibold text-white">Match history</h3>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-white">Match history</h3>
+          <ShareOpponent opponent={record.name} matches={record.matches} period={period} />
+        </div>
       </div>
       <ol className="divide-y divide-white/10 border-t border-white/10">
         {record.matches.map((match) => <OpponentMatchRow key={match.id} match={match} opponent={record.name} />)}

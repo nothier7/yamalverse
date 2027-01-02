@@ -1,16 +1,16 @@
 import { getTeamCrest } from '../components/teamCrests.ts';
-import { rankingTeamKey, type BigGameMatch, type BigGameView, type RankThreshold, type readBigGameRound, type summarizeBigGameRatings } from './bigGames.ts';
+import { rankingTeamKey, summarizeBigGameRatings, type BigGameMatch, type BigGameView, type RankThreshold, type readBigGameRound } from './bigGames.ts';
 import type { HeadToHead } from './headToHead';
 import type { ClasicoFilter } from './clasico';
 import type { recordSummary } from './competitionRecords';
-import type { OpponentProfile } from './opponents';
+import type { OpponentMatch, OpponentPeriod, OpponentProfile } from './opponents';
 import type { MatchScope } from './matchArchive';
 import { teamName } from './footballNames.ts';
 import { languageTag, type SiteLanguage } from './siteLanguages.ts';
 import { roundText, statsText } from './bigGamesText.ts';
 import { profileForOpponent } from './opponents.ts';
 import type { ProgressionPeriod } from './progression';
-import type { summarizeTeamMatches } from './teamStats';
+import { summarizeTeamMatches } from './teamStats.ts';
 
 export const CARD_HEIGHTS = { Square: 1080, Portrait: 1350, Story: 1920 } as const;
 export type CardFormat = keyof typeof CARD_HEIGHTS;
@@ -99,24 +99,41 @@ export function buildBigGameCard(selection: Selection, locale: SiteLanguage = 'e
   };
 }
 
-export function matchupCard(profile: OpponentProfile, { totals, ratings }: HeadToHead, locale: SiteLanguage = 'en') {
-  const { appearances, goals, assists, contributions, per90 } = totals;
+export function matchupCard(profile: Pick<OpponentProfile, 'name' | 'type'>, { totals, ratings }: Pick<HeadToHead, 'totals' | 'ratings'>,
+  locale: SiteLanguage = 'en', period: OpponentPeriod = 'all') {
+  const name = teamName(profile.name, locale);
+  const scope = period === 'all' ? statsText[locale].all : period.split(':')[1];
   return {
     kind: 'Head-to-head' as const,
+    name, scope, team: profile.type === 'Club' ? 'Barcelona' : 'Spain',
     context: contextLabel(profile.type, { kind: 'all' }, locale),
-    criteria: locale === 'en' ? 'Career · All competitions' : statsText[locale].all,
-    opponent: `${statsText[locale].vs} ${teamName(profile.name, locale)}`,
+    criteria: period === 'all' && locale === 'en' ? 'Career · All competitions' : scope,
+    opponent: `${statsText[locale].vs} ${name}`,
     crest: getTeamCrest(profile.name),
-    appearances, goals, assists, contributions, per90,
+    ...totals,
     average: ratings.average, rated: ratings.count,
   };
 }
 
+export function opponentSnapshot({ opponent, matches, locale = 'en', period = 'all' }: {
+  opponent: string; matches: readonly OpponentMatch[]; locale?: SiteLanguage; period?: OpponentPeriod;
+}) {
+  const latest = matches[0];
+  if (!latest) return null;
+  const type = latest.type ?? (latest.team === 'Spain' ? 'International' : 'Club');
+  const name = profileForOpponent(opponent, type)?.name ?? opponent;
+  const card = matchupCard({ name, type }, {
+    totals: summarizeTeamMatches(matches), ratings: summarizeBigGameRatings(matches),
+  }, locale, period);
+  return { card: { ...card, crest: card.crest ?? getTeamCrest(latest.opponent) }, record: { through: latest.date } };
+}
+
 export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnType<typeof recordSummary>, locale: SiteLanguage = 'en') {
   const text = statsText[locale];
-  const scope = filter === 'All' ? text.all : filter === 'Finals' ? cardKinds[locale].Finals : filter;
+  const scope: string = filter === 'All' ? text.all : filter === 'Finals' ? cardKinds[locale].Finals : filter;
   return {
     kind: 'El Clásico' as const,
+    name: 'Real Madrid', team: 'Barcelona', scope,
     context: teamName('Barcelona', locale),
     criteria: totals.minutes === null ? scope : `${scope} · ${totals.minutes} ${text.minutes.toLowerCase()}`,
     opponent: `${text.vs} Real Madrid`,
@@ -127,9 +144,10 @@ export function clasicoCard(filter: ClasicoFilter, { totals, ratings }: ReturnTy
   };
 }
 
-export type BigGameCard = Omit<NonNullable<ReturnType<typeof buildBigGameCard>>, 'kind'> & {
-  kind: 'Big games' | 'Head-to-head' | 'Finals' | 'Knockouts' | 'Competition' | 'El Clásico';
-};
+export type OpponentCard = ReturnType<typeof matchupCard | typeof clasicoCard>;
+export type BigGameCard = OpponentCard | (Omit<NonNullable<ReturnType<typeof buildBigGameCard>>, 'kind'> & {
+  kind: 'Big games' | 'Finals' | 'Knockouts' | 'Competition';
+});
 
 export const cardKindEs = {
   'Big games': 'Grandes partidos',

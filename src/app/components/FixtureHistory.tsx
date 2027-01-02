@@ -7,6 +7,7 @@ import type { Fixture } from '../lib/matchday';
 import type { MatchLogRow } from '../lib/queries/getMatchLog';
 import type { SiteLanguage } from '../lib/siteLanguages';
 import { gameDate, gameHref } from '../localizedGames/matchText';
+import ShareOpponent from '../opponents/ui/ShareOpponent';
 import MatchEvents from './MatchEvents';
 import RatingBadge from './RatingBadge';
 
@@ -34,6 +35,9 @@ export default function FixtureHistory({ fixture, matches, lang, absent }: {
         <span>Yamal vs {teamName(opponent, lang)} · {gameCount(meetings.length, lang)}</span>
         <ChevronDown size={15} className="group-open:rotate-180" aria-hidden />
       </summary>
+      <div className="mb-2 flex justify-end">
+        <ShareOpponent opponent={opponent} matches={meetings} locale={lang} />
+      </div>
       {meetings.map(match => (
         <Link key={match.id} href={gameHref(match.id, lang)} prefetch={false}
           className="flex min-h-11 flex-wrap items-center justify-between gap-1 border-t border-white/10 py-2 text-slate-200 hover:text-white">

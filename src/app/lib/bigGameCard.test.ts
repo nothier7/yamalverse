@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildBigGameCard, cardDecimal, cardKindEs, clasicoCard, matchupCard } from './bigGameCard.ts';
+import { buildBigGameCard, cardDecimal, cardKindEs, clasicoCard, matchupCard, opponentSnapshot } from './bigGameCard.ts';
 import { buildHeadToHead } from './headToHead.ts';
-import { OPPONENT_PROFILES } from './opponents.ts';
+import { buildOpponentRecords, OPPONENT_PROFILES } from './opponents.ts';
 import { recordSummary } from './competitionRecords.ts';
 import { readBigGameRound, summarizeBigGameRatings, type BigGameMatch } from './bigGames.ts';
 import { summarizeTeamMatches } from './teamStats.ts';
@@ -12,6 +12,35 @@ const game: BigGameMatch = {
   competition: 'La Liga', round: 'Matchweek 1', season: '2025/26', year: 2025,
   result_score: '2-0', minutes: 90, goals: 1, assists: 0, rating: 8,
 };
+
+test('opponent exports use the exact selected meetings, including teams without a profile', () => {
+  const active = { ...game, opponent: 'Espanyol', minutes: 62 };
+  const [record] = buildOpponentRecords([
+    { ...active, id: 2, date: '2026-04-11', assists: 1, rating: null },
+    { ...active, id: 3, season: '2024/25', goals: 6 }, active,
+  ], 'Club', 'season:2025/26');
+  const snapshot = opponentSnapshot({ opponent: record.name, matches: record.matches, period: 'season:2025/26' });
+  assert.ok(snapshot);
+  const { card } = snapshot;
+  assert.equal(card.scope, '2025/26');
+  assert.equal(snapshot.record.through, '2026-04-11');
+  assert.equal(card.crest, '/crests/espanyol.png');
+  assert.deepEqual([card.appearances, card.goals, card.assists, card.minutes], [2, 2, 1, 124]);
+  assert.deepEqual([card.average, card.rated], [8, 1]);
+});
+
+test('opponent posters localize the name separately from the crest and distinguish zeros from missing values', () => {
+  const row = { ...game, type: 'International' as const, team: 'Spain', opponent: 'France', goals: null };
+  const snapshot = opponentSnapshot({ opponent: 'France', matches: [row], locale: 'es', period: 'year:2025' });
+  assert.ok(snapshot);
+  const { card } = snapshot;
+  assert.deepEqual([card.context, card.opponent, card.scope], ['España', 'vs. Francia', '2025']);
+  assert.equal(card.crest, '/crests/france.png');
+  assert.deepEqual([card.goals, card.assists, card.per90], [null, 0, null]);
+  assert.equal(opponentSnapshot({ opponent: 'France', matches: [] }), null);
+  assert.equal(opponentSnapshot({ opponent: 'Newcastle United', matches: [{ ...game, opponent: 'Newcastle' }] })?.card.crest,
+    '/crests/newcastle.png');
+});
 
 function selection(matches: BigGameMatch[]): Parameters<typeof buildBigGameCard>[0] {
   return {

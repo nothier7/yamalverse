@@ -44,6 +44,7 @@ function pitch(width: number, height: number) {
 }
 
 function strip(metrics: Card['headline'], size: number) {
+  if (!metrics.length) return null;
   const longest = Math.max(...metrics.map(metric => metric.label.length));
   const labelSize = Math.min(size * .46, 510 / longest);
   return <div style={{ ...row, width: '100%', borderTop: line, borderBottom: line, padding: `${size * .42}px 0` }}>
@@ -89,11 +90,11 @@ export function matchPoster(card: Card, format: CardFormat, art: Art) {
       <div style={{ ...center, ...heavy, width: '32%', fontSize: card.result.length > 3 ? 112 : wide ? 132 : 150 }}>{card.result}</div>
       {side(card.opponent, art.opponent)}
     </div>
-    <div style={{ ...row, padding: wide ? '0 24px' : '0 4px' }}>
+    <div style={{ ...row, justifyContent: card.showRating ? 'space-between' : 'center', padding: wide ? '0 24px' : '0 4px' }}>
       <div style={{ ...heavy, fontSize: wide ? 82 : square ? 91 : 99 }}>Lamine Yamal</div>
-      {badge(card, wide ? 99 : 126)}
+      {card.showRating ? badge(card, wide ? 99 : 126) : null}
     </div>
-    {strip(wide ? [...card.headline, ...stats.slice(0, 1)] : card.headline, wide ? 54 : square ? 65 : 78)}
+    {strip(wide ? card.preview : card.headline, wide ? 54 : square ? 65 : 78)}
     {!wide && stats.length > 0 && <div style={{ display: 'flex', flexDirection: 'column' }}>
       {stats.map(({ label, value }, i) => <div key={label} style={{ ...row, height: square ? 61 : 78,
         ...(i + 1 !== stats.length && { borderBottom: '1px solid #263652' }) }}>

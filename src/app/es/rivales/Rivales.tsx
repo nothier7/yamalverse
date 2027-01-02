@@ -2,15 +2,14 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import ShareBigGames from '../../big-games/ShareBigGames';
 import TeamCrest from '../../components/TeamCrest';
+import type { opponentSnapshot } from '../../lib/bigGameCard';
 import { spanishPath, teamEs } from '../../lib/locale';
 import { normalizeOpponentName, profileForOpponent, type OpponentRecord } from '../../lib/opponents';
 
 type Rival = Pick<OpponentRecord, 'key' | 'name' | 'names' | 'type'> & {
-  games: number;
-  goals: number | null;
-  assists: number | null;
-  contributions: number | null;
+  snapshot: NonNullable<ReturnType<typeof opponentSnapshot>>;
 };
 
 const field = 'min-h-11 min-w-0 rounded-lg border border-white/15 bg-slate-950/60 px-2 text-sm text-white scheme-dark focus-visible:outline-2 focus-visible:outline-indigo-300';
@@ -22,9 +21,10 @@ export default function Rivales({ rows }: { rows: Rival[] }) {
   const search = normalizeOpponentName(query);
   const results = rows.filter(row => (!type || row.type === type) && (!search ||
     normalizeOpponentName(teamEs(row.name)).includes(search) || row.names.some(name => name.includes(search))));
-  if (sort === 'games') results.sort((a, b) => b.games - a.games);
-  if (sort === 'goals') results.sort((a, b) => (b.goals ?? -1) - (a.goals ?? -1));
-  if (sort === 'assists') results.sort((a, b) => (b.assists ?? -1) - (a.assists ?? -1));
+  if (sort === 'games' || sort === 'goals' || sort === 'assists') {
+    const key = sort === 'games' ? 'appearances' : sort;
+    results.sort((a, b) => (b.snapshot.card[key] ?? -1) - (a.snapshot.card[key] ?? -1));
+  }
 
   return (
     <>
@@ -50,13 +50,15 @@ export default function Rivales({ rows }: { rows: Rival[] }) {
             <caption className="sr-only">Estadísticas por rival</caption>
             <thead className="text-xs text-slate-300">
               <tr>
-                <th className="w-[46%] py-3 pl-3 text-left" scope="col">Rival</th>
+                <th className="w-[43%] py-3 pl-3 text-left" scope="col">Rival</th>
                 {['PJ', 'G', 'A', 'G+A'].map(label => <th key={label} scope="col">{label}</th>)}
+                <th className="w-12" scope="col"><span className="sr-only">Compartir historial</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10 border-t border-white/10">
               {results.map(row => {
                 const name = teamEs(row.name);
+                const { appearances, goals, assists, contributions } = row.snapshot.card;
                 const profile = profileForOpponent(row.name, row.type);
                 const detail = profile && spanishPath('/opponents/' + profile.slug);
                 const params = new URLSearchParams({ q: name });
@@ -70,10 +72,11 @@ export default function Rivales({ rows }: { rows: Rival[] }) {
                         <span className="[overflow-wrap:anywhere]">{name}</span>
                       </Link>
                     </th>
-                    <td>{row.games}</td>
-                    <td>{row.goals ?? '–'}</td>
-                    <td>{row.assists ?? '–'}</td>
-                    <td className="font-semibold">{row.contributions ?? '–'}</td>
+                    <td>{appearances}</td>
+                    <td>{goals ?? '–'}</td>
+                    <td>{assists ?? '–'}</td>
+                    <td className="font-semibold">{contributions ?? '–'}</td>
+                    <td><ShareBigGames {...row.snapshot} locale="es" compact /></td>
                   </tr>
                 );
               })}

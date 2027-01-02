@@ -12,33 +12,57 @@ const fixture = {
   key_passes: 3, big_chances_created: null, fouls_drawn: 0, shots_total: 5, touches: 56,
 };
 
-test('both languages keep the team-first result, zero assists and unavailable grades distinct', () => {
-  const english = matchCard(fixture, 'en');
-  const spanish = matchCard(fixture, 'es');
-  assert.equal(english.result, '5–4');
-  assert.equal(spanish.result, english.result);
-  assert.equal(spanish.team, 'España');
-  assert.equal(spanish.opponent, 'Francia');
-  assert.equal(spanish.grade, '9,7');
-  assert.equal(spanish.headline[1].value, 0);
-  assert.equal(spanish.details[2].value, '83,3%');
-  assert.equal(english.details.find(row => row.label === 'Fouls drawn')?.value, 0);
-  const blank = matchCard({ ...fixture, rating: null, minutes: null, result_score: null,
-    take_ons_attempted: null, passes_attempted: 0, key_passes: null }, 'en');
-  assert.equal(blank.grade, '–');
-  assert.equal(blank.result, 'vs');
-  assert.equal(blank.headline[2].value, '–');
-  assert.deepEqual(blank.details.map(x => x.label), ['Fouls drawn', 'Shots', 'Touches']);
+test('the Atlético share highlights a goal in 62 minutes and fills the remaining space with positive contributions', () => {
+  const card = matchCard({
+    id: 322, date: '2026-12-02', team: 'Barcelona', opponent: 'Atletico Madrid', competition: 'La Liga',
+    result_score: '2-1', rating: '8.2', goals: 1, assists: 0, minutes: 62, take_ons_successful: 7,
+    take_ons_attempted: 14, key_passes: 0, big_chances_created: 0, pass_completion_pct: 72,
+    passes_attempted: 18, fouls_drawn: 2, shots_total: 3, touches: 46,
+  }, 'en');
+  assert.equal(card.result, '2–1');
+  assert.deepEqual(card.headline, [{ label: 'Goal', value: 1 }, { label: 'Minutes', value: 62 }]);
+  assert.deepEqual(card.details, [
+    { label: 'Successful dribbles', value: 7 }, { label: 'Fouls drawn', value: 2 }, { label: 'Shots', value: 3 },
+  ]);
+  assert.deepEqual(card.preview, [...card.headline, card.details[0]]);
+  assert.match(card.alt, /Rating: 8.2 · Goal: 1 · Minutes: 62 · Successful dribbles: 7$/);
+  assert.doesNotMatch(card.alt, /Assist|Key pass|72%|7\/14/);
 });
 
-test('localized cards omit missing touches but retain confirmed zeros and later backfills', () => {
+test('highlight selection preserves the score but never invents metrics, placeholder grades or positive ratios', () => {
+  const quiet = { ...fixture, goals: 0, assists: null, result_score: '0-0', rating: '6.9', minutes: 1,
+    take_ons_successful: 0, key_passes: 0, passes_attempted: 1, pass_completion_pct: 100, shots_total: 0, touches: 0 };
+  const cameo = matchCard(quiet, 'en');
+  assert.deepEqual(cameo.headline, [{ label: 'Minute', value: 1 }]);
+  assert.equal(cameo.showRating, false);
+  assert.equal(cameo.grade, '6.9'); // Still available for manual designs.
+  assert.match(cameo.alt, /Spain 0–0 France.*Minute: 1$/);
+  assert.doesNotMatch(cameo.alt, /Rating|Assists|Goals/);
+  const blank = matchCard({ ...quiet, minutes: null, rating: null, result_score: null, take_ons_successful: 8 }, 'en');
+  assert.equal(blank.result, 'vs');
+  assert.deepEqual(blank.headline, []);
+  assert.deepEqual(blank.details, []);
+  assert.deepEqual(blank.preview, []);
+  assert.doesNotMatch(blank.alt, /–|Rating|null|undefined/);
+});
+
+test('a positive contribution leads instead of a blank goal line and never repeats below', () => {
+  const card = matchCard({ ...fixture, rating: '7', goals: 0, take_ons_successful: null, key_passes: 1,
+    pass_completion_pct: 87.5 }, 'es');
+  assert.equal(card.showRating, true);
+  assert.deepEqual(card.headline, [{ label: 'Pase clave', value: 1 }, { label: 'Minutos', value: 87 }]);
+  assert.ok(!card.details.some(m => m.label === 'Pase clave'));
+  assert.ok(card.details.some(m => m.value === '87,5%'));
+});
+
+test('localized cards hide both unverified and recorded zero touches, but show meaningful later backfills', () => {
   for (const lang of siteLanguages) {
     const label = { en: 'Touches', es: 'Toques', fr: 'Ballons touchés', pt: 'Toques na bola', ca: 'Tocs de pilota' }[lang];
     const touches = (id: number, value: number | null) =>
       matchCard({ ...fixture, id, touches: value }, lang).details.find(detail => detail.label === label)?.value;
     assert.equal(touches(133, 0), undefined);
-    assert.equal(touches(133, 42), 42);
-    assert.equal(touches(135, 0), 0);
+    assert.equal(touches(133, 58), 58);
+    assert.equal(touches(135, 0), undefined);
     assert.equal(touches(135, null), undefined);
   }
 });
@@ -61,21 +85,25 @@ test('match preview metadata points at a localized PNG with meaningful alt text'
   assert.deepEqual([FORMATS.square.height, FORMATS.portrait.height, FORMATS.story.height], [1080, 1350, 1920]);
 });
 
-test('new card translations keep the display language for link shares, grades and reported zeroes', () => {
+test('link shares use localized singular and plural highlights, never zero contributions', () => {
   const copy = {
-    fr: ['fr/matchs', 'Ligue des nations', 'Passes décisives', 'Passes clés', 'Fautes subies', 'Note'],
-    pt: ['pt/jogos', 'Liga das Nações', 'Assistências', 'Passes-chave', 'Faltas sofridas', 'Nota'],
-    ca: ['ca/partits', 'Lliga de les Nacions', 'Assistències', 'Passades clau', 'Faltes rebudes', 'Nota'],
+    en: ['matches', 'Goal', 'Goals', 'Assist', 'Assists', 'Rating: 9.7'],
+    es: ['es/partidos', 'Gol', 'Goles', 'Asistencia', 'Asistencias', 'Nota: 9,7'],
+    fr: ['fr/matchs', 'But', 'Buts', 'Passe décisive', 'Passes décisives', 'Note: 9,7'],
+    pt: ['pt/jogos', 'Gol', 'Gols', 'Assistência', 'Assistências', 'Nota: 9,7'],
+    ca: ['ca/partits', 'Gol', 'Gols', 'Assistència', 'Assistències', 'Nota: 9,7'],
   };
-  for (const lang of ['fr', 'pt', 'ca'] as const) {
-    const [path, competition, assists, key, fouls, rating] = copy[lang];
+  for (const lang of siteLanguages) {
+    const [path, goal, goals, assist, assists, rating] = copy[lang];
     const card = matchCard(fixture, lang);
     assert.equal(matchShareUrl(fixture.id, lang), 'https://www.yamalverse.com/' + path + '/42?utm_source=statcard&utm_medium=share');
-    assert.equal(card.competition, competition);
-    assert.ok(card.alt.includes(rating + ': 9,7'));
-    assert.ok(card.alt.includes(assists + ': 0'));
-    assert.deepEqual(card.details[1], { label: key, value: 3 });
-    assert.equal(card.details.find(entry => entry.label === fouls)?.value, 0);
+    assert.ok(card.alt.includes(rating));
+    assert.ok(card.alt.includes(goals + ': 2'));
+    assert.ok(!card.alt.includes(assists + ': 0'));
+    assert.ok(!card.details.some(m => m.value === 0));
+    const oneEach = matchCard({ ...fixture, goals: 1, assists: 1 }, lang);
+    assert.deepEqual(oneEach.headline.slice(0, 2), [{ label: goal, value: 1 }, { label: assist, value: 1 }]);
+    assert.equal(matchCard({ ...fixture, goals: 0, assists: 2 }, lang).headline[0].label, assists);
   }
 });
 
@@ -89,6 +117,8 @@ test('card endpoint accepts only canonical positive integer IDs and supported fi
 });
 
 test('a correction or a new game always bypasses the pre-rendered match card', () => {
+  const old = matchSocialImage(fixture, 'pt', { '42': 'c0c7dc1b6b873e1e' }); // Before highlight selection.
+  assert.match(old.url, /\/cards\/match\/42\/pt-preview.png$/);
   const version = previewVersion(fixture);
   const archive = { '42': version };
   const preview = (row: typeof fixture) => matchSocialImage(row, 'pt', archive).url;

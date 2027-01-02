@@ -139,7 +139,7 @@ export default function OpponentsClient({ matches }: { matches: OpponentMatch[] 
                       </button>
                       {expanded ? (
                         <div className="border-t border-white/10 bg-slate-900/70 lg:hidden">
-                          <OpponentHistory record={record} id="opponents-mobile-history" />
+                          <OpponentHistory record={record} period={period} id="opponents-mobile-history" />
                         </div>
                       ) : null}
                     </li>
@@ -167,7 +167,7 @@ export default function OpponentsClient({ matches }: { matches: OpponentMatch[] 
         </section>
         {desktopRecord ? (
           <div className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-xl border border-white/10 bg-slate-950/55 lg:block">
-            <OpponentHistory record={desktopRecord} id="opponents-desktop-history" />
+            <OpponentHistory record={desktopRecord} period={period} id="opponents-desktop-history" />
           </div>
         ) : null}
       </div>

@@ -19,6 +19,7 @@ import { languageTag, localizedPath, ogAlternates, ogLocale, siteAlternates, typ
 import { summarizeTeamMatches } from '../lib/teamStats';
 import { cardText, gameDate, gameHref, gameOutcome } from '../localizedGames/matchText';
 import { readMatches } from '../matches/readView';
+import ShareOpponent from '../opponents/ui/ShareOpponent';
 import { labels } from './labels';
 import { copy as availabilityText } from '../availability/labels';
 import { matchdayText } from './matchdayText';
@@ -109,7 +110,10 @@ export function History({ fixture, matches, lang, eligible }: {
               <dd className="mt-1 text-2xl font-semibold tracking-tight">{value ?? '–'}</dd>
             </div>)}
         </dl>}
-        <h3 className="mt-4 text-sm text-slate-300">{copy.history}</h3>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm text-slate-300">{copy.history}</h3>
+          <ShareOpponent opponent={opponent} matches={meetings} locale={lang} />
+        </div>
         <Performances rows={meetings} lang={lang} vs />
       </section>
       <section>

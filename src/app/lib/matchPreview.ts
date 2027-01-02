@@ -13,7 +13,7 @@ export const previewFields = [
 
 // Shared by the build and live metadata. Bump for visual/template changes.
 export function previewVersion(match: Source) {
-  return createHash('sha256').update('preview-v1:').update(JSON.stringify(previewFields.map(key => match[key])))
+  return createHash('sha256').update('preview-v2:').update(JSON.stringify(previewFields.map(key => match[key])))
     .digest('hex').slice(0, 16);
 }
 

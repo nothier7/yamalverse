@@ -2,6 +2,7 @@ import type { SiteLanguage } from '../lib/siteLanguages';
 import { statsText } from '../lib/bigGamesText';
 import { cardFormats, cardDecimal, cardKinds, CARD_HEIGHTS, type BigGameCard, type CardFormat } from '../lib/bigGameCard';
 import { getTeamCrest } from '../components/teamCrests';
+import { drawOpponentPoster } from './drawOpponentPoster';
 
 const BLUE = '#76aaff';
 const PINK = '#ff6688';
@@ -71,10 +72,19 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat, t
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
-  const [logo, crest, barca] = await Promise.all([
+  const opponent = card.kind === 'Head-to-head' || card.kind === 'El Clásico';
+  const [logo, crest, team, photo] = await Promise.all([
     loadImage('/yamal-logo.png'), loadImage(card.crest),
-    loadImage(card.kind === 'El Clásico' ? getTeamCrest('Barcelona') : null),
+    loadImage(opponent ? getTeamCrest(card.team) : null),
+    loadImage(opponent ? '/race/yamal-2026.png' : null),
+    document.fonts.ready,
   ]);
+  if (opponent) {
+    drawOpponentPoster(ctx, card, { logo, crest, team, photo }, locale, through);
+    const name = [card.name, card.scope].join('-').normalize('NFD').replace(/\p{M}/gu, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return pngFile(canvas, `yamalverse-vs-${name}-${locale}-${format.toLowerCase()}.png`);
+  }
   const story = format === 'Story';
   const portrait = format === 'Portrait';
   const top = story ? 202 : portrait ? 110 : 84;
@@ -104,8 +114,7 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat, t
 
   if (logo) ctx.drawImage(logo, 48, top - 41, 82, 82);
   text('Yamalverse', logo ? 134 : 65, top, 260, 40, WHITE, 'left', 700);
-  if (barca) ctx.drawImage(barca, 946, top - 35, 70, 70);
-  text(card.context.toUpperCase(), barca ? 922 : 1015, top, 510, 30, MUTED, 'right');
+  text(card.context.toUpperCase(), 1015, top, 510, 30, MUTED, 'right');
 
   const titleY = top + (story ? 162 : portrait ? 185 : 151);
   text('Lamine Yamal', 65, titleY, 950, story ? 126 : 105, WHITE, 'left', 700);
@@ -155,10 +164,13 @@ export async function renderBigGameCard(card: BigGameCard, format: CardFormat, t
   text(card.criteria, 65, bottom, 664, 32, MUTED, 'left', 500);
   text('yamalverse.com', 1015, bottom, 270, 32, WHITE, 'right', 700);
 
+  const suffix = cardFormats[locale][format];
+  return pngFile(canvas, `yamalverse-${kind.toLowerCase().replaceAll(' ', '-')}-${suffix.toLowerCase()}.png`);
+}
+
+async function pngFile(canvas: HTMLCanvasElement, name: string) {
   const png = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
   });
-  const name = card.kind === 'El Clásico' ? 'el-clasico-' + card.criteria.split(' · ')[0] : kind;
-  const suffix = cardFormats[locale][format];
-  return new File([png], `yamalverse-${name.toLowerCase().replaceAll(' ', '-')}-${suffix.toLowerCase()}.png`, { type: 'image/png' });
+  return new File([png], name, { type: 'image/png' });
 }

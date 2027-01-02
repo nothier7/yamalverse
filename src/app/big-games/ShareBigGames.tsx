@@ -122,7 +122,11 @@ const FORMATS: CardFormat[] = ['Square', 'Portrait', 'Story'];
 const CONTROL = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300';
 const SECONDARY = `${CONTROL} border border-white/10 bg-white/5 hover:bg-white/10`;
 
-type LiveRecord = { url: string; through: string };
+type LiveRecord = { url?: string; through: string };
+const shareRecord = {
+  en: 'Share record', es: 'Compartir historial', fr: 'Partager le bilan',
+  pt: 'Compartilhar histórico', ca: 'Comparteix l’historial',
+};
 
 function CopyLiveRecord({ url, locale }: { url: string; locale: SiteLanguage }) {
   const text = shareText[locale];
@@ -212,10 +216,11 @@ function Preview({ card, format, through, locale }: { card: BigGameCard; format:
   return (
     <>
       <Image src={url} unoptimized width={1080} height={CARD_HEIGHTS[format]}
-        alt={[`Lamine Yamal · ${card.context}`, card.opponent, card.criteria, through,
+        alt={[`Lamine Yamal · ${card.context}`, card.opponent, 'scope' in card ? card.scope : card.criteria, through,
           `${stats.appearances}: ${card.appearances}`,
           `${stats.goals}: ${card.goals ?? text.unknown}`,
           `${stats.assists}: ${card.assists ?? text.unknown}`,
+          'scope' in card && card.minutes != null ? `${stats.minutes}: ${card.minutes}` : null,
           `${stats.per90}: ${cardDecimal(card.per90, locale) ?? text.unknown}`,
           `${locale === 'en' ? 'Average rating' : stats.rating}: ${cardDecimal(card.average, locale) ?? text.unrated}`].filter(Boolean).join(' · ')}
         className="mx-auto max-h-[min(52dvh,520px)] w-auto max-w-full rounded-lg object-contain" />
@@ -236,8 +241,12 @@ function Preview({ card, format, through, locale }: { card: BigGameCard; format:
   );
 }
 
-export default function ShareBigGames({ card, record, locale = 'en' }: { card: BigGameCard; record?: LiveRecord; locale?: SiteLanguage }) {
+export default function ShareBigGames({ card, record, locale = 'en', compact = false }: {
+  card: BigGameCard; record?: LiveRecord; locale?: SiteLanguage; compact?: boolean;
+}) {
   const text = shareText[locale];
+  const opponent = card.kind === 'Head-to-head' || card.kind === 'El Clásico';
+  const action = opponent ? shareRecord[locale] : text.share;
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [open, setOpen] = useState(false);
@@ -245,6 +254,7 @@ export default function ShareBigGames({ card, record, locale = 'en' }: { card: B
 
   useEffect(() => {
     if (!open) return;
+    dialog.current?.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = previous; };
@@ -252,22 +262,24 @@ export default function ShareBigGames({ card, record, locale = 'en' }: { card: B
 
   return (
     <>
-      <button type="button" aria-haspopup="dialog" className={`${SECONDARY} px-3 text-white`}
-        onClick={() => { dialog.current?.showModal(); setOpen(true); track('preview'); }}>
-        <Share2 aria-hidden="true" className="size-4" /> {text.share}
+      <button type="button" aria-haspopup="dialog"
+        className={compact ? `${CONTROL} w-11 text-indigo-200 hover:bg-white/10` : `${SECONDARY} px-3 text-white`}
+        onClick={() => { setOpen(true); track('preview'); }}>
+        <Share2 aria-hidden="true" className="size-4" />
+        {compact ? <span className="sr-only">{action} {card.opponent}</span> : action}
       </button>
-      <dialog ref={dialog} aria-labelledby={title} onClose={() => setOpen(false)}
+      {open && <dialog ref={dialog} aria-labelledby={title} onClose={() => setOpen(false)}
         className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-slate-950 p-4 text-white backdrop:bg-black/75">
         <div className="flex items-center justify-between">
           <h2 id={title} className="text-lg font-semibold">
-            {locale === 'en' ? `Share ${card.kind === 'El Clásico' ? card.kind : card.kind.toLowerCase()} stats`
+            {opponent ? `Yamal ${card.opponent}` : locale === 'en' ? `Share ${card.kind.toLowerCase()} stats`
               : `${text.title} · ${cardKinds[locale][card.kind]}`}
           </h2>
           <button type="button" aria-label={text.close} className={`${CONTROL} w-11 hover:bg-white/10`} onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
-        {open && record && <CopyLiveRecord locale={locale} url={record.url} />}
+        {record?.url && <CopyLiveRecord locale={locale} url={record.url} />}
         <div role="group" aria-label={text.format} className="mt-2 mb-4 grid grid-cols-3 rounded-xl bg-white/5 p-1">
           {FORMATS.map((size) => (
             <button type="button" key={size} aria-pressed={format === size} onClick={() => setFormat(size)}
@@ -276,9 +288,9 @@ export default function ShareBigGames({ card, record, locale = 'en' }: { card: B
             </button>
           ))}
         </div>
-        {open && <Preview locale={locale} key={format} card={card} format={format}
-          through={record && `${statsText[locale].through} ${gameDate(record.through, locale, true)}`} />}
-      </dialog>
+        <Preview locale={locale} key={format} card={card} format={format}
+          through={record && `${statsText[locale].through} ${gameDate(record.through, locale, true)}`} />
+      </dialog>}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { opponentSnapshot } from '../../lib/bigGameCard';
 import { spanishPath, teamEs } from '../../lib/locale';
 import { buildOpponentRecords, OPPONENT_PROFILES, rankOpponents } from '../../lib/opponents';
 import { getMatchLog } from '../../lib/queries/getMatchLog';
@@ -34,10 +35,10 @@ export default async function OpponentsEs() {
           </Link>;
         })}
       </nav>
-      <Rivales rows={records.map(({ key, name, names, type, matches, complete, goals, assists, contributions }) => ({
-        key, name, names, type, games: matches.length,
-        goals: complete ? goals : null, assists: complete ? assists : null, contributions: complete ? contributions : null,
-      }))} />
+      <Rivales rows={records.flatMap(({ key, name, names, type, matches }) => {
+        const snapshot = opponentSnapshot({ opponent: name, matches, locale: 'es' });
+        return snapshot ? [{ key, name, names, type, snapshot }] : [];
+      })} />
     </main>
   );
 }
